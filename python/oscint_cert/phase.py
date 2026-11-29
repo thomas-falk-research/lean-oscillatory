@@ -15,24 +15,51 @@ from fractions import Fraction as F
 from . import rational as R
 
 
-def parse_phase(terms):
-    out = []
+MAX_TERMS = 64
+MAX_FREQ = 1000
+_INT_BOUND = 10**300  # a JSON integer of more than 300 digits is malformed (contract section 2)
+
+
+def phase_error(terms):
+    """Structure (contract section 4, REJECTED column): None if every term is well-formed, else the first defect.
+    Every term is examined, whatever the number of terms or the size of the frequencies: a malformed term anywhere
+    wins over an unsupported count or frequency (contract section 5, rule 1 before rule 2)."""
     if not isinstance(terms, list) or not terms:
-        raise ValueError("phase: a non-empty list of terms is required")
-    if len(terms) > 64:
+        return "phase: a non-empty list of terms is required"
+    for t in terms:
+        if not isinstance(t, dict) or set(t) != {"amp", "freq", "fn"} or t["fn"] not in ("cos", "sin"):
+            return "phase term: exactly amp, freq, fn; fn must be 'cos' or 'sin'"
+        f = t["freq"]
+        if isinstance(f, bool) or not isinstance(f, int) or not -_INT_BOUND < f < _INT_BOUND:
+            return "phase term: freq must be an integer, of at most 300 digits"
+        if not isinstance(t["amp"], str):
+            return "phase term: amp must be a string"
+        err = R.numeral_error(t["amp"])
+        if err is not None:
+            return f"phase term amp: {err}"
+    return None
+
+
+def phase_range(terms):
+    """Supported range (contract section 4, UNRESOLVED column), for a phase that passed `phase_error`: raises
+    Unresolved for more than 64 terms, a frequency above 1000 in modulus or an amplitude of more than 4000
+    characters."""
+    if len(terms) > MAX_TERMS:
         raise R.Unresolved("phase: more than 64 terms")
     for t in terms:
-        if not isinstance(t, dict) or set(t) != {"amp", "freq", "fn"} or t.get("fn") not in ("cos", "sin"):
-            raise ValueError("phase term: exactly amp, freq, fn; fn must be 'cos' or 'sin'")
-        f = t.get("freq")
-        if isinstance(f, bool) or not isinstance(f, int):
-            raise ValueError("phase term: freq must be an integer")
-        if abs(f) > 1000:
+        if abs(t["freq"]) > MAX_FREQ:
             raise R.Unresolved("phase term: |freq| above 1000")
-        if isinstance(t.get("amp"), int):
-            raise ValueError("phase term: amp must be a string")
-        out.append((R.parse_rational(t.get("amp")), f, t["fn"]))
-    return out
+        if len(t["amp"]) > R.MAX_NUMERAL:
+            raise R.Unresolved(f"phase term amp: numeral longer than {R.MAX_NUMERAL} characters (computation budget)")
+
+
+def parse_phase(terms):
+    """The terms as (amp, freq, fn) tuples: structure first (ValueError), then the supported range (Unresolved)."""
+    err = phase_error(terms)
+    if err is not None:
+        raise ValueError(err)
+    phase_range(terms)
+    return [(R.parse_rational(t["amp"]), t["freq"], t["fn"]) for t in terms]
 
 
 def derivative(terms, order: int):
@@ -92,7 +119,16 @@ def check_lower_bound(terms, order: int, a: F, b: F, mu: F, digits: int = 20, ma
         stack.append((u, m))
         stack.append((m, v))
     pieces.sort()
-    return "PASS", {"pieces": len(pieces), "lipschitz": R.fmt(L)}
+    return "PASS", {"pieces": len(pieces), "lipschitz": _fmt_upper(L)}
+
+
+def _fmt_upper(q: F) -> str:
+    """q exactly when it is short, else rounded up to 30 decimal digits (still an upper bound): an exact sum of
+    amplitudes with long coprime denominators can exceed the interpreter's integer-printing limit (found
+    2026-11-29: a valid certificate came out REJECTED as malformed)."""
+    if q.numerator.bit_length() <= 3000 and q.denominator.bit_length() <= 3000:
+        return R.fmt(q)
+    return R.fmt(R.round_out((q, q), 30)[1])
 
 
 def vdc_constant(order: int) -> F:

@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.2.1; not published)
+# oscint_cert (experimental, version 0.2.2; not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
@@ -28,6 +28,24 @@ Numbers go in as strings holding exact rationals (`"7/2"`, `"0.25"`) and come ou
 ends are fractions such as `"16849268938195967658308169841/500000000000000000000000000000"`; convert them with exact
 rational arithmetic (Python: `fractions.Fraction(text)`). `--digits` (10 to 200, default 30) sets the working
 precision of `make` and `check`; use the same value for both.
+
+## From Python (experimental, 0.2.2)
+
+`oscint_cert.api` (also exported from `oscint_cert`) is a typed veneer over the same checking function as `check`:
+a `CheckResult` holds exactly the verdict the command line prints for the same bytes, list, pin and precision.
+
+```python
+import oscint_cert as oc
+reg = oc.PinnedRegistry.from_file("../stamps/statements.json", expected_sha256="<hex from the release notes>")
+raw = oc.make_certificate("lattice-envelope", {"d": 1, "t": "2"}, reg)   # an untrusted producer
+res = oc.verify_bytes(raw, reg)
+res.status, res.exit_code, res.statements_pinned   # ("CERTIFIED", 0, True); res.verdict is the full verdict
+```
+
+`if res:` raises TypeError on purpose: compare `res.status`. A statement list that is unusable or has the wrong
+hash raises `RegistryError` (the command line's exit code 3); a certificate with bad content is a REJECTED result,
+not an exception. `make_certificate` refuses Python floats (`FloatInputError`). Installed as a package, the command
+line is also available as `oscint-cert`, with the same arguments and exit codes as `python3 -m oscint_cert`.
 
 ## A worked example: your own phase
 

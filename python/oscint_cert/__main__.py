@@ -7,7 +7,6 @@ Exit codes: 0 CERTIFIED (check) or certificate written (make); 1 REJECTED; 2 UNR
 unreadable file, an unusable or unexpected statement list, or a `make` that cannot produce a certificate.
 """
 import argparse
-import hashlib
 import json
 import sys
 
@@ -23,7 +22,9 @@ class _Parser(argparse.ArgumentParser):
 
 
 def main(argv=None):
-    p = _Parser(prog="oscint_cert", description=__doc__.splitlines()[0])
+    """The command line; returns the exit code (also usable as a console-script entry point, `oscint-cert`).
+    `argv` defaults to sys.argv[1:]. A wrong command line raises SystemExit(3); `--help` raises SystemExit(0)."""
+    p = _Parser(prog="oscint_cert", description=(__doc__ or "oscint_cert").splitlines()[0])  # no docstring under -OO
     sub = p.add_subparsers(dest="cmd", required=True, parser_class=_Parser)
     mk = sub.add_parser("make", help="compute a certificate (not trusted until checked)")
     mk.add_argument("kind", choices=sorted(C.KINDS))
@@ -40,16 +41,14 @@ def main(argv=None):
     a = p.parse_args(argv)
     try:
         if a.cmd == "kinds":
-            out = {k: {"statement": lab, "assumptions": [{"key": x, "text": C.ASSUMPTIONS[x]} for x in asm]}
-                   for k, (lab, asm) in sorted(C.KINDS.items())}
-            print(json.dumps(out, indent=1, sort_keys=True))
+            print(json.dumps(C.kinds_table(), indent=1, sort_keys=True))
             return 0
         if not 10 <= a.digits <= 200:
             raise C.CertError("--digits must be between 10 and 200")
         statements, sha = C.load_statements(a.statements)
         if a.cmd == "make":
             try:
-                cert = C.make(a.kind, C.loads_strict(a.inputs), statements, a.digits)
+                cert = C.make(a.kind, C.loads_certificate(a.inputs), statements, a.digits)
             except R.Unresolved as e:
                 raise C.CertError(f"no certificate: beyond the supported range or budget: {e}") from None
             print(json.dumps(cert, indent=1, sort_keys=True))
@@ -57,16 +56,15 @@ def main(argv=None):
         want = a.expect_statements_sha256
         if want is not None and want.lower() != sha:
             raise C.CertError(f"the statement list has SHA-256 {sha}, not the expected {want}")
-        raw = sys.stdin.buffer.read() if a.certificate == "-" else open(a.certificate, "rb").read()
-        try:
-            v = C.check(C.loads_strict(raw.decode("utf-8")), statements, sha, a.digits)
-        except (ValueError, C.CertError, RecursionError) as e:  # JSONDecodeError, UnicodeDecodeError are ValueErrors
-            v = C._verdict("REJECTED", {}, [f"not strict JSON in UTF-8: {e}"], {"statements_sha256": sha})
-        v["statements_pinned"] = want is not None
-        v["certificate_sha256"] = hashlib.sha256(raw).hexdigest()
+        if a.certificate == "-":
+            raw = sys.stdin.buffer.read()
+        else:
+            with open(a.certificate, "rb") as f:
+                raw = f.read()
+        v = C.check_bytes(raw, statements, sha, a.digits, pinned=want is not None)
         print(json.dumps(v, indent=1, sort_keys=True))
         return {"CERTIFIED": 0, "REJECTED": 1, "UNRESOLVED": 2}[v["status"]]
-    except (C.CertError, OSError, ValueError, KeyError) as e:
+    except (C.CertError, OSError, ValueError, KeyError, RecursionError) as e:  # e.g. --inputs nested too deeply
         print(f"oscint_cert: error: {e}", file=sys.stderr)
         return 3
 
