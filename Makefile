@@ -64,8 +64,10 @@ stamp-preflight:
 stamp: stamp-preflight commit challenge-export
 	$(T)/stamp create . stamps/$(shell date -u +%Y%m%dT%H%M%SZ)-$(shell git rev-parse --short=12 HEAD)
 
+# Only an absent pins.txt is "nothing pinned yet"; one that exists in any other form (a directory, a symlink, dangling
+# or not) goes to `stamp verify-every`, which rejects it (session 19 audit: `[ -f ]` skipped those, giving INCOMPLETE).
 stamp-verify: tools
-	$(UNSKIP); if [ -f stamps/pins.txt ]; then $(T)/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; $(SKIP); fi
+	$(UNSKIP); if [ -e stamps/pins.txt ] || [ -L stamps/pins.txt ]; then $(T)/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; $(SKIP); fi
 
 # `make verify-all ONLY="lean guard"` runs only those steps (reported as a partial run, never as a full PASS).
 verify-all: tools

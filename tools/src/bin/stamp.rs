@@ -20,7 +20,7 @@
 //! exit 1 if any fails.
 //! Network and certificate work is delegated to `curl` and `openssl`; hashing to `sha256sum`.
 
-use oscint_tools::sys::{run, sha256_bytes, sha256_file};
+use oscint_tools::sys::{self, run, sha256_bytes, sha256_file};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -80,22 +80,7 @@ fn create(root: &Path, out: &Path) -> Result<(), String> {
     for f in git(root, &["ls-files"])?.lines() {
         m.push_str(&format!("{}  {f}\n", sha256_file(&root.join(f))?));
     }
-    let cpath = root.join("build/commit/commitments.txt");
-    match fs::read_to_string(&cpath) {
-        Ok(c) => {
-            for l in c.lines() {
-                m.push_str(&format!("commitment {l}\n"));
-            }
-        }
-        Err(_) => m.push_str("commitment none (no statements yet)\n"),
-    }
-    if let Ok(rd) = fs::read_dir(root.join("build/challenge")) {
-        let mut v: Vec<_> = rd.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "ndjson")).collect();
-        v.sort();
-        for p in v {
-            m.push_str(&format!("challenge-export {}  {}\n", sha256_file(&p)?, p.file_name().unwrap().to_string_lossy()));
-        }
-    }
+    m.push_str(&manifest_tail(root)?);
     fs::create_dir_all(out).map_err(|e| e.to_string())?;
     let mpath = out.join("manifest.txt");
     fs::write(&mpath, &m).map_err(|e| e.to_string())?;
@@ -147,6 +132,30 @@ fn create(root: &Path, out: &Path) -> Result<(), String> {
     } else {
         Err(failures.join("; "))
     }
+}
+
+/// The `commitment` and `challenge-export` lines of a new manifest. Only absence is optional (session 19 audit: any
+/// read error of `commitments.txt` was recorded as "no statements yet", and `build/challenge/` was read with
+/// `if let Ok` and `.flatten()`, so an unreadable directory or entry left exports out of the stamp silently): an
+/// absent `build/commit/commitments.txt` is "commitment none", an absent `build/challenge/` contributes no line; any
+/// other read, listing or entry error, and an export name that is not UTF-8, is an error.
+fn manifest_tail(root: &Path) -> Result<String, String> {
+    let mut m = String::new();
+    match sys::read_if_present(&root.join("build/commit/commitments.txt"))? {
+        Some(c) => {
+            for l in c.lines() {
+                m.push_str(&format!("commitment {l}\n"));
+            }
+        }
+        None => m.push_str("commitment none (no statements yet)\n"),
+    }
+    for p in sys::list_dir_if_present(&root.join("build/challenge"))?.unwrap_or_default() {
+        if p.extension().is_some_and(|x| x == "ndjson") {
+            let name = sys::utf8_name(&p)?;
+            m.push_str(&format!("challenge-export {}  {name}\n", sha256_file(&p)?));
+        }
+    }
+    Ok(m)
 }
 
 fn is_hex(s: &str, n: usize) -> bool {
@@ -329,7 +338,11 @@ fn all_stamp_dirs(root: &Path) -> Result<(Vec<String>, Vec<(String, String)>), S
     for e in rd {
         let e = e.map_err(|e| format!("stamps/: {e}"))?;
         let t = e.file_type().map_err(|e| e.to_string())?;
-        let name = e.file_name().to_string_lossy().into_owned();
+        let Some(name) = e.file_name().to_str().map(str::to_string) else {
+            // never a lossy name (session 19 audit): it would be verified under a path that does not exist
+            bad.push((format!("stamps/{}", e.file_name().to_string_lossy()), "file name is not UTF-8".to_string()));
+            continue;
+        };
         let rel = format!("stamps/{name}");
         match (name.as_str(), t.is_dir(), t.is_file()) {
             ("pins.txt" | "statements.json", _, true) | ("roots", true, _) => {}
@@ -560,6 +573,60 @@ mod tests {
         // Inside a stamp directory: `verify` refuses a symlinked file before anything else.
         symlink(d.join("a.txt"), d.join("stamps/P/freetsa.tsr")).unwrap();
         assert!(verify(&d, &d.join("stamps/P")).unwrap_err().contains("is a symbolic link"));
+        let _ = fs::remove_dir_all(&d);
+    }
+    /// Session 19 audit: a directory under stamps/ whose name is not UTF-8 is a rejected entry with that reason (it
+    /// was verified under its lossy name, a path that does not exist).
+    #[test]
+    fn non_utf8_entry_under_stamps_is_rejected() {
+        use std::os::unix::ffi::OsStrExt;
+        let (d, c) = repo("utf8");
+        write_stamp(&d, "P", &c, &sha256_bytes(b"frozen\n").unwrap());
+        fs::write(d.join("stamps/pins.txt"), "X stamps/P\n").unwrap();
+        verify_every_with(&d, manifest_only).unwrap(); // control
+        fs::create_dir_all(d.join("stamps").join(std::ffi::OsStr::from_bytes(b"20991231T000000Z-\xff"))).unwrap();
+        let e = verify_every_with(&d, manifest_only).unwrap_err();
+        assert!(e.contains("file name is not UTF-8"), "{e}");
+        let _ = fs::remove_dir_all(&d);
+    }
+    /// Session 19 audit: only absence is optional in a new manifest's tail. An unreadable `commitments.txt` is not
+    /// "no statements yet"; an unreadable `build/challenge/` (here a file, or a dangling symlink) is not "no export";
+    /// an export name that is not UTF-8 is an error.
+    #[test]
+    fn manifest_tail_fails_closed() {
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::fs::symlink;
+        let d = std::env::temp_dir().join(format!("oscint-stamp-tail-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        // controls: nothing present; then both present
+        assert_eq!(manifest_tail(&d).unwrap(), "commitment none (no statements yet)\n");
+        fs::create_dir_all(d.join("build/commit")).unwrap();
+        fs::write(d.join("build/commit/commitments.txt"), "h  N\n").unwrap();
+        fs::create_dir_all(d.join("build/challenge")).unwrap();
+        fs::write(d.join("build/challenge/b.ndjson"), "b").unwrap();
+        fs::write(d.join("build/challenge/a.ndjson"), "a").unwrap();
+        fs::write(d.join("build/challenge/notes.txt"), "").unwrap();
+        let (ha, hb) = (sha256_bytes(b"a").unwrap(), sha256_bytes(b"b").unwrap());
+        assert_eq!(manifest_tail(&d).unwrap(), format!("commitment h  N\nchallenge-export {ha}  a.ndjson\nchallenge-export {hb}  b.ndjson\n"));
+        // an export name that is not UTF-8
+        let bad = d.join("build/challenge").join(std::ffi::OsStr::from_bytes(b"c\xff.ndjson"));
+        fs::write(&bad, "c").unwrap();
+        assert!(manifest_tail(&d).unwrap_err().contains("not UTF-8"));
+        fs::remove_file(&bad).unwrap();
+        // build/challenge is a file, or a dangling symlink
+        fs::remove_dir_all(d.join("build/challenge")).unwrap();
+        fs::write(d.join("build/challenge"), "").unwrap();
+        assert!(manifest_tail(&d).unwrap_err().contains("cannot be listed"));
+        fs::remove_file(d.join("build/challenge")).unwrap();
+        symlink(d.join("nowhere"), d.join("build/challenge")).unwrap();
+        assert!(manifest_tail(&d).is_err());
+        fs::remove_file(d.join("build/challenge")).unwrap();
+        // commitments.txt that cannot be read (a directory)
+        fs::remove_file(d.join("build/commit/commitments.txt")).unwrap();
+        fs::create_dir_all(d.join("build/commit/commitments.txt")).unwrap();
+        let e = manifest_tail(&d).unwrap_err();
+        assert!(e.contains("commitments.txt"), "{e}");
         let _ = fs::remove_dir_all(&d);
     }
     /// Planted defect (adversarial m4): empty, headerless, partial, malformed, padded, abbreviated-commit and

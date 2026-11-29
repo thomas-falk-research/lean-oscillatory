@@ -16,7 +16,7 @@
 //! `lake comparator --config CONFIG --challenge-from-export <export> --paranoid`.
 
 use oscint_tools::json;
-use oscint_tools::sys::{run, sha256_file};
+use oscint_tools::sys::{self, run, sha256_file};
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -36,11 +36,17 @@ fn stem(config: &str) -> String {
     if s == "comparator" { "challenge".to_string() } else { s.trim_start_matches("comparator-").to_string() }
 }
 
+/// The `theorem_names` of a configuration: an array of strings; an entry that is not a string is an error, not
+/// dropped (session 19 audit: `filter_map(as_str)` judged a shorter list than `lake comparator` reads).
+fn theorem_names(cfg: &json::Json) -> Result<Vec<&str>, String> {
+    let arr = cfg.get("theorem_names").and_then(|v| v.as_arr()).ok_or("comparator.json: theorem_names")?;
+    arr.iter().map(|v| v.as_str().ok_or_else(|| "comparator.json: theorem_names has an entry that is not a string".to_string())).collect()
+}
+
 fn export(root: &Path, config: &str) -> Result<std::path::PathBuf, String> {
     let cfg = json::parse(&fs::read_to_string(root.join(config)).map_err(|e| format!("{config}: {e}"))?)?;
     let module = cfg.get("challenge_module").and_then(|v| v.as_str()).ok_or("comparator.json: challenge_module")?;
-    let names: Vec<&str> = cfg.get("theorem_names").and_then(|v| v.as_arr()).ok_or("comparator.json: theorem_names")?
-        .iter().filter_map(|v| v.as_str()).collect();
+    let names = theorem_names(&cfg)?;
     if names.is_empty() {
         return Err("comparator.json lists no theorems".into());
     }
@@ -77,8 +83,7 @@ fn solved(root: &Path, names: &[&str]) -> Result<usize, String> {
 /// Ok(false): nothing to judge yet (no challenge theorem is declared in the library).
 fn check(root: &Path, config: &str, stamp: &Path) -> Result<bool, String> {
     let cfg = json::parse(&fs::read_to_string(root.join(config)).map_err(|e| format!("{config}: {e}"))?)?;
-    let names: Vec<&str> = cfg.get("theorem_names").and_then(|v| v.as_arr()).ok_or("comparator.json: theorem_names")?
-        .iter().filter_map(|v| v.as_str()).collect();
+    let names = theorem_names(&cfg)?;
     match solved(root, &names)? {
         0 => return Ok(false),
         k if k < names.len() => {
@@ -111,31 +116,43 @@ fn check(root: &Path, config: &str, stamp: &Path) -> Result<bool, String> {
     Ok(true)
 }
 
-/// The comparator configurations in ROOT (`comparator*.json`), sorted.
-fn configs(root: &Path) -> Vec<String> {
-    let mut v: Vec<String> = fs::read_dir(root)
-        .map(|rd| rd.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect())
-        .unwrap_or_default();
-    v.retain(|n| n.starts_with("comparator") && n.ends_with(".json"));
-    v.sort();
-    v
+/// The comparator configurations in ROOT (`comparator*.json`), sorted. Fails closed (session 19 audit; the earlier
+/// version turned a listing error into an empty list, so `check-all` on an unreadable ROOT judged nothing and
+/// passed, and dropped entry errors with `.flatten()`): a ROOT that cannot be listed, an entry that cannot be read, a
+/// configuration whose name is not UTF-8 and a ROOT without any configuration are errors.
+fn configs(root: &Path) -> Result<Vec<String>, String> {
+    let mut v = Vec::new();
+    for p in sys::list_dir(root)? {
+        // a lossy name keeps a valid prefix and suffix, so a non-UTF-8 configuration name is still recognised here
+        let lossy = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        if lossy.starts_with("comparator") && lossy.ends_with(".json") {
+            v.push(sys::utf8_name(&p)?.to_string());
+        }
+    }
+    if v.is_empty() {
+        return Err(format!("no comparator*.json configuration in {}", root.display()));
+    }
+    Ok(v)
 }
 
-/// The stamp a configuration is pinned to (`challenge:<config> <dir>` in `stamps/pins.txt`).
-fn pinned(root: &Path, config: &str) -> Option<String> {
-    let pins = fs::read_to_string(root.join("stamps/pins.txt")).ok()?;
+/// The stamp a configuration is pinned to (`challenge:<config> <dir>` in `stamps/pins.txt`). An absent pins.txt
+/// means nothing is pinned yet; one that cannot be read is an error (session 19 audit: it was read with `.ok()?`, so
+/// an unreadable file made every configuration "not pinned yet").
+fn pinned(root: &Path, config: &str) -> Result<Option<String>, String> {
+    let Some(pins) = sys::read_if_present(&root.join("stamps/pins.txt"))? else { return Ok(None) };
     let key = format!("challenge:{config}");
-    pins.lines()
+    Ok(pins
+        .lines()
         .filter(|l| !l.starts_with('#'))
         .filter_map(|l| l.split_once(' ').filter(|(k, _)| *k == key).map(|(_, d)| d.trim().to_string()))
-        .last()
+        .last())
 }
 
 /// Judges every configuration; Ok(false) if any is unpinned or not yet solved (and none failed).
 fn check_all(root: &Path) -> Result<bool, String> {
     let mut complete = true;
-    for c in configs(root) {
-        let Some(stamp) = pinned(root, &c) else {
+    for c in configs(root)? {
+        let Some(stamp) = pinned(root, &c)? else {
             println!("comparator: {c} is not pinned to a stamp yet");
             complete = false;
             continue;
@@ -154,7 +171,9 @@ fn main() {
     let a: Vec<String> = std::env::args().collect();
     let r = match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         [_, "export", root, config] => export(Path::new(root), config).map(|_| ()),
-        [_, "export-all", root] => configs(Path::new(root)).iter().try_for_each(|c| export(Path::new(root), c).map(|_| ())),
+        [_, "export-all", root] => {
+            configs(Path::new(root)).and_then(|cs| cs.iter().try_for_each(|c| export(Path::new(root), c).map(|_| ())))
+        }
         [_, "check", root, config, stamp] => match check(Path::new(root), config, Path::new(stamp)) {
             Ok(true) => {
                 println!("comparator: {config} accepted against {stamp}");
@@ -182,5 +201,68 @@ fn main() {
     if let Err(e) = r {
         println!("challenge: FAIL: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn scratch(tag: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("oscint-challenge-test-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("stamps")).unwrap();
+        d
+    }
+    // Session 19 audit: `check-all` on a ROOT that cannot be listed, or that has no configuration, judged nothing and
+    // returned "complete" (exit 0); now both are errors.
+    #[test]
+    fn unlistable_or_empty_root_is_an_error() {
+        let d = scratch("root");
+        let e = check_all(&d.join("nowhere")).map(|c| format!("Ok({c})")).unwrap_err();
+        assert!(e.contains("cannot be listed"), "{e}");
+        fs::write(d.join("a-file"), "").unwrap();
+        assert!(check_all(&d.join("a-file")).unwrap_err().contains("cannot be listed"));
+        let e = check_all(&d).map(|c| format!("Ok({c})")).unwrap_err();
+        assert!(e.contains("no comparator"), "{e}");
+        let _ = fs::remove_dir_all(&d);
+    }
+    // An absent pins.txt leaves a configuration unpinned (INCOMPLETE); an unreadable one is an error (it was
+    // INCOMPLETE through `.ok()?`).
+    #[test]
+    fn unreadable_pins_file_is_an_error() {
+        let d = scratch("pins");
+        fs::write(d.join("comparator.json"), "{\"theorem_names\": [\"A\"]}").unwrap();
+        assert!(!check_all(&d).unwrap()); // control: absent, so not pinned yet
+        fs::create_dir_all(d.join("stamps/pins.txt")).unwrap();
+        let e = check_all(&d).map(|c| format!("Ok({c})")).unwrap_err();
+        assert!(e.contains("pins.txt"), "{e}");
+        let _ = fs::remove_dir_all(&d);
+    }
+    // A configuration name that is not UTF-8 is an error, not a lossy name that is then "not pinned yet".
+    #[cfg(unix)]
+    #[test]
+    fn non_utf8_configuration_name_is_an_error() {
+        use std::os::unix::ffi::OsStrExt;
+        let d = scratch("utf8");
+        fs::write(d.join("comparator.json"), "{\"theorem_names\": [\"A\"]}").unwrap();
+        fs::write(d.join(std::ffi::OsStr::from_bytes(b"comparator-\xff.json")), "{}").unwrap();
+        // an unrelated non-UTF-8 name is not a configuration and is ignored
+        fs::write(d.join(std::ffi::OsStr::from_bytes(b"notes-\xff.txt")), "").unwrap();
+        let e = check_all(&d).map(|c| format!("Ok({c})")).unwrap_err();
+        assert!(e.contains("not UTF-8"), "{e}");
+        fs::remove_file(d.join(std::ffi::OsStr::from_bytes(b"comparator-\xff.json"))).unwrap();
+        assert!(!check_all(&d).unwrap()); // control
+        let _ = fs::remove_dir_all(&d);
+    }
+    // A theorem name that is not a string is an error, not dropped from the list that is judged.
+    #[test]
+    fn non_string_theorem_name_is_an_error() {
+        let d = scratch("names");
+        fs::create_dir_all(d.join("build")).unwrap();
+        fs::write(d.join("build/audited.txt"), "A\n").unwrap();
+        fs::write(d.join("comparator.json"), "{\"theorem_names\": [\"A\", 1]}").unwrap();
+        let e = check(&d, "comparator.json", &d.join("stamps/S")).map(|c| format!("Ok({c})")).unwrap_err();
+        assert!(e.contains("not a string"), "{e}");
+        let _ = fs::remove_dir_all(&d);
     }
 }

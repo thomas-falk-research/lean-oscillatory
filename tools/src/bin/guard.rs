@@ -9,7 +9,8 @@
 //! on any forbidden token, on a `def <X>Statement` in `OscInt/Statements/` without its
 //! `theorem statement_pin_<X>`, and on any import of the `Challenge` library. With `--count` prints only the
 //! number of `theorem`/`lemma` declarations under `OscInt.lean` and `OscInt/` (compared by `audit` with the
-//! number of theorems the Lean-side audit enumerates).
+//! number of theorems the Lean-side audit enumerates); a library source that cannot be listed or read makes that
+//! count untrustworthy, so `--count` then exits 1 (session 19 audit).
 
 use oscint_tools::lexer::{find_word, strip};
 use std::fs;
@@ -42,16 +43,31 @@ fn lean_files(root: &Path, out: &mut Vec<PathBuf>, errs: &mut Vec<String>) {
     }
     v.sort();
     for p in v {
-        if p.is_dir() {
-            lean_files(&p, out, errs);
-        } else if p.extension().is_some_and(|e| e == "lean") {
-            out.push(p);
+        let lean = p.extension().is_some_and(|e| e == "lean");
+        // `metadata` follows symlinks, as `is_dir` did; but its error is no longer read as "not a directory" and
+        // dropped (session 19 audit): a symlink loop or an entry whose type cannot be determined is reported. A
+        // dangling symlink has nothing to recurse into; a `.lean` one is read, and reported, by the caller.
+        match fs::metadata(&p) {
+            Ok(m) if m.is_dir() => lean_files(&p, out, errs),
+            Ok(_) => {
+                if lean {
+                    out.push(p);
+                }
+            }
+            Err(e) if lean || e.kind() == std::io::ErrorKind::NotFound => {
+                if lean {
+                    out.push(p);
+                }
+            }
+            Err(e) => errs.push(format!("{}: cannot be inspected: {e}", p.display())),
         }
     }
 }
 
 pub struct Report {
     pub violations: Vec<String>,
+    /// The listing and read errors among `violations`: with any, `theorems` is not a count of the library.
+    pub source_errors: Vec<String>,
     pub theorems: usize,
     pub files: usize,
 }
@@ -59,20 +75,25 @@ pub struct Report {
 pub fn scan(root: &Path) -> Report {
     let mut files = Vec::new();
     for f in ["OscInt.lean", "Blueprint.lean"] {
-        if root.join(f).exists() {
-            files.push(root.join(f));
+        // Only absence is optional (session 19 audit: `exists()` is also false for a dangling symlink or a path
+        // whose metadata cannot be read, which skipped the file without a word); anything else is read below, where
+        // a failure is a violation.
+        match fs::symlink_metadata(root.join(f)) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            _ => files.push(root.join(f)),
         }
     }
+    let mut source_errors = Vec::new();
+    lean_files(&root.join("OscInt"), &mut files, &mut source_errors);
+    lean_files(&root.join("Blueprint"), &mut files, &mut source_errors);
     let mut violations = Vec::new();
-    lean_files(&root.join("OscInt"), &mut files, &mut violations);
-    lean_files(&root.join("Blueprint"), &mut files, &mut violations);
     let mut theorems = 0;
     for f in &files {
         let rel = f.strip_prefix(root).unwrap_or(f).display().to_string();
         let src = match fs::read_to_string(f) {
             Ok(s) => s,
             Err(e) => {
-                violations.push(format!("{rel}: unreadable: {e}"));
+                source_errors.push(format!("{rel}: unreadable: {e}"));
                 continue;
             }
         };
@@ -83,7 +104,8 @@ pub fn scan(root: &Path) -> Report {
         }
     }
     violations.extend(check_statement_types(root));
-    Report { violations, theorems, files: files.len() }
+    violations.splice(0..0, source_errors.iter().cloned());
+    Report { violations, source_errors, theorems, files: files.len() }
 }
 
 /// Every theorem named in a `comparator*.json` that the library declares must have an `#assert_type_is` line in
@@ -109,21 +131,31 @@ pub fn check_statement_types(root: &Path) -> Vec<String> {
     cfgs.iter().flat_map(|p| check_config(root, p)).collect()
 }
 
+/// Fails closed (session 19 audit): an absent `StatementTypes.lean` is read as empty (so every declared theorem
+/// lacks its line), but one that cannot be read is a violation, not an empty file; a configuration without a
+/// `theorem_names` array of strings is a violation, not an empty list.
 fn check_config(root: &Path, path: &Path) -> Vec<String> {
     let cfg = match fs::read_to_string(path) {
         Ok(c) => c,
         Err(e) => return vec![format!("{}: unreadable: {e}", path.display())],
     };
-    let st = fs::read_to_string(root.join("StatementTypes.lean")).unwrap_or_default();
+    let st = match oscint_tools::sys::read_if_present(&root.join("StatementTypes.lean")) {
+        Ok(s) => s.unwrap_or_default(),
+        Err(e) => return vec![format!("StatementTypes.lean: unreadable: {e}")],
+    };
     let lib = match lean_sources_text(root) {
         Ok(l) => l,
         Err(errs) => return errs,
     };
-    let Ok(j) = oscint_tools::json::parse(&cfg) else { return vec!["comparator.json: not valid JSON".into()] };
-    let names = j.get("theorem_names").and_then(|v| v.as_arr()).map(|a| a.to_vec()).unwrap_or_default();
+    let Ok(j) = oscint_tools::json::parse(&cfg) else { return vec![format!("{}: not valid JSON", path.display())] };
+    let Some(names) = j.get("theorem_names").and_then(|v| v.as_arr()) else {
+        return vec![format!("{}: no `theorem_names` array", path.display())];
+    };
+    let Some(names) = names.iter().map(|n| n.as_str()).collect::<Option<Vec<&str>>>() else {
+        return vec![format!("{}: `theorem_names` has an entry that is not a string", path.display())];
+    };
     names
-        .iter()
-        .filter_map(|n| n.as_str())
+        .into_iter()
         .filter(|n| declared(&lib, n))
         .filter(|n| !st.lines().any(|l| l.split_whitespace().take(2).eq(["#assert_type_is", n])))
         .map(|n| format!("StatementTypes.lean: no `#assert_type_is {n} …` for a declared theorem named in {}", path.display()))
@@ -233,6 +265,13 @@ fn main() {
     };
     let rep = scan(Path::new(&root));
     if count {
+        if !rep.source_errors.is_empty() {
+            for e in &rep.source_errors {
+                eprintln!("guard: {e}");
+            }
+            eprintln!("guard: FAIL: {} source(s) could not be listed or read; no count", rep.source_errors.len());
+            std::process::exit(1);
+        }
         println!("{}", rep.theorems);
         return;
     }
@@ -269,6 +308,80 @@ mod tests {
         lean_files(&d.join("Blueprint"), &mut out, &mut errs);
         assert!(out.is_empty() && errs.len() == 1);
         let _ = fs::remove_dir_all(d);
+    }
+    fn scratch(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("oscint-guard-test-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("OscInt")).unwrap();
+        fs::create_dir_all(d.join("Blueprint")).unwrap();
+        fs::write(d.join("OscInt/A.lean"), "theorem a : True := trivial\n").unwrap();
+        d
+    }
+    fn has(rep: &Report, needle: &str) -> bool {
+        rep.violations.iter().any(|v| v.contains(needle))
+    }
+    // E-5 (session 19): an unreadable configuration and an unreadable source are violations. As root, file
+    // permissions do not bind, so the configuration is a directory and the source is not UTF-8 (and, below, a
+    // dangling symlink).
+    #[test]
+    fn unreadable_config_and_source_are_violations() {
+        let d = scratch("unreadable");
+        assert!(scan(&d).violations.is_empty()); // control
+        fs::create_dir_all(d.join("comparator-X.json")).unwrap();
+        let rep = scan(&d);
+        assert!(has(&rep, "comparator-X.json: unreadable"), "{:?}", rep.violations);
+        fs::remove_dir_all(d.join("comparator-X.json")).unwrap();
+        fs::write(d.join("OscInt/B.lean"), b"theorem b : True := trivial -- \xff\n").unwrap();
+        let rep = scan(&d);
+        assert!(has(&rep, "OscInt/B.lean: unreadable"), "{:?}", rep.violations);
+        let _ = fs::remove_dir_all(&d);
+    }
+    // Session 19 audit: `exists()` skipped a root module that is a dangling symlink; only absence is optional.
+    #[cfg(unix)]
+    #[test]
+    fn dangling_root_module_is_a_violation() {
+        let d = scratch("root");
+        assert!(scan(&d).violations.is_empty()); // control: absent OscInt.lean is optional
+        std::os::unix::fs::symlink(d.join("nowhere.lean"), d.join("OscInt.lean")).unwrap();
+        let rep = scan(&d);
+        assert!(has(&rep, "OscInt.lean: unreadable"), "{:?}", rep.violations);
+        let _ = fs::remove_dir_all(&d);
+    }
+    // Session 19 audit: an entry whose type cannot be determined (a symlink loop) was read by `is_dir` as "not a
+    // directory" and, without a `.lean` extension, dropped; it is a violation now.
+    #[cfg(unix)]
+    #[test]
+    fn uninspectable_entry_is_a_violation() {
+        let d = scratch("loop");
+        std::os::unix::fs::symlink("loop", d.join("OscInt/loop")).unwrap();
+        let rep = scan(&d);
+        assert!(has(&rep, "cannot be inspected"), "{:?}", rep.violations);
+        // a dangling symlink without the extension has nothing to scan: no violation, as before
+        fs::remove_file(d.join("OscInt/loop")).unwrap();
+        std::os::unix::fs::symlink("nowhere", d.join("OscInt/dangling")).unwrap();
+        assert!(scan(&d).violations.is_empty());
+        let _ = fs::remove_dir_all(&d);
+    }
+    // Session 19 audit: StatementTypes.lean that cannot be read was read as empty; a configuration without a
+    // `theorem_names` array of strings was read as naming nothing. Both are violations now.
+    #[test]
+    fn statement_types_and_configs_fail_closed() {
+        let d = scratch("types");
+        fs::write(d.join("OscInt.lean"), "import OscInt.A\n").unwrap();
+        fs::write(d.join("comparator.json"), "{\"theorem_names\": [\"OscInt.zzz\"]}").unwrap();
+        assert!(check_statement_types(&d).is_empty()); // control: undeclared, absent StatementTypes.lean
+        fs::create_dir_all(d.join("StatementTypes.lean")).unwrap();
+        let v = check_statement_types(&d);
+        assert!(v.iter().any(|v| v.contains("StatementTypes.lean: unreadable")), "{v:?}");
+        fs::remove_dir_all(d.join("StatementTypes.lean")).unwrap();
+        for bad in ["{}", "{\"theorem_names\": \"OscInt.zzz\"}", "{\"theorem_names\": [\"OscInt.zzz\", 1]}"] {
+            fs::write(d.join("comparator.json"), bad).unwrap();
+            let v = check_statement_types(&d);
+            assert!(v.iter().any(|v| v.contains("comparator.json") && v.contains("theorem_names")), "{bad}: {v:?}");
+        }
+        fs::write(d.join("comparator.json"), "not json").unwrap();
+        assert!(check_statement_types(&d).iter().any(|v| v.contains("comparator.json: not valid JSON")));
+        let _ = fs::remove_dir_all(&d);
     }
     #[test]
     fn negative_controls() {

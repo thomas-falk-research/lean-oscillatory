@@ -291,8 +291,10 @@ def main(argv=None):
                 if lib == "OscInt" and not os.path.isdir(d):
                     kbad.append((lib, f"no directory {d}"))
                     continue
-                if not os.path.isdir(d):
-                    # the dependency closure below is the requirement; the whole library is extra coverage
+                if not os.path.lexists(d):
+                    # the dependency closure below is the requirement; the whole library is extra coverage. Only an
+                    # absent Blueprint is a note: one that exists but is not a listable directory (a file, a dangling
+                    # symlink) fails in the listing below (session 19 audit; `isdir` made it a note)
                     print(f"oscint-check: note: no {lib} directory under {oscint}; replaying OscInt and the closure")
                     continue
                 try:

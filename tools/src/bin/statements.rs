@@ -39,14 +39,16 @@ fn read(root: &Path, p: &str) -> Result<String, String> {
     fs::read_to_string(root.join(p)).map_err(|e| format!("{p}: {e}"))
 }
 
-/// `(statement, stamp dir)` pairs from `stamps/pins.txt`, in file order; `challenge:` lines are skipped.
-pub fn pins(src: &str) -> Vec<(String, String)> {
+/// `(statement, stamp dir)` pairs from `stamps/pins.txt`, in file order; `challenge:` lines are skipped. A line that
+/// is not exactly `<statement> <stamp dir>` is an error (session 19 audit: `filter_map` dropped it, so a statement
+/// whose pin line was malformed was left out of the downstream list without a word).
+pub fn pins(src: &str) -> Result<Vec<(String, String)>, String> {
     src.lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.starts_with('#') && !l.starts_with("challenge:"))
-        .filter_map(|l| {
-            let mut it = l.split_whitespace();
-            Some((it.next()?.to_string(), it.next()?.to_string()))
+        .map(|l| match l.split_whitespace().collect::<Vec<_>>().as_slice() {
+            [n, d] => Ok((n.to_string(), d.to_string())),
+            _ => Err(format!("stamps/pins.txt: malformed pin line `{l}`")),
         })
         .collect()
 }
@@ -126,15 +128,17 @@ pub fn generate(root: &Path) -> Result<String, String> {
         .and_then(|r| r.as_str())
         .ok_or("lake-manifest.json: no mathlib package with a rev")?
         .to_string();
-    let mut files: Vec<String> = fs::read_dir(root.join("OscInt/Statements"))
-        .map_err(|e| format!("OscInt/Statements: {e}"))?
-        .filter_map(|e| e.ok())
-        .map(|e| format!("OscInt/Statements/{}", e.file_name().to_string_lossy()))
-        .filter(|f| f.ends_with(".lean"))
-        .collect();
-    files.sort();
+    // Fails closed (session 19 audit: entry errors were dropped with `filter_map(|e| e.ok())` and names taken
+    // lossily): a listing or entry error, and a `.lean` name that is not UTF-8, are errors.
+    let mut files: Vec<String> = Vec::new();
+    for p in sys::list_dir(&root.join("OscInt/Statements"))? {
+        // the same selection as before (the name ends with `.lean`); a lossy name keeps a valid suffix
+        if p.file_name().is_some_and(|n| n.to_string_lossy().ends_with(".lean")) {
+            files.push(format!("OscInt/Statements/{}", sys::utf8_name(&p)?));
+        }
+    }
     let mut entries = Vec::new();
-    for (name, stamp) in pins(&pins_src) {
+    for (name, stamp) in pins(&pins_src)? {
         let short = name.strip_prefix("OscInt.Statements.").ok_or(format!("{name}: not under OscInt.Statements"))?;
         let m = read(root, &format!("{stamp}/manifest.txt"))?;
         let commitment = manifest_field(&m, "commitment", &name)
@@ -301,8 +305,43 @@ mod tests {
 
     #[test]
     fn pins_skip_comments_and_challenges() {
-        let p = pins("# c\nA.B s/1\nchallenge:x.json s/1\n\nC.D s/2\n");
+        let p = pins("# c\nA.B s/1\nchallenge:x.json s/1\n\nC.D s/2\n").unwrap();
         assert_eq!(p, vec![("A.B".into(), "s/1".into()), ("C.D".into(), "s/2".into())]);
+    }
+
+    // Session 19 audit: a malformed pin line is an error, not a statement silently left out.
+    #[test]
+    fn malformed_pin_line_is_an_error() {
+        for bad in ["A.B\n", "A.B s/1 extra\n"] {
+            let e = pins(&format!("C.D s/2\n{bad}")).map(|v| format!("{v:?}")).unwrap_err();
+            assert!(e.contains("malformed pin line"), "{e}");
+        }
+    }
+
+    // Session 19 audit: the statement directory listing fails closed (a `.lean` name that is not UTF-8 was taken
+    // lossily, a listing or entry error dropped); other non-UTF-8 names are not statement files and are ignored.
+    #[cfg(unix)]
+    #[test]
+    fn statement_listing_fails_closed() {
+        use std::os::unix::ffi::OsStrExt;
+        let d = std::env::temp_dir().join(format!("oscint-statements-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("OscInt/Statements")).unwrap();
+        fs::create_dir_all(d.join("stamps")).unwrap();
+        fs::write(d.join("stamps/pins.txt"), "").unwrap();
+        fs::write(d.join("StatementTypes.lean"), "").unwrap();
+        fs::write(d.join("lean-toolchain"), "leanprover/lean4:v0\n").unwrap();
+        fs::write(d.join("lake-manifest.json"), "{\"packages\": [{\"name\": \"mathlib\", \"rev\": \"r\"}]}").unwrap();
+        fs::write(d.join("OscInt/Statements").join(std::ffi::OsStr::from_bytes(b"notes-\xff.txt")), "").unwrap();
+        // control: with nothing pinned, generation stops at "pins no statement" after the listing succeeded
+        assert!(generate(&d).unwrap_err().contains("pins no statement"));
+        fs::write(d.join("OscInt/Statements").join(std::ffi::OsStr::from_bytes(b"bad\xff.lean")), "").unwrap();
+        let e = generate(&d).unwrap_err();
+        assert!(e.contains("not UTF-8"), "{e}");
+        fs::remove_dir_all(d.join("OscInt/Statements")).unwrap();
+        fs::write(d.join("OscInt/Statements"), "a file where the directory is expected").unwrap();
+        assert!(generate(&d).unwrap_err().contains("cannot be listed"));
+        let _ = fs::remove_dir_all(&d);
     }
 
     #[test]

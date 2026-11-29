@@ -55,8 +55,19 @@ fn main() {
         eprintln!("usage: audit AUDIT_OUTPUT ROOT NAMES_OUT");
         std::process::exit(2);
     }
-    let out = fs::read_to_string(&a[1]).unwrap_or_default();
-    let expected = guard::scan(Path::new(&a[2])).theorems;
+    // Fails closed (session 19 audit): an audit output that cannot be read is said to be so (it was read as empty,
+    // which failed with a misleading "no AUDIT-TOTAL line"), and a source the guard could not list or read makes the
+    // expected count untrustworthy, so the audit fails instead of comparing against a shorter count.
+    let out = fs::read_to_string(&a[1]).unwrap_or_else(|e| {
+        println!("axiom audit: FAIL: {}: {e}", a[1]);
+        std::process::exit(1);
+    });
+    let rep = guard::scan(Path::new(&a[2]));
+    if !rep.source_errors.is_empty() {
+        println!("axiom audit: FAIL: the theorem count of the sources is unknown: {}", rep.source_errors.join("; "));
+        std::process::exit(1);
+    }
+    let expected = rep.theorems;
     match check(&out, expected) {
         Ok(names) => {
             fs::write(&a[3], names.join("\n") + "\n").expect("write names");

@@ -48,6 +48,65 @@ pub fn sha256_bytes(b: &[u8]) -> Result<String, String> {
     Ok(h.to_string())
 }
 
+/// The entries of `dir` as paths, sorted. Fails closed (session 19, E-1 of the tooling audit): a directory that cannot
+/// be listed and an entry that cannot be read are errors, never a shorter list (the earlier call sites dropped entry
+/// errors with `.flatten()` / `filter_map(Result::ok)` or turned a listing error into an empty list).
+pub fn list_dir(dir: &Path) -> Result<Vec<std::path::PathBuf>, String> {
+    let rd = std::fs::read_dir(dir).map_err(|e| format!("{}: cannot be listed: {e}", dir.display()))?;
+    collect_entries(dir, rd.map(|r| r.map(|e| e.path())))
+}
+
+/// `list_dir` for a directory whose absence the caller's documented behaviour allows: `Ok(None)` only when the path
+/// itself does not exist (NotFound of `symlink_metadata`, so a dangling symlink is not "absent"); any other error,
+/// including a path that exists but cannot be listed, fails.
+pub fn list_dir_if_present(dir: &Path) -> Result<Option<Vec<std::path::PathBuf>>, String> {
+    match std::fs::symlink_metadata(dir) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", dir.display())),
+        Ok(_) => list_dir(dir).map(Some),
+    }
+}
+
+fn collect_entries(
+    dir: &Path,
+    entries: impl Iterator<Item = std::io::Result<std::path::PathBuf>>,
+) -> Result<Vec<std::path::PathBuf>, String> {
+    let mut v = Vec::new();
+    for e in entries {
+        v.push(e.map_err(|e| format!("{}: unreadable directory entry: {e}", dir.display()))?);
+    }
+    v.sort();
+    Ok(v)
+}
+
+/// The file name of `p` as UTF-8; a name that is not UTF-8 is an error, never a lossy (renamed) string.
+pub fn utf8_name(p: &Path) -> Result<&str, String> {
+    p.file_name()
+        .ok_or_else(|| format!("{}: no file name", p.display()))?
+        .to_str()
+        .ok_or_else(|| format!("{}: file name is not UTF-8", p.display()))
+}
+
+/// Reads a file whose absence the caller's documented behaviour allows: `Ok(None)` only on NotFound; any other error
+/// (a directory, unreadable, not UTF-8) fails.
+pub fn read_if_present(p: &Path) -> Result<Option<String>, String> {
+    match std::fs::read_to_string(p) {
+        Ok(s) => Ok(Some(s)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", p.display())),
+    }
+}
+
+/// Removes the directory `dir` and everything in it; an absent directory is fine, any other failure is an error
+/// (an earlier run's files must not survive into this run's outputs).
+pub fn clear_dir(dir: &Path) -> Result<(), String> {
+    match std::fs::remove_dir_all(dir) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(format!("cannot clear {}: {e}", dir.display())),
+    }
+}
+
 /// Runs a command, returning (success, stdout, stderr).
 pub fn run(cmd: &mut Command) -> Result<(bool, String, String), String> {
     let out = cmd.output().map_err(|e| format!("{cmd:?}: {e}"))?;
@@ -65,6 +124,58 @@ mod tests {
     fn sha256_bytes_matches_known_digests() {
         assert_eq!(sha256_bytes(b"").unwrap(), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
         assert_eq!(sha256_bytes(b"abc").unwrap(), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    }
+
+    fn scratch(tag: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("oscint-sys-test-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    // Session 19 (tooling audit): an entry error is an error, not a dropped entry. Injected, because a real
+    // `readdir` entry error cannot be planted on an ordinary filesystem (and file permissions do not bind root).
+    #[test]
+    fn entry_errors_are_errors() {
+        let d = Path::new("/x");
+        let ok = vec![Ok(d.join("b")), Ok(d.join("a"))];
+        assert_eq!(collect_entries(d, ok.into_iter()).unwrap(), vec![d.join("a"), d.join("b")]);
+        let bad = vec![Ok(d.join("a")), Err(std::io::Error::other("planted entry error")), Ok(d.join("b"))];
+        let e = collect_entries(d, bad.into_iter()).unwrap_err();
+        assert!(e.contains("unreadable directory entry") && e.contains("planted entry error"), "{e}");
+    }
+
+    #[test]
+    fn listing_fails_closed() {
+        let d = scratch("list");
+        std::fs::write(d.join("f"), "").unwrap();
+        std::fs::create_dir(d.join("sub")).unwrap();
+        assert_eq!(list_dir(&d).unwrap(), vec![d.join("f"), d.join("sub")]);
+        // a path that is a file, not a directory; a missing directory
+        assert!(list_dir(&d.join("f")).unwrap_err().contains("cannot be listed"));
+        assert!(list_dir(&d.join("nowhere")).is_err());
+        // optional: absent is None; a file where the directory is expected, or a dangling symlink, is an error
+        assert_eq!(list_dir_if_present(&d.join("nowhere")).unwrap(), None);
+        assert!(list_dir_if_present(&d.join("f")).is_err());
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(d.join("nowhere"), d.join("dangling")).unwrap();
+            assert!(list_dir_if_present(&d.join("dangling")).is_err());
+            use std::os::unix::ffi::OsStrExt;
+            let p = d.join(std::ffi::OsStr::from_bytes(b"bad\xff.lean"));
+            assert!(utf8_name(&p).unwrap_err().contains("not UTF-8"));
+        }
+        assert_eq!(utf8_name(&d.join("ok.lean")).unwrap(), "ok.lean");
+        // read_if_present: absent is None, a directory is an error
+        assert_eq!(read_if_present(&d.join("nowhere")).unwrap(), None);
+        assert!(read_if_present(&d.join("sub")).is_err());
+        assert_eq!(read_if_present(&d.join("f")).unwrap().as_deref(), Some(""));
+        // clear_dir: absent is fine; a file where the directory is expected is an error
+        clear_dir(&d.join("nowhere")).unwrap();
+        assert!(clear_dir(&d.join("f")).unwrap_err().contains("cannot clear"));
+        clear_dir(&d.join("sub")).unwrap();
+        assert!(!d.join("sub").exists());
+        let _ = std::fs::remove_dir_all(&d);
     }
 }
 

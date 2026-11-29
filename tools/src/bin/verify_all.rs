@@ -42,6 +42,21 @@ pub fn verdict(codes: &[Option<i32>]) -> (&'static str, i32) {
     }
 }
 
+/// The status of a step from make's exit code and its skip marker `build/skipped/<step>`: a skip marker turns 0 into
+/// 3 (skipped). Only an absent marker means "not skipped" (session 19 audit: `exists()` is also false when the
+/// marker's metadata cannot be read, which reported a skipped step as PASS); any other error makes the step FAIL.
+pub fn step_code(code: Option<i32>, marker: &std::path::Path) -> Option<i32> {
+    match (code, std::fs::symlink_metadata(marker)) {
+        (Some(0), Ok(_)) => Some(3),
+        (Some(0), Err(e)) if e.kind() == std::io::ErrorKind::NotFound => Some(0),
+        (Some(0), Err(e)) => {
+            println!("verify-all: FAIL: cannot tell whether the step was skipped: {}: {e}", marker.display());
+            None
+        }
+        (other, _) => other,
+    }
+}
+
 /// System tools the steps need, with the package that provides them (lessons 20: a fresh machine without `zstd` and
 /// `bwrap` ran 50 minutes before `verify-toolchain` and `lean-replay` failed on them).
 const TOOLS: &[(&str, &str)] = &[
@@ -94,11 +109,7 @@ fn main() {
         let code = st.ok().and_then(|s| s.code());
         // make reports a recipe's exit status 3 as its own status 2; the recipes signal "skipped" by
         // writing build/skipped/<step> instead.
-        let skipped = std::path::Path::new("build/skipped").join(s).exists();
-        let c = match code {
-            Some(0) if skipped => Some(3),
-            other => other,
-        };
+        let c = step_code(code, &std::path::Path::new("build/skipped").join(s));
         lines.push(format!("{:<11} {s}", match c { Some(0) => "PASS", Some(3) => "SKIPPED", _ => "FAIL" }));
         codes.push(c);
     }
@@ -120,6 +131,24 @@ mod tests {
         assert_eq!(verdict(&[Some(0), Some(3)]).0, "INCOMPLETE");
         assert_eq!(verdict(&[Some(3), Some(2)]).0, "FAIL");
         assert_eq!(verdict(&[None]).0, "FAIL");
+    }
+
+    // Session 19 audit: a skip marker whose presence cannot be determined is a FAIL, not a PASS.
+    #[test]
+    fn skip_marker_fails_closed() {
+        let d = std::env::temp_dir().join(format!("oscint-verify-all-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("skipped")).unwrap();
+        assert_eq!(step_code(Some(0), &d.join("skipped/guard")), Some(0));
+        std::fs::write(d.join("skipped/guard"), "").unwrap();
+        assert_eq!(step_code(Some(0), &d.join("skipped/guard")), Some(3));
+        assert_eq!(step_code(Some(2), &d.join("skipped/guard")), Some(2));
+        assert_eq!(step_code(None, &d.join("skipped/guard")), None);
+        // `build/skipped` is a file: the marker's metadata cannot be read (ENOTDIR), so the step cannot be PASS
+        std::fs::write(d.join("file"), "").unwrap();
+        assert_eq!(step_code(Some(0), &d.join("file/guard")), None);
+        assert_eq!(verdict(&[step_code(Some(0), &d.join("file/guard"))]).0, "FAIL");
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]

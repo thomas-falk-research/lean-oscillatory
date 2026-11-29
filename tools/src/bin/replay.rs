@@ -34,7 +34,8 @@ const PERMITTED: &[&str] = &["propext", "Classical.choice", "Quot.sound"];
 /// The module inventory of the `OscInt` and `Blueprint` libraries, sorted per directory. Fails closed: a missing
 /// library directory, a directory or entry that cannot be read, a file name that is not UTF-8 and an empty inventory
 /// are errors, never a shorter list (session 18, REP-A: the earlier version returned silently on a `read_dir` error and
-/// dropped unreadable entries through `.flatten()`).
+/// dropped unreadable entries through `.flatten()`). An entry whose type cannot be determined (other than a dangling
+/// symlink, which holds nothing) is an error too, not "not a directory" (session 19 audit: `is_dir()` hid the error).
 fn modules(root: &Path) -> Result<Vec<String>, String> {
     fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) -> Result<(), String> {
         let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -44,7 +45,7 @@ fn modules(root: &Path) -> Result<Vec<String>, String> {
         }
         v.sort();
         for p in v {
-            if p.is_dir() {
+            if is_dir(&p)? {
                 walk(&p, root, out)?;
             } else if p.extension().is_some_and(|e| e == "lean") {
                 let rel = p.strip_prefix(root).map_err(|e| format!("{}: {e}", p.display()))?.with_extension("");
@@ -72,12 +73,22 @@ fn modules(root: &Path) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
+/// `Path::is_dir` (symlinks followed) with its error reported: false for a dangling symlink, an error for any other
+/// failure to determine the type (a symlink loop, an I/O error).
+fn is_dir(p: &Path) -> Result<bool, String> {
+    match fs::metadata(p) {
+        Ok(m) => Ok(m.is_dir()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(format!("{}: cannot be inspected: {e}", p.display())),
+    }
+}
+
 /// Every `.olean` under `dir`, recursively; errors as in `modules`.
 fn oleans(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
     let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for e in rd {
         let p = e.map_err(|e| format!("{}: {e}", dir.display()))?.path();
-        if p.is_dir() {
+        if is_dir(&p)? {
             oleans(&p, out)?;
         } else if p.extension().is_some_and(|e| e == "olean") {
             out.push(p);
@@ -195,32 +206,43 @@ fn go(root: &str, names_path: &str, outdir: &str) -> i32 {
         }
     }
     fs::create_dir_all(out.join("raw")).expect("outdir");
-    let names: Vec<String> = fs::read_to_string(names_path)
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(String::from)
-        .collect();
+    let (names, names_err): (Vec<String>, Option<String>) = match fs::read_to_string(names_path) {
+        Ok(t) => (t.lines().filter(|l| !l.is_empty()).map(String::from).collect(), None),
+        Err(e) => (Vec::new(), Some(e.to_string())),
+    };
     let mut log = Log { lines: Vec::new(), failed: false };
-    let sysroot = run(Command::new("lake").args(["env", "printenv", "LEAN_SYSROOT"]))
-        .ok()
-        .map(|(_, o, _)| o.trim().to_string())
-        .unwrap_or_default();
-    let commit = run(Command::new("git").args(["rev-parse", "HEAD"])).map(|r| r.1.trim().to_string()).unwrap_or_default();
-    let dirty = run(Command::new("git").args(["status", "--porcelain"]))
-        .map(|r| !r.1.trim().is_empty())
-        .unwrap_or(true);
-    let tree = run(Command::new("git").args(["rev-parse", "HEAD^{tree}"])).map(|r| r.1.trim().to_string()).unwrap_or_default();
+    // The record's header (session 19 audit): the exit status of `lake` and `git` was ignored, so a failed `git`
+    // gave an empty commit and an empty `status --porcelain`, i.e. a record that read as clean. A failed command is
+    // now recorded as UNAVAILABLE and the record as not citable; a failed `lake env` leaves the binaries unhashed
+    // instead of hashing `bin/<name>` relative to the current directory.
+    let out_of = |cmd: &mut Command| match run(cmd) {
+        Ok((true, o, _)) => Some(o.trim().to_string()),
+        _ => None,
+    };
+    let sysroot = out_of(Command::new("lake").args(["env", "printenv", "LEAN_SYSROOT"])).filter(|s| !s.is_empty());
+    let commit = out_of(Command::new("git").args(["rev-parse", "HEAD"]));
+    let status = out_of(Command::new("git").args(["status", "--porcelain"]));
+    let tree = out_of(Command::new("git").args(["rev-parse", "HEAD^{tree}"]));
+    let note = match (&commit, &status, &tree) {
+        (Some(_), Some(s), Some(_)) if s.is_empty() => "",
+        (Some(_), Some(_), Some(_)) => " (working tree DIRTY: record not citable)",
+        _ => " (git failed, commit or working tree state UNKNOWN: record not citable)",
+    };
+    let unavailable = || "UNAVAILABLE".to_string();
     let mut head = vec![
-        format!("commit {commit}{}", if dirty { " (working tree DIRTY: record not citable)" } else { "" }),
-        format!("source tree {tree}"),
+        format!("commit {}{note}", commit.clone().unwrap_or_else(unavailable)),
+        format!("source tree {}", tree.clone().unwrap_or_else(unavailable)),
     ];
     for b in ["lean", "lake", "leanchecker", "leanchecker-paranoid", "leanexport", "nanoda_bin", "con-leche", "con-ron", "lean4lean"] {
-        let p = Path::new(&sysroot).join("bin").join(b);
-        head.push(format!("sha256 {} {b}", sha256_file(&p).unwrap_or_else(|e| format!("UNAVAILABLE ({e})"))));
+        let h = match &sysroot {
+            Some(r) => sha256_file(&Path::new(r).join("bin").join(b)).unwrap_or_else(|e| format!("UNAVAILABLE ({e})")),
+            None => "UNAVAILABLE (`lake env printenv LEAN_SYSROOT` failed)".to_string(),
+        };
+        head.push(format!("sha256 {h} {b}"));
     }
     if names.is_empty() {
-        log.step("audited names", || Err(format!("{names_path} is empty or missing")));
+        let why = names_err.map(|e| format!("cannot be read: {e}")).unwrap_or_else(|| "is empty".into());
+        log.step("audited names", || Err(format!("{names_path} {why}")));
     }
     // One inventory, taken once, for the stale-build check and the per-module replay (REP-A).
     let inventory = modules(root);
@@ -377,6 +399,20 @@ mod tests {
             touch(&g.join("OscInt").join(std::ffi::OsStr::from_bytes(b"bad\xff.lean")));
             assert!(modules(&g).unwrap_err().contains("UTF-8"));
             let _ = fs::remove_dir_all(&g);
+            // session 19 audit: an entry whose type cannot be determined (a symlink loop) is an error, in the
+            // inventory and in the build-product listing; a dangling symlink without the extension is not
+            let h = scratch("inv-loop");
+            touch(&h.join("OscInt/A.lean"));
+            touch(&h.join("Blueprint/B.lean"));
+            std::os::unix::fs::symlink("nowhere", h.join("OscInt/dangling")).unwrap();
+            assert_eq!(modules(&h).unwrap(), vec!["OscInt.A", "Blueprint.B"]);
+            std::os::unix::fs::symlink("loop", h.join("OscInt/loop")).unwrap();
+            assert!(modules(&h).unwrap_err().contains("cannot be inspected"));
+            touch(&h.join("lib/OscInt/A.olean"));
+            std::os::unix::fs::symlink("loop", h.join("lib/OscInt/loop")).unwrap();
+            let mut found = Vec::new();
+            assert!(oleans(&h.join("lib/OscInt"), &mut found).unwrap_err().contains("cannot be inspected"));
+            let _ = fs::remove_dir_all(&h);
         }
         for x in [d, e, f] {
             let _ = fs::remove_dir_all(x);
