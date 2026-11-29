@@ -387,11 +387,71 @@ fn agree(j: &J, v: &Value) -> bool {
     }
 }
 
+/// [`read_own`] for the tests of other modules.
+#[cfg(test)]
+pub(crate) fn read_own_for_tests(text: &str) -> Result<J, String> {
+    read_own(text)
+}
+
 /// Reads one JSON document, strictly: this module's reader first, then
 /// `serde_json` on a text the first reader accepted, and both readings
 /// must agree.
 pub(crate) fn parse(text: &str) -> Result<J, String> {
+    parse_then(text, |_| Ok(()))
+}
+
+/// Most digits of a JSON integer (contract, section 2; for statement lists
+/// contract 0.2, section 5).
+pub(crate) const MAX_INTEGER_DIGITS: usize = 300;
+
+/// Contract 0.2, section 5 ("Statement lists"): every JSON number anywhere
+/// in a statement list is an integer of at most 300 digits written without
+/// a fraction or an exponent. Decided on the literal token, by this module,
+/// whatever `serde_json` would make of it.
+pub(crate) fn integers_only(j: &J) -> Result<(), String> {
+    match j {
+        J::Num(raw) => {
+            let digits = raw.strip_prefix('-').unwrap_or(raw);
+            if !digits.bytes().all(|c| c.is_ascii_digit()) {
+                return Err(format!(
+                    "the number {:?} is not an integer written without a fraction or an exponent",
+                    short(raw)
+                ));
+            }
+            if digits.len() > MAX_INTEGER_DIGITS {
+                return Err(format!(
+                    "an integer of {} digits (at most {MAX_INTEGER_DIGITS})",
+                    digits.len()
+                ));
+            }
+            Ok(())
+        }
+        J::Arr(items) => items.iter().try_for_each(integers_only),
+        J::Obj(members) => members.iter().try_for_each(|(_, v)| integers_only(v)),
+        J::Null | J::Bool(_) | J::Str(_) => Ok(()),
+    }
+}
+
+/// At most 40 characters of a token, for a message.
+fn short(s: &str) -> String {
+    let mut t: String = s.chars().take(40).collect();
+    if s.chars().count() > 40 {
+        t.push('…');
+    }
+    t
+}
+
+/// A statement list's JSON (contract 0.2, sections 1 and 5): as [`parse`],
+/// and [`integers_only`] is applied to this module's reading before
+/// `serde_json` reads the text, so a number such as `1e400` makes the list
+/// unusable by the contract's rule, not by the range of an `f64`.
+pub(crate) fn parse_statement_list(text: &str) -> Result<J, String> {
+    parse_then(text, integers_only)
+}
+
+fn parse_then(text: &str, rule: impl Fn(&J) -> Result<(), String>) -> Result<J, String> {
     let j = read_own(text).map_err(|e| format!("not valid JSON: {e}"))?;
+    rule(&j)?;
     let v: Value = serde_json::from_str(text).map_err(|e| format!("not valid JSON: {e}"))?;
     if !agree(&j, &v) {
         return Err("the two JSON readers disagree".into());

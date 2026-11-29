@@ -538,3 +538,39 @@ fn s6_formats() {
         assert_eq!(out.verdict()["format"], "oscint-verdict/0.2");
     }
 }
+
+/// Erratum L-1 (section 5, "Statement lists"), on the command line: exit
+/// code 3 unless `statements` is an array of objects and every number is
+/// an integer of at most 300 digits without fraction or exponent.
+#[test]
+fn s5_statement_list_entries_and_numbers() {
+    let shipped = std::fs::read_to_string(SHIPPED).expect("shipped list");
+    let cert = scratch("l1-cert.json", make("bessel-j", BESSEL).to_string().as_bytes());
+    let cert = cert.to_str().expect("path");
+    let list = |statements: &str| format!(r#"{{"format": "oscint-statements 1", "statements": {statements}}}"#);
+    let extra = |token: &str| shipped.replacen('{', &format!("{{\"extra\": {token}, "), 1);
+    let unusable = [
+        list(r#""""#),
+        list("{}"),
+        list("[1]"),
+        list(r#"["LS-K"]"#),
+        extra("1.5"),
+        extra("1e5"),
+        extra("1e400"),
+        extra(&format!("1{}", rep('0', 300))),
+        extra(&format!("1{}", rep('0', 399))),
+        list(r#"[{"label": "A", "name": "n", "commitment": "c", "proved_by": 1e400}]"#),
+    ];
+    for (i, text) in unusable.iter().enumerate() {
+        let path = scratch("l1-list.json", text.as_bytes());
+        let path = path.to_str().expect("path");
+        run(&["check", cert, "--statements", path], b"").assert_transport_error(&format!("case {i}"));
+        run(&["make", "bessel-j", "--inputs", BESSEL, "--statements", path], b"")
+            .assert_transport_error(&format!("make, case {i}"));
+    }
+    for text in [extra(&format!("1{}", rep('0', 299))), extra("[0, -0, -12]")] {
+        let path = scratch("l1-list-ok.json", text.as_bytes());
+        let out = run(&["check", cert, "--statements", path.to_str().expect("path")], b"");
+        assert_eq!(out.code, 0, "{}", String::from_utf8_lossy(&out.stderr));
+    }
+}

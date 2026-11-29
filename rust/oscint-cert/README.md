@@ -41,13 +41,19 @@ Report minimal reproducible discrepancies through [support](../../SUPPORT.md) or
   - When both numerals have at most 4000 characters, the condition is decided exactly.
   - Otherwise it is decided from the text: by the signs, then by the digits when both are integers or decimals (leading zeros of the integer part and trailing zeros of the fractional part do not count).
   - Otherwise it is undecided, and the length limit then gives UNRESOLVED. This covers the case of at least one fraction, at least one numeral longer than 4000, and equal nonzero signs. It is the lead's erratum to revision 1 of section 2, step 3, and includes a long integer or decimal against a short fraction.
-- **`kind`** is `null` in the verdict unless the certificate's kind is a known one.
-- **A computation the checker cannot complete after rule 1** is UNRESOLVED, with a reason beginning "the checker could not complete the computation…". This covers a budget, an internal limit, or a panic inside the computation, which keeps the verdict's kind and statement.
+- **`kind`** is `null` in the verdict unless the certificate's kind is a known one. It is also `null` for a text that is not a JSON value under the contract (erratum L-2): invalid UTF-8, a lone surrogate, nesting deeper than 32, a duplicate key, a grammar error, whatever kind the text names.
+- **A computation the checker cannot complete after rule 1** is UNRESOLVED, with a reason beginning "the checker could not complete the computation…". This covers a budget, an internal or printing limit, or a panic inside the computation, which keeps the verdict's kind and statement.
+- **An internal failure outside the computation** (erratum L-7) is UNRESOLVED, with a reason beginning "internal failure of the checker outside the computation…". This covers a panic during validation, caught as a last resort, where the verdict has `kind` null. It is never CERTIFIED and never REJECTED.
 - **Transport limits:**
   - A certificate of more than 1 MiB, or a statement list of more than 8 MiB, is a transport error: exit code 3, a message on standard error, nothing on standard output, for `check` and `make`. In the library it is a `TransportError`.
   - At most limit + 1 bytes are read from a file, standard input or a pipe, so `/dev/zero` or an endless pipe ends at once. Bytes in memory are measured before anything is parsed or hashed.
   - Nesting deeper than 32 is refused by the reader when it meets the 33rd opening bracket, before building anything for it.
   - A verdict lists at most 64 reasons (63 and one that counts the rest), each of at most 512 Unicode scalar values (511 and `…`).
+  - **Statement lists** (erratum L-1): a list is unusable (exit code 3) unless `statements` is an array of objects and every JSON number anywhere in it is an integer of at most 300 digits written without a fraction or an exponent. The crate's own rule decides this on the literal token, before serde_json reads the text, so `1e400` or a 400-digit integer is refused by the rule, not by the range of an `f64`. `"statements": ""`, `{}` and `[1]` are refused, while `[]` and `[0, -0]` in an extra field are accepted.
+  - **The size of a verdict** (erratum L-8) is bounded by construction:
+    - `recomputed` holds two numerals of at most 4000 characters each. End points are rounded outward to multiples of 2^-12000 (a denominator of at most 3613 digits), and an end point that would still need more than 4000 characters is a printing limit, so the verdict is UNRESOLVED rather than printed.
+    - In `hypothesis.detail`, the failing `point` comes from at most 4096 bisections of [a, b], with a and b of at most 100 characters, so it has fewer than 3000 characters. `mu` has at most about 200. The informative `value` is `null` if it would need more than 4000 characters per end point.
+  - **Closed standard input** (finding L-3, a recorded difference): the Rust runtime reopens a closed descriptor 0 on `/dev/null` before `main`, so `check -` reads 0 bytes and answers REJECTED, not a transport error. Nothing sound can be done about it. The reopened descriptor cannot be told apart from a caller's deliberate `< /dev/null`, so the crate leaves it as recorded in the contract.
 - **Formats:** `check` accepts `oscint-certificate/0.1` and `/0.2` with identical verdicts, `make` writes `/0.2`, and verdicts are `oscint-verdict/0.2`.
 
 Measured peak memory (resident set size, one `check` run each on 1 MiB inputs, release build, Linux x86_64):
@@ -96,10 +102,17 @@ It then obtained a CERTIFIED verdict, `statements_pinned: true` and a statement 
 - The verdict's `statements_sha256` and `statements_pinned` come from the registry that read the list's bytes, and its `certificate_sha256` is computed over the bytes checked.
 
 `tests/trust_boundary.md` is included in the crate as compile-fail doctests: the 5 paths of section A and 8 attempts on the new interface (section B), plus a control that compiles and runs. Stable rustdoc does not check the error code of a compile-fail test, so each snippet was also compiled on its own against both versions. Against 0.3.0, every one fails with a privacy error only:
-- E0603 (private item) for A1, A3, A4 and B4;
-- E0616 (private field) for A2 and B2;
-- both E0603 and E0616 for A5;
-- E0451 (private field in a constructor) for B1 and B3.
+| Snippet | Errors against 0.3.0 |
+|---|---|
+| A1 | 4 × E0603 (private item) |
+| A2 | 4 × E0616 (private field) |
+| A3 | 2 × E0603, 1 × E0616 |
+| A4 | 2 × E0603 |
+| A5 | 3 × E0603, 2 × E0616 |
+| B1 (both snippets) | 1 × E0451 (private field in a constructor) each |
+| B2 (both snippets) | 1 × E0616 each |
+| B3 (both snippets) | 1 × E0451 each |
+| B4 (both snippets) | 1 × E0603 each |
 
 Against 0.2.1, A1–A5, B2 and B4 compile.
 

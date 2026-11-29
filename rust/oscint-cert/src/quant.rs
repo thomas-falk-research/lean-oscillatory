@@ -7,7 +7,7 @@
 //! decision of the hypothesis |omega^(k)| >= mu on [a, b].
 
 use crate::bessel::bessel_j;
-use crate::num::{fmt_ratio, iroot, CalcError, Fl, Iv, Res, MAX_RESULT_EXP};
+use crate::num::{fmt_ratio, iroot, CalcError, Fl, Iv, Res, MAX_NUMERAL_LEN, MAX_RESULT_EXP};
 use crate::trig::{pi_iv, Trig};
 use num_bigint::BigInt;
 use num_rational::BigRational;
@@ -247,9 +247,20 @@ impl Ord for Piece {
     }
 }
 
-fn enclosure_json(iv: &Iv) -> Value {
+/// The enclosure of the derivative at a failing point, for the verdict's
+/// `detail` (informative; its shape is the implementation's): `null` when
+/// an end point would be printed with more than [`MAX_NUMERAL_LEN`]
+/// characters, so that `detail` stays bounded (contract 0.2, section 5).
+pub(crate) fn enclosure_json(iv: &Iv) -> Value {
     match iv.to_ratios() {
-        Ok((lo, hi)) => json!({"lo": fmt_ratio(&lo), "hi": fmt_ratio(&hi)}),
+        Ok((lo, hi)) => {
+            let (lo, hi) = (fmt_ratio(&lo), fmt_ratio(&hi));
+            if lo.len() > MAX_NUMERAL_LEN || hi.len() > MAX_NUMERAL_LEN {
+                Value::Null
+            } else {
+                json!({"lo": lo, "hi": hi})
+            }
+        }
         Err(_) => Value::Null,
     }
 }

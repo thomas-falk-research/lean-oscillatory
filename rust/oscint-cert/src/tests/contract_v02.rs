@@ -263,3 +263,187 @@ fn statement_lists_with_surrogates_or_deep_nesting_are_unusable() {
         }
     }
 }
+
+// ---- second round: errata of sections 3, 4 and 5 ----
+
+/// Erratum L-1 (section 5, "Statement lists"): unusable unless
+/// `statements` is an array of objects and every JSON number anywhere is an
+/// integer of at most 300 digits without fraction or exponent; decided by
+/// the crate's own rule on the literal token, before serde_json reads the
+/// text.
+#[test]
+fn statement_list_numbers_and_entries_l1() {
+    let shipped = std::str::from_utf8(SHIPPED).expect("utf-8");
+    let entry = r#"{"label": "A", "name": "n", "commitment": "c", "proved_by": "p"}"#;
+    let list = |statements: &str| format!(r#"{{"format": "oscint-statements 1", "statements": {statements}}}"#);
+    let extra = |token: &str| shipped.replacen('{', &format!("{{\"extra\": {token}, "), 1);
+    let digits = |n: usize| format!("1{}", "0".repeat(n - 1));
+    let unusable: Vec<(&str, String)> = vec![
+        ("statements empty string", list(r#""""#)),
+        ("statements an object", list("{}")),
+        ("statements null", list("null")),
+        ("statements a number", list("1")),
+        ("an entry that is a number", list("[1]")),
+        ("an entry that is a string", list(r#"["A"]"#)),
+        ("an entry that is an array", list(&format!("[[{entry}]]"))),
+        ("an entry that is null, after a good one", list(&format!("[{entry}, null]"))),
+        ("a fraction in an unused field", extra("1.5")),
+        ("a negative zero with a fraction", extra("-0.0")),
+        ("an exponent in an unused field", extra("1e5")),
+        ("an exponent with a sign", extra("2E+2")),
+        ("1e400", extra("1e400")),
+        ("-1e-400", extra("-1e-400")),
+        ("an integer of 301 digits", extra(&digits(301))),
+        ("an integer of 400 digits", extra(&digits(400))),
+        ("a negative integer of 301 digits", extra(&format!("-{}", digits(301)))),
+        ("a fraction deep inside", extra(r#"[{"a": [1, 2, {"b": 2.5}]}]"#)),
+        (
+            "proved_by 1e400",
+            list(r#"[{"label": "A", "name": "n", "commitment": "c", "proved_by": 1e400}]"#),
+        ),
+        (
+            "a fraction in an entry",
+            list(r#"[{"label": "A", "name": "n", "commitment": "c", "rank": 1.0}]"#),
+        ),
+    ];
+    for (name, text) in &unusable {
+        let err = PinnedRegistry::from_bytes(text.as_bytes(), None).expect_err(name);
+        assert!(
+            matches!(err, TransportError::Statements(StatementsError::Unusable(_))),
+            "{name}: {err}"
+        );
+        // the crate's own rule decides, not serde_json's range of f64
+        let msg = err.to_string();
+        assert!(!msg.contains("out of range"), "{name}: {msg}");
+        let own = crate::json::read_own_for_tests(text).expect("grammatical JSON");
+        let by_rule = crate::json::integers_only(&own).is_err();
+        let by_entries = name.contains("statements") || name.contains("entry that is");
+        assert!(by_rule || by_entries, "{name}: the crate's own rule accepts it");
+    }
+    let usable: Vec<(&str, String)> = vec![
+        ("an integer of 300 digits", extra(&digits(300))),
+        ("a negative integer of 300 digits", extra(&format!("-{}", digits(300)))),
+        ("zero, negative zero", extra("[0, -0, 12, -7]")),
+        ("no entries", list("[]")),
+        ("an integer proved_by is no proof", list(r#"[{"label": "A", "name": "n", "commitment": "c", "proved_by": 1}]"#)),
+    ];
+    for (name, text) in &usable {
+        let r = PinnedRegistry::from_bytes(text.as_bytes(), None);
+        assert!(r.is_ok(), "{name}: {:?}", r.err());
+    }
+    let r = PinnedRegistry::from_bytes(usable[4].1.as_bytes(), None).expect("usable");
+    assert_eq!(r.statement_list().find("A").and_then(|e| e.proved_by()), None);
+}
+
+/// Erratum L-2 (section 3): a text that is not a JSON value under the
+/// contract has `kind` null, whatever it contains; a JSON value with a
+/// known kind echoes it, also when it is REJECTED.
+#[test]
+fn kind_is_null_unless_the_text_is_a_json_value_l2() {
+    let cert = good("bessel-j").to_string();
+    let marked = good("bessel-j");
+    let with_producer = |token: &str| {
+        let mut c = marked.clone();
+        c["producer"] = json!("@@P@@");
+        c.to_string().replace("\"@@P@@\"", token)
+    };
+    let nested = |levels: usize| format!("{}{}", "[".repeat(levels), "]".repeat(levels));
+    let mut not_json: Vec<(&str, Vec<u8>)> = vec![
+        ("lone surrogate in producer", with_producer(r#""\ud800""#).into_bytes()),
+        ("depth 33 in producer", with_producer(&nested(32)).into_bytes()),
+        ("depth 33 in an extra key", cert.replacen('{', &format!("{{\"x\": {}, ", nested(32)), 1).into_bytes()),
+        ("duplicate key", cert.replacen('{', r#"{"kind": "bessel-j", "#, 1).into_bytes()),
+        ("trailing comma", cert.replacen('}', ",}", 1).into_bytes()),
+        ("text after the value", format!("{cert} x").into_bytes()),
+        ("a float token out of f64 range", cert.replacen('{', r#"{"x": 1e999, "#, 1).into_bytes()),
+    ];
+    let mut bad_utf8 = cert.clone().into_bytes();
+    let at = cert.find("oscint-cert-rs").expect("producer");
+    bad_utf8[at] = 0xff;
+    not_json.push(("invalid UTF-8 in producer", bad_utf8));
+    for (name, bytes) in &not_json {
+        assert!(String::from_utf8_lossy(bytes).contains("\"kind\":\"bessel-j\""), "{name}");
+        let (st, v) = check(bytes, &stmts());
+        assert_eq!(st, Status::Rejected, "{name}");
+        assert_eq!(v["kind"], Value::Null, "{name}");
+    }
+    // depth 32 with a known kind and an extra key: a JSON value, the kind echoed
+    for (name, text) in [
+        ("depth 32 in producer", with_producer(&nested(31))),
+        ("depth 32 in an extra key", cert.replacen('{', &format!("{{\"x\": {}, ", nested(31)), 1)),
+    ] {
+        let (st, v) = check(text.as_bytes(), &stmts());
+        assert_eq!(st, Status::Rejected, "{name}");
+        assert_eq!(v["kind"], json!("bessel-j"), "{name}");
+    }
+}
+
+/// Erratum L-7 (section 4): a panic outside the computation (here forced
+/// in validation) gives UNRESOLVED with a reason that names an internal
+/// failure, never CERTIFIED or REJECTED.
+#[test]
+fn a_panic_in_validation_is_unresolved_naming_an_internal_failure_l7() {
+    let registry = registry();
+    for kind in KINDS {
+        let cert = good(kind).to_string();
+        for bytes in [cert.clone(), cert.replacen('{', r#"{"extra": 1, "#, 1)] {
+            forced::panic_in_validation(true);
+            let (st, v) = check_guarded(bytes.as_bytes(), &stmts());
+            assert_eq!(st, Status::Unresolved, "{kind}: {v}");
+            let reasons = v["reasons"].as_array().expect("reasons");
+            assert_eq!(reasons.len(), 1);
+            let reason = reasons[0].as_str().expect("reason");
+            assert!(reason.starts_with(crate::check::INTERNAL_FAILURE), "{reason}");
+            assert!(reason.contains("internal failure"), "{reason}");
+            assert!(!reason.contains("could not complete the computation"), "{reason}");
+            forced::panic_in_validation(true);
+            let r = verify_bytes(bytes.as_bytes(), &registry).expect("within the limit");
+            assert_eq!(r.status(), Status::Unresolved, "{kind}");
+            assert!(r.reasons()[0].contains("internal failure"));
+            forced::panic_in_validation(false);
+        }
+    }
+}
+
+/// Erratum L-8 (section 5): the size of `recomputed` and of the
+/// hypothesis `detail` is bounded: no numeral printed there has more than
+/// 4000 characters (a longer one is a printing limit: UNRESOLVED for
+/// `recomputed`, `null` for the informative `value` of a detail).
+#[test]
+fn printed_numerals_are_bounded_l8() {
+    use crate::check::Enclosure;
+    use crate::num::{Fl, Iv};
+    use num_bigint::BigInt;
+    let iv = |lo: Fl, hi: Fl| Iv { lo, hi };
+    let big = num_traits::pow(BigInt::from(10), 4000); // 4001 digits
+    let cases = [
+        iv(Fl::zero(), Fl { m: big.clone(), e: 0 }),
+        iv(Fl { m: -big.clone(), e: 0 }, Fl::zero()),
+        // a long numerator over a power of two within the grid
+        iv(Fl::zero(), Fl { m: big.clone() + 1, e: -10 }),
+    ];
+    for c in &cases {
+        let e = Enclosure::Interval(c.clone()).printed();
+        assert!(matches!(e, Err(crate::num::CalcError::Budget(_))), "{e:?}");
+        assert_eq!(crate::quant::enclosure_json(c), Value::Null);
+    }
+    // 4000 characters are printed
+    let at = num_traits::pow(BigInt::from(10), 3999);
+    let c = iv(Fl::zero(), Fl { m: at, e: 0 });
+    let (_, hi) = Enclosure::Interval(c.clone()).printed().expect("4000 characters");
+    assert_eq!(crate::num::fmt_ratio(&hi).len(), 4000);
+    assert!(crate::quant::enclosure_json(&c).is_object());
+    // the grid: an end point finer than 2^-12000 is rounded outward to it
+    let tiny = iv(Fl { m: BigInt::from(1), e: -50_000 }, Fl { m: BigInt::from(3), e: -50_000 });
+    let (lo, hi) = Enclosure::Interval(tiny).printed().expect("printed");
+    assert_eq!(crate::num::fmt_ratio(&lo), "0");
+    assert_eq!(crate::num::fmt_ratio(&hi).len(), 2 + 3613);
+    // and in verdicts: every numeral of recomputed is at most 4000 characters
+    for kind in KINDS {
+        let (_, v) = check(good(kind).to_string().as_bytes(), &stmts());
+        for end in ["lo", "hi"] {
+            let n = v["recomputed"][end].as_str().expect("numeral");
+            assert!(n.len() <= 4000, "{kind}: {}", n.len());
+        }
+    }
+}

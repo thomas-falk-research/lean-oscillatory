@@ -65,7 +65,7 @@ pub(crate) const MAX_REASON_CHARS: usize = 512;
 pub(crate) const FIRST_PRECISION_BITS: u64 = 256;
 
 /// A JSON integer of more digits than this is malformed (contract, section 2).
-pub(crate) const MAX_INTEGER_DIGITS: usize = 300;
+pub(crate) const MAX_INTEGER_DIGITS: usize = json::MAX_INTEGER_DIGITS;
 
 /// Most terms of a phase (contract, section 4).
 pub(crate) const MAX_PHASE_TERMS: usize = 64;
@@ -272,7 +272,7 @@ pub(crate) fn load_statements_typed(
     let unusable = StatementsError::Unusable;
     let text =
         std::str::from_utf8(bytes).map_err(|_| unusable("the statement list is not UTF-8".to_string()))?;
-    let j = json::parse(text).map_err(|e| unusable(format!("the statement list: {e}")))?;
+    let j = json::parse_statement_list(text).map_err(|e| unusable(format!("the statement list: {e}")))?;
     match j.get("format") {
         Some(J::Str(s)) if s == STATEMENTS_FORMAT => {}
         _ => {
@@ -283,10 +283,23 @@ pub(crate) fn load_statements_typed(
     }
     let items = match j.get("statements") {
         Some(J::Arr(items)) => items,
-        _ => return Err(unusable("the statement list has no array \"statements\"".into())),
+        Some(other) => {
+            return Err(unusable(format!(
+                "the statement list's \"statements\" is {}, not an array of objects",
+                other.type_name()
+            )))
+        }
+        None => return Err(unusable("the statement list has no array \"statements\"".into())),
     };
     let mut entries: Vec<StatementEntry> = Vec::new();
     for (i, item) in items.iter().enumerate() {
+        // contract 0.2, section 5: `statements` is an array of objects
+        if !matches!(item, J::Obj(_)) {
+            return Err(unusable(format!(
+                "statement {i} of the list is {}, not an object",
+                item.type_name()
+            )));
+        }
         let field = |key: &str| -> Result<String, StatementsError> {
             match item.get(key) {
                 Some(J::Str(s)) if !s.is_empty() => Ok(s.clone()),
@@ -830,7 +843,26 @@ impl Enclosure {
     /// (a value of J_10000 can be 10^-1000000). What is printed still
     /// contains the quantity; the comparison of rule 4 is made with the
     /// enclosure itself, not with what is printed.
+    ///
+    /// An end point whose numeral would still be longer than
+    /// [`MAX_NUMERAL_LEN`] characters is a printing limit of the checker
+    /// (contract 0.2, section 4: UNRESOLVED), never printed: so
+    /// `recomputed` holds two numerals of at most 4000 characters each,
+    /// and what `make` writes `check` can read.
     pub(crate) fn printed(&self) -> Res<(BigRational, BigRational)> {
+        let (lo, hi) = self.printed_unchecked()?;
+        for x in [&lo, &hi] {
+            let len = fmt_ratio(x).len();
+            if len > MAX_NUMERAL_LEN {
+                return Err(CalcError::Budget(format!(
+                    "an end point of the enclosure would be printed with {len} characters (at most {MAX_NUMERAL_LEN})"
+                )));
+            }
+        }
+        Ok((lo, hi))
+    }
+
+    fn printed_unchecked(&self) -> Res<(BigRational, BigRational)> {
         match self {
             Enclosure::Interval(iv) => {
                 for x in [&iv.lo, &iv.hi] {
@@ -974,6 +1006,8 @@ impl<'a> Verdict<'a> {
         )
     }
 
+    /// A fault of the checker inside the computation (contract 0.2,
+    /// section 4): UNRESOLVED.
     fn internal(&self, what: &str) -> (Status, Value, Stage) {
         self.finish(
             Status::Unresolved,
@@ -983,12 +1017,28 @@ impl<'a> Verdict<'a> {
             )],
         )
     }
+
+    /// A fault of the checker outside the computation (contract 0.2,
+    /// section 4, erratum L-7): UNRESOLVED, with a reason that names an
+    /// internal failure.
+    fn internal_failure(&self, what: &str) -> (Status, Value, Stage) {
+        self.finish(
+            Status::Unresolved,
+            Stage::Internal,
+            vec![format!("{INTERNAL_FAILURE}: {what}")],
+        )
+    }
 }
 
 /// The start of the reason of a verdict whose computation could not be
 /// completed after rule 1 (contract 0.2, section 4).
 pub(crate) const COMPUTATION_NOT_COMPLETED: &str =
     "the checker could not complete the computation for this certificate (UNRESOLVED, not a finding about the certificate)";
+
+/// The start of the reason of a verdict decided by a fault of the checker
+/// outside the computation (contract 0.2, section 4, erratum L-7).
+pub(crate) const INTERNAL_FAILURE: &str =
+    "internal failure of the checker outside the computation (a defect of the checker; UNRESOLVED, not a finding about the certificate)";
 
 /// Contract 0.2, section 5: at most 64 reasons (the first 63 and one that
 /// counts the others), each of at most 512 Unicode scalar values (the
@@ -1127,6 +1177,8 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
         Err(e) => return v.rejected(vec![format!("the certificate is malformed: {e}")]),
     };
     let mut f = Findings::default();
+    #[cfg(test)]
+    forced::validation();
     if !matches!(doc, J::Obj(_)) {
         return v.rejected(vec![format!(
             "the certificate must be a JSON object, not {}",
@@ -1187,7 +1239,7 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
     }
     let (Some(spec), Some(inputs), Some(claim)) = (v.spec, inputs, claim) else {
         // unreachable when no reason was recorded; never certify on it
-        return v.internal("the certificate was not fully read");
+        return v.internal_failure("the certificate was not fully read");
     };
 
     // ---- rule 3: the hypothesis of vdc-hypothesis, before any bound is compared ----
@@ -1201,7 +1253,7 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
     } = &inputs
     {
         let Some(k) = order.to_u32() else {
-            return v.internal("order out of range");
+            return v.internal_failure("order out of range after validation");
         };
         let h = match computed(|| decide_hypothesis(phase, k, a, b, mu, PIECE_BUDGET)) {
             Some(h) => h,
@@ -1303,7 +1355,8 @@ pub(crate) fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Valu
     match std::panic::catch_unwind(|| check(cert, stmts)) {
         Ok(r) => r,
         Err(_) => {
-            let (status, verdict, _) = Verdict::new(cert, stmts).internal("the checker panicked");
+            let (status, verdict, _) =
+                Verdict::new(cert, stmts).internal_failure("the checker panicked outside the computation");
             (status, verdict)
         }
     }
@@ -1434,6 +1487,21 @@ pub(crate) mod forced {
 
     pub(crate) fn set(f: Option<Failure>) {
         NEXT.with(|n| n.set(f));
+    }
+
+    thread_local! {
+        static VALIDATION_PANIC: Cell<bool> = const { Cell::new(false) };
+    }
+
+    /// The next validation (rule 1, after the text was read) panics.
+    pub(crate) fn panic_in_validation(on: bool) {
+        VALIDATION_PANIC.with(|n| n.set(on));
+    }
+
+    pub(crate) fn validation() {
+        if VALIDATION_PANIC.with(|n| n.replace(false)) {
+            panic!("forced by a test, in validation");
+        }
     }
 
     pub(crate) fn apply() -> Result<(), CalcError> {
