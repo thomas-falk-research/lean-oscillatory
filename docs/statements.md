@@ -2241,3 +2241,9 @@ Prior art (classical; no novelty claimed): bounded self-adjoint generators and t
 Simon, Methods of Modern Mathematical Physics I, ch. VIII); Taylor remainders of operator exponentials; Fourier
 diagonalisation of convolution operators on ℤ^d; locality of matrix functions (Benzi and Razouk, 2007). The packet's
 contribution to this batch is the contract and its intended use in certificates, not the mathematics.
+
+Clarification FRG-a (2026-11-29, after the blind pre-proof reviews, `review/2026-11-29-FRG-preproof-answers.md`,
+finding B-2). `IsHermitianHopping` asks `−z ∈ S` for every `z ∈ S`, also where h vanishes. A hopping that is
+self-adjoint but listed on a non-symmetric S (for example `S = {±e₁, 2e₁}` with `h(2e₁) = 0`) does not satisfy it;
+adding the missing offsets with the value 0 (so `h(−z) = conj h(z) = 0`) changes neither `hopApply` nor `hopMass`, and
+then FRG-N, FRG-T and FRG-K apply. Findings A2 and A3 (owed plants) are answered in the same file.
