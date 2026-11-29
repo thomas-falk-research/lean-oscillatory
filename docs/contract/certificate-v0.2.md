@@ -168,6 +168,21 @@ lattice and this sign convention. It says nothing about a finite device, a measu
 different datum, or the time at which the amplitude is largest. The correctness of the checker's code is tested, not
 proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not planned, lead).
 
+## 9. Evidence (2026-11-29)
+
+- **Python `oscint_cert` 0.3.0** (fresh-context agent, the contract pages and the Python source only): 108 tests
+  (`python/tests/test_cert.py`, `test_api.py`, `test_contract_v02.py`), normal and `-O`, all 108 with python-flint 0.9.0;
+  the 48 new tests fail on 0.2.2 (33 failures, 10 errors in the combined suite), among them an endless pipe that 0.2.2
+  reads until memory runs out. Finding E-6 closed: a `PinnedRegistry` is made only from hashed bytes.
+- **Rust `oscint-cert` 0.3.0** (fresh-context agent, the contract pages and the Rust source only): 130 tests on rustc
+  1.97.0 and 1.79.0; 10 of the 12 new command-line tests fail on 0.2.1 (it read 1 GiB from an endless pipe). Five ways for
+  safe code in another crate to forge a verdict in 0.2.1 are closed (`rust/oscint-cert/tests/trust_boundary.md`).
+- **Differential** (`python/tests/differential-2026-11-29-contract-v02.txt`): 1500 certificates, 0 disagreements, 993
+  expected statuses all met, 28 command-line cases and 8 cross make/check pairs as specified. The same corpus on Python
+  0.2.2 and Rust 0.2.1 fails (exit 1), also where the two old checkers agree (every verdict's format).
+- One erratum during implementation (section 2, step 3), reported by the Python implementer. Both implementations are
+  by AI agents of one model family: independent in code, not in kind. Neither checker is proved correct.
+
 ## A. Differences from version 0.1 revision 3
 
 A certificate within the limits of section 5 whose content is not covered by the rows below gets, from a 0.2 checker,

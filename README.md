@@ -36,7 +36,7 @@ statements.
 |---|---|
 | Find the right mathematical result | [Which theorem?](docs/which-theorem.md), [statements](docs/statements.md), [constants](docs/constants.md) |
 | Use OscInt in a Lean project | [Quick start](#quick-start), [cookbook](docs/cookbook.md), [downstream guide](docs/downstream.md) |
-| Check numerical certificates without Lean (experimental) | [Python](python/README.md), [Rust](rust/oscint-cert/README.md), [certificate contract](docs/contract/certificate-v0.md) |
+| Check numerical certificates without Lean (experimental) | [Python](python/README.md), [Rust](rust/oscint-cert/README.md), [certificate contract](docs/contract/certificate-v0.md) with [its version-0.2 amendments](docs/contract/certificate-v0.2.md) |
 | Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md), [applications](docs/applications.md), [examples](examples/) |
 | Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked), [status](docs/STATUS.md), [toolchain](docs/toolchain.md) |
 | Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md), [support](SUPPORT.md), [security](SECURITY.md) |

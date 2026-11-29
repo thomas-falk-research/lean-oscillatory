@@ -6,6 +6,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # The certificate contract, version 0.1, revision 3 (experimental)
 
+> **Version 0.2 (2026-11-29).** `docs/contract/certificate-v0.2.md` amends this page (Unicode scalar values, conditions
+> between two numerals, the echoed kind, computation failures, transport limits, formats) and lists every difference;
+> the checkers from version 0.3.0 implement it. Everything on this page that it does not amend still holds.
+
 One language-neutral contract between everything that produces an evaluated OscInt result and the one program that
 may call it CERTIFIED. Version 0.1 is experimental: it is versioned from the start, and it is frozen as version 1
 only after consumers from two different domains have used it (`docs/ROADMAP.md`, item I5). The statement index it
