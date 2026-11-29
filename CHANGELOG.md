@@ -101,8 +101,9 @@ remainders, Fourier series on the torus); nothing is claimed as new. These are s
 classification and no finite-device scattering claim follows from them.
 
 Batch PRP (`OscInt/Statements/FiniteRangePropagation.lean`, stamp `stamps/20261129T112906Z-0ccafd7f37d8`; pre-proof
-answers stamped `stamps/20261129T131153Z-865ea680ab04`): five new entries, proved in Lean on 2026-11-29, post-proof and claims reviews answered (`review/2026-11-29-PRP-post-proof-answers.md`), replay pending,
-on the frozen definitions of batch FRG:
+answers stamped `stamps/20261129T131153Z-865ea680ab04`): five new entries, proved in Lean on 2026-11-29, post-proof
+and claims reviews answered (`review/2026-11-29-PRP-post-proof-answers.md`), machine-checked as stated by the
+replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-all.txt`), on the frozen definitions of batch FRG:
 - PROP-P `FiniteRangeEnclosureStatement` (`proved_by` `OscInt.API.finiteRangeEnclosure`): for Hermitian h, the real
   part, imaginary part, modulus and squared modulus of `u(t, x)` lie within the Taylor radius of FRG-T of those of
   the Taylor polynomial (with the cap ‖f‖);
@@ -159,6 +160,10 @@ hopping on the infinite lattice only: no matrix-valued hopping, no finite device
   qualified on the real workload for equivalence, fault injection and isolation, not for memory
   (`docs/replay/2026-11-29-REP-B-equivalence.txt`); sequential remains the default.
 - Design for the owner: `docs/design/2026-11-29-acceptance-provenance.md`.
+- Engineering review of hop-entry 0.4.0 and REP-B (`review/2026-11-29-hop-entry-repb-review-answers.md`): no
+  HIGH; the checkers' pages, docstrings and one test's text corrected where they still said HOP-E has no proof in
+  the shipped list (there the gate alone stands); budgets outside the envelope, the Makefile's environment `JOBS`
+  and three NIT recorded open.
 
 ### Process and tooling (session 17)
 

@@ -4,8 +4,9 @@
 """oscint_cert: certificates for evaluated OscInt statements, and the one checker that may say CERTIFIED.
 
 Contract: docs/contract/certificate-v0.md (version 0.1 revision 3) as amended by docs/contract/certificate-v0.2.md
-(version 0.2 revision 1) in the OscInt repository, with the gated kind `hop-entry` of its section 8 (a draft of
-revision 2; never CERTIFIED: statement HOP-E is not proved and has not passed the acceptance protocol). Standard
+(version 0.2 revision 1) in the OscInt repository, with the gated kind `hop-entry` of its section 8 (revision 2;
+never CERTIFIED: the gate is a constant, applied after rule 5, and lifting it is a later decision; statement HOP-E is
+proved in Lean, see docs/STATUS.md). Standard
 library only. The typed API
 (`PinnedRegistry`, `verify_bytes`, `verify_file`, `make_certificate`, `kinds`) is in `oscint_cert.api`.
 """

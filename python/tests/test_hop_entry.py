@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 #
 # SPDX-License-Identifier: Apache-2.0
-"""Tests of the certificate kind `hop-entry` (contract 0.2, section 8; statement HOP-E, frozen and NOT proved).
+"""Tests of the certificate kind `hop-entry` (contract 0.2, section 8; statement HOP-E, frozen and proved in
+Lean; the kind stays gated).
 
 The oracle below is written in this file from the Lean definitions (hopApply applied k times to the unit datum on a
 dense box of sites, then hopTaylor = sum (i t)^k / k! (H^k delta_y)(x), in exact complex rationals); it does not use

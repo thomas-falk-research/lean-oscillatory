@@ -234,10 +234,15 @@ proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not plan
   Rust 138 tests; differential 1504 certificates, 0 disagreements, 997 expected statuses, 34 command-line cases
   (`python/tests/differential-2026-11-29-contract-v02-round2.txt`).
 - **The kind `hop-entry`, version 0.4.0** (section 8, revision 2; the same two implementers, from this page and the
-  frozen statement text): Python 175 tests, Rust 156 tests (stable and 1.79), each with an independent oracle in its
-  tests and mutants of its own code; the corners of the conformance envelope decided by exact arithmetic in under
+  frozen statement text): Python 170 tests (first given here as 175, a counting error found on a rerun:
+  `python -m unittest` runs 170 at 9cbe4e4 and after), Rust 156 tests (stable and 1.79), each with an independent
+  oracle in its tests and mutants of its own code; the corners of the conformance envelope decided by exact arithmetic in under
   0.5 s each in both; differential 1562 certificates, 0 disagreements, 1055 expected statuses, 20 gated cross checks
-  as specified (`python/tests/differential-2026-11-29-hop-entry.txt`).
+  as specified (`python/tests/differential-2026-11-29-hop-entry.txt`). Its hop-entry cases are inside the
+  conformance envelope or beyond a limit of the input table (degree 257, d = 5), and none reaches a budget. Beyond the
+  envelope the two checkers' budgets differ, and so can their statuses, in both directions (UNRESOLVED from one,
+  REJECTED from the other; finding L1 of `review/2026-11-29-hop-entry-repb-review-answers.md`), which item 4 of
+  revision 2 permits.
 - One erratum during implementation (section 2, step 3), reported by the Python implementer. Both implementations are
   by AI agents of one model family: independent in code, not in kind. Neither checker is proved correct.
 

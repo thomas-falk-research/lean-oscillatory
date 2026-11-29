@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 #
 # SPDX-License-Identifier: Apache-2.0
-"""The arithmetic of the certificate kind `hop-entry` (contract 0.2, section 8; statement HOP-E, which is frozen and
-NOT proved): exact Gaussian-integer recurrence and rational enclosures. No floating point.
+"""The arithmetic of the certificate kind `hop-entry` (contract 0.2, section 8; statement HOP-E, frozen and proved in
+Lean; the kind stays gated): exact Gaussian-integer recurrence and rational enclosures. No floating point.
 
 Written from the Lean definitions of `OscInt/Statements/FiniteRangePropagation.lean`:
   gaussWalk:       W_0 = delta_y,  W_{k+1}(x) = sum_{z in S} c(z) * W_k(x - z)
@@ -185,7 +185,7 @@ def enclosures(pr, pi, r, digits):
     for k, (lo, hi) in out.items():
         if lo > hi:  # impossible if HOP-E holds (|P| - r <= |u| <= 1); never decided against the claim
             raise R.Unresolved(f"hop-entry: the checker's {k} enclosure is empty (lower end above upper end); "
-                               "HOP-E is not proved")
+                               "this contradicts statement HOP-E and is a defect of the checker")
     return out
 
 

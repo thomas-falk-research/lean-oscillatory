@@ -17,9 +17,9 @@
 //! `im` (1 without hops), `c(z) = D h(z)`, and `t = a/b` in lowest terms
 //! with `b > 0`. No floating point.
 //!
-//! Statement HOP-E is frozen and NOT proved; this module computes the
-//! numbers the statement talks about, and nothing here says the statement
-//! holds.
+//! Statement HOP-E is frozen and proved in Lean; the kind stays gated
+//! (`crate::HOP_ENTRY_GATE`). This module computes the numbers the
+//! statement talks about; its own correctness is tested, not proved.
 
 use crate::num::{CalcError, Res};
 use num_bigint::BigInt;
@@ -66,8 +66,10 @@ pub(crate) const ENVELOPE_BOUND: i64 = 1_000_000;
 
 /// The work budget of the recurrence (contract 0.2, section 8: "the number
 /// of sites times hops times N"): `|R_N(y)| · max(1, |S|) · max(1, N)`. The
-/// conformance envelope (at most 10^4 reachable sites, N ≤ 64, at most 64
-/// hops) is exactly within it, so it applies to every input.
+/// conformance envelope of item 4' (at most 2000 reachable sites, N ≤ 32, at
+/// most 16 entries: at most 1 024 000) is within it, so it applies to every
+/// input. (The value was set for the withdrawn first envelope, 10^4 sites,
+/// N ≤ 64 and 64 hops, and is unchanged.)
 pub(crate) const SITE_WORK_BUDGET: u64 = 10_000 * 64 * 64;
 
 /// A budget of this checker on the size of the numbers, outside the

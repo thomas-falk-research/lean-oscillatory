@@ -149,16 +149,19 @@ with the same point under `hypothesis`.
 
 ## The gated kind `hop-entry` (new in 0.4.0)
 
-Contract 0.2, section 8, in force from its revision 2 (decided 2026-11-29; the contract page is updated later), and
-statement HOP-E
-(`OscInt.Statements.HopEntryStatement`). **HOP-E is frozen but not proved**: its `proved_by` in the statement list is
-`null`, and nothing here claims otherwise. **The kind is gated**: where rules 1 to 5 would give CERTIFIED, `check`
+Contract 0.2, section 8, in force from its revision 2 (decided 2026-11-29, `docs/contract/certificate-v0.2.md`), and
+statement HOP-E (`OscInt.Statements.HopEntryStatement`). HOP-E is frozen, proved in Lean (`proved_by`
+`OscInt.API.hopEntry` in the shipped statement list since the proofs commit of 2026-11-29) and machine-checked as
+stated by the replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-all.txt`). Lifting the gate is the
+owner's decision, open together with the design of acceptance provenance; this version does not lift it. **The kind
+is gated**: where
+rules 1 to 5 would give CERTIFIED, `check`
 answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated: statement HOP-E has not passed the acceptance
 protocol`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a verdict
 is built), not an option; lifting it needs a later revision of the contract and a new version of this package. The
-gate applies after rule 5: with the genuine statement list, where HOP-E has no proof, rule 5 already gives
-UNRESOLVED and its reason (no machine-checked proof) is the one reported; the gate's reason is reported when rules 1
-to 5 would otherwise certify. Every other
+gate applies after rule 5: with a statement list in which HOP-E has no proof, rule 5 already gives UNRESOLVED and
+its reason (no machine-checked proof) is the one reported; with the shipped statement list, where HOP-E has a proof,
+rules 1 to 5 pass for a correct certificate and **the gate alone** keeps it from CERTIFIED. Every other
 outcome is as specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not
 exactly Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100,
 a statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four

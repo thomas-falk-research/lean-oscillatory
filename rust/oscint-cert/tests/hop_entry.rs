@@ -7,10 +7,13 @@
 //! format, the statement, the claim, the gate and the producer. The
 //! arithmetic against an independent oracle is in `src/tests/hop_entry.rs`.
 //!
-//! The statement list is `stamps/statements.json` (copied to
-//! `tests/data/statements-hop.json`): HOP-E is in it with `proved_by` null,
-//! so rule 5 answers UNRESOLVED there. The gate is tested with a copy whose
-//! HOP-E entry has a `proved_by` set by this test (it is not a proof).
+//! The statement list is `tests/data/statements-hop.json`: a copy of
+//! `stamps/statements.json` as it was before the proofs commit of batch PRP,
+//! so the five PRP entries (HOP-E among them) have `proved_by` null and rule
+//! 5 answers UNRESOLVED there. It is not the shipped list, in which HOP-E has
+//! a proof. The gate is tested with a copy whose HOP-E entry has a
+//! `proved_by` set by this test (it is not a proof); the shipped list itself
+//! is exercised against this checker by `python/tests/differential.py`.
 
 use num_bigint::BigInt;
 use num_rational::BigRational;
@@ -58,13 +61,13 @@ fn registry() -> PinnedRegistry {
     PinnedRegistry::from_bytes(&std::fs::read(LIST).expect("list"), None).expect("usable list")
 }
 
-/// The shipped list with a `proved_by` set on HOP-E by this test, so that
+/// The test list with a `proved_by` set on HOP-E by this test, so that
 /// rules 1 to 5 can pass and the gate is reached. Not a proof of anything.
 fn gate_list() -> Vec<u8> {
     let mut v: Value = serde_json::from_slice(&std::fs::read(LIST).expect("list")).expect("json");
     for e in v["statements"].as_array_mut().expect("statements") {
         if e["label"] == "HOP-E" {
-            assert!(e["proved_by"].is_null(), "HOP-E must be unproved in the shipped list");
+            assert!(e["proved_by"].is_null(), "HOP-E must be unproved in the test list");
             e["proved_by"] = json!("a value set by tests/hop_entry.rs to reach the gate; not a proof");
         }
     }
