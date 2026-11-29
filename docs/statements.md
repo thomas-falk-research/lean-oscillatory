@@ -2326,3 +2326,10 @@ time-stepping; Duhamel's formula for the difference of two groups (e.g. Kato, Pe
 Operators, IX); Lieb–Robinson-type finite-speed bounds for finite-range Hamiltonians, of which PROP-S is the elementary
 single-particle form. Clearing denominators in an exact recurrence is standard. The packet's contribution is the
 composition into one statement per certificate kind, not the mathematics.
+
+Clarification PRP-a (2026-11-29, after the blind pre-proof reviews, `review/2026-11-29-PRP-preproof-answers.md`,
+findings F5, B-1, B-2). PROP-U fixes one offset set S for both hoppings; two hoppings with different supports S₁ and
+S₂ are covered by taking S = S₁ ∪ S₂ (symmetric when both are) with the value 0 where a hopping has no offset, which
+changes neither `hopApply` nor `hopMass` of either. The phrase "no commutation assumed" in item 1 and in the PROP-U
+docstring says only that the route does not use commutation: on ℤ^d two scalar finite-range hoppings always commute
+(both act by convolution), so the remark adds nothing; it would matter for matrix-valued hopping, which is not stated.
