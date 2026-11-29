@@ -20,6 +20,13 @@
 //! batch PA). The acceptance line of con-leche and con-ron is matched with the checker's prefix, since "not
 //! accepted" contains "accepted" (external review of batch KL). The raw output of every step is kept under
 //! `OUTDIR/raw/`. Exit 1 on any failure.
+//!
+//! Step 1 runs up to `OSCINT_REPLAY_JOBS` `leanchecker` processes at a time (an integer from 1 to 16; unset means 1,
+//! the sequential loop; any other value, including an empty one, exits 2 before anything runs; `make lean-replay
+//! JOBS=N` sets it for that run, over a value inherited from the environment). With more than one, the workers only
+//! run `lake`; the coordinator, after every worker has joined, writes the raw logs and the step lines in inventory
+//! order with the same predicate and format as the sequential loop, and a result that is missing, duplicated or
+//! foreign, or a worker that panicked or could not start, is a FAIL. Steps 2 and 3 stay sequential, after the pool.
 
 use oscint_tools::export::{Export, Kind};
 use oscint_tools::sys::{run, sha256_file};
@@ -27,6 +34,7 @@ use std::fs;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 const PERMITTED: &[&str] = &["propext", "Classical.choice", "Quot.sound"];
@@ -160,7 +168,9 @@ impl Log {
     fn step(&mut self, name: &str, f: impl FnOnce() -> Result<String, String>) {
         let t = Instant::now();
         let r = f();
-        let secs = t.elapsed().as_secs_f64();
+        self.record(name, t.elapsed().as_secs_f64(), r);
+    }
+    fn record(&mut self, name: &str, secs: f64, r: Result<String, String>) {
         let line = match r {
             Ok(v) => format!("PASS  {name}  ({secs:.1}s)  {v}"),
             Err(e) => {
@@ -184,17 +194,129 @@ fn keep(outdir: &Path, step: &str, ok: bool, text: &str) -> Result<(), String> {
     fs::write(outdir.join("raw").join(format!("{name}.txt")), format!("{text}\n[exit status success: {ok}]\n")).map_err(|e| e.to_string())
 }
 
+/// The verdict of step 1 on module `m` from its `lake env leanchecker m` result, after keeping its raw log. The
+/// sequential loop and the coordinator of the pool both call it, so the predicate and the messages are one code.
+fn module_result(out: &Path, m: &str, run: Result<(bool, String), String>) -> Result<String, String> {
+    let (ok, o) = run?;
+    keep(out, &format!("leanchecker {m}"), ok, &o)?;
+    if !ok {
+        return Err(format!("non-zero exit: {}", o.trim()));
+    }
+    verdict(ok, &format!("{o}\nexit 0"), "exit 0").map(|_| "accepted (exit 0, no error output)".into())
+}
+
+pub const MAX_JOBS: usize = 16;
+
+/// The number of `leanchecker` processes of step 1 from the value of `OSCINT_REPLAY_JOBS`: 1 when unset; otherwise
+/// decimal digits only, from 1 to `MAX_JOBS`. Anything else is an error, never clamped.
+fn jobs(v: Option<&std::ffi::OsStr>) -> Result<usize, String> {
+    let Some(v) = v else { return Ok(1) };
+    let s = v.to_str().ok_or("OSCINT_REPLAY_JOBS is not UTF-8")?;
+    match s.parse::<usize>() {
+        Ok(n) if s.bytes().all(|b| b.is_ascii_digit()) && (1..=MAX_JOBS).contains(&n) => Ok(n),
+        _ => Err(format!("OSCINT_REPLAY_JOBS={s:?}: must be an integer from 1 to {MAX_JOBS}")),
+    }
+}
+
+type Run = Result<(bool, String), String>;
+/// What one worker returns: (inventory index, module name, `lake` result, seconds).
+type Done = (usize, String, Run, f64);
+
+/// Runs `check` once per module on `jobs` scoped threads that take the next index from a shared counter; returns what
+/// each worker returned, or why it has nothing (it panicked or could not start), after every worker has joined. The
+/// workers only start child processes (of this process, in its process group), so a small explicit stack suffices.
+fn pool(mods: &[String], jobs: usize, check: &(dyn Fn(&str) -> Run + Sync)) -> Vec<Result<Vec<Done>, String>> {
+    let next = AtomicUsize::new(0);
+    let work = || {
+        let mut done = Vec::new();
+        loop {
+            let i = next.fetch_add(1, Ordering::SeqCst);
+            let Some(m) = mods.get(i) else { return done };
+            let t = Instant::now();
+            let r = check(m);
+            done.push((i, m.clone(), r, t.elapsed().as_secs_f64()));
+        }
+    };
+    std::thread::scope(|s| {
+        let hs: Vec<_> = (0..jobs.min(mods.len()))
+            .map(|_| std::thread::Builder::new().stack_size(8 << 20).spawn_scoped(s, work))
+            .collect();
+        hs.into_iter()
+            .map(|h| match h {
+                Err(e) => Err(format!("a worker could not start: {e}")),
+                Ok(h) => h.join().map_err(|p| {
+                    let msg = p.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| p.downcast_ref::<String>().cloned());
+                    format!("a worker panicked: {}", msg.unwrap_or_else(|| "(no message)".into()))
+                }),
+            })
+            .collect()
+    })
+}
+
+/// One slot per inventory index from the workers' returns, and every reason the pool as a whole failed: a worker
+/// error, an index outside the inventory, a name that is not the inventory's at that index, a second result.
+fn gather(mods: &[String], joined: Vec<Result<Vec<Done>, String>>) -> (Vec<Option<(Run, f64)>>, Vec<String>) {
+    let mut slots: Vec<Option<(Run, f64)>> = (0..mods.len()).map(|_| None).collect();
+    let mut errors = Vec::new();
+    for w in joined {
+        match w {
+            Err(e) => errors.push(e),
+            Ok(done) => {
+                for (i, m, r, secs) in done {
+                    match (mods.get(i), slots.get_mut(i)) {
+                        (Some(want), Some(slot)) if *want == m => {
+                            if slot.is_some() {
+                                errors.push(format!("second result for module {m}"));
+                            } else {
+                                *slot = Some((r, secs));
+                            }
+                        }
+                        _ => errors.push(format!("result for module {m} at index {i}, not in the inventory there")),
+                    }
+                }
+            }
+        }
+    }
+    (slots, errors)
+}
+
+/// Step 1 with `jobs` workers: the pool, then, after it has joined, the raw logs and step lines in inventory order.
+fn replay_parallel(log: &mut Log, out: &Path, mods: &[String], jobs: usize, check: &(dyn Fn(&str) -> Run + Sync)) {
+    let (slots, errors) = gather(mods, pool(mods, jobs, check));
+    for (m, slot) in mods.iter().zip(slots) {
+        let name = format!("leanchecker {m}");
+        match slot {
+            Some((r, secs)) => {
+                let t = Instant::now();
+                let v = module_result(out, m, r);
+                log.record(&name, secs + t.elapsed().as_secs_f64(), v);
+            }
+            None => log.record(&name, 0.0, Err("no result from the worker pool".into())),
+        }
+    }
+    if !errors.is_empty() {
+        log.record("leanchecker worker pool", 0.0, Err(errors.join("; ")));
+    }
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     if a.len() != 4 {
         eprintln!("usage: replay ROOT NAMES OUTDIR");
         std::process::exit(2);
     }
-    let child = std::thread::Builder::new().stack_size(1 << 30).spawn(move || go(&a[1], &a[2], &a[3])).unwrap();
+    let jobs = match jobs(std::env::var_os("OSCINT_REPLAY_JOBS").as_deref()) {
+        Ok(n) => n,
+        Err(e) => {
+            eprintln!("replay: {e}");
+            std::process::exit(2);
+        }
+    };
+    let child = std::thread::Builder::new().stack_size(1 << 30).spawn(move || go(&a[1], &a[2], &a[3], jobs)).unwrap();
     std::process::exit(child.join().unwrap());
 }
 
-fn go(root: &str, names_path: &str, outdir: &str) -> i32 {
+fn go(root: &str, names_path: &str, outdir: &str, jobs: usize) -> i32 {
     let root = Path::new(root);
     let out = Path::new(outdir);
     // Raw logs of an earlier run must not mix with this run's (REP-A): a removal that fails for any reason other
@@ -257,15 +379,14 @@ fn go(root: &str, names_path: &str, outdir: &str) -> i32 {
         }
         Ok(format!("{} module(s)", mods.len()))
     });
-    for m in inventory.as_deref().unwrap_or_default() {
-        log.step(&format!("leanchecker {m}"), || {
-            let (ok, o) = lake(&["env", "leanchecker", m.as_str()])?;
-            keep(out, &format!("leanchecker {m}"), ok, &o)?;
-            if !ok {
-                return Err(format!("non-zero exit: {}", o.trim()));
-            }
-            verdict(ok, &format!("{o}\nexit 0"), "exit 0").map(|_| "accepted (exit 0, no error output)".into())
-        });
+    let mods = inventory.as_deref().unwrap_or_default();
+    if jobs == 1 {
+        for m in mods {
+            log.step(&format!("leanchecker {m}"), || module_result(out, m, lake(&["env", "leanchecker", m.as_str()])));
+        }
+    } else {
+        println!("replay: step 1 with up to {jobs} leanchecker processes at a time (OSCINT_REPLAY_JOBS)");
+        replay_parallel(&mut log, out, mods, jobs, &|m| lake(&["env", "leanchecker", m]));
     }
     let export = out.join("export.ndjson");
     log.step("leanexport", || {
@@ -439,5 +560,93 @@ mod tests {
         let ex = Export::read(Cursor::new(toy)).unwrap();
         assert!(check_export(&ex, &["t".into()]).unwrap_err().contains("non-permitted axiom bad"));
         assert!(check_export(&ex, &["u".into()]).is_err());
+    }
+    // REP-B (session 19): the worker count is 1 when unset and otherwise an integer from 1 to 16, never clamped.
+    #[test]
+    fn worker_count() {
+        use std::ffi::OsStr;
+        assert_eq!(jobs(None), Ok(1));
+        for (v, n) in [("1", 1), ("2", 2), ("4", 4), ("16", 16), ("04", 4)] {
+            assert_eq!(jobs(Some(OsStr::new(v))), Ok(n), "{v}");
+        }
+        for v in ["", "0", "00", "-1", "17", "100", "+4", " 4", "4 ", "4.0", "1e1", "four", "18446744073709551617"] {
+            assert!(jobs(Some(OsStr::new(v))).unwrap_err().contains("from 1 to 16"), "{v:?}");
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            assert!(jobs(Some(OsStr::from_bytes(b"4\xff"))).unwrap_err().contains("UTF-8"));
+        }
+    }
+    fn inventory(n: usize) -> Vec<String> {
+        (0..n).map(|i| format!("OscInt.M{i:02}")).collect()
+    }
+    // Every module is checked exactly once and every slot is filled with its own module's result, for any worker
+    // count; later modules finish first (the earlier the module, the longer its check).
+    #[test]
+    fn pool_checks_each_module_once() {
+        let mods = inventory(12);
+        for w in [1, 2, 4, 16] {
+            let calls = std::sync::Mutex::new(Vec::new());
+            let check = |m: &str| -> Run {
+                calls.lock().unwrap().push(m.to_string());
+                let i: u64 = m[8..].parse().unwrap();
+                std::thread::sleep(std::time::Duration::from_millis(2 * (12 - i)));
+                Ok((i % 3 != 0, format!("out {m}")))
+            };
+            let (slots, errors) = gather(&mods, pool(&mods, w, &check));
+            assert!(errors.is_empty(), "{errors:?}");
+            let mut c = calls.into_inner().unwrap();
+            c.sort();
+            assert_eq!(c, mods, "w={w}");
+            for (i, s) in slots.into_iter().enumerate() {
+                let (r, _) = s.unwrap_or_else(|| panic!("w={w}: no result for {i}"));
+                assert_eq!(r, Ok((i % 3 != 0, format!("out {}", mods[i]))));
+            }
+        }
+    }
+    // A worker panic, a missing, duplicated, misplaced or out-of-range result, and an error from `lake` (a spawn
+    // failure) each end in a FAIL; the coordinator records one line per module in inventory order.
+    #[test]
+    fn pool_failures_are_failures() {
+        let out = scratch("pool");
+        fs::create_dir_all(out.join("raw")).unwrap();
+        let mods = inventory(6);
+        let ok = |m: &str| -> Run { Ok((true, format!("{m} checked"))) };
+        let run = |w: usize, check: &(dyn Fn(&str) -> Run + Sync)| {
+            let mut log = Log { lines: Vec::new(), failed: false };
+            replay_parallel(&mut log, &out, &mods, w, check);
+            log
+        };
+        for w in [2, 4] {
+            let log = run(w, &ok);
+            assert!(!log.failed, "control: {:?}", log.lines);
+            let names: Vec<String> = log.lines.iter().map(|l| l.split("  ").nth(1).unwrap().to_string()).collect();
+            assert_eq!(names, mods.iter().map(|m| format!("leanchecker {m}")).collect::<Vec<_>>());
+            // a worker panics on one module: that module has no result, and the pool line names the panic
+            let log = run(w, &|m: &str| if m == "OscInt.M03" { panic!("planted panic") } else { ok(m) });
+            assert!(log.failed);
+            assert!(log.lines[3].starts_with("FAIL  leanchecker OscInt.M03") && log.lines[3].contains("no result"), "{:?}", log.lines);
+            assert!(log.lines[6].starts_with("FAIL  leanchecker worker pool") && log.lines[6].contains("planted panic"));
+            // a spawn failure of `lake` for one module
+            let log = run(w, &|m: &str| if m == "OscInt.M04" { Err("\"lake\": planted spawn failure".into()) } else { ok(m) });
+            assert!(log.failed && log.lines[4].starts_with("FAIL  leanchecker OscInt.M04") && log.lines[4].ends_with("planted spawn failure"));
+            assert_eq!(log.lines.iter().filter(|l| l.starts_with("FAIL")).count(), 1, "{:?}", log.lines);
+        }
+        // a worker that panics before it takes any module: every module has a result, and the run still fails
+        let joined = vec![Err("a worker panicked: early".to_string()), Ok(mods.iter().enumerate().map(|(i, m)| (i, m.clone(), ok(m), 0.0)).collect())];
+        let (slots, errors) = gather(&mods, joined);
+        assert!(slots.iter().all(Option::is_some) && errors == vec!["a worker panicked: early".to_string()]);
+        // missing, duplicate, misplaced and out-of-range results
+        let done = |idx: &[usize]| -> Vec<Done> { idx.iter().map(|&i| (i, mods[i].clone(), ok(&mods[i]), 0.0)).collect() };
+        let (slots, errors) = gather(&mods, vec![Ok(done(&[0, 1, 2])), Ok(done(&[4, 5]))]);
+        assert!(slots[3].is_none() && errors.is_empty());
+        let (_, errors) = gather(&mods, vec![Ok(done(&[0, 1, 2, 3])), Ok(done(&[3, 4, 5]))]);
+        assert_eq!(errors, vec!["second result for module OscInt.M03".to_string()]);
+        let (slots, errors) = gather(&mods, vec![Ok(vec![(2, mods[1].clone(), ok(&mods[1]), 0.0)])]);
+        assert!(slots[2].is_none() && errors[0].contains("not in the inventory"));
+        let (_, errors) = gather(&mods, vec![Ok(vec![(6, "OscInt.X".into(), Ok((true, String::new())), 0.0)])]);
+        assert!(errors[0].contains("OscInt.X at index 6"));
+        let _ = fs::remove_dir_all(out);
     }
 }

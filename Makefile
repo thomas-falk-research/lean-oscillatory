@@ -45,8 +45,11 @@ lean: tools
 	$(LAKE) env lean GammaFree.lean
 	touch $(B)/lean.ok
 
+# `make lean-replay JOBS=N` runs up to N (1 to 16) `leanchecker` processes at a time in replay step 1, by setting
+# OSCINT_REPLAY_JOBS for this run over any value inherited from the environment; without JOBS the inherited value, and
+# without either 1 (sequential). An invalid value stops the replay before it starts (tools/src/bin/replay.rs).
 lean-replay: $(B)/lean.ok tools
-	$(T)/replay . $(B)/audited.txt $(B)/replay
+	$(if $(JOBS),OSCINT_REPLAY_JOBS='$(JOBS)' )$(T)/replay . $(B)/audited.txt $(B)/replay
 
 commit: $(B)/lean.ok tools
 	$(UNSKIP); $(LAKE) build oscint-commit-env && { $(T)/commit $(B)/commit || { [ $$? -eq 3 ] && $(SKIP); }; }

@@ -53,6 +53,28 @@ def main():
         pins.rmdir()
         os.symlink(t / "nowhere", pins)
         expect("fix: a pins.txt that is a dangling symlink is verified (and so rejected), not skipped", ran=True)
+
+        # REP-B: `lean-replay` passes JOBS to the replay as OSCINT_REPLAY_JOBS, over an inherited value; without JOBS
+        # the inherited value (or none) reaches it unchanged. The fake replay prints what it received.
+        (t / "fake" / "replay").write_text('#!/bin/sh\necho "fake replay jobs=[${OSCINT_REPLAY_JOBS-unset}] $*"\n')
+        (t / "fake" / "replay").chmod(0o755)
+        for name, args, inherited, want in [
+            ("no JOBS, none inherited: unset (replay uses 1)", [], None, "unset"),
+            ("JOBS=4", ["JOBS=4"], None, "4"),
+            ("no JOBS: the inherited value", [], "2", "2"),
+            ("JOBS=3 over an inherited 2", ["JOBS=3"], "2", "3"),
+            ("an invalid JOBS is passed on unchanged (replay rejects it)", ["JOBS=x"], None, "x"),
+        ]:
+            env = {k: v for k, v in os.environ.items() if k not in ("OSCINT_REPLAY_JOBS", "JOBS", "MAKEFLAGS")}
+            if inherited is not None:
+                env["OSCINT_REPLAY_JOBS"] = inherited
+            r = subprocess.run(["make", "--no-print-directory", "-o", "tools", "-o", "build/lean.ok", "lean-replay",
+                                "T=fake"] + args, cwd=t, env=env, capture_output=True, text=True, timeout=60)
+            ok = r.returncode == 0 and f"fake replay jobs=[{want}] . build/audited.txt build/replay" in r.stdout
+            print(f"{'ok  ' if ok else 'FAIL'} lean-replay: {name}")
+            if not ok:
+                print(r.stdout + r.stderr)
+                fails += 1
     print(f"test_makefile_failclosed: {fails} failure(s)")
     return 1 if fails else 0
 
