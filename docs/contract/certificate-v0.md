@@ -268,6 +268,33 @@ vulnerabilities found" for both on 2026-11-16 (pins by version, not yet by hash)
 Not yet done, and so not claimed: a published package or crate (publication needs the owner's approval); a C
 interface; a consumer from a second domain; a proof of either checker's arithmetic.
 
+**Session 18 (2026-11-29): conformance fixes, typed APIs, a larger differential.** A source review in an external
+packet (`review/2026-11-29-session18-packet-answers.md`) predicted that the Python checker did not follow rule 1's
+precedence; a live run confirmed 5 disagreements with the Rust checker on the unmodified packages: Python 0.2.1 said
+UNRESOLVED for a malformed numeral of 101 characters, a zero denominator in a long numeral, an integer of 301 digits
+(both signs) and a malformed claim next to an unsupported input, where this page requires REJECTED; Rust 0.2.0
+answered as specified. No case had a false CERTIFIED. The contract text is unchanged; the implementations changed.
+- **Python 0.2.2** (fresh-context agent, Python source and this page only): `check` validates the whole certificate
+  lexically first (no number is built from a malformed or over-long token), then the supported range, then computes;
+  a test with sentinels on every arithmetic entry point shows no call on 144 malformed certificates. Also fixed:
+  phases with more than 64 terms or a large frequency followed by a malformed term (UNRESOLVED, now REJECTED);
+  JSON float tokens are kept as text, never converted; tracebacks on deeply nested input to `make` and to the
+  statement list; `-OO`. A typed API (`oscint_cert.api`) and the console script `oscint-cert` call the same function
+  as the command line. `python/tests/`: 60 tests (4 skip without python-flint), normal and `-O`.
+- **Rust 0.2.1** (fresh-context agent, Rust source and this page only): already conformant on every case above
+  (regression tests added); fixed one defect: duplicate-key detection was quadratic (a 57 MB object with 4.5 million
+  keys gave no verdict in 320 s of CPU; now REJECTED in 4 s). A typed library API (`PinnedRegistry`, `verify_bytes`,
+  `CheckResult`) over the same path as the command line, byte-identical verdicts tested. 95 tests on Rust 1.97.0 and
+  on the MSRV 1.79.0.
+- **Differential:** the corpus of revision 3 plus 16 session-18 cases, 1479 certificates: 0 disagreements, 22
+  command-line cases and 8 cross make/check pairs as specified; against Python 0.2.1 the same corpus gives 9
+  disagreements, all on the new cases (`python/tests/differential-2026-11-29-session18.txt`). The script's exit code
+  is now its verdict, and CI runs it.
+- **Open, for an owner decision** (`docs/decisions/2026-11-29-certificate-open-questions.md`): a lone surrogate
+  escape (`"\ud800"`) is CERTIFIED by Python and REJECTED by Rust; raw-byte, depth and verdict-size limits are not
+  specified; comparisons of two numerals longer than 4000 characters (`a > b`, `lo > hi`) are decided from the signs
+  only, and the precedence sentence of section 5 speaks of one numeral.
+
 ## 7. The strongest case against relying on a verdict
 
 A `vdc-hypothesis` certificate binds its bound to `order`, `t` and `mu` only; the phase and the interval enter

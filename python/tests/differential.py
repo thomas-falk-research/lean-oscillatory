@@ -168,6 +168,25 @@ add("phase-65-terms", cert("vdc-hypothesis", dict(base, phase=many + many[:1]), 
 add("bessel-large-order", cert("bessel-j", {"n": 10000, "x": "400"}, {"lo": "-1/1" + "0" * 30, "hi": "1/1" + "0" * 30}))
 add("bessel-order-10001", cert("bessel-j", {"n": 10001, "x": "1"}, wide))
 add("bessel-x-400", cert("bessel-j", {"n": 0, "x": "-400"}, {"lo": "-1", "hi": "1"}))
+# cases added in session 18 (after the first 1463, whose order is unchanged): structure before supported range
+# (contract section 5, rule 1; packet findings INT-01 to INT-04 and INT-07, reproduced live on 2026-11-29)
+one = {"lo": "1", "hi": "1"}
+add("s18-malformed-long-x", cert("bessel-j", {"n": 0, "x": "x" * 101}, one))
+add("s18-zero-denominator-long-x", cert("bessel-j", {"n": 0, "x": "1/" + "0" * 100}, one))
+add("s18-long-x-only", cert("bessel-j", {"n": 0, "x": "1" * 101}, wide))
+add("s18-malformed-4001-claim", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1/" + "0" * 4000, "hi": "1"}))
+for sign in (1, -1):
+    add(f"s18-int-301-digits-{sign}", cert("bessel-j", {"n": sign * 10 ** 300, "x": "0"}, one))
+    add(f"s18-int-300-digits-{sign}", cert("bessel-j", {"n": sign * (10 ** 300 - 1), "x": "0"}, one))
+add("s18-bad-claim-unsupported-n", cert("bessel-j", {"n": 10001, "x": "0"}, {"lo": "bad", "hi": "1"}))
+add("s18-order-17-bad-claim", cert("vdc-hypothesis", dict(base, order=17), {"holds": False, "bound": vb["bound"]}))
+bad_term = {"amp": "1", "freq": 1, "fn": "tan"}
+add("s18-phase-65-last-bad", cert("vdc-hypothesis", dict(base, phase=many + [bad_term]), vb))
+add("s18-freq-1001-then-bad", cert("vdc-hypothesis", dict(base, phase=[{"amp": "1", "freq": 1001, "fn": "cos"}, bad_term]), vb))
+add("s18-float-1e400", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": 1e400'))
+add("s18-float-minus-zero", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": -0.0'))
+add("s18-integer-5000-digits", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": ' + "9" * 5000))
+add("s18-nested-100000", raw="[" * 100000 + "]" * 100000)
 
 import hashlib
 
@@ -220,7 +239,7 @@ for i, cat, a, b in unsafe[:20]:
 print(f"verdict-shape defects (exit code, key set, certificate hash, list hash, pin flag): {len(defects)}")
 for d in defects[:20]:
     print(f"    c{d[0]:04d} {d[1]}: {d[2]} status {d[3]} exit {d[4]} key difference {d[5]}")
-print("revision-3 cases:")
+print("revision-3 and session-18 cases:")
 for i, cat, a, b in rows[1429:]:
     print(f"    c{i:04d} {cat}: python {a}, rust {b}")
 
@@ -276,3 +295,5 @@ for kind, inp in [("lattice-envelope", {"d": 2, "t": "7/2"}), ("lattice-populati
         print(f"    made by {maker}, checked by {checker}, {kind}: {st}")
 print(f"cross make/check not CERTIFIED: {cross}")
 json.dump(rows, open(os.path.join(out, "results.json"), "w"))
+# The exit code is the verdict (session 18): before, the script printed its counts and exited 0 whatever they were.
+sys.exit(1 if (dis or defects or bad or cross) else 0)
