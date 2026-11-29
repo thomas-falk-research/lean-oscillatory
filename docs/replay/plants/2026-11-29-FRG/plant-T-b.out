@@ -1,0 +1,94 @@
+exit code 1
+plant-T-b.lean:22:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:19:63: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖↑(u (1 / 4)) 0 - 1‖ ≤ (2 * √5 / 3 + 1 / 5) / 4
+plant-T-b.lean:34:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:34:66: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Neg ℕ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-T-b.lean:31:64: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖↑(u (-1 / 4)) 0 - 1‖ ≤ (2 * √5 / 3 + 1 / 5) / 4
+plant-T-b.lean:47:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:44:55: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖↑(u (1 / 4)) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-T-b.lean:62:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:62:66: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Neg ℕ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-T-b.lean:59:55: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖↑(u (-1 / 4)) (latticeUnit 1 0) + Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-T-b.lean:79:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:75:55: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+hm : -latticeUnit 1 0 ∈ hermS1
+⊢ ‖↑(u (1 / 4)) (-latticeUnit 1 0) - Complex.I / 4 * ((1 - 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-T-b.lean:93:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-b.lean:90:92: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖↑(u (1 / 4)) 0 - (1 + Complex.I / 20)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2

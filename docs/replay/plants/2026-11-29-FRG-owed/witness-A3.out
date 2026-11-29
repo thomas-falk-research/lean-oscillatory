@@ -1,0 +1,9 @@
+exit code 0
+'OscInt.API.FiniteRangeSanity.w_relHop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.w_relSol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.w_relHerm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.witness_A3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.witness_A3_N_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.witness_A3_T_true' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.w_relHopE' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangeSanity.witness_A3_E_true' depends on axioms: [propext, Classical.choice, Quot.sound]

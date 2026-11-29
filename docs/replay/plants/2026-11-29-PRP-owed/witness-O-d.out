@@ -1,0 +1,9 @@
+exit code 0
+witness-O-d.lean:9:25: warning: Variable name `y` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _y
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'OscInt.API.FiniteRangePropagationSanity.witness_O_d_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_O_d_R' depends on axioms: [propext, Classical.choice, Quot.sound]

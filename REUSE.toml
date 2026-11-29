@@ -120,6 +120,10 @@ path = [
   "rust/oscint-cert/**", "experiments/ctqw-chain/*.json", "experiments/ctqw-chain/hardware/**/*.json",
   "python/tests/differential-2026-11-16.txt",
   "python/tests/differential-2026-11-16-revision3.txt",
+  "python/tests/differential-2026-11-29-session18.txt",
+  "python/tests/differential-2026-11-29-contract-v02.txt",
+  "python/tests/differential-2026-11-29-contract-v02-round2.txt",
+  "python/tests/differential-2026-11-29-hop-entry.txt",
 ]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"

@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+"""OWED plants of batch FRG (pre-proof referee findings A2 and A3, review/2026-11-29-FRG-preproof-answers.md).
+
+Derived from the batch-FRG plant generator (docs/replay/plants/2026-11-29-FRG/plants_frg.py.txt): the helper code
+up to the plant list is that file's, with three changes: (1) the sanity layer is imported from the repository's
+built `.olean` (built after the statement file), not from a scratch library; (2) witness files also import
+OscInt.Front.FiniteRangeFinal, because the owed witnesses may use the PROVED theorems
+OscInt.API.finiteRange{ExistsUnique,Norm,Taylor,Kernel} (the statements are frozen and proved at HEAD dea3bd8);
+(3) a textual guard (CONTRIBUTING.md hard rules) runs on every witness text. Original description follows. The draft statement module
+(OscInt/Statements/FiniteRange.lean, not frozen, already built in the repository) is read from a copy
+(stmt/FiniteRange.lean); the sanity layer (src/OscInt/Front/FiniteRangeSanity.lean, namespace
+OscInt.API.FiniteRangeSanity) is compiled into a scratch library placed first on LEAN_PATH, so every generated file
+imports OscInt.Front.FiniteRangeSanity and contains, under the prefix P_: a copy of the statement constant (and, for a
+plant in a definition the statement uses, `IsHermitianHopping` or `hopKernel`, a copy of that definition too), with
+exactly one textual mutation in the planted copy (none in the ok- copy), followed by copies of every sanity
+declaration whose text names a copied constant or an earlier copied declaration (renamed P_..., so that they go
+through the copy). Witness files contain the planted copy and compiled theorems of one kind:
+  not   : ¬ planted statement, from unconditional data                              -> DETECTED
+  rel   : draft statements (FRG-E, FRG-K, FRG-T, not proved) → ¬ planted statement -> DETECTED relative to the drafts
+  weak  : draft statement → planted statement                                     -> TRUE WEAKENING
+  none  : no witness (the plant is believed to be a true strengthening)             -> NOT DETECTED
+The `not` witnesses construct their solutions explicitly (one site, `d = 0`, or `S = ∅`); they refute false planted
+copies and are not part of a proof of any FRG statement. No file proves, or uses a proof of, a batch-FRG statement.
+A rejected script alone is never counted as a detection. Compiler output is recorded with the scratch directory
+removed from the paths.
+Usage: plants_frg_owed.py WORK OUTDIR SCRATCHDIR
+"""
+import os, re, subprocess, sys, textwrap, time
+
+WORK, OUT, SCR = [os.path.abspath(a) for a in sys.argv[1:4]]
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(SCR, exist_ok=True)
+STMT = open(os.path.join(WORK, 'stmt/FiniteRange.lean')).read().split('\n')
+SAN_ALL = open(os.path.join(WORK, 'src/OscInt/Front/FiniteRangeSanity.lean')).read()
+NS = 'OscInt.API.FiniteRangeSanity'
+SAN = SAN_ALL[SAN_ALL.index('namespace ' + NS):].split('\n')
+E, N, T, K = ('FiniteRangeExistsUniqueStatement', 'FiniteRangeNormStatement', 'FiniteRangeTaylorStatement',
+              'FiniteRangeKernelStatement')
+HERM, KER = 'IsHermitianHopping', 'hopKernel'
+SOL, HOP = 'IsFiniteRangeSolution', 'hopApply'
+DECL = re.compile(r"^(?:noncomputable )?(theorem|def) ([^\s:({\[]+)")
+WORD = re.compile(r"[^\W\d][\w']*")
+
+
+def block(lines, name):
+    for i, l in enumerate(lines):
+        m = DECL.match(l)
+        if m and m.group(2) == name:
+            j = i
+            while j < len(lines) and lines[j].strip() != '':
+                j += 1
+            return '\n'.join(lines[i:j])
+    raise SystemExit(f'not found: {name}')
+
+
+def data_blocks():
+    res, cur = {}, []
+    for l in SAN[1:] + ['']:
+        if l.strip() == '':
+            for c in cur:
+                m = DECL.match(c)
+                if m:
+                    res[m.group(2)] = (len(res), '\n'.join(cur))
+                    break
+            cur = []
+        else:
+            cur.append(l)
+    return res
+
+
+DATA = data_blocks()
+
+
+def words(t):
+    ls = t.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    return set(WORD.findall('\n'.join(ls[k:])))
+
+
+def through(names):
+    """Sanity declarations (in file order) whose text names one of `names` or an earlier selected declaration."""
+    sel, known = [], set(names)
+    for n, (_, t) in sorted(DATA.items(), key=lambda kv: kv[1][0]):
+        if words(t) & known:
+            sel.append(n)
+            known.add(n)
+    return sel
+
+
+for st in (E, N, T, K):
+    assert through([st]), st
+
+HEAD = f"""namespace {NS}
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+"""
+CLOSE = f'\n\nend {NS}\n'
+
+
+def wrap(s):
+    return '\n'.join(textwrap.wrap('/-- ' + s + ' -/', 118))
+
+
+def rename(text, names):
+    ls = text.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    doc, decl = '\n'.join(ls[:k]), '\n'.join(ls[k:])
+    for n in sorted(names, key=len, reverse=True):
+        decl = re.sub(r"(?<![\w.'])" + re.escape(n) + r"(?![\w'])", 'P_' + n, decl)
+    return (doc + '\n' if doc else '') + decl
+
+
+def make(copies, mut, planted, note, witness=None):
+    old, new, count = mut
+    blocks = [block(STMT, c) for c in copies]
+    joined = '\n\n'.join(blocks)
+    if planted:
+        assert joined.count(old) == count, (copies, old, joined.count(old))
+        joined = joined.replace(old, new)
+    blocks = joined.split('\n\n')
+    assert len(blocks) == len(copies)
+    parts = []
+    for c, b in zip(copies, blocks):
+        doc = f'PLANTED copy of `{c}`: {note}.' if planted else f'Unplanted copy of `{c}`.'
+        parts.append(wrap(doc) + '\n' + b)
+    names = list(copies)
+    if witness is None:
+        th = through(copies)
+        parts += [DATA[n][1] for n in th]
+        names += th
+    text = '\n\n'.join(rename(p, names) for p in parts)
+    if witness is not None:
+        text += '\n\n' + witness.strip('\n')
+        for n in re.findall(r'^theorem ([A-Za-z_0-9]+)', witness, re.M):
+            text += f'\n\n#print axioms {n}'
+    imp = 'import OscInt.Front.FiniteRangeSanity\n' + ('import OscInt.Front.FiniteRangeFinal\n' if witness else '')
+    return imp + '\n' + HEAD + '\n' + text + CLOSE
+
+
+def compile_text(tag, text):
+    src = os.path.join(SCR, tag + '.lean')
+    open(src, 'w').write(text)
+    t0 = time.time()
+    r = subprocess.run([os.path.join(WORK, 'lean.sh'), src], capture_output=True, text=True, timeout=1800)
+    out = (r.stdout + r.stderr).replace(SCR + os.sep, '').replace(WORK + os.sep, '')
+    out = re.sub(r'elapsed [0-9.]+ s rc=\d+\n?', '', out)
+    return r.returncode, out, time.time() - t0
+
+
+# Witness prelude: the one-site solutions `t ↦ exp(i h(0) t) • f` (d = 0, S = {0}, any h) and two numeric facts.
+WPRE = r'''
+/-- Witness datum: `t ↦ exp(i h(0) t) • f` solves the one-site equation (`d = 0`, `S = {0}`), for any `h`. -/
+theorem w_expSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (Complex.I * h 0 * t) * (Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => Complex.I * h 0 * (s : ℂ)) (Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The witness solution at the site: `(exp(i h(0) t) • δ₀)(0) = exp(i h(0) t)`. -/
+theorem w_val (c : ℂ) (t : ℝ) :
+    ((Complex.exp (Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `sin 1 > 5/6`. -/
+theorem w_sin_one : 5 / 6 < Real.sin 1 := by
+  have := Real.sin_gt_sub_cube (x := 1) one_pos
+  norm_num at this
+  linarith
+
+/-- `|e^{i} − 1| ≥ sin 1 > 1/2`. -/
+theorem w_exp_I_sub_one : 1 / 2 < ‖Complex.exp Complex.I - 1‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp Complex.I - 1)
+  have e : (Complex.exp Complex.I - 1).im = Real.sin 1 := by simp [Complex.exp_im]
+  rw [e, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+'''
+
+# Common opening of the Taylor witnesses at d = 0, datum δ₀, N = 0, x = 0, time TIME, on-site value H0, Hermitian HH.
+def taylor_open(time, h0, herm):
+    return f'''  intro hT
+  have h := hT 0 {{0}} (fun _ => {h0}) {herm}(delta0 0) _ (w_expSolution _ _) ({time}) 0 0
+  rw [taylorSum_zero, ite_eq_left rfl, norm_delta0, mul_one, w_val] at h
+  simp only [hopMass, Finset.sum_singleton] at h'''
+
+
+
+
+# Owed witnesses: one-site solutions of the planted (−i) equation, and two numeric facts.
+WNEG = r'''
+/-- Witness datum for the planted solution notion `u′ = −i H u`: `t ↦ exp(−i h(0) t) • f` at one site (`d = 0`,
+`S = {0}`), for any `h`. -/
+theorem w_negSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    P_IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (-Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (-Complex.I * h 0 * t) * (-Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => -Complex.I * h 0 * (s : ℂ)) (-Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (-Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The planted witness solution at the site: `(exp(−i c t) • δ₀)(0) = exp(−i c t)`. -/
+theorem w_negVal (c : ℂ) (t : ℝ) :
+    ((Complex.exp (-Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (-Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `|e^{−i} − 1 − i| ≥ |Im| = 1 + sin 1 > 1`. -/
+theorem w_negTaylor : 1 < ‖Complex.exp (-Complex.I) - (1 + Complex.I)‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp (-Complex.I) - (1 + Complex.I))
+  have e : (Complex.exp (-Complex.I) - (1 + Complex.I)).im = -(Real.sin 1 + 1) := by
+    simp [Complex.exp_im]
+    ring
+  rw [e, abs_neg, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+
+/-- Relabelling `h ↦ −h`: `−i (H_h g)(x) = i (H_{−h} g)(x)`. -/
+theorem w_negHop (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ) :
+    -Complex.I * hopApply d S h g x = Complex.I * hopApply d S (fun z => -h z) g x := by
+  unfold hopApply
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun z _ => by ring
+
+/-- A planted solution for `h` is a draft solution for `−h`. -/
+theorem w_negSol (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d) (u : ℝ → LatticeL2 d) :
+    P_IsFiniteRangeSolution d S h f u ↔ IsFiniteRangeSolution d S (fun z => -h z) f u := by
+  simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_negHop]
+
+/-- `−h` is Hermitian when `h` is. -/
+theorem w_negHerm (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hH : IsHermitianHopping d S h) :
+    IsHermitianHopping d S (fun z => -h z) := fun z hz =>
+  ⟨(hH z hz).1, by simp only [map_neg, (hH z hz).2]⟩
+'''
+
+# A3 relabelling: for S = −S, the planted operator with h is the draft operator with z ↦ h(−z).
+WREL = r'''
+/-- Relabelling: for `S = −S`, `Σ_{z ∈ S} h(z) g(x + z) = Σ_{z ∈ S} h(−z) g(x − z)`. -/
+theorem w_relHop (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hS : ∀ z ∈ S, -z ∈ S)
+    (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ) : P_hopApply d S h g x = hopApply d S (fun z => h (-z)) g x := by
+  unfold P_hopApply hopApply
+  refine Finset.sum_nbij' (fun z => -z) (fun z => -z) (fun z hz => hS z hz) (fun z hz => hS z hz)
+    (fun z _ => neg_neg z) (fun z _ => neg_neg z) (fun z _ => ?_)
+  simp only [neg_neg, sub_neg_eq_add]
+
+/-- For `S = −S`, a planted solution for `h` is exactly a draft solution for `z ↦ h(−z)`. -/
+theorem w_relSol (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hS : ∀ z ∈ S, -z ∈ S)
+    (f : LatticeL2 d) (u : ℝ → LatticeL2 d) :
+    P_IsFiniteRangeSolution d S h f u ↔ IsFiniteRangeSolution d S (fun z => h (-z)) f u := by
+  simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_relHop d S h hS]
+
+/-- `z ↦ h(−z)` is Hermitian when `h` is. -/
+theorem w_relHerm (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hH : IsHermitianHopping d S h) :
+    IsHermitianHopping d S (fun z => h (-z)) := fun z hz => ⟨(hH z hz).1, (hH (-z) (hH z hz).1).2⟩
+'''
+
+PLANTS = [
+    ('A2-a', [SOL, E, N, T, K], ('w x = Complex.I * hopApply', 'w x = -Complex.I * hopApply', 1),
+     'generator i ↦ −i in the solution notion (u′ = −i H u)', 'not', WPRE + WNEG + r'''
+/-- Witness: `d = 0`, `S = {0}`, `h(0) = 1` (Hermitian, `M = 1`), the planted solution `u(t) = e^{−it} δ₀`,
+`N = 1`, `t = 1`: the plant claims `|e^{−i} − 1 − i| ≤ 1/2`, but its imaginary part is `−(1 + sin 1)`. -/
+theorem witness_A2_a : ¬ P_FiniteRangeTaylorStatement := by
+  intro hT
+  have h := hT 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (w_negSolution _ _) 1 1 0
+  rw [taylorSum_one, ite_eq_left rfl, ite_eq_left (Finset.mem_singleton_self _), norm_delta0, mul_one, w_negVal] at h
+  simp only [hopMass, Finset.sum_singleton] at h
+  norm_num at h
+  linarith [w_negTaylor]
+
+/-- Relabelling (compiled): the planted FRG-N is TRUE, from the proved FRG-N applied to `−h`. -/
+theorem witness_A2_a_N_true : P_FiniteRangeNormStatement := fun d S h hH f u hu =>
+  OscInt.API.finiteRangeNorm d S (fun z => -h z) (w_negHerm d S h hH) f u ((w_negSol d S h f u).1 hu)
+
+/-- Relabelling (compiled): the planted FRG-E is TRUE, from the proved FRG-E applied to `−h`. -/
+theorem witness_A2_a_E_true : P_FiniteRangeExistsUniqueStatement := fun d S h f =>
+  (existsUnique_congr fun u => w_negSol d S h f u).2 (OscInt.API.finiteRangeExistsUnique d S (fun z => -h z) f)
+
+/-- Witness (second statement): `d = 0`, `h(0) = 1`, the planted solution `u(t) = e^{−it} δ₀`, `t = 1`: the planted
+FRG-K claims `e^{−i} = G(1, 0) = e^{i}`, but `sin 1 > 0`. -/
+theorem witness_A2_a_K : ¬ P_FiniteRangeKernelStatement := by
+  intro hK
+  have h := (hK 0 {0} _ (isHermitian_dim0 1) (delta0 0) _ (w_negSolution _ _) 1 0).2
+  rw [tsum_eq_single 0 (fun y hy => absurd (Subsingleton.elim y 0) hy), hopKernel_dim0, Finset.sum_singleton,
+    w_negVal, delta0_apply, ite_eq_left rfl, mul_one] at h
+  have h2 := congrArg Complex.im h
+  simp [Complex.exp_im] at h2
+  linarith [w_sin_one]
+''', 'DETECTED (witnesses compiled: ¬ planted FRG-T, ¬ planted FRG-K); the planted FRG-E and FRG-N are TRUE (relabelling h ↦ −h, compiled from the proved FRG-E and FRG-N)'),
+    ('A2-b', [T], ('(Complex.I * t) ^ k', '(-Complex.I * t) ^ k', 1), 'Taylor sum (it)^k ↦ (−it)^k', 'not',
+     WPRE + r'''
+/-- Witness: `d = 0`, `S = {0}`, `h(0) = 1`, `u(t) = e^{it} δ₀`, `N = 1`, `t = 1`: the plant claims
+`|e^{i} − 1 + i| ≤ 1/2`, but its imaginary part is `sin 1 + 1`. -/
+theorem witness_A2_b : ¬ P_FiniteRangeTaylorStatement := by
+  intro hT
+  have h := hT 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (w_expSolution _ _) 1 1 0
+  rw [Finset.sum_range_succ, Finset.sum_range_one, Function.iterate_one, Function.iterate_zero, id,
+    hopApply_delta0, ite_eq_left (Finset.mem_singleton_self _), norm_delta0, mul_one, w_val, delta0_apply,
+    ite_eq_left rfl] at h
+  simp only [hopMass, Finset.sum_singleton] at h
+  norm_num at h
+  have e : (Complex.exp Complex.I - (1 + -Complex.I)).im = Real.sin 1 + 1 := by simp [Complex.exp_im]
+  have h2 := Complex.abs_im_le_norm (Complex.exp Complex.I - (1 + -Complex.I))
+  rw [e, abs_of_pos (by linarith [w_sin_one])] at h2
+  linarith [w_sin_one]
+''', None),
+    ('A2-c', [T], ('^[k]', '^[k+1]', 1), 'iterate H^k ↦ H^{k+1} in the Taylor sum', 'not', WPRE + r'''
+/-- Witness: `d = 0`, `S = {0}`, `h(0) = 2` (Hermitian), `u(t) = e^{2it} δ₀`, `N = 0`, `t = 0`: the plant claims
+`|u(0, 0) − (H δ₀)(0)| = |1 − 2| ≤ 0`. -/
+theorem witness_A2_c : ¬ P_FiniteRangeTaylorStatement := by
+  intro hT
+  have h := hT 0 {0} (fun _ => ((2 : ℝ) : ℂ)) (isHermitian_dim0 2) (delta0 0) _ (w_expSolution _ _) 0 0 0
+  rw [Finset.sum_range_one, zero_add, Function.iterate_one, hopApply_delta0,
+    ite_eq_left (Finset.mem_singleton_self _), norm_delta0, mul_one, w_val] at h
+  norm_num at h
+''', None),
+    ('A3', [HOP, SOL, E, N, T, K], ('g (x - z)', 'g (x + z)', 1), 'hopApply g(x − z) ↦ g(x + z)', 'not',
+     WREL + r'''
+/-- Witness (uses the PROVED FRG-E and FRG-K): `d = 1`, the complex Hermitian data `hermS1`, `hermH1`
+(`h(±e) = (1 ± 2i)/3`, so `P(−k) ≠ P(k)`), datum `δ₀`. The draft solution `u` for `z ↦ h(−z)` is a planted solution
+for `h`; the draft solution `v` for `h` has the same kernel representation (proved FRG-K), so the plant forces
+`u = v`; then their derivatives at `t = 0` agree at the site `e`: `i h(−e) = i h(e)`, false. -/
+theorem witness_A3 : ¬ P_FiniteRangeKernelStatement := by
+  intro hP
+  have hS : ∀ z ∈ hermS1, -z ∈ hermS1 := fun z hz => (isHermitian_herm1 z hz).1
+  obtain ⟨u, hu, -⟩ := OscInt.API.finiteRangeExistsUnique 1 hermS1 (fun z => hermH1 (-z)) (delta0 1)
+  have hu' : P_IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u := (w_relSol 1 hermS1 hermH1 hS _ u).2 hu
+  obtain ⟨v, hv, -⟩ := OscInt.API.finiteRangeExistsUnique 1 hermS1 hermH1 (delta0 1)
+  have huv : u = v := by
+    funext t
+    refine lp.ext (funext fun x => ?_)
+    exact (hP 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu' t x).2.trans
+      (OscInt.API.finiteRangeKernel 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) v hv t x).2.symm
+  subst huv
+  obtain ⟨w1, hw1, hx1⟩ := hu.2 0
+  obtain ⟨w2, hw2, hx2⟩ := hv.2 0
+  have hw : w1 = w2 := hw1.unique hw2
+  have e1 := hx1 (latticeUnit 1 0)
+  have e2 := hx2 (latticeUnit 1 0)
+  rw [hu.1, hopApply_delta0, ite_eq_left e1_mem_hermS1, hw] at e1
+  rw [hv.1, hopApply_delta0, ite_eq_left e1_mem_hermS1, hermH1_e, e1, hermH1_neg_e] at e2
+  have h2 := congrArg Complex.re e2
+  simp at h2
+  norm_num at h2
+
+/-- Relabelling (compiled): with the planted `hopApply`, the planted solution notion is TRUE-equivalent to the
+draft one for `z ↦ h(−z)` when `S = −S`, so the planted FRG-N is TRUE, from the proved FRG-N. -/
+theorem witness_A3_N_true : P_FiniteRangeNormStatement :=
+  fun d S h hH f u hu => OscInt.API.finiteRangeNorm d S (fun z => h (-z)) (w_relHerm d S h hH) f u
+    ((w_relSol d S h (fun z hz => (hH z hz).1) f u).1 hu)
+
+/-- Relabelling (compiled): the planted FRG-T is TRUE, from the proved FRG-T for `z ↦ h(−z)` (same operator,
+same mass). -/
+theorem witness_A3_T_true : P_FiniteRangeTaylorStatement := fun d S h hH f u hu t N x => by
+  have hS : ∀ z ∈ S, -z ∈ S := fun z hz => (hH z hz).1
+  have hf : P_hopApply d S h = hopApply d S (fun z => h (-z)) :=
+    funext fun g => funext fun y => w_relHop d S h hS g y
+  have hm : hopMass d S (fun z => h (-z)) = hopMass d S h := by
+    unfold hopMass
+    exact Finset.sum_nbij' (fun z => -z) (fun z => -z) (fun z hz => hS z hz) (fun z hz => hS z hz)
+      (fun z _ => neg_neg z) (fun z _ => neg_neg z) (fun z _ => rfl)
+  rw [hf, ← hm]
+  exact OscInt.API.finiteRangeTaylor d S (fun z => h (-z)) (w_relHerm d S h hH) f u
+    ((w_relSol d S h hS f u).1 hu) t N x
+
+/-- Relabelling without symmetry: `Σ_{z ∈ S} h(z) g(x + z) = Σ_{w ∈ −S} h(−w) g(x − w)`. -/
+theorem w_relHopE (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ)
+    (x : Fin d → ℤ) : P_hopApply d S h g x = hopApply d (S.image fun z => -z) (fun z => h (-z)) g x := by
+  unfold P_hopApply hopApply
+  rw [Finset.sum_image (fun a _ b _ hab => neg_injective hab)]
+  simp only [neg_neg, sub_neg_eq_add]
+
+/-- Relabelling (compiled): the planted FRG-E is TRUE, from the proved FRG-E for `−S` and `z ↦ h(−z)`. -/
+theorem witness_A3_E_true : P_FiniteRangeExistsUniqueStatement := fun d S h f =>
+  (existsUnique_congr fun u => by simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_relHopE]).2
+    (OscInt.API.finiteRangeExistsUnique d (S.image fun z => -z) (fun z => h (-z)) f)
+''', 'DETECTED (witness compiled: ¬ planted FRG-K, using the proved FRG-E and FRG-K); the planted FRG-E, FRG-N and '
+     'FRG-T are TRUE (relabelling z ↦ h(−z), compiled from the proved FRG-E, FRG-N and FRG-T)'),
+]
+
+VERDICT = {
+    'not': 'DETECTED (witness compiled: ¬ planted statement)',
+    'none': 'NOT DETECTED (no witness)',
+}
+# Textual guard (CONTRIBUTING.md hard rules) on witness texts.
+FORBID = ['sorry', 'admit', 'axiom ', 'native_decide', 'implemented_by', 'unsafe', '@[extern]', 'opaque', 'macro',
+          'elab', 'syntax', 'notation', 'run_cmd', 'run_tac', '#eval', 'open Lean', 'Lean.', 'attribute',
+          'set_option']
+
+only = set(os.environ.get('ONLY', '').split(',')) - {''}
+log = []
+t_start = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+for pid, copies, mut, note, kind, wit, verdict in PLANTS:
+    if only and pid not in only:
+        continue
+    runs = [('ok-' + pid, False, None), ('plant-' + pid, True, None)]
+    if kind != 'none':
+        runs.append(('witness-' + pid, True, wit))
+    for tag, planted, w in runs:
+        text = make(copies, mut, planted, note, w)
+        rc, out, dt = compile_text(tag, text)
+        want = 'recorded' if tag.startswith('plant-') else 'accepted'
+        got = 'accepted' if rc == 0 else 'rejected'
+        if w is not None:
+            bad = [f for f in FORBID if re.search(r'(?<![\w.])' + re.escape(f.strip()) + r'(?![\w])', w)]
+            gl = f'guard: {len(bad)} violation(s)' + (f' {bad}' if bad else '')
+            if bad:
+                got = 'rejected (guard)'
+        if w is not None and rc == 0:
+            ax = re.findall(r"depends on axioms: \[([^\]]*)\]", out)
+            nth = len(re.findall(r'^theorem ', w, re.M))
+            if len(ax) != nth or any(a.replace(' ', '') not in ('propext,Classical.choice,Quot.sound',
+                                                                  'propext,Quot.sound', 'propext',
+                                                                  'propext,Classical.choice') for a in ax):
+                got = 'rejected (axioms)'
+            gl += f'; axioms: {len(ax)} of {nth} theorems printed, all within propext, Classical.choice, Quot.sound' \
+                if got == 'accepted' else ''
+        open(os.path.join(OUT, tag + '.lean.txt'), 'w').write(text)
+        open(os.path.join(OUT, tag + '.out'), 'w').write(f'exit code {rc}\n' + out)
+        line = f'{tag}: {got} (want {want}) [{dt:.1f} s]'
+        if rc != 0:
+            first = next((l for l in out.split('\n') if 'error' in l), '')
+            line += '\n    first error: ' + first[:110]
+        if w is not None:
+            line += '\n    ' + gl
+        log.append(line)
+        print(line, flush=True)
+    if kind == 'none' or tag.startswith('witness-'):
+        v = (verdict or VERDICT[kind]) if kind == 'none' or got == 'accepted' else \
+            'NOT DETECTED (witness did not compile)'
+        log.append(f'  {pid} [{note}]: {v}')
+        print(log[-1], flush=True)
+t_end = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+log.append(f'generator run {t_start} to {t_end} UTC')
+open(os.path.join(OUT, 'SUMMARY.txt' if not only else 'SUMMARY-partial.txt'), 'w').write('\n'.join(log) + '\n')

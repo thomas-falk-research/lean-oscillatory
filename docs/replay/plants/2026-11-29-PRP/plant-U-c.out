@@ -1,0 +1,14 @@
+exit code 1
+plant-U-c.lean:26:46: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  hopMass 1 hermS1 (hermH1 - offH)
+in the target expression
+  ‖u t - v t‖ ≤ |t| * (hopMass 1 hermS1 hermH1 - hopMass 1 hermS1 offH) * ‖delta0 1‖
+
+hU : P_FiniteRangePerturbationStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+v : ℝ → ↥(LatticeL2 1)
+hv : IsFiniteRangeSolution 1 hermS1 offH (delta0 1) v
+t : ℝ
+h : ‖u t - v t‖ ≤ |t| * (hopMass 1 hermS1 hermH1 - hopMass 1 hermS1 offH) * ‖delta0 1‖
+⊢ ‖u t - v t‖ ≤ |t| / 5

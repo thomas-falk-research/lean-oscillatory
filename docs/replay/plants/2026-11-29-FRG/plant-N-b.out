@@ -1,0 +1,21 @@
+exit code 1
+plant-N-b.lean:16:2: error: Type mismatch
+  hN d (lsS d) (lsH d) (isHermitian_ls d) f u ((solution_iff_ls d f u).mpr hu) t
+has type
+  ‖u t‖ ≤ ‖f‖
+but is expected to have type
+  ‖u t‖ = ‖f‖
+plant-N-b.lean:28:25: error: Type mismatch
+  LE.le.trans (hN 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu t) ?m.42
+has type
+  ‖u t‖ ≤ ?m.39
+but is expected to have type
+  ‖u t‖ = 1
+plant-N-b.lean:37:12: error: Application type mismatch: The argument
+  LE.le.trans (hN 2 rangeTwoS rangeTwoH isHermitian_rangeTwo (delta0 2) v hv 3) ?m.102
+has type
+  ‖v 3‖ ≤ ?m.99
+but is expected to have type
+  ‖v 3‖ = 1
+in the application
+  ⟨hv, LE.le.trans (hN 2 rangeTwoS rangeTwoH isHermitian_rangeTwo (delta0 2) v hv 3) ?m.102⟩

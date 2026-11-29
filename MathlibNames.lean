@@ -387,3 +387,57 @@ import Mathlib
 #check @convexOn_of_hasDerivWithinAt2_nonneg
 #check @ConvexOn.le_max_of_mem_Icc
 #check @intervalIntegral.integral_finsetSum
+
+-- Batch FRG: the names the parts use (docs/proof-FRG.md, revision after the route referee; 2026-11-29, session 18).
+#check @lp.coeFn_sum
+#check @lp.coeFn_smul
+#check @lp.coeFn_sub
+#check @lp.norm_apply_le_norm
+#check @lp.inner_eq_tsum
+#check @LinearMap.mkContinuous_norm_le
+#check @Finset.sum_nbij'
+#check @Equiv.tsum_eq
+#check @sum_inner
+#check @inner_sum
+#check @inner_smul_left
+#check @inner_smul_right
+#check @HasDerivAt.inner
+#check @is_const_of_deriv_eq_zero
+#check @inner_self_eq_norm_sq_to_K
+#check @image_norm_le_of_norm_deriv_right_le_deriv_boundary
+#check @HasDerivAt.scomp
+#check @Even.neg_pow
+#check @Odd.neg_pow
+#check @mul_apply_eq_comp
+#check @MeasureTheory.integral_finsetSum
+#check @MeasureTheory.integral_const_mul
+#check @MeasureTheory.hasSum_integral_of_dominated_convergence
+#check @NormedSpace.expSeries_div_hasSum_exp
+#check @Summable.tsum_comm
+#check @Summable.tsum_finsetSum
+#check @Real.summable_pow_div_factorial
+-- Batch FRG, further names the parts use (post-proof claims review, 2026-11-29, finding C-8).
+#check @hasDerivAt_neg
+#check @ContinuousLinearMap.le_opNorm
+#check @norm_tsum_le_tsum_norm
+#check @Summable.of_nonneg_of_le
+-- Batch PRP: names the parts use, from the proof agents' reports and the route answers (2026-11-29, session 18; a
+-- list of the names the route and the reports name, not an exhaustive extraction from the proofs).
+#check @lp.single_apply
+#check @lp.norm_single
+#check @Pi.single_apply
+#check @Finset.mem_image₂
+#check @monotone_nat_of_le_succ
+#check @GaussianInt.toComplex_def
+#check @map_natCast
+#check @Complex.norm_le_abs_re_add_abs_im
+#check @Complex.abs_re_le_norm
+#check @Complex.abs_im_le_norm
+#check @norm_sub_norm_le
+#check @pow_le_pow_left₀
+#check @HasDerivAt.clm_apply
+#check @HasDerivAt.const_sub
+#check @hasDerivAt_exp_smul_const
+#check @ContinuousLinearMap.restrictScalars
+#check @ContinuousLinearMap.le_of_opNorm_le
+#check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le

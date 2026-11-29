@@ -1,0 +1,52 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeEnclosureStatement`: Taylor centre at −t (t ↦ −t). -/
+def P_FiniteRangeEnclosureStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        |(u t x).re - (hopTaylor d S h (fun y => f y) (-t) N x).re| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        |(u t x).im - (hopTaylor d S h (fun y => f y) (-t) N x).im| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        ‖hopTaylor d S h (fun y => f y) (-t) N x‖ - hopRadius (hopMass d S h) t N * ‖f‖ ≤ ‖u t x‖ ∧
+        ‖u t x‖ ≤ min ‖f‖ (‖hopTaylor d S h (fun y => f y) (-t) N x‖ + hopRadius (hopMass d S h) t N * ‖f‖) ∧
+        (max 0 (‖hopTaylor d S h (fun y => f y) (-t) N x‖ - hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2 ≤
+          ‖u t x‖ ^ 2 ∧
+        ‖u t x‖ ^ 2 ≤
+          (min ‖f‖ (‖hopTaylor d S h (fun y => f y) (-t) N x‖ + hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2
+
+/-- **PROP-P with the proved FRG-E** at the `d = 1` Hermitian data, datum `δ₀`, `t = 1/4`, `N = 1`, `x = e`: the
+rectangle `|Re u + 1/6| ≤ 1/10`, `|Im u − 1/12| ≤ 1/10` (so `Re u < 0`), and the probability
+`1/200 ≤ |u|² ≤ 1/10` (all below the trivial bound `|u| ≤ 1`). -/
+theorem P_enclosure_herm1 (hP : P_FiniteRangeEnclosureStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      |(u (1 / 4) (latticeUnit 1 0)).re + 1 / 6| ≤ 1 / 10 ∧ |(u (1 / 4) (latticeUnit 1 0)).im - 1 / 12| ≤ 1 / 10 ∧
+      1 / 200 ≤ ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ∧ ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 10 := by
+  obtain ⟨u, hu⟩ := exists_herm1 OscInt.API.finiteRangeExistsUnique
+  refine ⟨u, hu, ?_⟩
+  obtain ⟨h1, h2, -, h4, h5, -⟩ := hP 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu (1 / 4) 1 (latticeUnit 1 0)
+  rw [taylor_herm1_e, norm_delta0, mul_one] at h1 h2 h4 h5
+  obtain ⟨hre, him, hn⟩ := herm1_centre
+  rw [hre] at h1
+  rw [him] at h2
+  rw [hn] at h4 h5
+  obtain ⟨r0, r1⟩ := radius_herm1
+  obtain ⟨s1, s2⟩ := sqrt5_bounds
+  have hw0 := norm_nonneg (u (1 / 4) (latticeUnit 1 0))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [abs_le] at h1 ⊢
+    constructor <;> linarith [h1.1, h1.2]
+  · rw [abs_le] at h2 ⊢
+    constructor <;> linarith [h2.1, h2.2]
+  · have hm : 1 / 12 ≤ max 0 (Real.sqrt 5 / 12 - hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1) :=
+      le_max_of_le_right (by linarith)
+    have := pow_le_pow_left₀ (by norm_num) hm 2
+    linarith
+  · have hb := h4.trans (min_le_right _ _)
+    have := pow_le_pow_left₀ hw0 hb 2
+    nlinarith
+
+end OscInt.API.FiniteRangePropagationSanity

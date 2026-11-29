@@ -1,0 +1,19 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeNormStatement`: norm equality ↦ ≤. -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ ≤ ‖f‖
+
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_N_b (hN : FiniteRangeNormStatement) : P_FiniteRangeNormStatement :=
+  fun d S h hh f u hu t => (hN d S h hh f u hu t).le
+
+#print axioms witness_N_b
+
+end OscInt.API.FiniteRangeSanity

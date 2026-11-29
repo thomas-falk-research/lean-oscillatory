@@ -1,0 +1,48 @@
+exit code 1
+plant-K-d.lean:39:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a - 0
+in the target expression
+  (if n = 0 then 1 else 0) = hopKernel 1 ∅ hermH1 t (0 - n)
+
+hK : P_FiniteRangeKernelStatement
+t : ℝ
+n : Fin 1 → ℤ
+h : (if n = 0 then 1 else 0) = hopKernel 1 ∅ hermH1 t (0 - n)
+⊢ hopKernel 1 ∅ hermH1 t n = if n = 0 then 1 else 0
+plant-K-d.lean:56:13: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a - 0
+in the target expression
+  (if x = 0 then 1 else 0) = hopKernel 1 hermS1 hermH1 0 (0 - x)
+
+hE : FiniteRangeExistsUniqueStatement
+hK : P_FiniteRangeKernelStatement
+x : Fin 1 → ℤ
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h : (if x = 0 then 1 else 0) = hopKernel 1 hermS1 hermH1 0 (0 - x)
+⊢ hopKernel 1 hermS1 hermH1 0 x = if x = 0 then 1 else 0
+plant-K-d.lean:68:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a - 0
+in the target expression
+  ↑(u (1 / 4)) (latticeUnit 1 0) = hopKernel 1 hermS1 hermH1 (1 / 4) (0 - latticeUnit 1 0)
+
+hE : FiniteRangeExistsUniqueStatement
+hK : P_FiniteRangeKernelStatement
+hT : FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+hb : ‖↑(u (1 / 4)) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+h : ↑(u (1 / 4)) (latticeUnit 1 0) = hopKernel 1 hermS1 hermH1 (1 / 4) (0 - latticeUnit 1 0)
+⊢ ‖hopKernel 1 hermS1 hermH1 (1 / 4) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤
+    ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((i : Fin 1 → ℤ) → (fun x => ℂ) i) → Prop
+  in the application
+    @Subtype.val ((i : Fin 1 → ℤ) → (fun x => ℂ) i) fun x => x ∈ lp (fun x => ℂ) 2

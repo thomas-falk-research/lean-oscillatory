@@ -1,0 +1,18 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeExistsUniqueStatement`: uniqueness dropped (∃! ↦ ∃). -/
+def P_FiniteRangeExistsUniqueStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d),
+    ∃ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h f u
+
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_E_b (hE : FiniteRangeExistsUniqueStatement) : P_FiniteRangeExistsUniqueStatement :=
+  fun d S h f => (hE d S h f).exists
+
+#print axioms witness_E_b
+
+end OscInt.API.FiniteRangeSanity

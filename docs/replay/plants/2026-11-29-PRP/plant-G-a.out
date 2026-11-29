@@ -1,0 +1,10 @@
+exit code 1
+plant-G-a.lean:48:26: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (latticeUnit 1 0) = { re := -2, im := 1 }
+is false
+plant-G-a.lean:54:18: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 (latticeUnit 1 0) = { re := -24, im := 12 }
+is false
+plant-G-a.lean:98:87: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0) = { re := -10, im := 5 }
+is false

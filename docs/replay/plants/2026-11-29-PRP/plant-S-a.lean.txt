@@ -1,0 +1,123 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `hopReach`: hopReach orientation R_N + S ↦ R_N − S (in hopReach). -/
+def P_hopReach (d : ℕ) (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) : ℕ → Finset (Fin d → ℤ)
+  | 0 => {y}
+  | N + 1 => P_hopReach d S y N ∪ Finset.image₂ (· - ·) (P_hopReach d S y N) S
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: hopReach orientation R_N + S ↦ R_N − S (in hopReach). -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ P_hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ P_hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- `R_N(y) ∋ y`. -/
+theorem P_mem_hopReach_self (d : ℕ) (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) (N : ℕ) : y ∈ P_hopReach d S y N := by
+  induction N with
+  | zero => exact Finset.mem_singleton_self y
+  | succ N ih => exact Finset.mem_union_left _ ih
+
+/-- `S = ∅`: `R_N(y) = {y}`. -/
+theorem P_hopReach_empty (d : ℕ) (y : Fin d → ℤ) (N : ℕ) : P_hopReach d ∅ y N = {y} := by
+  induction N with
+  | zero => rfl
+  | succ N ih => simp only [P_hopReach, ih, Finset.image₂_empty_right, Finset.union_empty]
+
+/-- `d = 1`, `S = {e, −e}`: `R_N(0) = {x : |x| ≤ N}`. -/
+theorem P_mem_hopReach_pmS (N : ℕ) (x : Fin 1 → ℤ) : x ∈ P_hopReach 1 pmS 0 N ↔ |x 0| ≤ N := by
+  induction N generalizing x with
+  | zero =>
+    simp only [P_hopReach, Finset.mem_singleton, Nat.cast_zero, abs_nonpos_iff]
+    exact ⟨fun h => by rw [h]; rfl, fun h => fin1_ext h⟩
+  | succ N ih =>
+    simp only [P_hopReach, Finset.mem_union, Finset.mem_image₂, pmS, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro (h | ⟨a, ha, z, rfl | rfl, rfl⟩)
+      · have := abs_le.mp ((ih x).1 h)
+        rw [abs_le]
+        push_cast
+        omega
+      · have := abs_le.mp ((ih a).1 ha)
+        rw [abs_le]
+        simp only [Pi.add_apply, latticeUnit_self]
+        push_cast
+        omega
+      · have := abs_le.mp ((ih a).1 ha)
+        rw [abs_le]
+        simp only [Pi.add_apply, Pi.neg_apply, latticeUnit_self]
+        push_cast
+        omega
+    · intro h
+      have h' := abs_le.mp h
+      push_cast at h'
+      by_cases hN : |x 0| ≤ N
+      · exact Or.inl ((ih x).2 hN)
+      · right
+        rw [abs_le, not_and_or, not_le, not_le] at hN
+        rcases hN with hN | hN
+        · refine ⟨x + latticeUnit 1 0, (ih _).2 ?_, -latticeUnit 1 0, Or.inr rfl, by simp⟩
+          rw [abs_le]
+          simp only [Pi.add_apply, latticeUnit_self]
+          omega
+        · refine ⟨x - latticeUnit 1 0, (ih _).2 ?_, latticeUnit 1 0, Or.inl rfl, sub_add_cancel _ _⟩
+          rw [abs_le]
+          simp only [Pi.sub_apply, latticeUnit_self]
+          omega
+
+/-- **Translation** of the reachable set: `x ∈ R_N(0) → x + y ∈ R_N(y)`. -/
+theorem P_mem_hopReach_shift (d : ℕ) (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ)
+    (hx : x ∈ P_hopReach d S 0 N) : x + y ∈ P_hopReach d S y N := by
+  induction N generalizing x with
+  | zero =>
+    rw [P_hopReach, Finset.mem_singleton] at hx ⊢
+    rw [hx, zero_add]
+  | succ N ih =>
+    simp only [P_hopReach, Finset.mem_union, Finset.mem_image₂] at hx ⊢
+    rcases hx with hx | ⟨a, ha, z, hz, rfl⟩
+    · exact Or.inl (ih x hx)
+    · exact Or.inr ⟨a + y, ih a ha, z, hz, by abel⟩
+
+/-- `|p_2| ≤ 3/4` on `R_2(0)` for `S = {e, −e}`, `h = 1`, `t = 1/2`: `p_2(0) = 3/4`, `p_2(±1) = i/2`,
+`p_2(±2) = −1/8`. -/
+theorem P_taylor_pm_bound (x : Fin 1 → ℤ) (hx : x ∈ P_hopReach 1 pmS 0 2) :
+    ‖hopTaylor 1 pmS pmH (siteDelta 1 0) (1 / 2) 2 x‖ ≤ 3 / 4 := by
+  rw [P_mem_hopReach_pmS, abs_le] at hx
+  push_cast at hx
+  rw [taylor_pm]
+  have : x 0 = -2 ∨ x 0 = -1 ∨ x 0 = 0 ∨ x 0 = 1 ∨ x 0 = 2 := by omega
+  have hI : (Complex.I * ((1 / 2 : ℝ) : ℂ)) ^ 2 = -1 / 4 := by
+    rw [mul_pow, Complex.I_sq]
+    push_cast
+    ring
+  rw [hI]
+  rcases this with h | h | h | h | h <;> rw [h] <;> norm_num [pm0, pm1]
+
+/-- **PROP-S with the proved FRG-E**, the support clause on closed data: for `S = {e, −e}`, `h = 1`, every real `t`
+and every `N`, the Taylor polynomial of `δ₀` vanishes at every site at distance `> N`. -/
+theorem P_support_pm (hS : P_FiniteRangeSupportStatement) (t : ℝ) (N : ℕ) (x : Fin 1 → ℤ) (hx : (N : ℤ) < |x 0|) :
+    hopTaylor 1 pmS pmH (siteDelta 1 0) t N x = 0 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  exact (hS 1 pmS pmH isHermitian_pm 0 u hu t N).1 x (fun h => absurd ((P_mem_hopReach_pmS N x).1 h) (not_le.2 hx))
+
+/-- **PROP-S with the proved FRG-E**, the all-site bound on closed data: for `S = {e, −e}`, `h = 1`, datum `δ₀`,
+`|u(1/2, x)| ≤ 3/4 + 1/6 = 11/12 < 1` at every site of `ℤ` (`N = 2`, `m = 3/4`, `r_2 = 1/6`). -/
+theorem P_allsite_pm (hS : P_FiniteRangeSupportStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u ∧
+      ∀ x : Fin 1 → ℤ, ‖u (1 / 2) x‖ ≤ 11 / 12 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  refine ⟨u, hu, fun x => ?_⟩
+  have h := (hS 1 pmS pmH isHermitian_pm 0 u hu (1 / 2) 2).2 (3 / 4) P_taylor_pm_bound x
+  have hr : hopRadius (hopMass 1 pmS pmH) (1 / 2) 2 = 1 / 6 := by
+    rw [hopMass_pm]
+    simp [hopRadius, Nat.factorial]
+  rw [hr] at h
+  exact h.trans ((min_le_right _ _).trans (by norm_num))
+
+end OscInt.API.FiniteRangePropagationSanity

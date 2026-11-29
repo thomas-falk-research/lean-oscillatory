@@ -1,0 +1,37 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `HopEntryStatement`: max 0 dropped in the squared lower end. -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (‖P‖ - r) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- Witness: `d = 0`, `h = c = D = 1`, `u(t) = e^{it} δ₀`, `t = 4/1`, `N = 0`: `P = 1`, `r = 4`; the plant claims
+`(1 − 4)² ≤ 1`. -/
+theorem witness_H_g : ¬ P_HopEntryStatement := by
+  intro hH
+  have hw := (hH 0 {0} _ (fun _ => 1) 1 one_pos (by simp) (isHermitian_dim0 1) 4 1 one_pos 0 0 0).2 _
+    (expSol_solution _ _)
+  dsimp only at hw
+  rw [gaussMass_dim0_one, show gaussTaylorNum 0 {0} (fun _ => 1) 1 4 1 0 0 0 = 1 by decide] at hw
+  have ht : ((4 : ℤ) : ℝ) / ((1 : ℕ) : ℝ) = 4 := by norm_num
+  have h5 := hw.2.2.2.2.1
+  rw [ht] at h5
+  simp only [expSol_apply, single_apply_self, mul_one, norm_exp_I, hopRadius_order_zero] at h5
+  norm_num at h5
+
+#print axioms witness_H_g
+
+end OscInt.API.FiniteRangePropagationSanity

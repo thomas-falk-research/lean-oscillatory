@@ -1,0 +1,30 @@
+exit code 1
+plant-U-e.lean:25:37: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 offH
+in the application
+  hU 1 hermS1 hermH1 offH isHermitian_herm1
+plant-U-e.lean:21:91: error: unsolved goals
+hU : P_FiniteRangePerturbationStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+v : ℝ → ↥(LatticeL2 1)
+hv : IsFiniteRangeSolution 1 hermS1 offH (delta0 1) v
+t : ℝ
+⊢ ‖u t - v t‖ ≤ |t| / 5
+plant-U-e.lean:35:57: error: Application type mismatch: The last
+  isHermitian_herm1
+argument has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hU 1 hermS1 hermH1 hermH1 isHermitian_herm1 isHermitian_herm1
+plant-U-e.lean:32:42: error: unsolved goals
+hU : P_FiniteRangePerturbationStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+⊢ ‖u (1 / 4) - delta0 1‖ < 17 / 40

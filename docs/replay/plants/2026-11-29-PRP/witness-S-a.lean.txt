@@ -1,0 +1,60 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `hopReach`: hopReach orientation R_N + S ↦ R_N − S (in hopReach). -/
+def P_hopReach (d : ℕ) (S : Finset (Fin d → ℤ)) (y : Fin d → ℤ) : ℕ → Finset (Fin d → ℤ)
+  | 0 => {y}
+  | N + 1 => P_hopReach d S y N ∪ Finset.image₂ (· - ·) (P_hopReach d S y N) S
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: hopReach orientation R_N + S ↦ R_N − S (in hopReach). -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ P_hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ P_hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- For a Hermitian `S` (`S = −S`) the planted reach equals the draft reach. -/
+theorem w_reach_eq (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hh : IsHermitianHopping d S h)
+    (y : Fin d → ℤ) (N : ℕ) : P_hopReach d S y N = hopReach d S y N := by
+  induction N with
+  | zero => rfl
+  | succ N ih =>
+    simp only [P_hopReach, hopReach, ih]
+    congr 1
+    ext x
+    simp only [Finset.mem_image₂]
+    constructor
+    · rintro ⟨a, ha, z, hz, rfl⟩
+      exact ⟨a, ha, -z, (hh z hz).1, by abel⟩
+    · rintro ⟨a, ha, z, hz, rfl⟩
+      exact ⟨a, ha, -z, (hh z hz).1, by abel⟩
+
+/-- Witness: the draft implies the planted copy (PROP-S assumes `IsHermitianHopping`, so `S = −S`). -/
+theorem witness_S_a (hS : FiniteRangeSupportStatement) : P_FiniteRangeSupportStatement := by
+  intro d S h hh y u hu t N
+  rw [w_reach_eq d S h hh y N]
+  exact hS d S h hh y u hu t N
+
+/-- Witness: the planted copy implies the draft. -/
+theorem witness_S_a_conv (hP : P_FiniteRangeSupportStatement) : FiniteRangeSupportStatement := by
+  intro d S h hh y u hu t N
+  rw [← w_reach_eq d S h hh y N]
+  exact hP d S h hh y u hu t N
+
+/-- The mutation is a real change of the definition: for the one-directional `S = {e}` the two reaches differ. -/
+theorem witness_S_a_differs : P_hopReach 1 oneS 0 1 ≠ hopReach 1 oneS 0 1 := by decide
+
+#print axioms w_reach_eq
+
+#print axioms witness_S_a
+
+#print axioms witness_S_a_conv
+
+#print axioms witness_S_a_differs
+
+end OscInt.API.FiniteRangePropagationSanity

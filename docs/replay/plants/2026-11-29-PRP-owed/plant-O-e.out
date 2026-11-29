@@ -1,0 +1,14 @@
+exit code 1
+plant-O-e.lean:37:2: error: Type mismatch
+  h1
+has type
+  ‖GaussianInt.toComplex (c z)‖ ≤ |↑(c z).re| + |↑(c z).im|
+but is expected to have type
+  ‖GaussianInt.toComplex (c z)‖ ≤ |↑(c z).re|
+plant-O-e.lean:42:35: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ z ∈ hermS1, (|(herm1C z).re| + |(herm1C z).im|)
+in the target expression
+  ↑(∑ x ∈ hermS1, |(herm1C x).re|) / ↑15 = 11 / 5
+
+h : ∑ z ∈ hermS1, (|(herm1C z).re| + |(herm1C z).im|) = 33
+⊢ ↑(∑ x ∈ hermS1, |(herm1C x).re|) / ↑15 = 11 / 5

@@ -54,7 +54,7 @@ fn atan_inv(n: u32, p: u64) -> (BigInt, BigInt) {
 
 /// An enclosure [lo, hi] of 2^q * pi, by Machin's formula
 /// pi = 16 atan(1/5) - 4 atan(1/239), with 16 guard bits.
-pub fn pi_fx(q: u64) -> (BigInt, BigInt) {
+pub(crate) fn pi_fx(q: u64) -> (BigInt, BigInt) {
     let p = q + 16;
     let (a_lo, a_hi) = atan_inv(5, p);
     let (b_lo, b_hi) = atan_inv(239, p);
@@ -77,21 +77,21 @@ fn sqr_int(lo: &BigInt, hi: &BigInt) -> (BigInt, BigInt) {
 }
 
 /// Cosine and sine at a fixed binary precision.
-pub struct Trig {
+pub(crate) struct Trig {
     /// Number of fractional bits of the arguments and results.
-    pub q: u64,
+    pub(crate) q: u64,
     pi_lo: BigInt,
     pi_hi: BigInt,
 }
 
 impl Trig {
-    pub fn new(q: u64) -> Trig {
+    pub(crate) fn new(q: u64) -> Trig {
         let (pi_lo, pi_hi) = pi_fx(q);
         Trig { q, pi_lo, pi_hi }
     }
 
     /// An enclosure of pi.
-    pub fn pi(&self) -> Iv {
+    pub(crate) fn pi(&self) -> Iv {
         let e = -(self.q as i64);
         Iv {
             lo: Fl {
@@ -236,7 +236,7 @@ impl Trig {
 
     /// An enclosure of { cos y : y in the interval }, absolute width about
     /// 2^-q plus the width of the argument. Requires |y| < 128.
-    pub fn cos(&self, y: &Iv) -> Res<Iv> {
+    pub(crate) fn cos(&self, y: &Iv) -> Res<Iv> {
         Self::check_range(y)?;
         let (lo, hi) = self.cos_fx(&self.to_fx(&y.lo, false), &self.to_fx(&y.hi, true))?;
         Ok(self.fx_iv(lo, hi))
@@ -244,7 +244,7 @@ impl Trig {
 
     /// An enclosure of { sin y : y in the interval }, from
     /// sin y = cos(y - pi/2) and the enclosure of pi. Requires |y| < 128.
-    pub fn sin(&self, y: &Iv) -> Res<Iv> {
+    pub(crate) fn sin(&self, y: &Iv) -> Res<Iv> {
         Self::check_range(y)?;
         let half_pi_lo = shr_floor(&self.pi_lo, 1);
         let half_pi_hi = shr_ceil(&self.pi_hi, 1);
@@ -256,7 +256,7 @@ impl Trig {
 }
 
 /// An enclosure of pi with about `w` significant bits.
-pub fn pi_iv(w: u64) -> Iv {
+pub(crate) fn pi_iv(w: u64) -> Iv {
     Trig::new(w + 4).pi()
 }
 

@@ -1,0 +1,18 @@
+exit code 1
+plant-R-d.lean:22:13: error: Function expected at
+  hR 1 oneS oneH oneC 3 ?m.102 oneH_eq 1 2 ?m.107 0 2
+but this term has type
+  hopTaylor 1 oneS oneH (siteDelta 1 ?m.107) (↑1 / ↑2) 0 2 =
+    GaussianInt.toComplex (gaussTaylorNum 1 oneS oneC 3 1 2 ?m.107 0 2) / (↑(2 * 3) ^ 0 * ↑(Nat.factorial 0))
+
+Note: Expected a function because this term is being applied to the argument
+  ![2]
+plant-R-d.lean:22:62: error: unsolved goals
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+⊢ Fin 1 → ℤ
+plant-R-d.lean:20:98: error: unsolved goals
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+⊢ hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6

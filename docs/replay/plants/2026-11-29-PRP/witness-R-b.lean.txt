@@ -1,0 +1,25 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: denominator (bD)^N ↦ (bD)^{N+1}. -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ (N + 1) * (N.factorial : ℂ))
+
+/-- Witness: `d = 0`, `S = ∅`, `D = 1`, `b = 2`, `N = 0`: `p_0 = 1 = A_0`; the plant claims `1 = 1/2`. -/
+theorem witness_R_b : ¬ P_FiniteRangeRecurrenceStatement := by
+  intro hR
+  have h := hR 0 ∅ (fun _ => 0) (fun _ => 0) 1 one_pos (by simp) 1 2 two_pos 0 0 0
+  rw [hopTaylor_empty, siteDelta_self, show gaussTaylorNum 0 ∅ (fun _ => 0) 1 1 2 0 0 0 = 1 by decide] at h
+  norm_num at h
+
+#print axioms witness_R_b
+
+end OscInt.API.FiniteRangePropagationSanity

@@ -1,0 +1,49 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `HopEntryStatement`: max 0 dropped in the squared lower end. -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (‖P‖ - r) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- **HOP-E** at the `d = 1` Hermitian data (`c/15`, `t = 1/4`, `N = 1`, `x = e`): the datum `δ₀` has exactly one
+solution, and for it `Re u(1/4, e) ≤ −1/6 + 121/800 < 0`, `u(1/4, e) ≠ 0` and `|u(1/4, e)|² ≤ 3/25`. -/
+theorem P_hopEntry_herm1 (hH : P_HopEntryStatement) :
+    (∃! u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u) ∧
+      ∀ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u →
+        (u (1 / 4) (latticeUnit 1 0)).re < 0 ∧ u (1 / 4) (latticeUnit 1 0) ≠ 0 ∧
+          ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ≤ 3 / 25 := by
+  obtain ⟨hex, hall⟩ := hH 1 hermS1 hermH1 herm1C 15 (by norm_num) herm1_eq_c isHermitian_herm1 1 4 (by norm_num) 0
+    1 (latticeUnit 1 0)
+  refine ⟨hex, fun u hu => ?_⟩
+  have hw := hall u hu
+  dsimp only at hw
+  rw [hopEntry_centre_herm1, hopEntry_radius_herm1] at hw
+  have ht : ((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ) = 1 / 4 := by norm_num
+  rw [ht] at hw
+  obtain ⟨h1, -, h3, h4, -, -⟩ := hw
+  obtain ⟨hre, -, hn⟩ := herm1_centre
+  rw [hre] at h1
+  rw [hn] at h3 h4
+  obtain ⟨s1, s2⟩ := sqrt5_bounds
+  have hw0 := norm_nonneg (u (1 / 4) (latticeUnit 1 0))
+  refine ⟨by linarith [(abs_le.mp h1).2], fun h0 => ?_, ?_⟩
+  · rw [h0, norm_zero] at h3
+    linarith
+  · have hb := h4.trans (min_le_right _ _)
+    have := pow_le_pow_left₀ hw0 hb 2
+    nlinarith
+
+end OscInt.API.FiniteRangePropagationSanity

@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# REP-B qualification measurement (session 18, 2026-11-29): the per-module step of `replay` with 1, 2 and 4 workers,
+# and with 4 workers and two injected faults, on the actual repository workload, under the session's exclusive Lean
+# lock. Owner approval of 2026-11-29 for the qualification; sequential (1 worker) remains the default.
+# Binary: the REP-B change to tools/src/bin/replay.rs (a fresh-context agent, scratch copy of 2826abc; worker count
+# from OSCINT_REPLAY_JOBS, default 1 = the existing loop) plus a scratch-only stop after step 1
+# (OSCINT_MEAS_STOP_AFTER_STEP1; never integrated), SHA-256 9257a99cb75b161a0f00b080bd744e748c27e882814bbd32261577b6c18d7cb3.
+# Workload: `replay . build/audited.txt OUTDIR` from the repository root; 302 modules (OscInt and Blueprint) of the
+# build current at 8521de4. Fault run: a `lake` wrapper first on PATH made `leanchecker OscInt.Front.FiniteRangeOp`
+# exit 1 and killed `leanchecker OscInt.Front.FiniteRangeSymm` with SIGKILL; every other call went to the real lake.
+# The isolation watcher (tools/replay_preflight.py watch) ran on each replay process.
+#
+# Results (all four runs, one after another, 11:43:50Z-12:47:51Z):
+#   w1: 2026-11-29T11:43:50Z to 2026-11-29T12:07:50Z, exit 0, raw logs 302, watcher 24 of 24 samples with 0 foreign Lean processes, summed RSS peak of the process tree 7001116 KiB
+#   w2: 2026-11-29T12:17:50Z to 2026-11-29T12:31:51Z, exit 0, raw logs 302, watcher 14 of 14 samples with 0 foreign Lean processes, summed RSS peak of the process tree 13804348 KiB
+#   w4: 2026-11-29T12:07:50Z to 2026-11-29T12:17:50Z, exit 0, raw logs 302, watcher 10 of 10 samples with 0 foreign Lean processes, summed RSS peak of the process tree 26715496 KiB
+#   w4fault: 2026-11-29T12:31:51Z to 2026-11-29T12:47:51Z, exit 1, raw logs 302, watcher 16 of 16 samples with 0 foreign Lean processes, summed RSS peak of the process tree 27493284 KiB
+# Equivalence: with durations masked, the summaries of 2 and 4 workers equal that of 1 worker line for line except
+# the header's commit and source-tree lines (the lead committed documentation during the runs: 8521de4 -> 865ea68;
+# `git diff 8521de4 865ea68 -- '*.lean'` is empty and no .olean under .lake/build was newer than the run start, so the
+# checked workload was identical); the 302 raw logs are byte-identical (`diff -r`). Fault run: exactly the two
+# injected modules FAIL ("non-zero exit: injected failure ..." and "non-zero exit:" for the killed one), RESULT FAIL,
+# exit 1; every other line and raw log equals the 1-worker run.
+# Wall time: 1 worker 24:00, 2 workers 14:01, 4 workers 10:00 (fault run 16:00). Not a controlled benchmark: the
+# session's agents compiled and benchmarked Rust and Python code on the same 4 cores during the runs.
+# Memory: the summed RSS counts each worker's shared mappings of the same Mathlib files again (26.7 GB summed on a
+# machine with 15 GB of RAM, which did not run out); the unique memory of the pool was not measured (no cgroup
+# memory accounting was used). This resource control is therefore incomplete.
+# Not done in this measurement: a per-module timeout policy, a run of the whole `make verify-all` with JOBS > 1, a
+# controlled benchmark on an idle machine, the watcher's foreign() with workers and a foreign process at once (tested
+# with fake lake processes by the REP-B tests).
+# Conclusion: equivalence and fault injection PASS on the actual workload; isolation PASS; resources not qualified.
+# Sequential scheduling remains the default (owner rule: retain it until every control passes).

@@ -1,0 +1,22 @@
+exit code 1
+plant-H-k.lean:28:24: error: Function expected at
+  hH 1 hermS1 hermH1 herm1C 15 ?m.98 herm1_eq_c isHermitian_herm1 1 4 ?m.103 0 1
+but this term has type
+  (∃! u, IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 ?m.103 1) u) ∧
+    ∀ (u : ℝ → ↥(LatticeL2 1)),
+      IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 ?m.103 1) u →
+        have P :=
+          GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 ?m.103 0 1) /
+            (↑(4 * 15) ^ 0 * ↑(Nat.factorial 0));
+        have r := hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 0;
+        have w := ↑(u (↑1 / ↑4)) 1;
+        |w.re - P.re| ≤ r ∧
+          |w.im - P.im| ≤ r ∧
+            ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧ max 0 (‖P‖ - r) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ min 1 (‖P‖ + r) ^ 2
+
+Note: Expected a function because this term is being applied to the argument
+  (latticeUnit 1 0)
+plant-H-k.lean:28:101: error: unsolved goals
+hH : P_HopEntryStatement
+⊢ Fin 1 → ℤ
+plant-H-k.lean:28:9: error: Tactic `rcases` failed: `x✝ : ?m.109` is not an inductive datatype

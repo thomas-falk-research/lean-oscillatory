@@ -1,0 +1,15 @@
+// SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+//
+// SPDX-License-Identifier: Apache-2.0
+
+//! Tests that need the crate's private checking machinery. They were
+//! integration tests (`tests/adversarial.rs`, `tests/audit.rs`) up to
+//! 0.2.1; in 0.3.0 that machinery is private to the crate (the trust
+//! boundary), so they are unit tests of the crate, unchanged in substance.
+//! `contract_v02` holds the tests of the amendments of contract 0.2 that
+//! need it.
+
+mod adversarial;
+mod audit;
+mod contract_v02;
+mod hop_entry;

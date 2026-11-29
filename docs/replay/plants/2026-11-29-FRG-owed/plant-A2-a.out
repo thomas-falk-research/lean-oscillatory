@@ -1,0 +1,10 @@
+exit code 1
+plant-A2-a.lean:43:90: error: unsolved goals
+d : ℕ
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+⊢ (u 0 = f ∧
+      ∀ (t : ℝ),
+        ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin d → ℤ), ↑w x = -Complex.I * latticeLaplacian d (fun y => ↑(u t) y) x) ↔
+    u 0 = f ∧
+      ∀ (t : ℝ), ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin d → ℤ), ↑w x = Complex.I * latticeLaplacian d (fun y => ↑(u t) y) x

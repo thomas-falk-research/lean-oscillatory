@@ -1,0 +1,28 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: source y ↦ 0 in the datum of the solution. -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 0 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- Witness: the draft implies the planted copy, by translation invariance (`p_N^{(y)}(x + y) = p_N^{(0)}(x)`,
+`R_N(0) + y ⊆ R_N(y)`) and the proved FRG-E for the support clause. The converse also holds on paper (translate the
+solution); it is not compiled. -/
+theorem witness_S_c (hS : FiniteRangeSupportStatement) : P_FiniteRangeSupportStatement := by
+  intro d S h hh y u hu t N
+  obtain ⟨u', hu'⟩ := (OscInt.API.finiteRangeExistsUnique d S h (lp.single 2 y 1)).exists
+  refine ⟨(hS d S h hh y u' hu' t N).1, fun m hm x => (hS d S h hh 0 u hu t N).2 m (fun z hz => ?_) x⟩
+  have := hm (z + y) (mem_hopReach_shift d S y N z hz)
+  rwa [hopTaylor_shift, add_sub_cancel_right] at this
+
+#print axioms witness_S_c
+
+end OscInt.API.FiniteRangePropagationSanity

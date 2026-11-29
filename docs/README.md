@@ -18,6 +18,7 @@ What is proved is in `STATUS.md` (derived from evidence); each statement's mathe
 | judge how far to trust a result | `STATUS.md` (evidence per statement), then "Known caveats" in the repository `README.md` |
 | know what is classical and what was found elsewhere | `prior_art.md`, `references.bib` |
 | see where the estimates apply | `applications.md` |
+| go from a model to reusable evidence (Lean or numerical certificates) | `researcher-quickstart.md`, then `../python/README.md` or `../rust/oscint-cert/README.md` |
 | re-check everything yourself | "How it is checked" in the repository `README.md`; `toolchain.md` |
 | add a statement or change a proof | `CONTRIBUTING.md`, `lessons.md` (binding rules), `policy.md` |
 | continue a working session | `lessons.md`, then `HANDOFF.md` |

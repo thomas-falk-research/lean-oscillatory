@@ -1,0 +1,33 @@
+exit code 1
+plant-W-a.lean:49:81: error: unsolved goals
+x : Fin 1 → ℤ
+⊢ (if x + latticeUnit 1 0 = 0 then { re := 1, im := 2 } else 0) =
+    if x = latticeUnit 1 0 then { re := 1, im := 2 } else 0
+plant-W-a.lean:50:33: warning: This simp argument is unused:
+  sub_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [P_gaussWalk, oneS, oneC]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-a.lean:55:18: error: Tactic `decide` proved that the proposition
+  P_gaussWalk 1 oneS oneC 0 1 (latticeUnit 1 0) = { re := 1, im := 2 }
+is false
+plant-W-a.lean:55:18: error: Tactic `decide` proved that the proposition
+  P_gaussWalk 1 oneS oneC 0 1 (-latticeUnit 1 0) = 0
+is false
+plant-W-a.lean:66:26: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (latticeUnit 1 0) = { re := -2, im := 1 }
+is false
+plant-W-a.lean:66:26: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (-latticeUnit 1 0) = 0
+is false
+plant-W-a.lean:72:18: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 (latticeUnit 1 0) = { re := -24, im := 12 }
+is false
+plant-W-a.lean:72:18: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 ![2] = { re := 3, im := -4 }
+is false
+plant-W-a.lean:116:87: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0) = { re := -10, im := 5 }
+is false

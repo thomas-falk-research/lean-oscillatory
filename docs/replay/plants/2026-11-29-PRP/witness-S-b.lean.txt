@@ -1,0 +1,27 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: source y ↦ 0 in the reachable set. -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S 0 N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S 0 N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- Witness: `d = 1`, `S = ∅`, `y = e`, the constant solution `δ_e`, `t = 0`, `N = 0`: `e ∉ R_0(0) = {0}`, but
+`p_0(e) = 1`. -/
+theorem witness_S_b : ¬ P_FiniteRangeSupportStatement := by
+  intro hS
+  have h := (hS 1 ∅ (fun _ => 0) (isHermitian_empty 1 _) (latticeUnit 1 0) _ (const_solution 1 ∅ _ (by simp) _) 0
+    0).1 (latticeUnit 1 0) (by rw [hopReach_empty, Finset.mem_singleton]; exact latticeUnit_ne_zero)
+  rw [hopTaylor_empty, siteDelta_self] at h
+  exact one_ne_zero h
+
+#print axioms witness_S_b
+
+end OscInt.API.FiniteRangePropagationSanity

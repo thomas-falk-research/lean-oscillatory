@@ -1,0 +1,30 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeEnclosureStatement`: re/im swap (Re u against Im p). -/
+def P_FiniteRangeEnclosureStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        |(u t x).re - (hopTaylor d S h (fun y => f y) t N x).im| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        |(u t x).im - (hopTaylor d S h (fun y => f y) t N x).im| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        ‖hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖ ≤ ‖u t x‖ ∧
+        ‖u t x‖ ≤ min ‖f‖ (‖hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖) ∧
+        (max 0 (‖hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2 ≤
+          ‖u t x‖ ^ 2 ∧
+        ‖u t x‖ ^ 2 ≤
+          (min ‖f‖ (‖hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2
+
+/-- Witness: `d = 0`, `S = ∅`, `u = δ₀` constant, `t = 0`: the plant claims `|1 − 0| ≤ 0`. -/
+theorem witness_P_c : ¬ P_FiniteRangeEnclosureStatement := by
+  intro hP
+  have h := (hP 0 ∅ (fun _ => 0) (isHermitian_empty 0 _) (delta0 0) _ (const_solution 0 ∅ _ (by simp) _) 0 0 0).1
+  simp only [hopTaylor_time_zero, hopRadius_time_zero, delta0_dim0] at h
+  norm_num at h
+
+#print axioms witness_P_c
+
+end OscInt.API.FiniteRangePropagationSanity

@@ -9,7 +9,53 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 17, 2026-11-28, branch `claude/sleepy-davinci-0hoj9d`, pull request 27; read first)
+## Resume here (session 18, 2026-11-29, branch `claude/bold-cori-toruaj`, draft pull request 28; read first)
+
+- **What this session did** (the session-18 revised packet, intake `review/2026-11-29-session18-packet-answers.md`;
+  coordination ledger `docs/progress/2026-11-29-session18-ledger.tsv`; the owner's decision of 2026-11-29 after the
+  first tranche: draft pull request, the five certificate decisions, assurance findings before merge, the next batch):
+  - **Batch FRG, four statements, machine-checked as stated** (replay `docs/replay/2026-11-29-session18-verify-all.txt`,
+    8240068).
+  - **Batch PRP, five statements, machine-checked as stated** (replay `docs/replay/2026-11-29-session18-PRP-verify-all.txt`,
+    c9a7bda; `OscInt/Statements/FiniteRangePropagation.lean`,
+    frozen at `stamps/20261129T112906Z-0ccafd7f37d8`; pre-proof answers stamped `stamps/20261129T131153Z-865ea680ab04`;
+    route `docs/proof-PRP.md`; post-proof and claims answers `review/2026-11-29-PRP-post-proof-answers.md`): PROP-P,
+    PROP-S, PROP-U, PROP-R (the exact Gaussian-integer recurrence is the Taylor polynomial) and HOP-E (the single
+    statement of the certificate kind `hop-entry`). See `docs/STATUS.md` for the current status words.
+  - **Certificate contract 0.2** (`docs/contract/certificate-v0.2.md`, revisions 1 and 2) and the checkers 0.3.0/0.4.0
+    of both languages (two separate implementers); `hop-entry` implemented and gated: never CERTIFIED until HOP-E has
+    passed the acceptance protocol and the owner has decided `docs/design/2026-11-29-acceptance-provenance.md`.
+    Engineering review answered (`review/2026-11-29-contract-v02-review-answers.md`): E-6 closed (M-1, M-2), Rust trust
+    boundary closed, differential with expected statuses (`python/tests/differential-2026-11-29-hop-entry.txt`).
+    Second engineering review, of hop-entry 0.4.0 and REP-B, answered (`review/2026-11-29-hop-entry-repb-review-answers.md`):
+    no HIGH; the stale "HOP-E has no proof in the shipped list" wording corrected (there the gate alone stands).
+  - **Assurance:** fail-closed enumeration in commit, challenge, stamp and the audited tools (9070ff8), E-3 and E-5
+    controls, the README control in `make docs-check`.
+  - **REP-B:** the bounded pool for the per-module replay step is integrated with default 1 (sequential); its
+    qualification on the real workload passed equivalence, fault injection and isolation, not memory
+    (`docs/replay/2026-11-29-REP-B-equivalence.txt`); enabling it by default is an owner decision after a memory
+    measurement.
+  - **Process deviations,** recorded in the session log (correction rows) and in the answers files: commits, push gates
+    and Lean jobs during review windows; claims written before their evidence (a commit message; contract section 8's
+    0.4.0 sentence); briefs of the first hours not kept as files (from 09:44Z all briefs and task texts are kept with
+    their SHA-256).
+- **Exact next step.** The owner's decisions: the acceptance-provenance design (then whether to lift the hop-entry
+  gate, which needs a contract revision and new checker versions); marking pull request 28 ready, so that `verify.yml`
+  runs its full replay on the head (or running `verify.yml` by `workflow_dispatch`), then merge; enabling REP-B by
+  default (after a memory measurement); any release (none approved). The commits after c9a7bda change no Lean file,
+  statement, stamp, comparator or file under `tools/` (in the checkers only comments, documentation, one test's text
+  and one unreachable reason's wording); a replay of the final head is the CI's `verify / verdict` once the pull
+  request is ready.
+- **Not done, with the reason (ledger):** PROP-B and HOP2 (finite devices, path exclusion), LOC-S, TRANS, A5L, D4,
+  PDE: not started (session capacity). The arithmetic/RH work package: deferred by the owner. Report D: absent; no
+  claim. Open engineering items: N-6 of the engineering review (two tools ignore a malformed pin line; never a PASS);
+  REP-B memory not measured; Rust closed-stdin behaviour (a recorded contract difference); from the second engineering
+  review, L1 (the checkers' budgets and so their statuses differ outside the hop-entry envelope; permitted), L3 and N2
+  (the Makefile's `JOBS` taken from the environment, and its quoting), N1 (standard output with JOBS > 1), N3 (a
+  worker panic drops that worker's earlier results; fails closed).
+- Session record: `docs/progress/2026-11-29-session18-log.md`.
+
+## Resume here (session 17, 2026-11-28, branch `claude/sleepy-davinci-0hoj9d`, pull request 27; historical)
 
 - **What this session did** (one consolidated branch and pull request at the owner's request, from the post-K2
   research packet; intake `review/2026-11-28-postK2-packet-answers.md`):

@@ -1,0 +1,118 @@
+import OscInt.Front.FiniteRangePropagationSanity
+import OscInt.Front.FiniteRangePropagationFinal
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `hopTaylor`: factorial k! ↦ (k+1)! (in hopTaylor). -/
+noncomputable def P_hopTaylor (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ) (t : ℝ)
+    (N : ℕ) (x : Fin d → ℤ) : ℂ :=
+  ∑ k ∈ Finset.range (N + 1), (Complex.I * t) ^ k / ((k + 1).factorial : ℂ) * (hopApply d S h)^[k] g x
+
+/-- PLANTED copy of `FiniteRangeEnclosureStatement`: factorial k! ↦ (k+1)! (in hopTaylor). -/
+def P_FiniteRangeEnclosureStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        |(u t x).re - (P_hopTaylor d S h (fun y => f y) t N x).re| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        |(u t x).im - (P_hopTaylor d S h (fun y => f y) t N x).im| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        ‖P_hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖ ≤ ‖u t x‖ ∧
+        ‖u t x‖ ≤ min ‖f‖ (‖P_hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖) ∧
+        (max 0 (‖P_hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2 ≤
+          ‖u t x‖ ^ 2 ∧
+        ‖u t x‖ ^ 2 ≤
+          (min ‖f‖ (‖P_hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: factorial k! ↦ (k+1)! (in hopTaylor). -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → P_hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖P_hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: factorial k! ↦ (k+1)! (in hopTaylor). -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      P_hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+
+/-- `d = 0`, `h = 1`, datum `δ₀`: `|u(t, 0)| = |e^{it}| = 1` for the explicit solution. -/
+theorem w_norm_u (t : ℝ) : ‖(expSol (fun _ => ((1 : ℝ) : ℂ)) (lp.single 2 0 1) t : (Fin 0 → ℤ) → ℂ) 0‖ = 1 := by
+  simp only [expSol_apply, single_apply_self, mul_one]
+  exact norm_exp_I 1 t
+
+/-- `d = 0`, `S = {0}`, `h = c`: `H^k g = c^k g`. -/
+theorem w_iter0 (c : ℂ) (g : (Fin 0 → ℤ) → ℂ) (k : ℕ) (x : Fin 0 → ℤ) :
+    (hopApply 0 {0} (fun _ => c))^[k] g x = c ^ k * g x := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    simp only [Function.iterate_succ_apply', hopApply_dim0, ih, pow_succ]
+    ring
+
+/-- The planted `p_4` at `d = 0`, `h = 1`, `t = 1`: `Σ_{k ≤ 4} i^k/(k+1)! = 101/120 + (11/24) i`. -/
+theorem w_Ob_p4 : P_hopTaylor 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (siteDelta 0 0) 1 4 0 = ⟨101 / 120, 11 / 24⟩ := by
+  simp only [P_hopTaylor, w_iter0, siteDelta_self, Finset.sum_range_succ, Finset.sum_range_zero]
+  apply Complex.ext <;> simp [Nat.factorial, pow_succ] <;> norm_num
+
+/-- `|101/120 + (11/24) i|² = 13226/14400 ≤ (24/25)²`. -/
+theorem w_Ob_norm : ‖(⟨101 / 120, 11 / 24⟩ : ℂ)‖ ≤ 24 / 25 := by
+  have h2 : ‖(⟨101 / 120, 11 / 24⟩ : ℂ)‖ ^ 2 ≤ (24 / 25) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    norm_num
+  nlinarith [norm_nonneg (⟨101 / 120, 11 / 24⟩ : ℂ)]
+
+/-- The radius at `M = 1`, `t = 1`, `N = 4`: `1/5! = 1/120`. -/
+theorem w_Ob_rad : hopRadius (hopMass 0 {0} (fun _ => ((1 : ℝ) : ℂ))) 1 4 = 1 / 120 := by
+  simp [hopRadius, hopMass, Nat.factorial]
+
+/-- Witness for PROP-P: `d = 0`, `h = 1`, `f = δ₀`, `u(t) = e^{it} δ₀`, `t = 1`, `N = 4`: the plant claims
+`1 = |u(1, 0)| ≤ |p'_4| + 1/120 ≤ 24/25 + 1/120`. -/
+theorem witness_O_b_P : ¬ P_FiniteRangeEnclosureStatement := by
+  intro hP
+  have h := (hP 0 {0} _ (isHermitian_dim0 1) (lp.single 2 0 1) _ (expSol_solution _ _) 1 4 0).2.2.2.1
+  rw [← siteDelta_eq_single, w_Ob_p4, w_Ob_rad, norm_single_one, w_norm_u] at h
+  have := h.trans (min_le_right _ _)
+  linarith [w_Ob_norm]
+
+/-- Witness for PROP-S: the same data, `m = 24/25` bounds `|p'_4|` on `R_4(0) = {0}`. -/
+theorem witness_O_b_S : ¬ P_FiniteRangeSupportStatement := by
+  intro hS
+  have h := (hS 0 {0} _ (isHermitian_dim0 1) 0 _ (expSol_solution _ _) 1 4).2 (24 / 25)
+    (fun x _ => by rw [Subsingleton.elim x 0, w_Ob_p4]; exact w_Ob_norm) 0
+  rw [w_Ob_rad, w_norm_u] at h
+  have := h.trans (min_le_right _ _)
+  norm_num at this
+
+/-- Witness for PROP-R: `d = 0`, `h = c = D = a = b = 1`, `N = 1`: planted `p'_1 = 1 + i/2`, `A_1 = 1 + i`. -/
+theorem witness_O_b_R : ¬ P_FiniteRangeRecurrenceStatement := by
+  intro hR
+  have h := hR 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (fun _ => 1) 1 one_pos (by simp) 1 1 one_pos 0 1 0
+  rw [show gaussTaylorNum 0 {0} (fun _ => 1) 1 1 1 0 1 0 = ⟨1, 1⟩ by decide] at h
+  simp only [P_hopTaylor, w_iter0, siteDelta_self, Finset.sum_range_succ, Finset.sum_range_zero] at h
+  have := congrArg Complex.im h
+  norm_num [GaussianInt.toComplex_def', Nat.factorial] at this
+
+#print axioms w_norm_u
+
+#print axioms w_iter0
+
+#print axioms w_Ob_p4
+
+#print axioms w_Ob_norm
+
+#print axioms w_Ob_rad
+
+#print axioms witness_O_b_P
+
+#print axioms witness_O_b_S
+
+#print axioms witness_O_b_R
+
+end OscInt.API.FiniteRangePropagationSanity

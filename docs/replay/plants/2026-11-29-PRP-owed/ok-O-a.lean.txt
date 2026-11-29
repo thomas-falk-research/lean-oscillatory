@@ -1,0 +1,183 @@
+import OscInt.Front.FiniteRangePropagationSanity
+import OscInt.Front.FiniteRangePropagationFinal
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- Unplanted copy of `hopRadius`. -/
+noncomputable def P_hopRadius (M t : ℝ) (N : ℕ) : ℝ :=
+  (|t| * M) ^ (N + 1) / ((N + 1).factorial : ℝ)
+
+/-- Unplanted copy of `FiniteRangeEnclosureStatement`. -/
+def P_FiniteRangeEnclosureStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        |(u t x).re - (hopTaylor d S h (fun y => f y) t N x).re| ≤ P_hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        |(u t x).im - (hopTaylor d S h (fun y => f y) t N x).im| ≤ P_hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        ‖hopTaylor d S h (fun y => f y) t N x‖ - P_hopRadius (hopMass d S h) t N * ‖f‖ ≤ ‖u t x‖ ∧
+        ‖u t x‖ ≤ min ‖f‖ (‖hopTaylor d S h (fun y => f y) t N x‖ + P_hopRadius (hopMass d S h) t N * ‖f‖) ∧
+        (max 0 (‖hopTaylor d S h (fun y => f y) t N x‖ - P_hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2 ≤
+          ‖u t x‖ ^ 2 ∧
+        ‖u t x‖ ^ 2 ≤
+          (min ‖f‖ (‖hopTaylor d S h (fun y => f y) t N x‖ + P_hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2
+
+/-- Unplanted copy of `FiniteRangeSupportStatement`. -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + P_hopRadius (hopMass d S h) t N)
+
+/-- Unplanted copy of `HopEntryStatement`. -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := P_hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (max 0 (‖P‖ - r)) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- `r_N = 0` at `t = 0`. -/
+theorem P_hopRadius_time_zero (M : ℝ) (N : ℕ) : P_hopRadius M 0 N = 0 := by
+  simp [P_hopRadius]
+
+/-- `r_N = 0` for the mass `0`. -/
+theorem P_hopRadius_mass_zero (t : ℝ) (N : ℕ) : P_hopRadius 0 t N = 0 := by
+  simp [P_hopRadius]
+
+/-- `r_0 = |t| M`. -/
+theorem P_hopRadius_order_zero (M t : ℝ) : P_hopRadius M t 0 = |t| * M := by
+  simp [P_hopRadius]
+
+/-- `r_N ≥ 0` for `M ≥ 0`. -/
+theorem P_hopRadius_nonneg {M : ℝ} (hM : 0 ≤ M) (t : ℝ) (N : ℕ) : 0 ≤ P_hopRadius M t N := by
+  unfold P_hopRadius
+  positivity
+
+/-- **Bite of the solution notion** (PROP-P, HOP-E): at `d = 0`, `S = {0}`, `h = 1` the constant curve `δ₀` is not a
+solution, and it violates the imaginary-part enclosure at `t = 1`, `N = 1` (`p_1 = 1 + i`, `r_1 = 1/2`). -/
+theorem P_bite_solution_const :
+    ¬ IsFiniteRangeSolution 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (delta0 0) (fun _ => delta0 0) ∧
+      ¬ |((delta0 0 : (Fin 0 → ℤ) → ℂ) 0).im -
+          (hopTaylor 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (fun y => (delta0 0 : (Fin 0 → ℤ) → ℂ) y) 1 1 0).im| ≤
+        P_hopRadius (hopMass 0 {0} (fun _ => ((1 : ℝ) : ℂ))) 1 1 * ‖delta0 0‖ := by
+  constructor
+  · rintro ⟨-, h⟩
+    obtain ⟨w, hw, hwx⟩ := h 0
+    have h0 : w = 0 := (hasDerivAt_const (0 : ℝ) (delta0 0)).unique hw |>.symm
+    have hx := hwx 0
+    rw [h0, hopApply_dim0, delta0_dim0] at hx
+    have := congrArg Complex.im hx
+    simp at this
+  · rw [hopTaylor_dim0_one, delta0_dim0, norm_delta0]
+    simp [P_hopRadius, hopMass]
+    norm_num
+
+/-- `0 ≤ r_1 < 1/10` for the `d = 1` Hermitian data at `t = 1/4` (`(M/4)²/2`, `M < 17/10`). -/
+theorem P_radius_herm1 : 0 ≤ P_hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1 ∧
+    P_hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1 < 1 / 10 := by
+  have h1 := hopMass_herm1_lt
+  have h0 := hopMass_herm1_pos
+  refine ⟨P_hopRadius_nonneg h0.le _ _, ?_⟩
+  simp only [P_hopRadius, Nat.factorial]
+  rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
+  norm_num
+  nlinarith
+
+/-- **PROP-P with the proved FRG-E** at the `d = 1` Hermitian data, datum `δ₀`, `t = 1/4`, `N = 1`, `x = e`: the
+rectangle `|Re u + 1/6| ≤ 1/10`, `|Im u − 1/12| ≤ 1/10` (so `Re u < 0`), and the probability
+`1/200 ≤ |u|² ≤ 1/10` (all below the trivial bound `|u| ≤ 1`). -/
+theorem P_enclosure_herm1 (hP : P_FiniteRangeEnclosureStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      |(u (1 / 4) (latticeUnit 1 0)).re + 1 / 6| ≤ 1 / 10 ∧ |(u (1 / 4) (latticeUnit 1 0)).im - 1 / 12| ≤ 1 / 10 ∧
+      1 / 200 ≤ ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ∧ ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 10 := by
+  obtain ⟨u, hu⟩ := exists_herm1 OscInt.API.finiteRangeExistsUnique
+  refine ⟨u, hu, ?_⟩
+  obtain ⟨h1, h2, -, h4, h5, -⟩ := hP 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu (1 / 4) 1 (latticeUnit 1 0)
+  rw [taylor_herm1_e, norm_delta0, mul_one] at h1 h2 h4 h5
+  obtain ⟨hre, him, hn⟩ := herm1_centre
+  rw [hre] at h1
+  rw [him] at h2
+  rw [hn] at h4 h5
+  obtain ⟨r0, r1⟩ := P_radius_herm1
+  obtain ⟨s1, s2⟩ := sqrt5_bounds
+  have hw0 := norm_nonneg (u (1 / 4) (latticeUnit 1 0))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [abs_le] at h1 ⊢
+    constructor <;> linarith [h1.1, h1.2]
+  · rw [abs_le] at h2 ⊢
+    constructor <;> linarith [h2.1, h2.2]
+  · have hm : 1 / 12 ≤ max 0 (Real.sqrt 5 / 12 - P_hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1) :=
+      le_max_of_le_right (by linarith)
+    have := pow_le_pow_left₀ (by norm_num) hm 2
+    linarith
+  · have hb := h4.trans (min_le_right _ _)
+    have := pow_le_pow_left₀ hw0 hb 2
+    nlinarith
+
+/-- **PROP-S with the proved FRG-E**, the support clause on closed data: for `S = {e, −e}`, `h = 1`, every real `t`
+and every `N`, the Taylor polynomial of `δ₀` vanishes at every site at distance `> N`. -/
+theorem P_support_pm (hS : P_FiniteRangeSupportStatement) (t : ℝ) (N : ℕ) (x : Fin 1 → ℤ) (hx : (N : ℤ) < |x 0|) :
+    hopTaylor 1 pmS pmH (siteDelta 1 0) t N x = 0 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  exact (hS 1 pmS pmH isHermitian_pm 0 u hu t N).1 x (fun h => absurd ((mem_hopReach_pmS N x).1 h) (not_le.2 hx))
+
+/-- **PROP-S with the proved FRG-E**, the all-site bound on closed data: for `S = {e, −e}`, `h = 1`, datum `δ₀`,
+`|u(1/2, x)| ≤ 3/4 + 1/6 = 11/12 < 1` at every site of `ℤ` (`N = 2`, `m = 3/4`, `r_2 = 1/6`). -/
+theorem P_allsite_pm (hS : P_FiniteRangeSupportStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u ∧
+      ∀ x : Fin 1 → ℤ, ‖u (1 / 2) x‖ ≤ 11 / 12 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  refine ⟨u, hu, fun x => ?_⟩
+  have h := (hS 1 pmS pmH isHermitian_pm 0 u hu (1 / 2) 2).2 (3 / 4) taylor_pm_bound x
+  have hr : P_hopRadius (hopMass 1 pmS pmH) (1 / 2) 2 = 1 / 6 := by
+    rw [hopMass_pm]
+    simp [P_hopRadius, Nat.factorial]
+  rw [hr] at h
+  exact h.trans ((min_le_right _ _).trans (by norm_num))
+
+/-- The HOP-E radius at the same data: `r = (M'/4)²/2 = 121/800`. -/
+theorem P_hopEntry_radius_herm1 : P_hopRadius (gaussMass 1 hermS1 herm1C 15) (((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ)) 1 =
+    121 / 800 := by
+  rw [gaussMass_herm1]
+  simp [P_hopRadius, Nat.factorial]
+  norm_num
+
+/-- **HOP-E** at the `d = 1` Hermitian data (`c/15`, `t = 1/4`, `N = 1`, `x = e`): the datum `δ₀` has exactly one
+solution, and for it `Re u(1/4, e) ≤ −1/6 + 121/800 < 0`, `u(1/4, e) ≠ 0` and `|u(1/4, e)|² ≤ 3/25`. -/
+theorem P_hopEntry_herm1 (hH : P_HopEntryStatement) :
+    (∃! u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u) ∧
+      ∀ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u →
+        (u (1 / 4) (latticeUnit 1 0)).re < 0 ∧ u (1 / 4) (latticeUnit 1 0) ≠ 0 ∧
+          ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ≤ 3 / 25 := by
+  obtain ⟨hex, hall⟩ := hH 1 hermS1 hermH1 herm1C 15 (by norm_num) herm1_eq_c isHermitian_herm1 1 4 (by norm_num) 0
+    1 (latticeUnit 1 0)
+  refine ⟨hex, fun u hu => ?_⟩
+  have hw := hall u hu
+  dsimp only at hw
+  rw [hopEntry_centre_herm1, P_hopEntry_radius_herm1] at hw
+  have ht : ((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ) = 1 / 4 := by norm_num
+  rw [ht] at hw
+  obtain ⟨h1, -, h3, h4, -, -⟩ := hw
+  obtain ⟨hre, -, hn⟩ := herm1_centre
+  rw [hre] at h1
+  rw [hn] at h3 h4
+  obtain ⟨s1, s2⟩ := sqrt5_bounds
+  have hw0 := norm_nonneg (u (1 / 4) (latticeUnit 1 0))
+  refine ⟨by linarith [(abs_le.mp h1).2], fun h0 => ?_, ?_⟩
+  · rw [h0, norm_zero] at h3
+    linarith
+  · have hb := h4.trans (min_le_right _ _)
+    have := pow_le_pow_left₀ hw0 hb 2
+    nlinarith
+
+end OscInt.API.FiniteRangePropagationSanity

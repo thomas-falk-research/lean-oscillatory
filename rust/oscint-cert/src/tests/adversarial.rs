@@ -6,13 +6,13 @@
 //! The statement list used here copies the three entries of
 //! `stamps/statements.json` that the contract's kinds cite.
 
-use oscint_cert::check::{
+use crate::check::{
     check, check_guarded, check_staged, compute, kind_spec, load_statements, load_statements_expecting, make,
     read_inputs, Findings, Stage, StatementList, Status, CERT_FORMAT, VERDICT_FORMAT,
 };
-use oscint_cert::json;
-use oscint_cert::num::fmt_ratio;
-use oscint_cert::sha256::sha256_hex;
+use crate::json;
+use crate::num::fmt_ratio;
+use crate::sha256::sha256_hex;
 use serde_json::{json, Value};
 
 const STATEMENTS: &str = r#"{
@@ -259,8 +259,17 @@ fn every_extra_key_is_rejected() {
 fn wrong_format_kind_assumptions_producer() {
     for (kind, inputs) in all_kinds() {
         let cert = good(kind, inputs);
+        // contract 0.2, section 6: both formats are accepted, with the same
+        // verdict (up to 0.2.1, "oscint-certificate/0.2" was in the list of
+        // wrong formats below)
+        for good_format in ["oscint-certificate/0.1", "oscint-certificate/0.2"] {
+            let (st, v) = run(&set(&cert, "/format", json!(good_format)), &stmts());
+            assert_eq!(st, Status::Certified, "{kind}: format {good_format}");
+            assert_eq!(v["format"], json!(VERDICT_FORMAT));
+        }
         for bad in [
-            json!("oscint-certificate/0.2"),
+            json!("oscint-certificate/0.3"),
+            json!("oscint-certificate/0.20"),
             json!("oscint-certificate/1"),
             json!(""),
             json!(null),
@@ -1139,6 +1148,14 @@ fn single_byte_mutations_never_panic_and_never_slip_through() {
                     // vdc-hypothesis
                     let mut a: Value = serde_json::from_slice(&mutated).expect("certified text is JSON");
                     let mut b = cert.clone();
+                    // contract 0.2, section 6: the formats 0.1 and 0.2 are
+                    // the same schema with the same verdict, so a mutation
+                    // of "0.2" into "0.1" is the same certificate
+                    let other_format = a["format"] == json!("oscint-certificate/0.1")
+                        && b["format"] == json!("oscint-certificate/0.2");
+                    if other_format {
+                        a["format"] = b["format"].clone();
+                    }
                     for v in [&mut a, &mut b] {
                         let obj = v.as_object_mut().expect("object");
                         obj.remove("producer");
@@ -1168,7 +1185,9 @@ fn single_byte_mutations_never_panic_and_never_slip_through() {
                         assert_eq!(a, b, "{kind}: certified with another difference");
                     }
                 }
-                if protected.iter().any(|(a, b)| (*a..*b).contains(&i)) {
+                let to_format_0_1 = serde_json::from_slice::<Value>(&mutated)
+                    .is_ok_and(|v| v["format"] == json!("oscint-certificate/0.1"));
+                if protected.iter().any(|(a, b)| (*a..*b).contains(&i)) && !to_format_0_1 {
                     assert_eq!(
                         st,
                         Status::Rejected,
@@ -2073,7 +2092,7 @@ fn integers_of_300_and_of_301_digits() {
 }
 
 fn rat(s: &str) -> num_rational::BigRational {
-    oscint_cert::num::parse_rational(s).unwrap_or_else(|e| panic!("{s}: {e:?}"))
+    crate::num::parse_rational(s).unwrap_or_else(|e| panic!("{s}: {e:?}"))
 }
 
 fn numeral_lengths(v: &Value, out: &mut Vec<usize>) {

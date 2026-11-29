@@ -21,16 +21,25 @@ statements.
 
 | | |
 |---|---|
-| **Proved** | 106 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([`docs/STATUS.md`](docs/STATUS.md)): 86 in release v0.7.0; on the development branch only, the 4 of batch SPL, the 4 of batch TRI (the singularity types of the anisotropic triangular lattice phase; frozen, proved and replayed 2026-11-27, `docs/replay/2026-11-27-TRI-verify-all.txt`), the 6 of batch K2 (sharp fixed-coupling decay on that lattice; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-K2-verify-all.txt`) and the 6 of batches SPL-N, A5U and LOC2 (the best constant of the quadratic-phase remainder to within 10⁻⁸, decay uniform across an exceptional coupling, Fourier localisation for C² cutoffs; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-session17-verify-all.txt`) |
+| **Proved** | 115 pinned statements: 115 proved in Lean and machine-checked as stated by a full replay ([`docs/STATUS.md`](docs/STATUS.md)). Of the 115: 86 in release v0.7.0; on the development branch only, the 4 of batch SPL, the 4 of batch TRI (the singularity types of the anisotropic triangular lattice phase; frozen, proved and replayed 2026-11-27, `docs/replay/2026-11-27-TRI-verify-all.txt`), the 6 of batch K2 (sharp fixed-coupling decay on that lattice; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-K2-verify-all.txt`) and the 6 of batches SPL-N, A5U and LOC2 (the best constant of the quadratic-phase remainder to within 10⁻⁸, decay uniform across an exceptional coupling, Fourier localisation for C² cutoffs; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-session17-verify-all.txt`) and the 4 of batch FRG (the scalar finite-range lattice group: existence and uniqueness, norm conservation, a single-site Taylor bound, the kernel; frozen, blind-reviewed, proved and replayed 2026-11-29, `docs/replay/2026-11-29-session18-verify-all.txt`) and the 5 of batch PRP (finite-time propagation bounds for that group, the exact recurrence identified with its Taylor polynomial, and the statement of the certificate kind `hop-entry`, which stays gated in both checkers; frozen, blind-reviewed, proved and replayed 2026-11-29, `docs/replay/2026-11-29-session18-PRP-verify-all.txt`) |
 | **Use it** | `import OscInt.API`. Which theorem: [`docs/which-theorem.md`](docs/which-theorem.md). Recipes: [`docs/cookbook.md`](docs/cookbook.md). Machine-readable index: [`docs/api.json`](docs/api.json) |
 | **Built with** | Lean package `OscInt`; toolchain v4.35.0; Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` (tag v4.35.0) |
-| **Releases** | v0.7.0 has 86 statements (all but the 4 of batch SPL, the 4 of batch TRI, the 6 of batch K2 and the 6 of batches SPL-N, A5U and LOC2); v0.6.0 had the first 65 ([`docs/release-notes/`](docs/release-notes/), [`CHANGELOG.md`](CHANGELOG.md)) |
+| **Releases** | v0.7.0 has 86 statements (all but the 4 of batch SPL, the 4 of batch TRI, the 6 of batch K2, the 6 of batches SPL-N, A5U and LOC2, the 4 of batch FRG and the 5 of batch PRP); v0.6.0 had the first 65 ([`docs/release-notes/`](docs/release-notes/), [`CHANGELOG.md`](CHANGELOG.md)) |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
 | **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions); see [How to cite](#how-to-cite) |
 
 **Contents:** [What is proved](#what-is-proved) · [Quick start](#quick-start) ·
 [Depending on OscInt](#depending-on-oscint) · [How it is checked](#how-it-is-checked) ·
 [Known caveats](#known-caveats) · [Documents](#documents) · [How to cite](#how-to-cite) · [Licence](#licence)
+
+| I want to… | Start here |
+|---|---|
+| Find the right mathematical result | [Which theorem?](docs/which-theorem.md), [statements](docs/statements.md), [constants](docs/constants.md) |
+| Use OscInt in a Lean project | [Quick start](#quick-start), [cookbook](docs/cookbook.md), [downstream guide](docs/downstream.md) |
+| Check numerical certificates without Lean (experimental) | [Python](python/README.md), [Rust](rust/oscint-cert/README.md), [certificate contract](docs/contract/certificate-v0.md) with [its version-0.2 amendments](docs/contract/certificate-v0.2.md) |
+| Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md), [applications](docs/applications.md), [examples](examples/) |
+| Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked), [status](docs/STATUS.md), [toolchain](docs/toolchain.md) |
+| Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md), [support](SUPPORT.md), [security](SECURITY.md) |
 
 ## What is proved
 
@@ -177,7 +186,9 @@ derivative data from `OscInt.API.Poly`).
 The tag in the line above is the latest published release (the release procedure moves it after each release). Each
 release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86 (`docs/release-notes/`). To use
 work that is not in a published release, set `rev` to a full commit hash and take the SHA-256 of
-`stamps/statements.json` at that commit as your pin. From v0.7.0 use the
+`stamps/statements.json` at that commit as your pin; at such a commit, rely only on the statements whose row in
+`docs/STATUS.md` says "machine-checked as stated" (a row saying "replay pending" is proved in Lean but not yet
+replayed and reviewed after its proof). From v0.7.0 use the
 checker shipped with the release: an older copy of `tools/oscint_check.py` reports every statement file as edited
 (`CHANGELOG.md`, "Attribution"). More on depending on OscInt: `docs/downstream.md`.
 

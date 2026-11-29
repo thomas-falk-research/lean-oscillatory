@@ -1,0 +1,67 @@
+import OscInt.Front.FiniteRangeSanity
+import OscInt.Front.FiniteRangeFinal
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeTaylorStatement`: iterate H^k ↦ H^{k+1} in the Taylor sum. -/
+def P_FiniteRangeTaylorStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        ‖u t x - ∑ k ∈ Finset.range (N + 1),
+            (Complex.I * t) ^ k / (k.factorial : ℂ) * (hopApply d S h)^[k+1] (fun y => f y) x‖ ≤
+          (|t| * hopMass d S h) ^ (N + 1) / ((N + 1).factorial : ℝ) * ‖f‖
+
+/-- Witness datum: `t ↦ exp(i h(0) t) • f` solves the one-site equation (`d = 0`, `S = {0}`), for any `h`. -/
+theorem w_expSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (Complex.I * h 0 * t) * (Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => Complex.I * h 0 * (s : ℂ)) (Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The witness solution at the site: `(exp(i h(0) t) • δ₀)(0) = exp(i h(0) t)`. -/
+theorem w_val (c : ℂ) (t : ℝ) :
+    ((Complex.exp (Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `sin 1 > 5/6`. -/
+theorem w_sin_one : 5 / 6 < Real.sin 1 := by
+  have := Real.sin_gt_sub_cube (x := 1) one_pos
+  norm_num at this
+  linarith
+
+/-- `|e^{i} − 1| ≥ sin 1 > 1/2`. -/
+theorem w_exp_I_sub_one : 1 / 2 < ‖Complex.exp Complex.I - 1‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp Complex.I - 1)
+  have e : (Complex.exp Complex.I - 1).im = Real.sin 1 := by simp [Complex.exp_im]
+  rw [e, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+
+/-- Witness: `d = 0`, `S = {0}`, `h(0) = 2` (Hermitian), `u(t) = e^{2it} δ₀`, `N = 0`, `t = 0`: the plant claims
+`|u(0, 0) − (H δ₀)(0)| = |1 − 2| ≤ 0`. -/
+theorem witness_A2_c : ¬ P_FiniteRangeTaylorStatement := by
+  intro hT
+  have h := hT 0 {0} (fun _ => ((2 : ℝ) : ℂ)) (isHermitian_dim0 2) (delta0 0) _ (w_expSolution _ _) 0 0 0
+  rw [Finset.sum_range_one, zero_add, Function.iterate_one, hopApply_delta0,
+    ite_eq_left (Finset.mem_singleton_self _), norm_delta0, mul_one, w_val] at h
+  norm_num at h
+
+#print axioms w_expSolution
+
+#print axioms w_val
+
+#print axioms w_sin_one
+
+#print axioms w_exp_I_sub_one
+
+#print axioms witness_A2_c
+
+end OscInt.API.FiniteRangeSanity

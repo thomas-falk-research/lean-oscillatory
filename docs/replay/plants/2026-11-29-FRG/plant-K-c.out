@@ -1,0 +1,7 @@
+exit code 1
+plant-K-c.lean:27:2: error: Type mismatch
+  inv_mul_cancel₀ hpos
+has type
+  (↑((2 * Real.pi) ^ d))⁻¹ * ↑((2 * Real.pi) ^ d) = 1
+but is expected to have type
+  ↑((2 * Real.pi) ^ d) * ↑((2 * Real.pi) ^ d) = 1

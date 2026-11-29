@@ -1,0 +1,14 @@
+exit code 1
+plant-U-b.lean:36:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |0|
+in the target expression
+  ‖u (1 / 4) - delta0 1‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1 + |1 / 4| * hopMass 1 hermS1 (hermH1 - hermH1)) * ‖delta0 1‖
+
+hU : P_FiniteRangePerturbationStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖u (1 / 4) - delta0 1‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1 + |1 / 4| * hopMass 1 hermS1 (hermH1 - hermH1)) * ‖delta0 1‖
+⊢ ‖u (1 / 4) - delta0 1‖ < 17 / 40

@@ -6,6 +6,8 @@
 An interval is a pair (lo, hi) of fractions.Fraction with lo <= hi. Every function returns an interval that contains
 the exact real value for every point of its input intervals. No floating point is used anywhere in this module.
 """
+import re
+import reprlib
 from fractions import Fraction as F
 from math import isqrt
 
@@ -16,36 +18,118 @@ class Unresolved(Exception):
     """The computation is outside the supported range or budget; the caller reports UNRESOLVED, never a number."""
 
 
-_NUM = None
+MAX_NUMERAL = 4000  # a numeral longer than this is beyond the supported range (contract section 2)
+_NUM = re.compile(r"-?[0-9]+(?:/[0-9]+|\.[0-9]+)?", re.ASCII)
+
+
+_REPR = reprlib.Repr(maxlevel=3, maxlist=6, maxdict=6, maxstring=60, maxother=60, maxlong=60)
+
+
+def show(v) -> str:
+    """A short repr of v for a reason: cut, with the length stated, so that a huge or deeply nested value can neither
+    inflate a verdict nor exhaust the recursion limit."""
+    if isinstance(v, str) and len(v) > 60:
+        return repr(v[:60]) + f"... ({len(v)} characters)"
+    if isinstance(v, int) and not isinstance(v, bool) and v.bit_length() > 1000:
+        return f"<an integer of {v.bit_length()} bits>"
+    return _REPR.repr(v)
+
+
+def numeral_error(s):
+    """None if s is a well-formed numeral of contract section 2 (whatever its length), else the reason. Purely
+    lexical: no integer is built, so a numeral of any length costs time linear in its length."""
+    if isinstance(s, bool) or not isinstance(s, str):
+        return f"expected a string, got {type(s).__name__}"
+    if not _NUM.fullmatch(s):
+        return f"not an exact rational: {show(s)}"
+    num, slash, den = s.partition("/")
+    if slash and den.count("0") == len(den):
+        return "zero denominator"
+    return None
+
+
+def numeral_sign(s: str) -> int:
+    """The sign (-1, 0 or 1) of a well-formed numeral, read off its digits."""
+    num = s.partition("/")[0]
+    if num.count("0") + num.count("-") + num.count(".") == len(num):
+        return 0
+    return -1 if num.startswith("-") else 1
+
+
+def _magnitude_key(s: str):
+    """For an integer or decimal numeral without sign: a key whose order is the order of the values."""
+    ip, _, fp = s.partition(".")
+    ip = ip.lstrip("0")
+    return (len(ip), ip, fp.rstrip("0"))
+
+
+def compare_numerals(s: str, t: str, budget: int = MAX_NUMERAL):
+    """-1, 0 or 1 as the value of s is below, equal to or above that of t (both well-formed); None if that cannot be
+    decided within the budget (contract 0.2, section 2, step 3 as corrected on 2026-11-29): at least one of the two
+    is a fraction, at least one is longer than `budget` characters, and the signs are equal and nonzero."""
+    a, b = numeral_sign(s), numeral_sign(t)
+    if a != b or a == 0:
+        return (a > b) - (a < b)
+    if len(s) <= budget and len(t) <= budget:
+        x, y = parse_rational(s), parse_rational(t)
+        return (x > y) - (x < y)
+    if "/" in s or "/" in t:
+        return None
+    c = (_magnitude_key(s.lstrip("-")) > _magnitude_key(t.lstrip("-"))) - \
+        (_magnitude_key(s.lstrip("-")) < _magnitude_key(t.lstrip("-")))
+    return -c if a < 0 else c
+
+
+def digits_to_int(d: str) -> int:
+    """int(d) for a string of ASCII digits, independent of the interpreter's limit on integer-string conversion
+    (sys.set_int_max_str_digits, at least 640): long strings are converted in halves."""
+    if len(d) <= 600:
+        return int(d)
+    h = len(d) // 2
+    return digits_to_int(d[:-h]) * 10**h + digits_to_int(d[-h:])
 
 
 def parse_rational(s) -> F:
     """Parse an exact rational written as "-?D+", "-?D+/D+" (nonzero denominator) or "-?D+.D+", ASCII digits only
     (contract section 2). No leading "+", no spaces, no exponent, no sign on the denominator. A JSON integer is
-    accepted where the caller passes one. Anything else raises ValueError."""
-    global _NUM
+    accepted where the caller passes one. A malformed numeral raises ValueError whatever its length (contract
+    section 5: rule 1 decides); a well-formed one longer than MAX_NUMERAL characters raises Unresolved."""
     if isinstance(s, bool) or not isinstance(s, (str, int)):
         raise ValueError(f"expected a string or integer, got {type(s).__name__}")
     if isinstance(s, int):
         return F(s)
-    if len(s) > 4000:
-        raise Unresolved("numeral longer than 4000 characters")
-    if _NUM is None:
-        import re
-        _NUM = re.compile(r"-?[0-9]+(?:/[0-9]+|\.[0-9]+)?", re.ASCII)
-    if not _NUM.fullmatch(s):
-        raise ValueError(f"not an exact rational: {s!r}")
-    if "/" in s:
-        num, _, den = s.partition("/")
-        d = int(den)
-        if d == 0:
-            raise ValueError("zero denominator")
-        return F(int(num), d)
-    return F(s)
+    err = numeral_error(s)
+    if err is not None:
+        raise ValueError(err)
+    if len(s) > MAX_NUMERAL:
+        raise Unresolved(f"numeral longer than {MAX_NUMERAL} characters")
+    neg = s.startswith("-")
+    body = s[1:] if neg else s
+    if "/" in body:
+        num, _, den = body.partition("/")
+        q = F(digits_to_int(num), digits_to_int(den))
+    elif "." in body:
+        ip, _, fp = body.partition(".")
+        q = F(digits_to_int(ip + fp), 10 ** len(fp))
+    else:
+        q = F(digits_to_int(body))
+    return -q if neg else q
+
+
+def int_to_digits(n: int) -> str:
+    """str(n), independent of the interpreter's limit on integer-string conversion (long integers in halves)."""
+    if n < 0:
+        return "-" + int_to_digits(-n)
+    if n.bit_length() <= 1900:  # below 600 decimal digits
+        return str(n)
+    h = (n.bit_length() * 30103 // 100000) // 2
+    hi, lo = divmod(n, 10**h)
+    return int_to_digits(hi) + int_to_digits(lo).rjust(h, "0")
 
 
 def fmt(q: F) -> str:
-    return str(q.numerator) if q.denominator == 1 else f"{q.numerator}/{q.denominator}"
+    return int_to_digits(q.numerator) if q.denominator == 1 else \
+        f"{int_to_digits(q.numerator)}/{int_to_digits(q.denominator)}"
 
 
 def round_out(a, digits: int):

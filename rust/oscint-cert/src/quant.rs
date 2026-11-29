@@ -7,7 +7,7 @@
 //! decision of the hypothesis |omega^(k)| >= mu on [a, b].
 
 use crate::bessel::bessel_j;
-use crate::num::{fmt_ratio, iroot, CalcError, Fl, Iv, Res, MAX_RESULT_EXP};
+use crate::num::{fmt_ratio, iroot, CalcError, Fl, Iv, Res, MAX_NUMERAL_LEN, MAX_RESULT_EXP};
 use crate::trig::{pi_iv, Trig};
 use num_bigint::BigInt;
 use num_rational::BigRational;
@@ -17,7 +17,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BinaryHeap};
 
 /// J_n(2t)^2, relative width about 2^-(t_bits - 2).
-pub fn population(n: &BigInt, t: &BigRational, t_bits: u64) -> Res<Iv> {
+pub(crate) fn population(n: &BigInt, t: &BigRational, t_bits: u64) -> Res<Iv> {
     let x = t * BigRational::from_integer(BigInt::from(2));
     let j = bessel_j(n, &x, t_bits + 4)?;
     Ok(j.sqr(t_bits + 68))
@@ -29,7 +29,7 @@ pub fn population(n: &BigInt, t: &BigRational, t_bits: u64) -> Res<Iv> {
 /// Every factor is positive, so B = (C*/(2 pi)) (1/(2|t|))^(1/3) is enclosed
 /// by positive intervals, B^d by repeated multiplication, and the minimum
 /// with 1 is taken end point by end point (x -> min(1, x) is monotone).
-pub fn envelope(d: u32, t: &BigRational, t_bits: u64) -> Res<Iv> {
+pub(crate) fn envelope(d: u32, t: &BigRational, t_bits: u64) -> Res<Iv> {
     if t.is_zero() {
         return Err(CalcError::Internal("envelope at t = 0".into()));
     }
@@ -64,7 +64,7 @@ pub fn envelope(d: u32, t: &BigRational, t_bits: u64) -> Res<Iv> {
 }
 
 /// (5 * 2^(k-1) - 2) (t mu)^(-1/k) for 2 <= k <= 16, t > 0, mu > 0.
-pub fn vdc_bound(k: u32, t: &BigRational, mu: &BigRational, t_bits: u64) -> Res<Iv> {
+pub(crate) fn vdc_bound(k: u32, t: &BigRational, mu: &BigRational, t_bits: u64) -> Res<Iv> {
     if !(2..=16).contains(&k) || !t.is_positive() || !mu.is_positive() {
         return Err(CalcError::Internal(
             "van der Corput bound outside its domain".into(),
@@ -91,7 +91,7 @@ pub fn vdc_bound(k: u32, t: &BigRational, mu: &BigRational, t_bits: u64) -> Res<
 /// With it a claim that ends exactly at such a value (the bound 8/3 for
 /// k = 2 and t mu = 9, say) is decided; an interval with dyadic end points
 /// could only ever straddle it.
-pub fn vdc_bound_exact(k: u32, t: &BigRational, mu: &BigRational) -> Res<Option<BigRational>> {
+pub(crate) fn vdc_bound_exact(k: u32, t: &BigRational, mu: &BigRational) -> Res<Option<BigRational>> {
     if !(2..=16).contains(&k) || !t.is_positive() || !mu.is_positive() {
         return Err(CalcError::Internal(
             "van der Corput bound outside its domain".into(),
@@ -112,21 +112,21 @@ pub fn vdc_bound_exact(k: u32, t: &BigRational, mu: &BigRational) -> Res<Option<
 
 /// One term amp * fn(freq * x) of a phase.
 #[derive(Debug, Clone)]
-pub struct PhaseTerm {
-    pub amp: BigRational,
-    pub freq: BigInt,
-    pub is_cos: bool,
+pub(crate) struct PhaseTerm {
+    pub(crate) amp: BigRational,
+    pub(crate) freq: BigInt,
+    pub(crate) is_cos: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum HypStatus {
+pub(crate) enum HypStatus {
     Pass,
     Fail,
     Unresolved,
 }
 
 impl HypStatus {
-    pub fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             HypStatus::Pass => "PASS",
             HypStatus::Fail => "FAIL",
@@ -135,13 +135,13 @@ impl HypStatus {
     }
 }
 
-pub struct HypResult {
-    pub status: HypStatus,
-    pub detail: Value,
+pub(crate) struct HypResult {
+    pub(crate) status: HypStatus,
+    pub(crate) detail: Value,
 }
 
 /// The default subdivision budget: pieces whose midpoint is evaluated.
-pub const PIECE_BUDGET: usize = 4096;
+pub(crate) const PIECE_BUDGET: usize = 4096;
 /// Largest working precision for the hypothesis, in bits.
 const HYP_W_CAP: u64 = 16_384;
 /// The budget of arithmetic for one hypothesis. An evaluation of g and g'
@@ -247,9 +247,20 @@ impl Ord for Piece {
     }
 }
 
-fn enclosure_json(iv: &Iv) -> Value {
+/// The enclosure of the derivative at a failing point, for the verdict's
+/// `detail` (informative; its shape is the implementation's): `null` when
+/// an end point would be printed with more than [`MAX_NUMERAL_LEN`]
+/// characters, so that `detail` stays bounded (contract 0.2, section 5).
+pub(crate) fn enclosure_json(iv: &Iv) -> Value {
     match iv.to_ratios() {
-        Ok((lo, hi)) => json!({"lo": fmt_ratio(&lo), "hi": fmt_ratio(&hi)}),
+        Ok((lo, hi)) => {
+            let (lo, hi) = (fmt_ratio(&lo), fmt_ratio(&hi));
+            if lo.len() > MAX_NUMERAL_LEN || hi.len() > MAX_NUMERAL_LEN {
+                Value::Null
+            } else {
+                json!({"lo": lo, "hi": hi})
+            }
+        }
         Err(_) => Value::Null,
     }
 }
@@ -286,7 +297,7 @@ fn log2_upper(r: &BigRational) -> u64 {
 ///  * Otherwise Taylor's theorem with the Lagrange remainder gives
 ///    g(x) in g(m) + g'(m) [-h, h] + [-S2 h^2/2, S2 h^2/2].
 ///  * If every piece has |g| >= mu, then |g| >= mu on [a, b].
-pub fn decide_hypothesis(
+pub(crate) fn decide_hypothesis(
     phase: &[PhaseTerm],
     k: u32,
     a: &BigRational,

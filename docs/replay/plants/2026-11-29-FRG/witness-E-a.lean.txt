@@ -1,0 +1,26 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeExistsUniqueStatement`: initial condition u(0) = f dropped from the solution notion.
+-/
+def P_FiniteRangeExistsUniqueStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d),
+    ∃! u : ℝ → LatticeL2 d, (∀ t : ℝ, ∃ w : LatticeL2 d, HasDerivAt u w t ∧
+      ∀ x : Fin d → ℤ, w x = Complex.I * hopApply d S h (fun y => u t y) x)
+
+/-- Witness: `d = 0`, `S = {0}`, `h = 0`: both constant curves `0` and `δ₀` satisfy the planted solution notion, so
+there is no unique one. -/
+theorem witness_E_a : ¬ P_FiniteRangeExistsUniqueStatement := by
+  intro hE
+  obtain ⟨u, -, hu⟩ := hE 0 {0} (fun _ => 0) 0
+  have hc := fun g : LatticeL2 0 => (const_solution 0 {0} (fun _ => 0) (fun _ _ => rfl) g).2
+  have h3 := (hu _ (hc (delta0 0))).trans (hu _ (hc 0)).symm
+  have h4 := congrArg (fun g : LatticeL2 0 => (g : (Fin 0 → ℤ) → ℂ) 0) (congrFun h3 0)
+  simp [delta0_apply] at h4
+
+#print axioms witness_E_a
+
+end OscInt.API.FiniteRangeSanity

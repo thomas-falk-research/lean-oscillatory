@@ -1,0 +1,19 @@
+exit code 1
+plant-S-a.lean:49:8: error: `simp` made no progress
+plant-S-a.lean:54:8: error: `simp` made no progress
+plant-S-a.lean:65:82: error: unsolved goals
+N : ℕ
+ih : ∀ (x : Fin 1 → ℤ), x ∈ P_hopReach 1 pmS 0 N ↔ |x 0| ≤ ↑N
+x : Fin 1 → ℤ
+h : |x 0| ≤ ↑(N + 1)
+h' : -(↑N + 1) ≤ x 0 ∧ x 0 ≤ ↑N + 1
+hN : x 0 < -↑N
+⊢ x + latticeUnit 1 0 + latticeUnit 1 0 = x
+plant-S-a.lean:69:81: error: Application type mismatch: The argument
+  sub_add_cancel ?m.355 ?m.356
+has type
+  ?m.355 - ?m.356 + ?m.356 = ?m.355
+but is expected to have type
+  x - latticeUnit 1 0 - latticeUnit 1 0 = x
+in the application
+  ⟨Or.inl rfl, sub_add_cancel ?m.355 ?m.356⟩

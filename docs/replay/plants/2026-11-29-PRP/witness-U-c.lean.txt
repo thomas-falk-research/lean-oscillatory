@@ -1,0 +1,35 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangePerturbationStatement`: M_{h−g} ↦ M_h − M_g. -/
+def P_FiniteRangePerturbationStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h g : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    IsHermitianHopping d S g →
+    ∀ (f : LatticeL2 d) (u v : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      IsFiniteRangeSolution d S g f v → ∀ t s : ℝ,
+        ‖u t - v s‖ ≤ 2 * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S h + |s| * (hopMass d S h - hopMass d S g)) * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S g + |t| * (hopMass d S h - hopMass d S g)) * ‖f‖
+
+/-- Witness: `d = 0`, `h = 1`, `g = −1` (`M_h = M_g`), `t = s = 1`: the plant claims `|e^{i} − e^{−i}| ≤ 0`, but its
+imaginary part is `2 sin 1`. -/
+theorem witness_U_c : ¬ P_FiniteRangePerturbationStatement := by
+  intro hU
+  have h := (hU 0 {0} _ _ (isHermitian_dim0 1) (isHermitian_dim0 (-1)) (delta0 0) _ _ (expSol_solution _ _)
+    (expSol_solution _ _) 1 1).2.1
+  rw [norm_expSol_sub] at h
+  have hm1 : hopMass 0 {0} (fun _ => ((1 : ℝ) : ℂ)) = 1 := by simp [hopMass]
+  have hm2 : hopMass 0 {0} (fun _ => ((-1 : ℝ) : ℂ)) = 1 := by simp [hopMass]
+  simp only [hm1, hm2, sub_self, abs_zero, zero_mul, mul_zero, zero_add] at h
+  have hi := Complex.abs_im_le_norm (Complex.exp (Complex.I * ((1 : ℝ) : ℂ) * ((1 : ℝ) : ℂ)) -
+    Complex.exp (Complex.I * ((-1 : ℝ) : ℂ) * ((1 : ℝ) : ℂ)))
+  rw [Complex.sub_im, exp_I_im, exp_I_im, show (1 : ℝ) * 1 = 1 by ring, show (-1 : ℝ) * 1 = -1 by ring,
+    Real.sin_neg, sub_neg_eq_add, abs_of_pos (by linarith [sin_one_gt])] at hi
+  linarith [sin_one_gt]
+
+#print axioms witness_U_c
+
+end OscInt.API.FiniteRangePropagationSanity

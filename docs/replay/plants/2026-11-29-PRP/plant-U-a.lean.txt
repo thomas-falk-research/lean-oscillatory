@@ -1,0 +1,40 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangePerturbationStatement`: the term |s| M_{h−g} dropped. -/
+def P_FiniteRangePerturbationStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h g : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    IsHermitianHopping d S g →
+    ∀ (f : LatticeL2 d) (u v : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      IsFiniteRangeSolution d S g f v → ∀ t s : ℝ,
+        ‖u t - v s‖ ≤ 2 * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S h) * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S g + |t| * hopMass d S (h - g)) * ‖f‖
+
+/-- **PROP-U with the proved FRG-E** at `t = s`, `h ≠ g` (on-site term `1/5` against `0`), datum `δ₀`:
+`‖u(t) − v(t)‖ ≤ |t|/5` (at `t = 1`: `1/5`, against the trivial bound `2`). -/
+theorem P_perturbation_herm1 (hU : P_FiniteRangePerturbationStatement) :
+    ∃ u v : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      IsFiniteRangeSolution 1 hermS1 offH (delta0 1) v ∧ ∀ t : ℝ, ‖u t - v t‖ ≤ |t| / 5 := by
+  obtain ⟨u, hu⟩ := exists_herm1 OscInt.API.finiteRangeExistsUnique
+  obtain ⟨v, hv⟩ := (OscInt.API.finiteRangeExistsUnique 1 hermS1 offH (delta0 1)).exists
+  refine ⟨u, v, hu, hv, fun t => ?_⟩
+  have h := (hU 1 hermS1 hermH1 offH isHermitian_herm1 isHermitian_off (delta0 1) u v hu hv t t).2.1
+  rw [sub_self, abs_zero, zero_mul, zero_add, hopMass_sub_off, norm_delta0, mul_one] at h
+  linarith
+
+/-- **PROP-U with the proved FRG-E**, `g = h`, `s = 0`: the Lipschitz bound `‖u(1/4) − δ₀‖ ≤ M/4 < 17/40`. -/
+theorem P_lipschitz_herm1 (hU : P_FiniteRangePerturbationStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (1 / 4) - delta0 1‖ < 17 / 40 := by
+  obtain ⟨u, hu⟩ := exists_herm1 OscInt.API.finiteRangeExistsUnique
+  refine ⟨u, hu, ?_⟩
+  have h := (hU 1 hermS1 hermH1 hermH1 isHermitian_herm1 isHermitian_herm1 (delta0 1) u u hu hu (1 / 4) 0).2.1
+  rw [hu.1, sub_zero, abs_zero, zero_mul, add_zero, norm_delta0, mul_one,
+    abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)] at h
+  linarith [hopMass_herm1_lt]
+
+end OscInt.API.FiniteRangePropagationSanity

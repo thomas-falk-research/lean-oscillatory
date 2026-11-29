@@ -45,8 +45,11 @@ lean: tools
 	$(LAKE) env lean GammaFree.lean
 	touch $(B)/lean.ok
 
+# `make lean-replay JOBS=N` runs up to N (1 to 16) `leanchecker` processes at a time in replay step 1, by setting
+# OSCINT_REPLAY_JOBS for this run over any value inherited from the environment; without JOBS the inherited value, and
+# without either 1 (sequential). An invalid value stops the replay before it starts (tools/src/bin/replay.rs).
 lean-replay: $(B)/lean.ok tools
-	$(T)/replay . $(B)/audited.txt $(B)/replay
+	$(if $(JOBS),OSCINT_REPLAY_JOBS='$(JOBS)' )$(T)/replay . $(B)/audited.txt $(B)/replay
 
 commit: $(B)/lean.ok tools
 	$(UNSKIP); $(LAKE) build oscint-commit-env && { $(T)/commit $(B)/commit || { [ $$? -eq 3 ] && $(SKIP); }; }
@@ -64,8 +67,10 @@ stamp-preflight:
 stamp: stamp-preflight commit challenge-export
 	$(T)/stamp create . stamps/$(shell date -u +%Y%m%dT%H%M%SZ)-$(shell git rev-parse --short=12 HEAD)
 
+# Only an absent pins.txt is "nothing pinned yet"; one that exists in any other form (a directory, a symlink, dangling
+# or not) goes to `stamp verify-every`, which rejects it (session 19 audit: `[ -f ]` skipped those, giving INCOMPLETE).
 stamp-verify: tools
-	$(UNSKIP); if [ -f stamps/pins.txt ]; then $(T)/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; $(SKIP); fi
+	$(UNSKIP); if [ -e stamps/pins.txt ] || [ -L stamps/pins.txt ]; then $(T)/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; $(SKIP); fi
 
 # `make verify-all ONLY="lean guard"` runs only those steps (reported as a partial run, never as a full PASS).
 verify-all: tools

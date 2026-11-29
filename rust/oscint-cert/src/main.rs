@@ -11,17 +11,23 @@
 //! `check`: exit code 0 CERTIFIED, 1 REJECTED, 2 UNRESOLVED, each with a
 //! verdict on standard output. Exit code 3, with a message on standard
 //! error and nothing on standard output: a wrong command line, an
-//! unreadable file, an unusable statement list, or a statement list whose
-//! SHA-256 is not the expected one. A certificate with bad content is a
-//! REJECTED verdict, not an error.
+//! unreadable file, an unusable statement list, a statement list whose
+//! SHA-256 is not the expected one, or a transport error (contract 0.2,
+//! section 5: a certificate of more than 1 MiB or a statement list of more
+//! than 8 MiB; at most the limit plus one byte is read from any file, pipe
+//! or standard input). A certificate with bad content is a REJECTED
+//! verdict, not an error.
 //!
-//! `make`: exit code 0 and a certificate on standard output; 3 and a
-//! message on standard error in every other case.
+//! `make`: exit code 0 and a certificate (format `oscint-certificate/0.2`)
+//! on standard output; 3 and a message on standard error in every other
+//! case.
+//!
+//! The binary uses the library's public interface only.
 
 #![forbid(unsafe_code)]
 
-use oscint_cert::check::{check_guarded, load_statements_expecting, make, StatementList};
-use std::io::{Read, Write};
+use oscint_cert::{make, verify_reader, PinnedRegistry, HOP_ENTRY_GATE};
+use std::io::Write;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:\n  oscint-cert check <certificate.json|-> --statements <statements.json> [--expect-statements-sha256 <hex>]\n  oscint-cert make <kind> --inputs '<json>' --statements <statements.json> [--claim-bits N]";
@@ -71,10 +77,11 @@ fn option<'a>(named: &'a [(String, String)], key: &str) -> Option<&'a str> {
     named.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 
-/// Reads the statement list; with `expected`, it must have that SHA-256.
-fn read_statements(path: &str, expected: Option<&str>) -> Result<StatementList, String> {
-    let bytes = std::fs::read(path).map_err(|e| format!("cannot read {path}: {e}"))?;
-    load_statements_expecting(&bytes, expected)
+/// Reads the statement list (at most 8 MiB + 1 bytes of the file); with
+/// `expected`, it must have that SHA-256.
+fn read_statements(path: &str, expected: Option<&str>) -> Result<PinnedRegistry, String> {
+    let file = std::fs::File::open(path).map_err(|e| format!("cannot read {path}: {e}"))?;
+    PinnedRegistry::from_reader(file, expected).map_err(|e| e.to_string())
 }
 
 fn print_json(value: &serde_json::Value) -> Result<(), String> {
@@ -111,21 +118,25 @@ fn main() -> ExitCode {
                 Err(e) => return input_error(&e),
             };
             let path = positional[0].as_str();
-            let cert = if path == "-" {
-                let mut buffer = Vec::new();
-                match std::io::stdin().lock().read_to_end(&mut buffer) {
-                    Ok(_) => buffer,
-                    Err(e) => return input_error(&format!("cannot read standard input: {e}")),
-                }
+            // at most 1 MiB + 1 bytes are read from the file or standard
+            // input; more is a transport error and is not read further
+            let result = if path == "-" {
+                verify_reader(std::io::stdin().lock(), &stmts)
+                    .map_err(|e| format!("standard input: {e}"))
             } else {
-                match std::fs::read(path) {
-                    Ok(b) => b,
+                match std::fs::File::open(path) {
+                    Ok(file) => verify_reader(file, &stmts).map_err(|e| format!("{path}: {e}")),
                     Err(e) => return input_error(&format!("cannot read {path}: {e}")),
                 }
             };
-            let (status, verdict) = check_guarded(&cert, &stmts);
-            match print_json(&verdict) {
-                Ok(()) => ExitCode::from(status.exit_code()),
+            let result = match result {
+                Ok(r) => r,
+                Err(e) => return input_error(&e),
+            };
+            let text = result.verdict_text();
+            let mut out = std::io::stdout().lock();
+            match writeln!(out, "{text}").and_then(|()| out.flush()) {
+                Ok(()) => ExitCode::from(result.exit_code()),
                 Err(e) => input_error(&format!("cannot write the verdict: {e}")),
             }
         }
@@ -158,7 +169,14 @@ fn main() -> ExitCode {
             let made = std::panic::catch_unwind(|| make(&positional[0], inputs, &stmts, claim_bits));
             match made {
                 Ok(Ok(cert)) => match print_json(&cert) {
-                    Ok(()) => ExitCode::SUCCESS,
+                    Ok(()) => {
+                        if positional[0] == "hop-entry" {
+                            eprintln!(
+                                "oscint-cert: certificate written; check never answers CERTIFIED for hop-entry: UNRESOLVED by rule 5 while HOP-E has no proof in the list, and otherwise by the gate ({HOP_ENTRY_GATE})"
+                            );
+                        }
+                        ExitCode::SUCCESS
+                    }
                     Err(e) => input_error(&format!("cannot write the certificate: {e}")),
                 },
                 Ok(Err(e)) => input_error(&format!("no certificate made: {e}")),

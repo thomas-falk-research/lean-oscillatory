@@ -1,0 +1,175 @@
+import OscInt.Front.FiniteRangeSanity
+import OscInt.Front.FiniteRangeFinal
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `IsFiniteRangeSolution`: generator i ↦ −i in the solution notion (u′ = −i H u). -/
+def P_IsFiniteRangeSolution (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d)
+    (u : ℝ → LatticeL2 d) : Prop :=
+  u 0 = f ∧ ∀ t : ℝ, ∃ w : LatticeL2 d, HasDerivAt u w t ∧
+    ∀ x : Fin d → ℤ, w x = -Complex.I * hopApply d S h (fun y => u t y) x
+
+/-- PLANTED copy of `FiniteRangeExistsUniqueStatement`: generator i ↦ −i in the solution notion (u′ = −i H u). -/
+def P_FiniteRangeExistsUniqueStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d),
+    ∃! u : ℝ → LatticeL2 d, P_IsFiniteRangeSolution d S h f u
+
+/-- PLANTED copy of `FiniteRangeNormStatement`: generator i ↦ −i in the solution notion (u′ = −i H u). -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ = ‖f‖
+
+/-- PLANTED copy of `FiniteRangeTaylorStatement`: generator i ↦ −i in the solution notion (u′ = −i H u). -/
+def P_FiniteRangeTaylorStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        ‖u t x - ∑ k ∈ Finset.range (N + 1),
+            (Complex.I * t) ^ k / (k.factorial : ℂ) * (hopApply d S h)^[k] (fun y => f y) x‖ ≤
+          (|t| * hopMass d S h) ^ (N + 1) / ((N + 1).factorial : ℝ) * ‖f‖
+
+/-- PLANTED copy of `FiniteRangeKernelStatement`: generator i ↦ −i in the solution notion (u′ = −i H u). -/
+def P_FiniteRangeKernelStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (x : Fin d → ℤ),
+        Summable (fun y : Fin d → ℤ => ‖hopKernel d S h t (x - y) * f y‖) ∧
+          u t x = ∑' y : Fin d → ℤ, hopKernel d S h t (x - y) * f y
+
+/-- Witness datum: `t ↦ exp(i h(0) t) • f` solves the one-site equation (`d = 0`, `S = {0}`), for any `h`. -/
+theorem w_expSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (Complex.I * h 0 * t) * (Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => Complex.I * h 0 * (s : ℂ)) (Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The witness solution at the site: `(exp(i h(0) t) • δ₀)(0) = exp(i h(0) t)`. -/
+theorem w_val (c : ℂ) (t : ℝ) :
+    ((Complex.exp (Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `sin 1 > 5/6`. -/
+theorem w_sin_one : 5 / 6 < Real.sin 1 := by
+  have := Real.sin_gt_sub_cube (x := 1) one_pos
+  norm_num at this
+  linarith
+
+/-- `|e^{i} − 1| ≥ sin 1 > 1/2`. -/
+theorem w_exp_I_sub_one : 1 / 2 < ‖Complex.exp Complex.I - 1‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp Complex.I - 1)
+  have e : (Complex.exp Complex.I - 1).im = Real.sin 1 := by simp [Complex.exp_im]
+  rw [e, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+
+/-- Witness datum for the planted solution notion `u′ = −i H u`: `t ↦ exp(−i h(0) t) • f` at one site (`d = 0`,
+`S = {0}`), for any `h`. -/
+theorem w_negSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    P_IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (-Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (-Complex.I * h 0 * t) * (-Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => -Complex.I * h 0 * (s : ℂ)) (-Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (-Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The planted witness solution at the site: `(exp(−i c t) • δ₀)(0) = exp(−i c t)`. -/
+theorem w_negVal (c : ℂ) (t : ℝ) :
+    ((Complex.exp (-Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (-Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `|e^{−i} − 1 − i| ≥ |Im| = 1 + sin 1 > 1`. -/
+theorem w_negTaylor : 1 < ‖Complex.exp (-Complex.I) - (1 + Complex.I)‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp (-Complex.I) - (1 + Complex.I))
+  have e : (Complex.exp (-Complex.I) - (1 + Complex.I)).im = -(Real.sin 1 + 1) := by
+    simp [Complex.exp_im]
+    ring
+  rw [e, abs_neg, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+
+/-- Relabelling `h ↦ −h`: `−i (H_h g)(x) = i (H_{−h} g)(x)`. -/
+theorem w_negHop (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ) :
+    -Complex.I * hopApply d S h g x = Complex.I * hopApply d S (fun z => -h z) g x := by
+  unfold hopApply
+  rw [Finset.mul_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun z _ => by ring
+
+/-- A planted solution for `h` is a draft solution for `−h`. -/
+theorem w_negSol (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d) (u : ℝ → LatticeL2 d) :
+    P_IsFiniteRangeSolution d S h f u ↔ IsFiniteRangeSolution d S (fun z => -h z) f u := by
+  simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_negHop]
+
+/-- `−h` is Hermitian when `h` is. -/
+theorem w_negHerm (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hH : IsHermitianHopping d S h) :
+    IsHermitianHopping d S (fun z => -h z) := fun z hz =>
+  ⟨(hH z hz).1, by simp only [map_neg, (hH z hz).2]⟩
+
+/-- Witness: `d = 0`, `S = {0}`, `h(0) = 1` (Hermitian, `M = 1`), the planted solution `u(t) = e^{−it} δ₀`,
+`N = 1`, `t = 1`: the plant claims `|e^{−i} − 1 − i| ≤ 1/2`, but its imaginary part is `−(1 + sin 1)`. -/
+theorem witness_A2_a : ¬ P_FiniteRangeTaylorStatement := by
+  intro hT
+  have h := hT 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (w_negSolution _ _) 1 1 0
+  rw [taylorSum_one, ite_eq_left rfl, ite_eq_left (Finset.mem_singleton_self _), norm_delta0, mul_one, w_negVal] at h
+  simp only [hopMass, Finset.sum_singleton] at h
+  norm_num at h
+  linarith [w_negTaylor]
+
+/-- Relabelling (compiled): the planted FRG-N is TRUE, from the proved FRG-N applied to `−h`. -/
+theorem witness_A2_a_N_true : P_FiniteRangeNormStatement := fun d S h hH f u hu =>
+  OscInt.API.finiteRangeNorm d S (fun z => -h z) (w_negHerm d S h hH) f u ((w_negSol d S h f u).1 hu)
+
+/-- Relabelling (compiled): the planted FRG-E is TRUE, from the proved FRG-E applied to `−h`. -/
+theorem witness_A2_a_E_true : P_FiniteRangeExistsUniqueStatement := fun d S h f =>
+  (existsUnique_congr fun u => w_negSol d S h f u).2 (OscInt.API.finiteRangeExistsUnique d S (fun z => -h z) f)
+
+/-- Witness (second statement): `d = 0`, `h(0) = 1`, the planted solution `u(t) = e^{−it} δ₀`, `t = 1`: the planted
+FRG-K claims `e^{−i} = G(1, 0) = e^{i}`, but `sin 1 > 0`. -/
+theorem witness_A2_a_K : ¬ P_FiniteRangeKernelStatement := by
+  intro hK
+  have h := (hK 0 {0} _ (isHermitian_dim0 1) (delta0 0) _ (w_negSolution _ _) 1 0).2
+  rw [tsum_eq_single 0 (fun y hy => absurd (Subsingleton.elim y 0) hy), hopKernel_dim0, Finset.sum_singleton,
+    w_negVal, delta0_apply, ite_eq_left rfl, mul_one] at h
+  have h2 := congrArg Complex.im h
+  simp [Complex.exp_im] at h2
+  linarith [w_sin_one]
+
+#print axioms w_expSolution
+
+#print axioms w_val
+
+#print axioms w_sin_one
+
+#print axioms w_exp_I_sub_one
+
+#print axioms w_negSolution
+
+#print axioms w_negVal
+
+#print axioms w_negTaylor
+
+#print axioms w_negHop
+
+#print axioms w_negSol
+
+#print axioms w_negHerm
+
+#print axioms witness_A2_a
+
+#print axioms witness_A2_a_N_true
+
+#print axioms witness_A2_a_E_true
+
+#print axioms witness_A2_a_K
+
+end OscInt.API.FiniteRangeSanity

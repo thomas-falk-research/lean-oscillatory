@@ -1170,6 +1170,105 @@
       "commitment": "c22306d6c6071ca3fbdb1ad2c8f8d67112ab9e7ab5bf5551d70f59692af18c42",
       "stamp": "stamps/20261128T135153Z-9d2a650ee1ec",
       "stamp_commit": "9d2a650ee1ec336b083b241346bf58a1f57f9772"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeExistsUniqueStatement",
+      "label": "FRG-E",
+      "summary": "Every datum `f ∈ ℓ²(ℤ^d)` has exactly one solution of `u′ = i H u` with `u(0) = f`, for every finite offset set `S` and every hopping `h` (no Hermitian hypothesis).",
+      "proved_by": "OscInt.API.finiteRangeExistsUnique",
+      "file": "OscInt/Statements/FiniteRange.lean",
+      "file_sha256": "8f044e194f754390582755bd4daa0d84577a49f159d7be0872edf89d21156067",
+      "commitment": "00558e860c9de9ecf833dbaa6d0e4b56699e8221983c637dc65b412398d98a80",
+      "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+      "stamp_commit": "ef8ba3f62348408d1ae93e1891283e97a8eaf619"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeNormStatement",
+      "label": "FRG-N",
+      "summary": "For a Hermitian hopping, every solution keeps its `ℓ²` norm: `‖u(t)‖ = ‖f‖` for every real `t`.",
+      "proved_by": "OscInt.API.finiteRangeNorm",
+      "file": "OscInt/Statements/FiniteRange.lean",
+      "file_sha256": "8f044e194f754390582755bd4daa0d84577a49f159d7be0872edf89d21156067",
+      "commitment": "66a26512318b0ab76d4a7ac6ece166e6366b83267e0558862555eb94565e0bb7",
+      "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+      "stamp_commit": "ef8ba3f62348408d1ae93e1891283e97a8eaf619"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeTaylorStatement",
+      "label": "FRG-T",
+      "summary": "Taylor bound at every site, for a Hermitian hopping: for every solution, real `t`, `N ∈ ℕ` and site `x`, `|u(t, x) − Σ_{k ≤ N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖`, `M = Σ_{z ∈ S} |h(z)|`.",
+      "proved_by": "OscInt.API.finiteRangeTaylor",
+      "file": "OscInt/Statements/FiniteRange.lean",
+      "file_sha256": "8f044e194f754390582755bd4daa0d84577a49f159d7be0872edf89d21156067",
+      "commitment": "a0a9972321b6466828a68f4aaac610bc0b3907a602467b24c9643e582e71de75",
+      "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+      "stamp_commit": "ef8ba3f62348408d1ae93e1891283e97a8eaf619"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeKernelStatement",
+      "label": "FRG-K",
+      "summary": "For a Hermitian hopping, every solution is the kernel convolution of its datum: for every real `t` and site `x`, the series `Σ_y G(t, x − y) f(y)` converges absolutely and equals `u(t, x)`.",
+      "proved_by": "OscInt.API.finiteRangeKernel",
+      "file": "OscInt/Statements/FiniteRange.lean",
+      "file_sha256": "8f044e194f754390582755bd4daa0d84577a49f159d7be0872edf89d21156067",
+      "commitment": "ac9a312758850d1e694963b6e6a9ccbb714d4db0a4ac10304dd4a158eaea08b2",
+      "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+      "stamp_commit": "ef8ba3f62348408d1ae93e1891283e97a8eaf619"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeEnclosureStatement",
+      "label": "PROP-P",
+      "summary": "Rectangle, modulus and squared-modulus enclosures of `u(t, x)` from the Taylor polynomial of FRG-T, for a Hermitian hopping.",
+      "proved_by": "OscInt.API.finiteRangeEnclosure",
+      "file": "OscInt/Statements/FiniteRangePropagation.lean",
+      "file_sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157",
+      "commitment": "9264e427dbd512fd49ed4f2c418e5d014508dc760d9ee6ff02092cf1102ef81e",
+      "stamp": "stamps/20261129T112906Z-0ccafd7f37d8",
+      "stamp_commit": "0ccafd7f37d84efea23266627c62b22c2917af60"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeSupportStatement",
+      "label": "PROP-S",
+      "summary": "For the unit datum at `y`: the Taylor polynomial vanishes outside the reachable set `R_N(y)`, and a bound `m` for its modulus on `R_N(y)` bounds `|u(t, x)|` by `min(1, m + r_N)` at every site.",
+      "proved_by": "OscInt.API.finiteRangeSupportBound",
+      "file": "OscInt/Statements/FiniteRangePropagation.lean",
+      "file_sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157",
+      "commitment": "601753b8f02b96f3afe0082e60763c88f1b17d9ea699b48f2b2894d80d569f6f",
+      "stamp": "stamps/20261129T112906Z-0ccafd7f37d8",
+      "stamp_commit": "0ccafd7f37d84efea23266627c62b22c2917af60"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangePerturbationStatement",
+      "label": "PROP-U",
+      "summary": "Two Hermitian hoppings `h`, `g` on one offset set, solutions `u`, `v` of one datum `f`: for all real `t`, `s`, `‖u(t) − v(s)‖ ≤ 2‖f‖`, `≤ (|t − s| M_h + |s| M_{h−g}) ‖f‖` and `≤ (|t − s| M_g + |t| M_{h−g}) ‖f‖`.",
+      "proved_by": "OscInt.API.finiteRangePerturbation",
+      "file": "OscInt/Statements/FiniteRangePropagation.lean",
+      "file_sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157",
+      "commitment": "f346e9f83861732939600d26ab7d7512dc20fce56ec7ac3a90a0937455e878be",
+      "stamp": "stamps/20261129T112906Z-0ccafd7f37d8",
+      "stamp_commit": "0ccafd7f37d84efea23266627c62b22c2917af60"
+    },
+    {
+      "name": "OscInt.Statements.FiniteRangeRecurrenceStatement",
+      "label": "PROP-R",
+      "summary": "The exact Gaussian-integer recurrence computes the Taylor polynomial: if `h(z) = c(z)/D` on `S`, `D > 0`, and `t = a/b`, `b > 0`, then `p_N(x) = A_N(x)/((b D)^N N!)` for the unit datum at `y`, every `N` and `x`.",
+      "proved_by": "OscInt.API.finiteRangeRecurrence",
+      "file": "OscInt/Statements/FiniteRangePropagation.lean",
+      "file_sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157",
+      "commitment": "6ec17675c4d63cdf079ec83dba8339c607cb6ca364d8c761d3aecbaa6768d288",
+      "stamp": "stamps/20261129T112906Z-0ccafd7f37d8",
+      "stamp_commit": "0ccafd7f37d84efea23266627c62b22c2917af60"
+    },
+    {
+      "name": "OscInt.Statements.HopEntryStatement",
+      "label": "HOP-E",
+      "summary": "The composite statement of the certificate kind `hop-entry`: under the hypotheses of PROP-R and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the four enclosures with centre `P = A_N(x)/((b D)^N N!)` and radius `r = (|a/b| M')^{N+1}/(N+1)!`, `M' = Σ_{z ∈ S} (|Re c(z)| + |Im c(z)|)/D`.",
+      "proved_by": "OscInt.API.hopEntry",
+      "file": "OscInt/Statements/FiniteRangePropagation.lean",
+      "file_sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157",
+      "commitment": "bc0876fe4c3feae609036f028263079ba8b9fbdb64e5babc62b2a1268ee22d75",
+      "stamp": "stamps/20261129T112906Z-0ccafd7f37d8",
+      "stamp_commit": "0ccafd7f37d84efea23266627c62b22c2917af60"
     }
   ],
   "statement_files": [
@@ -1179,6 +1278,8 @@
     {"file": "OscInt/Statements/D4Limit.lean", "sha256": "722952f593d5f8920ca1d1960d89635553cd96669edf27777516446051c30cd6", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/D4Uniform.lean", "sha256": "230e814b5bc471edd94a013351f83e5abc8c506758e333e7414402dc574c7a6a", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/Family.lean", "sha256": "da21f86bb3a018dd8bd704404fe8fa185f2bc530f08dc39f036210a7b6702188", "stamp": "stamps/20261116T225756Z-5792039264f0"},
+    {"file": "OscInt/Statements/FiniteRange.lean", "sha256": "8f044e194f754390582755bd4daa0d84577a49f159d7be0872edf89d21156067", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
+    {"file": "OscInt/Statements/FiniteRangePropagation.lean", "sha256": "482be4bee44bb7fa83c554f320c035653c56414321d9d064d56ce7ebfa3ca157", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
     {"file": "OscInt/Statements/FiniteRing.lean", "sha256": "33cbb55f1348163eb0395b7509b09db13ce110aa1e27d5ff4d56293c5717d26b", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/FrontEnd.lean", "sha256": "4851a9543e712d2a3734b37dbf3cfabbc63fabb0a930a22f96eb3e60e8852ee7", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/Global.lean", "sha256": "edaaf9c6925a69da2b5f66eb06432458d6113532ba970a6bd3a25cdd3418b46d", "stamp": "stamps/20261116T225756Z-5792039264f0"},
@@ -1191,12 +1292,12 @@
     {"file": "OscInt/Statements/PeriodicAnalytic.lean", "sha256": "08c99173efb62db40227c2705d7a1854563e38a9fd290a4b16388ba33096962c", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/SecondDerivSharp.lean", "sha256": "b0f5814eabf7541158b81697bf66cd55b01c70177252c6e35d045506b474eabb", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/StationaryLeading.lean", "sha256": "12f8d3b622949cd8a9d3d518236da7f96ae84cc26f3d72dda64bb05bfb40c715", "stamp": "stamps/20261120T002727Z-5491b10bc8ae"},
-    {"file": "OscInt/Statements/StationaryLeadingSharp.lean", "sha256": "aa3eb596a39389712f2d03159606b5abe66262b835a6fbd77b42a5bf594b06f8", "stamp": "stamps/20261128T135153Z-9d2a650ee1ec"},
+    {"file": "OscInt/Statements/StationaryLeadingSharp.lean", "sha256": "aa3eb596a39389712f2d03159606b5abe66262b835a6fbd77b42a5bf594b06f8", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
     {"file": "OscInt/Statements/StationaryPhase.lean", "sha256": "cd43a1165ba49720614a6122032cbbc3b1e9f3a35fae1c056d61919053038dbf", "stamp": "stamps/20261116T225756Z-5792039264f0"},
-    {"file": "OscInt/Statements/TorusLocalizationC2.lean", "sha256": "9310e8752e8cbe889385c32360cf5369fb151451bfb8e26a0bcaafb85a33a613", "stamp": "stamps/20261128T135153Z-9d2a650ee1ec"},
-    {"file": "OscInt/Statements/TriangularAniso.lean", "sha256": "3218aaeb07e577b46ea1f833b40bcf65d136a31d427fa609089d19b99190c7a2", "stamp": "stamps/20261128T135153Z-9d2a650ee1ec"},
-    {"file": "OscInt/Statements/TriangularCrossover.lean", "sha256": "0b7f8c315ac531cf9507132db09e6bb61f2416363e3fd766469f2ae5015b60bf", "stamp": "stamps/20261128T135153Z-9d2a650ee1ec"},
-    {"file": "OscInt/Statements/TriangularDecay.lean", "sha256": "32b99c3864b29dd7b22108e08f28926f6c470c68188b9b7b7dcd59e9f3a99cbc", "stamp": "stamps/20261128T135153Z-9d2a650ee1ec"},
+    {"file": "OscInt/Statements/TorusLocalizationC2.lean", "sha256": "9310e8752e8cbe889385c32360cf5369fb151451bfb8e26a0bcaafb85a33a613", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
+    {"file": "OscInt/Statements/TriangularAniso.lean", "sha256": "3218aaeb07e577b46ea1f833b40bcf65d136a31d427fa609089d19b99190c7a2", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
+    {"file": "OscInt/Statements/TriangularCrossover.lean", "sha256": "0b7f8c315ac531cf9507132db09e6bb61f2416363e3fd766469f2ae5015b60bf", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
+    {"file": "OscInt/Statements/TriangularDecay.lean", "sha256": "32b99c3864b29dd7b22108e08f28926f6c470c68188b9b7b7dcd59e9f3a99cbc", "stamp": "stamps/20261129T112906Z-0ccafd7f37d8"},
     {"file": "OscInt/Statements/VanDerCorput.lean", "sha256": "7cda5a990aca7e6e385d185848b7193189d28a48c6258da534ba15e533ae1e44", "stamp": "stamps/20261116T225756Z-5792039264f0"},
     {"file": "OscInt/Statements/Vector.lean", "sha256": "784ca9a55318b8a9d212b7b37fe21699fb97c4764a5b7f511454a9edf376c2ba", "stamp": "stamps/20261116T225756Z-5792039264f0"}
   ]

@@ -1,0 +1,10 @@
+exit code 1
+plant-G-b.lean:47:26: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 0 = 6
+is false
+plant-G-b.lean:53:18: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 (latticeUnit 1 0) = { re := -24, im := 12 }
+is false
+plant-G-b.lean:75:68: error: Tactic `decide` proved that the proposition
+  P_gaussTaylorNum 0 {0} (fun x => 0) 1 1 1 0 1 0 = 1
+is false

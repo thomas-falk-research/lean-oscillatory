@@ -1,0 +1,40 @@
+exit code 1
+plant-H-f.lean:38:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re
+in the target expression
+  |(↑(u (1 / 4)) (latticeUnit 1 0)).re - (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).im| ≤ 121 / 800
+
+hH : P_HopEntryStatement
+hex : ∃! u, IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u
+hall :
+  ∀ (u : ℝ → ↥(LatticeL2 1)),
+    IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u →
+      have P :=
+        GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+          (↑(4 * 15) ^ 1 * ↑(Nat.factorial 1));
+      have r := hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1;
+      have w := ↑(u (↑1 / ↑4)) (latticeUnit 1 0);
+      |w.re - P.im| ≤ r ∧
+        |w.im - P.re| ≤ r ∧
+          ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧ max 0 (‖P‖ - r) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ min 1 (‖P‖ + r) ^ 2
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+ht : ↑1 / ↑4 = 1 / 4
+h1 : |(↑(u (1 / 4)) (latticeUnit 1 0)).re - (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).im| ≤ 121 / 800
+h3 : ‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ - 121 / 800 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖
+h4 : ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ≤ min 1 (‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ + 121 / 800)
+hre : (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re = -1 / 6
+hn : ‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ = √5 / 12
+⊢ (↑(u (1 / 4)) (latticeUnit 1 0)).re < 0 ∧
+    ↑(u (1 / 4)) (latticeUnit 1 0) ≠ 0 ∧ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 3 / 25
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((Fin 1 → ℤ) → ℂ) → Prop
+  in the application
+    @Subtype.val ((Fin 1 → ℤ) → ℂ) fun x => x ∈ lp (fun x => ℂ) 2

@@ -1,0 +1,5 @@
+#!/bin/bash
+# One Lean compile through the session lock, from the repository, against its built modules (read-only).
+cd /home/user/lean-oscillatory || exit 99
+source ~/.elan/env
+exec /tmp/claude-0/-home-user-lean-oscillatory/0d00d54b-a24b-598b-b29c-ed0452f15ea6/scratchpad/bin/leanrun nice -n 10 lake env lean -DautoImplicit=false "$1"

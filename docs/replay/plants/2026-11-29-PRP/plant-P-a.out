@@ -1,0 +1,10 @@
+exit code 1
+plant-P-a.lean:30:54: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hP 1 hermS1 hermH1 isHermitian_herm1
+plant-P-a.lean:30:9: error: Tactic `rcases` failed: `x✝ : ?m.205` is not an inductive datatype

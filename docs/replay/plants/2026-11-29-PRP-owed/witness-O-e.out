@@ -1,0 +1,6 @@
+exit code 0
+'OscInt.API.FiniteRangePropagationSanity.w_imH_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_isHermitian_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_Oe_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_Oe_pmass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_O_e' depends on axioms: [propext, Classical.choice, Quot.sound]

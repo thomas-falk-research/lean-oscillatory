@@ -6,6 +6,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # The certificate contract, version 0.1, revision 3 (experimental)
 
+> **Version 0.2 (2026-11-29).** `docs/contract/certificate-v0.2.md` amends this page (Unicode scalar values, conditions
+> between two numerals, the echoed kind, computation failures, transport limits, formats) and lists every difference;
+> the checkers from version 0.3.0 implement it. Everything on this page that it does not amend still holds.
+
 One language-neutral contract between everything that produces an evaluated OscInt result and the one program that
 may call it CERTIFIED. Version 0.1 is experimental: it is versioned from the start, and it is frozen as version 1
 only after consumers from two different domains have used it (`docs/ROADMAP.md`, item I5). The statement index it
@@ -267,6 +271,34 @@ vulnerabilities found" for both on 2026-11-16 (pins by version, not yet by hash)
 
 Not yet done, and so not claimed: a published package or crate (publication needs the owner's approval); a C
 interface; a consumer from a second domain; a proof of either checker's arithmetic.
+
+**Session 18 (2026-11-29): conformance fixes, typed APIs, a larger differential.** A source review in an external
+packet (`review/2026-11-29-session18-packet-answers.md`) predicted that the Python checker did not follow rule 1's
+precedence; a live run confirmed 5 disagreements with the Rust checker on the unmodified packages: Python 0.2.1 said
+UNRESOLVED for a malformed numeral of 101 characters, a zero denominator in a long numeral, an integer of 301 digits
+(both signs) and a malformed claim next to an unsupported input, where this page requires REJECTED; Rust 0.2.0
+answered as specified. No case had a false CERTIFIED. The contract text is unchanged; the implementations changed.
+- **Python 0.2.2** (fresh-context agent, Python source and this page only): `check` validates the whole certificate
+  lexically first (no number is built from a malformed or over-long token), then the supported range, then computes;
+  a test with sentinels on every arithmetic entry point shows no call on 144 malformed certificates. Also fixed:
+  phases with more than 64 terms or a large frequency followed by a malformed term (UNRESOLVED, now REJECTED);
+  JSON float tokens are kept as text, never converted; tracebacks on deeply nested input to `make` and to the
+  statement list; `-OO`. A typed API (`oscint_cert.api`) and the console script `oscint-cert` call the same function
+  as the command line. `python/tests/`: 60 tests (4 skip without python-flint), normal and `-O`.
+- **Rust 0.2.1** (fresh-context agent, Rust source and this page only): already conformant on every case above
+  (regression tests added); fixed one defect: duplicate-key detection was quadratic (a 57 MB object with 4.5 million
+  keys gave no verdict in 320 s of CPU; now REJECTED in 4 s). A typed library API (`PinnedRegistry`, `verify_bytes`,
+  `CheckResult`) over the same path as the command line, byte-identical verdicts tested. 95 tests on Rust 1.97.0 and
+  on the MSRV 1.79.0.
+- **Differential:** the corpus of revision 3 plus 16 session-18 cases, 1479 certificates: 0 disagreements, 22
+  command-line cases and 8 cross make/check pairs as specified; against Python 0.2.1 the same corpus gives 9
+  disagreements, all on the new cases (`python/tests/differential-2026-11-29-session18.txt`). The script's exit code
+  is now its verdict, and CI runs it.
+- **Open, for an owner decision** (`docs/decisions/2026-11-29-certificate-open-questions.md`): two known status
+  disagreements, neither a false CERTIFIED: a lone surrogate escape (`"\ud800"`) is CERTIFIED by Python and REJECTED
+  by Rust; and `a > b` or `lo > hi` between two integer or decimal numerals longer than 4000 characters is REJECTED by
+  Python 0.2.2 (decided from the text) and UNRESOLVED by Rust 0.2.1 (signs only), found by the independent review of
+  the session-18 commits. Raw-byte, depth and verdict-size limits are not specified.
 
 ## 7. The strongest case against relying on a verdict
 

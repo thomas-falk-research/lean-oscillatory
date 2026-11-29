@@ -1,0 +1,42 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `hopKernel`: normalisation (2π)^{−d} ↦ (2π)^d (in hopKernel). -/
+noncomputable def P_hopKernel (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (t : ℝ) (n : Fin d → ℤ) : ℂ :=
+  (((2 * Real.pi) ^ d : ℝ) : ℂ) *
+    ∫ k in hypercubeBox d, Complex.exp ((↑t * hopSymbol d S h k + ↑(∑ j, (n j : ℝ) * k j)) * Complex.I)
+
+/-- PLANTED copy of `FiniteRangeKernelStatement`: normalisation (2π)^{−d} ↦ (2π)^d (in hopKernel). -/
+def P_FiniteRangeKernelStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (x : Fin d → ℤ),
+        Summable (fun y : Fin d → ℤ => ‖P_hopKernel d S h t (x - y) * f y‖) ∧
+          u t x = ∑' y : Fin d → ℤ, P_hopKernel d S h t (x - y) * f y
+
+/-- Witness: `d = 1`, `S = ∅`, the constant solution `δ₀`, `t = 0`, `x = 0`: the plant claims
+`1 = G(0, 0) = (2π)·(2π)`. -/
+theorem witness_K_c : ¬ P_FiniteRangeKernelStatement := by
+  intro hK
+  have h := (hK 1 ∅ hermH1 (isHermitian_empty 1 hermH1) (delta0 1) _
+    (const_solution 1 ∅ hermH1 (by simp) (delta0 1)) 0 0).2
+  rw [tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, ite_eq_left rfl, mul_one,
+    sub_zero] at h
+  have e : P_hopKernel 1 ∅ hermH1 0 0 = (((2 * Real.pi) ^ 2 : ℝ) : ℂ) := by
+    simp only [P_hopKernel, Complex.ofReal_zero, zero_mul, Pi.zero_apply, Int.cast_zero, Finset.sum_const_zero,
+      add_zero, Complex.exp_zero, MeasureTheory.setIntegral_const]
+    rw [MeasureTheory.measureReal_def, hypercubeBox_volume, ENNReal.toReal_pow,
+      ENNReal.toReal_ofReal (by positivity), Complex.real_smul, mul_one]
+    push_cast
+    ring
+  rw [e] at h
+  have h2 := congrArg Complex.re h
+  simp only [Complex.one_re, Complex.ofReal_re] at h2
+  nlinarith [Real.pi_gt_three]
+
+#print axioms witness_K_c
+
+end OscInt.API.FiniteRangeSanity

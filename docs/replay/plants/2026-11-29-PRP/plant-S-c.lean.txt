@@ -1,0 +1,37 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: source y ↦ 0 in the datum of the solution. -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 0 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- **PROP-S with the proved FRG-E**, the support clause on closed data: for `S = {e, −e}`, `h = 1`, every real `t`
+and every `N`, the Taylor polynomial of `δ₀` vanishes at every site at distance `> N`. -/
+theorem P_support_pm (hS : P_FiniteRangeSupportStatement) (t : ℝ) (N : ℕ) (x : Fin 1 → ℤ) (hx : (N : ℤ) < |x 0|) :
+    hopTaylor 1 pmS pmH (siteDelta 1 0) t N x = 0 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  exact (hS 1 pmS pmH isHermitian_pm 0 u hu t N).1 x (fun h => absurd ((mem_hopReach_pmS N x).1 h) (not_le.2 hx))
+
+/-- **PROP-S with the proved FRG-E**, the all-site bound on closed data: for `S = {e, −e}`, `h = 1`, datum `δ₀`,
+`|u(1/2, x)| ≤ 3/4 + 1/6 = 11/12 < 1` at every site of `ℤ` (`N = 2`, `m = 3/4`, `r_2 = 1/6`). -/
+theorem P_allsite_pm (hS : P_FiniteRangeSupportStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u ∧
+      ∀ x : Fin 1 → ℤ, ‖u (1 / 2) x‖ ≤ 11 / 12 := by
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  refine ⟨u, hu, fun x => ?_⟩
+  have h := (hS 1 pmS pmH isHermitian_pm 0 u hu (1 / 2) 2).2 (3 / 4) taylor_pm_bound x
+  have hr : hopRadius (hopMass 1 pmS pmH) (1 / 2) 2 = 1 / 6 := by
+    rw [hopMass_pm]
+    simp [hopRadius, Nat.factorial]
+  rw [hr] at h
+  exact h.trans ((min_le_right _ _).trans (by norm_num))
+
+end OscInt.API.FiniteRangePropagationSanity

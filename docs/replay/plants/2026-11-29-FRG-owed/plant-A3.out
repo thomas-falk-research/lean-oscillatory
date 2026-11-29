@@ -1,0 +1,36 @@
+exit code 1
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-A3.lean:49:74: warning: This simp argument is unused:
+  sub_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lsH, ↓reduceIte, latticeUnit_ne_zero', neg_eq_zero, one_mul, sub_neg_eq_add, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-A3.lean:49:84: warning: This simp argument is unused:
+  sub_neg_eq_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [lsH, ↓reduceIte, latticeUnit_ne_zero', neg_eq_zero, one_mul, sub_zero, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-A3.lean:73:2: error: Type mismatch
+  Finset.sum_ite_eq S x h
+has type
+  (∑ x_1 ∈ S, if x = x_1 then h x_1 else 0) = if x ∈ S then h x else 0
+but is expected to have type
+  (∑ x_1 ∈ S, if x + x_1 = 0 then h x_1 else 0) = if x ∈ S then h x else 0
+plant-A3.lean:72:39: warning: This simp argument is unused:
+  sub_eq_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [P_hopApply, delta0_apply, mul_ite, mul_one, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

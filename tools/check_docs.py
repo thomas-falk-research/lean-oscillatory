@@ -150,6 +150,54 @@ def check_status(statements, status_text):
     return bad
 
 
+def status_of(statements, status_text):
+    """(N, P, K): pinned statements, those with a proving theorem, those whose STATUS row says CHECKED."""
+    rows = status_rows(status_text)
+    n = len(statements)
+    p = sum(1 for s in statements if s.get("proved_by"))
+    k = 0
+    for s in statements:
+        r = rows.get("S1" if s["label"] in ("S1.1", "S1.2", "S1.3") else s["label"])
+        k += bool(r and s.get("proved_by") and r[-1].startswith(CHECKED))
+    return n, p, k
+
+
+PROVED_ROW = re.compile(r"^\| \*\*Proved\*\* \|(.*)\|\s*$", re.M)
+
+
+def check_readme(statements, status_text, readme):
+    """README's "Proved" row must agree with stamps/statements.json and docs/STATUS.md (finding C-2 of session 18):
+    the number of pinned statements, how many are proved in Lean, and how many are machine-checked as stated (a
+    replay record behind each, which the status check enforces row by row). "all" counts as the total."""
+    m = PROVED_ROW.search(readme)
+    if not m:
+        return ["README.md: no `| **Proved** |` row"]
+    cell, (n, p, k), bad = m.group(1), status_of(statements, status_text), []
+    tot = re.search(r"(\d+) pinned statements", cell)
+    if not tot:
+        return ["README.md: the Proved row does not give the number of pinned statements"]
+    if int(tot.group(1)) != n:
+        bad.append(f"README.md: says {tot.group(1)} pinned statements; stamps/statements.json has {n}")
+    all_p = "all proved in Lean" in cell
+    all_k = "all proved in Lean and machine-checked as stated" in cell
+    np_ = [int(x) for x in re.findall(r"(\d+) (?:of them )?proved in Lean", cell)]
+    nk = [int(x) for x in re.findall(r"(\d+) (?:of them )?(?:proved in Lean and )?machine-checked as stated", cell)]
+    if all_p and p != n:
+        bad.append(f"README.md: says all proved in Lean; {p} of {n} have a proving theorem")
+    if not all_p and not np_ and p:
+        bad.append(f"README.md: does not say how many statements are proved in Lean ({p})")
+    bad += [f"README.md: says {x} proved in Lean; {p} have a proving theorem" for x in np_ if x != p]
+    if all_k and k != n:
+        bad.append(f"README.md: says all machine-checked as stated; docs/STATUS.md has {k} of {n}")
+    if not all_k and not nk and k:
+        bad.append(f"README.md: does not say how many statements are machine-checked as stated ({k})")
+    if not all_k and not nk and "machine-checked" in cell:
+        # any other wording of the stronger claim (engineering review N-5): a count is required
+        bad.append("README.md: the Proved row says machine-checked without a count of the statements it covers")
+    bad += [f"README.md: says {x} machine-checked as stated; docs/STATUS.md has {k}" for x in nk if x != k]
+    return bad
+
+
 def check_pins(texts):
     readme = REV.findall(texts.get("README.md", ""))
     if not readme:
@@ -196,6 +244,7 @@ def run(repo):
         "tables": check_tables(repo, md),
         "status": check_status(statements, status_text),
         "pins": check_pins(texts),
+        "readme": check_readme(statements, status_text, texts.get("README.md", "")),
         "privacy": check_privacy(tracked),
     }
     ok = True
@@ -254,6 +303,21 @@ def self_test():
     results.append(("status rejects 'proved in Lean' without a proving theorem",
                     len(check_status([{"label": "S8", "proved_by": None}],
                                      "| S8 | x | pending | proved in Lean |\n")) == 1))
+    st3 = [{"label": "A", "proved_by": "x"}, {"label": "B", "proved_by": "y"}, {"label": "C", "proved_by": None}]
+    stx = ("| A | x | docs/replay/r.txt | machine-checked as stated (replay of a) |\n"
+           "| B | x | pending | proved in Lean; replay pending |\n| C | x | pending | stated |\n")
+    row = lambda c: f"| **Proved** | {c} |\n"  # noqa: E731
+    readme_cases = [
+        (row("3 pinned statements; 2 proved in Lean, 1 of them machine-checked as stated"), 0),
+        (row("3 pinned statements, all proved in Lean and machine-checked as stated"), 2),   # neither is true
+        (row("4 pinned statements; 2 proved in Lean, 1 of them machine-checked as stated"), 1),   # stale total
+        (row("3 pinned statements; 2 proved in Lean, 2 of them machine-checked as stated"), 1),   # replay overstated
+        (row("3 pinned statements; 2 proved in Lean"), 1),                                         # replay unstated
+        (row("3 pinned statements; 2 proved in Lean, 1 of them proved in Lean and machine-checked as stated"), 1),
+        (row("3 pinned statements; 2 proved in Lean, and they are machine-checked"), 2),     # uncounted claim
+        ("no row\n", 1)]
+    results.append(("readme flags counts and words that disagree with the list and STATUS",
+                    all(len(check_readme(st3, stx, t)) == want for t, want in readme_cases)))
     results.append(("pins flags a stale pin",
                     len(check_pins({"README.md": 'rev = "v0.4.0"', "docs/d.md": 'rev = "v0.3.0"'})) == 1))
     results.append(("privacy flags a prompt and a verbatim report",

@@ -1,0 +1,108 @@
+exit code 1
+plant-E-a.lean:10:60: warning: Variable name `f` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _f
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+plant-E-a.lean:17:2: error: Type mismatch
+  ExistsUnique.exists (hE 1 hermS1 hermH1 (delta0 1))
+has type
+  ∃ x,
+    ∀ (t : ℝ),
+      ∃ w, HasDerivAt x w t ∧ ∀ (x_1 : Fin 1 → ℤ), ↑w x_1 = Complex.I * hopApply 1 hermS1 hermH1 (fun y => ↑(x t) y) x_1
+but is expected to have type
+  ∃ u, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+plant-E-a.lean:23:3: error: Application type mismatch: The argument
+  ExistsUnique.exists (hE 1 ?m.36 ?m.37 ?m.38)
+has type
+  ∃ x,
+    ∀ (t : ℝ),
+      ∃ w, HasDerivAt x w t ∧ ∀ (x_1 : Fin 1 → ℤ), ↑w x_1 = Complex.I * hopApply 1 ?m.36 ?m.37 (fun y => ↑(x t) y) x_1
+but is expected to have type
+  ∃ u, IsFiniteRangeSolution 1 {latticeUnit 1 0} hermH1 (delta0 1) u
+in the application
+  And.intro (ExistsUnique.exists (hE 1 ?m.36 ?m.37 ?m.38))
+plant-E-a.lean:28:32: error: Application type mismatch: The argument
+  hu
+has type
+  IsFiniteRangeSolution 1 hermS1 hermH1 f u
+but is expected to have type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin 1 → ℤ), ↑w x = Complex.I * hopApply 1 hermS1 hermH1 (fun y => ↑(u t) y) x
+in the application
+  ExistsUnique.unique (hE 1 hermS1 hermH1 f) hu
+plant-E-a.lean:34:27: error: Application type mismatch: The argument
+  hu
+has type
+  IsFiniteRangeSolution 1 ∅ hermH1 f u
+but is expected to have type
+  ∀ (t : ℝ), ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin 1 → ℤ), ↑w x = Complex.I * hopApply 1 ∅ hermH1 (fun y => ↑(u t) y) x
+in the application
+  ExistsUnique.unique (hE 1 ∅ hermH1 f) hu
+plant-E-a.lean:48:13: error: Application type mismatch: The argument
+  hu
+has type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin 2 → ℤ), ↑w x = Complex.I * hopApply 2 triS (triH α) (fun y => ↑(u t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 2 triS (triH α) (delta0 2) u
+in the application
+  And.intro hu
+plant-E-a.lean:48:70: error: Application type mismatch: The argument
+  hu
+has type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin 2 → ℤ), ↑w x = Complex.I * hopApply 2 triS (triH α) (fun y => ↑(u t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 2 triS (triH α) (delta0 2) u
+in the application
+  hN 2 triS (triH α) (isHermitian_tri α) (delta0 2) u hu
+plant-E-a.lean:49:8: error: Application type mismatch: The argument
+  hv
+has type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt v w t ∧ ∀ (x : Fin 2 → ℤ), ↑w x = Complex.I * hopApply 2 rangeTwoS rangeTwoH (fun y => ↑(v t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 2 rangeTwoS rangeTwoH (delta0 2) v
+in the application
+  And.intro hv
+plant-E-a.lean:49:72: error: Application type mismatch: The argument
+  hv
+has type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt v w t ∧ ∀ (x : Fin 2 → ℤ), ↑w x = Complex.I * hopApply 2 rangeTwoS rangeTwoH (fun y => ↑(v t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 2 rangeTwoS rangeTwoH (delta0 2) v
+in the application
+  hN 2 rangeTwoS rangeTwoH isHermitian_rangeTwo (delta0 2) v hv
+plant-E-a.lean:151:13: error: Application type mismatch: The argument
+  hu
+has type
+  ∀ (t : ℝ),
+    ∃ w,
+      HasDerivAt u w t ∧ ∀ (x : Fin 0 → ℤ), ↑w x = Complex.I * hopApply 0 {0} (fun x => ↑(1 / 3)) (fun y => ↑(u t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 0 {0} (fun x => ↑(1 / 3)) (delta0 0) u
+in the application
+  And.intro hu
+plant-E-a.lean:152:25: error: Application type mismatch: The argument
+  hu
+has type
+  ∀ (t : ℝ),
+    ∃ w,
+      HasDerivAt u w t ∧ ∀ (x : Fin 0 → ℤ), ↑w x = Complex.I * hopApply 0 {0} (fun x => ↑(1 / 3)) (fun y => ↑(u t) y) x
+but is expected to have type
+  IsFiniteRangeSolution 0 {0} (fun x => ↑(1 / 3)) ?m.89 u
+in the application
+  kernel_dim0 hK ?m.89 u hu
+plant-E-a.lean:149:65: error: unsolved goals
+hE : P_FiniteRangeExistsUniqueStatement
+hK : FiniteRangeKernelStatement
+u : ℝ → ↥(LatticeL2 0)
+hu :
+  ∀ (t : ℝ),
+    ∃ w,
+      HasDerivAt u w t ∧ ∀ (x : Fin 0 → ℤ), ↑w x = Complex.I * hopApply 0 {0} (fun x => ↑(1 / 3)) (fun y => ↑(u t) y) x
+t : ℝ
+⊢ ↑(u t) 0 = Complex.exp (↑t * (1 / 3) * Complex.I)

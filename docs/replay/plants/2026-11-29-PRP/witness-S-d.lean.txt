@@ -1,0 +1,27 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: cap 1 ↦ 1/2. -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min (1 / 2) (m + hopRadius (hopMass d S h) t N)
+
+/-- Witness: `d = 0`, `S = ∅`, `u = δ₀` constant, `t = 0`, `N = 0`, `m = 1`: the plant claims `1 ≤ 1/2`. -/
+theorem witness_S_d : ¬ P_FiniteRangeSupportStatement := by
+  intro hS
+  have h := (hS 0 ∅ (fun _ => 0) (isHermitian_empty 0 _) 0 _ (const_solution 0 ∅ _ (by simp) _) 0 0).2 1
+    (fun x _ => by rw [hopTaylor_empty, siteDelta, if_pos (Subsingleton.elim _ _), norm_one]) 0
+  have h2 := h.trans (min_le_left _ _)
+  simp only [single_apply_self, norm_one] at h2
+  norm_num at h2
+
+#print axioms witness_S_d
+
+end OscInt.API.FiniteRangePropagationSanity

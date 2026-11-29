@@ -1,0 +1,33 @@
+exit code 1
+plant-N-a.lean:16:23: error: Application type mismatch: The argument
+  isHermitian_ls d
+has type
+  IsHermitianHopping d (lsS d) (lsH d)
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hN d (lsS d) (lsH d) (isHermitian_ls d)
+plant-N-a.lean:28:45: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hN 1 hermS1 hermH1 isHermitian_herm1
+plant-N-a.lean:36:37: error: Application type mismatch: The argument
+  isHermitian_tri α
+has type
+  IsHermitianHopping 2 triS (triH α)
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 2)
+of sort `Type` in the application
+  hN 2 triS (triH α) (isHermitian_tri α)
+plant-N-a.lean:37:38: error: Application type mismatch: The argument
+  isHermitian_rangeTwo
+has type
+  IsHermitianHopping 2 rangeTwoS rangeTwoH
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 2)
+of sort `Type` in the application
+  hN 2 rangeTwoS rangeTwoH isHermitian_rangeTwo

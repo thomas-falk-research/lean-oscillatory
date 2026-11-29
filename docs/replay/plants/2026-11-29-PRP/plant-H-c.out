@@ -1,0 +1,93 @@
+exit code 1
+plant-H-c.lean:33:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+    (↑(4 * 15) ^ 1 * ↑(Nat.factorial 1))
+in the target expression
+  |(↑(u (↑1 / ↑4)) (latticeUnit 1 0)).re -
+          (GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+              (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))).re| ≤
+      hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ∧
+    |(↑(u (↑1 / ↑4)) (latticeUnit 1 0)).im -
+            (GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))).im| ≤
+        hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ∧
+      ‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ -
+            hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ≤
+          ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ∧
+        ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ≤
+            min 1
+              (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                    (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ +
+                hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ∧
+          max 0
+                  (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                        (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ -
+                    hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ^
+                2 ≤
+              ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ^ 2 ∧
+            ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ^ 2 ≤
+              min 1
+                  (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                        (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ +
+                    hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ^
+                2
+
+hH : P_HopEntryStatement
+hex : ∃! u, IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u
+hall :
+  ∀ (u : ℝ → ↥(LatticeL2 1)),
+    IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u →
+      have P :=
+        GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+          (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1));
+      have r := hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1;
+      have w := ↑(u (↑1 / ↑4)) (latticeUnit 1 0);
+      |w.re - P.re| ≤ r ∧
+        |w.im - P.im| ≤ r ∧
+          ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧ max 0 (‖P‖ - r) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ min 1 (‖P‖ + r) ^ 2
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+hw :
+  |(↑(u (↑1 / ↑4)) (latticeUnit 1 0)).re -
+          (GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+              (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))).re| ≤
+      hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ∧
+    |(↑(u (↑1 / ↑4)) (latticeUnit 1 0)).im -
+            (GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))).im| ≤
+        hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ∧
+      ‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ -
+            hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 ≤
+          ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ∧
+        ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ≤
+            min 1
+              (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                    (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ +
+                hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ∧
+          max 0
+                  (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                        (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ -
+                    hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ^
+                2 ≤
+              ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ^ 2 ∧
+            ‖↑(u (↑1 / ↑4)) (latticeUnit 1 0)‖ ^ 2 ≤
+              min 1
+                  (‖GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+                        (↑(4 * 15) ^ (1 + 1) * ↑(Nat.factorial 1))‖ +
+                    hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1) ^
+                2
+⊢ (↑(u (1 / 4)) (latticeUnit 1 0)).re < 0 ∧
+    ↑(u (1 / 4)) (latticeUnit 1 0) ≠ 0 ∧ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 3 / 25
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((Fin 1 → ℤ) → ℂ) → Prop
+  in the application
+    @Subtype.val ((Fin 1 → ℤ) → ℂ) fun x => x ∈ lp (fun x => ℂ) 2
