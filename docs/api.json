@@ -2714,7 +2714,7 @@
   {
    "label": "PROP-P",
    "name": "OscInt.Statements.FiniteRangeEnclosureStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeEnclosure",
    "summary": "Rectangle, modulus and squared-modulus enclosures of `u(t, x)` from the Taylor polynomial of FRG-T, for a Hermitian hopping.",
    "file": "OscInt/Statements/FiniteRangePropagation.lean",
    "commitment": "9264e427dbd512fd49ed4f2c418e5d014508dc760d9ee6ff02092cf1102ef81e",
@@ -2734,13 +2734,13 @@
     "FRG-N",
     "HOP-E"
    ],
-   "snippet": "example (h : FiniteRangeEnclosureStatement) : FiniteRangeEnclosureStatement := h",
+   "snippet": "example : FiniteRangeEnclosureStatement := OscInt.API.finiteRangeEnclosure",
    "status": "see docs/STATUS.md (row PROP-P)"
   },
   {
    "label": "PROP-S",
    "name": "OscInt.Statements.FiniteRangeSupportStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeSupportBound",
    "summary": "For the unit datum at `y`: the Taylor polynomial vanishes outside the reachable set `R_N(y)`, and a bound `m` for its modulus on `R_N(y)` bounds `|u(t, x)|` by `min(1, m + r_N)` at every site.",
    "file": "OscInt/Statements/FiniteRangePropagation.lean",
    "commitment": "601753b8f02b96f3afe0082e60763c88f1b17d9ea699b48f2b2894d80d569f6f",
@@ -2759,13 +2759,13 @@
     "PROP-P",
     "FRG-T"
    ],
-   "snippet": "example (h : FiniteRangeSupportStatement) : FiniteRangeSupportStatement := h",
+   "snippet": "example : FiniteRangeSupportStatement := OscInt.API.finiteRangeSupportBound",
    "status": "see docs/STATUS.md (row PROP-S)"
   },
   {
    "label": "PROP-U",
    "name": "OscInt.Statements.FiniteRangePerturbationStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangePerturbation",
    "summary": "Two Hermitian hoppings `h`, `g` on one offset set, solutions `u`, `v` of one datum `f`: for all real `t`, `s`, `‖u(t) − v(s)‖ ≤ 2‖f‖`, `≤ (|t − s| M_h + |s| M_{h−g}) ‖f‖` and `≤ (|t − s| M_g + |t| M_{h−g}) ‖f‖`.",
    "file": "OscInt/Statements/FiniteRangePropagation.lean",
    "commitment": "f346e9f83861732939600d26ab7d7512dc20fce56ec7ac3a90a0937455e878be",
@@ -2783,13 +2783,13 @@
     "FRG-N",
     "FRG-E"
    ],
-   "snippet": "example (h : FiniteRangePerturbationStatement) : FiniteRangePerturbationStatement := h",
+   "snippet": "example : FiniteRangePerturbationStatement := OscInt.API.finiteRangePerturbation",
    "status": "see docs/STATUS.md (row PROP-U)"
   },
   {
    "label": "PROP-R",
    "name": "OscInt.Statements.FiniteRangeRecurrenceStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeRecurrence",
    "summary": "The exact Gaussian-integer recurrence computes the Taylor polynomial: if `h(z) = c(z)/D` on `S`, `D > 0`, and `t = a/b`, `b > 0`, then `p_N(x) = A_N(x)/((b D)^N N!)` for the unit datum at `y`, every `N` and `x`.",
    "file": "OscInt/Statements/FiniteRangePropagation.lean",
    "commitment": "6ec17675c4d63cdf079ec83dba8339c607cb6ca364d8c761d3aecbaa6768d288",
@@ -2808,13 +2808,13 @@
     "HOP-E",
     "FRG-T"
    ],
-   "snippet": "example (h : FiniteRangeRecurrenceStatement) : FiniteRangeRecurrenceStatement := h",
+   "snippet": "example : FiniteRangeRecurrenceStatement := OscInt.API.finiteRangeRecurrence",
    "status": "see docs/STATUS.md (row PROP-R)"
   },
   {
    "label": "HOP-E",
    "name": "OscInt.Statements.HopEntryStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.hopEntry",
    "summary": "The composite statement of the certificate kind `hop-entry`: under the hypotheses of PROP-R and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the four enclosures with centre `P = A_N(x)/((b D)^N N!)` and radius `r = (|a/b| M')^{N+1}/(N+1)!`, `M' = Σ_{z ∈ S} (|Re c(z)| + |Im c(z)|)/D`.",
    "file": "OscInt/Statements/FiniteRangePropagation.lean",
    "commitment": "bc0876fe4c3feae609036f028263079ba8b9fbdb64e5babc62b2a1268ee22d75",
@@ -2833,7 +2833,7 @@
     "PROP-P",
     "FRG-E"
    ],
-   "snippet": "example (h : HopEntryStatement) : HopEntryStatement := h",
+   "snippet": "example : HopEntryStatement := OscInt.API.hopEntry",
    "status": "see docs/STATUS.md (row HOP-E)"
   }
  ]

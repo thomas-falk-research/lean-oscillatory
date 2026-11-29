@@ -421,3 +421,23 @@ import Mathlib
 #check @ContinuousLinearMap.le_opNorm
 #check @norm_tsum_le_tsum_norm
 #check @Summable.of_nonneg_of_le
+-- Batch PRP: names the parts use, from the proof agents' reports and the route answers (2026-11-29, session 18; a
+-- list of the names the route and the reports name, not an exhaustive extraction from the proofs).
+#check @lp.single_apply
+#check @lp.norm_single
+#check @Pi.single_apply
+#check @Finset.mem_image₂
+#check @monotone_nat_of_le_succ
+#check @GaussianInt.toComplex_def
+#check @map_natCast
+#check @Complex.norm_le_abs_re_add_abs_im
+#check @Complex.abs_re_le_norm
+#check @Complex.abs_im_le_norm
+#check @norm_sub_norm_le
+#check @pow_le_pow_left₀
+#check @HasDerivAt.clm_apply
+#check @HasDerivAt.const_sub
+#check @hasDerivAt_exp_smul_const
+#check @ContinuousLinearMap.restrictScalars
+#check @ContinuousLinearMap.le_of_opNorm_le
+#check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le

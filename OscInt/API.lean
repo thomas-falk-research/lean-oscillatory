@@ -46,6 +46,7 @@ import OscInt.Front.TorusLocalizationC2Sanity
 import OscInt.Front.FiniteRangeSanity
 import OscInt.Front.FiniteRangePropagationSanity
 import OscInt.Front.FiniteRangePropagationAssembly
+import OscInt.Front.FiniteRangePropagationFinal
 import OscInt.Front.FiniteRangeAssembly
 import OscInt.Front.FiniteRangeFinal
 import OscInt.Front.StationaryLeadingSharpAssembly

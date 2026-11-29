@@ -134,4 +134,9 @@ elab "#assert_type_is " thm:ident stmt:ident : command => do
 #assert_type_is OscInt.API.finiteRangeNorm OscInt.Statements.FiniteRangeNormStatement
 #assert_type_is OscInt.API.finiteRangeTaylor OscInt.Statements.FiniteRangeTaylorStatement
 #assert_type_is OscInt.API.finiteRangeKernel OscInt.Statements.FiniteRangeKernelStatement
+#assert_type_is OscInt.API.finiteRangeEnclosure OscInt.Statements.FiniteRangeEnclosureStatement
+#assert_type_is OscInt.API.finiteRangeSupportBound OscInt.Statements.FiniteRangeSupportStatement
+#assert_type_is OscInt.API.finiteRangePerturbation OscInt.Statements.FiniteRangePerturbationStatement
+#assert_type_is OscInt.API.finiteRangeRecurrence OscInt.Statements.FiniteRangeRecurrenceStatement
+#assert_type_is OscInt.API.hopEntry OscInt.Statements.HopEntryStatement
 #assert_type_is OscInt.API.triCrossoverUpper OscInt.Statements.TriCrossoverUpperStatement
