@@ -1717,6 +1717,77 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : TorusLocalizationC2Statement := OscInt.API.torusLocalizationC2"
+  },
+  "FRG-E": {
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "f ∈ ℓ²(ℤ^d); no Hermitian hypothesis"
+   ],
+   "conclusion": "exactly one solution u of u′ = iHu with u(0) = f",
+   "rate": "—",
+   "uniform_over": "d, S, h, f",
+   "smoothness": "—",
+   "see_also": [
+    "LS-E",
+    "FRG-N",
+    "FRG-K"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeExistsUniqueStatement) (f : LatticeL2 1) : ∃ u, IsFiniteRangeSolution 1 ∅ (fun _ => 0) f u := (h 1 ∅ (fun _ => 0) f).exists"
+  },
+  "FRG-N": {
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)"
+   ],
+   "conclusion": "‖u(t)‖ = ‖f‖ for every real t",
+   "rate": "—",
+   "uniform_over": "d, S, h, t",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-E",
+    "FRG-T"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeNormStatement) : FiniteRangeNormStatement := h"
+  },
+  "FRG-T": {
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)",
+    "t real, N ∈ ℕ, x a site; M = Σ_{z∈S} |h(z)| (hopMass)"
+   ],
+   "conclusion": "|u(t, x) − Σ_{k≤N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖, H^k the k-fold coordinate formula (a finite sum)",
+   "rate": "— (finite-time Taylor bound)",
+   "uniform_over": "d, S, h, t, N, x",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-N",
+    "FRG-K"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeTaylorStatement) : FiniteRangeTaylorStatement := h"
+  },
+  "FRG-K": {
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)"
+   ],
+   "conclusion": "u(t, x) = Σ_y G(t, x − y) f(y), absolutely convergent, G(t, n) = (2π)^{−d} ∫_{[−π,π]^d} e^{i(t P(k) + n·k)} dk, P(k) = Σ_{z∈S} h(z) e^{−i z·k}",
+   "rate": "—",
+   "uniform_over": "d, S, h, t, x",
+   "smoothness": "—",
+   "see_also": [
+    "LS-K",
+    "K2-U",
+    "A5U",
+    "FRG-T"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeKernelStatement) : FiniteRangeKernelStatement := h"
   }
  },
  "helpers": [

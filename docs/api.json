@@ -2607,6 +2607,109 @@
    ],
    "snippet": "example : TorusLocalizationC2Statement := OscInt.API.torusLocalizationC2",
    "status": "see docs/STATUS.md (row K2-FQ)"
+  },
+  {
+   "label": "FRG-E",
+   "name": "OscInt.Statements.FiniteRangeExistsUniqueStatement",
+   "proved_by": null,
+   "summary": "Every datum `f ∈ ℓ²(ℤ^d)` has exactly one solution of `u′ = i H u` with `u(0) = f`, for every finite offset set `S` and every hopping `h` (no Hermitian hypothesis).",
+   "file": "OscInt/Statements/FiniteRange.lean",
+   "commitment": "00558e860c9de9ecf833dbaa6d0e4b56699e8221983c637dc65b412398d98a80",
+   "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+   "lean_statement": "def FiniteRangeExistsUniqueStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d),\n    ∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h f u",
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "f ∈ ℓ²(ℤ^d); no Hermitian hypothesis"
+   ],
+   "conclusion": "exactly one solution u of u′ = iHu with u(0) = f",
+   "rate": "—",
+   "uniform_over": "d, S, h, f",
+   "smoothness": "—",
+   "see_also": [
+    "LS-E",
+    "FRG-N",
+    "FRG-K"
+   ],
+   "snippet": "example (h : FiniteRangeExistsUniqueStatement) (f : LatticeL2 1) : ∃ u, IsFiniteRangeSolution 1 ∅ (fun _ => 0) f u := (h 1 ∅ (fun _ => 0) f).exists",
+   "status": "see docs/STATUS.md (row FRG-E)"
+  },
+  {
+   "label": "FRG-N",
+   "name": "OscInt.Statements.FiniteRangeNormStatement",
+   "proved_by": null,
+   "summary": "For a Hermitian hopping, every solution keeps its `ℓ²` norm: `‖u(t)‖ = ‖f‖` for every real `t`.",
+   "file": "OscInt/Statements/FiniteRange.lean",
+   "commitment": "66a26512318b0ab76d4a7ac6ece166e6366b83267e0558862555eb94565e0bb7",
+   "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+   "lean_statement": "def FiniteRangeNormStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →\n      ∀ t : ℝ, ‖u t‖ = ‖f‖",
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)"
+   ],
+   "conclusion": "‖u(t)‖ = ‖f‖ for every real t",
+   "rate": "—",
+   "uniform_over": "d, S, h, t",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-E",
+    "FRG-T"
+   ],
+   "snippet": "example (h : FiniteRangeNormStatement) : FiniteRangeNormStatement := h",
+   "status": "see docs/STATUS.md (row FRG-N)"
+  },
+  {
+   "label": "FRG-T",
+   "name": "OscInt.Statements.FiniteRangeTaylorStatement",
+   "proved_by": null,
+   "summary": "Taylor bound at every site, for a Hermitian hopping: for every solution, real `t`, `N ∈ ℕ` and site `x`, `|u(t, x) − Σ_{k ≤ N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖`, `M = Σ_{z ∈ S} |h(z)|`.",
+   "file": "OscInt/Statements/FiniteRange.lean",
+   "commitment": "a0a9972321b6466828a68f4aaac610bc0b3907a602467b24c9643e582e71de75",
+   "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+   "lean_statement": "def FiniteRangeTaylorStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →\n      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),\n        ‖u t x - ∑ k ∈ Finset.range (N + 1),\n            (Complex.I * t) ^ k / (k.factorial : ℂ) * (hopApply d S h)^[k] (fun y => f y) x‖ ≤\n          (|t| * hopMass d S h) ^ (N + 1) / ((N + 1).factorial : ℝ) * ‖f‖",
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)",
+    "t real, N ∈ ℕ, x a site; M = Σ_{z∈S} |h(z)| (hopMass)"
+   ],
+   "conclusion": "|u(t, x) − Σ_{k≤N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖, H^k the k-fold coordinate formula (a finite sum)",
+   "rate": "— (finite-time Taylor bound)",
+   "uniform_over": "d, S, h, t, N, x",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-N",
+    "FRG-K"
+   ],
+   "snippet": "example (h : FiniteRangeTaylorStatement) : FiniteRangeTaylorStatement := h",
+   "status": "see docs/STATUS.md (row FRG-T)"
+  },
+  {
+   "label": "FRG-K",
+   "name": "OscInt.Statements.FiniteRangeKernelStatement",
+   "proved_by": null,
+   "summary": "For a Hermitian hopping, every solution is the kernel convolution of its datum: for every real `t` and site `x`, the series `Σ_y G(t, x − y) f(y)` converges absolutely and equals `u(t, x)`.",
+   "file": "OscInt/Statements/FiniteRange.lean",
+   "commitment": "ac9a312758850d1e694963b6e6a9ccbb714d4db0a4ac10304dd4a158eaea08b2",
+   "stamp": "stamps/20261129T022051Z-ef8ba3f62348",
+   "lean_statement": "def FiniteRangeKernelStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →\n      ∀ (t : ℝ) (x : Fin d → ℤ),\n        Summable (fun y : Fin d → ℤ => ‖hopKernel d S h t (x - y) * f y‖) ∧\n          u t x = ∑' y : Fin d → ℤ, hopKernel d S h t (x - y) * f y",
+   "hypotheses": [
+    "S a finite set of offsets in ℤ^d, h : ℤ^d → ℂ (only its values on S enter); (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "h Hermitian on S: −z ∈ S and h(−z) = conj h(z) for z ∈ S",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f ∈ ℓ²(ℤ^d) (IsFiniteRangeSolution)"
+   ],
+   "conclusion": "u(t, x) = Σ_y G(t, x − y) f(y), absolutely convergent, G(t, n) = (2π)^{−d} ∫_{[−π,π]^d} e^{i(t P(k) + n·k)} dk, P(k) = Σ_{z∈S} h(z) e^{−i z·k}",
+   "rate": "—",
+   "uniform_over": "d, S, h, t, x",
+   "smoothness": "—",
+   "see_also": [
+    "LS-K",
+    "K2-U",
+    "A5U",
+    "FRG-T"
+   ],
+   "snippet": "example (h : FiniteRangeKernelStatement) : FiniteRangeKernelStatement := h",
+   "status": "see docs/STATUS.md (row FRG-K)"
   }
  ]
 }

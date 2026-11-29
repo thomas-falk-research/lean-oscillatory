@@ -139,3 +139,8 @@ OscInt.Statements.TorusLocalizationC2Statement stamps/20261128T135153Z-9d2a650ee
 challenge:comparator-SPLN.json stamps/20261128T135153Z-9d2a650ee1ec
 challenge:comparator-A5U.json stamps/20261128T135153Z-9d2a650ee1ec
 challenge:comparator-LOC2.json stamps/20261128T135153Z-9d2a650ee1ec
+OscInt.Statements.FiniteRangeExistsUniqueStatement stamps/20261129T022051Z-ef8ba3f62348
+OscInt.Statements.FiniteRangeNormStatement stamps/20261129T022051Z-ef8ba3f62348
+OscInt.Statements.FiniteRangeTaylorStatement stamps/20261129T022051Z-ef8ba3f62348
+OscInt.Statements.FiniteRangeKernelStatement stamps/20261129T022051Z-ef8ba3f62348
+challenge:comparator-FRG.json stamps/20261129T022051Z-ef8ba3f62348
