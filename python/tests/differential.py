@@ -3,13 +3,18 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 """Differential test of two independent checkers on a shared corpus of certificates
-(docs/contract/certificate-v0.md, section 6).
+(docs/contract/certificate-v0.md, section 6; docs/contract/certificate-v0.2.md, section 7).
 Usage: python3 tests/differential.py PYTHON_PKG_DIR RUST_BINARY STATEMENTS OUTDIR
   e.g. from python/:  python3 tests/differential.py . ../rust/oscint-cert/target/release/oscint-cert ../stamps/statements.json /tmp/corpus
 Certificates are produced by the reference `make` and then mutated; each is checked by both implementations
 through their command lines. Compared: the status, the exit code, the set of verdict keys, `certificate_sha256`,
 `statements_sha256` and `statements_pinned`; then the command-line behaviour that gives no verdict (exit code 3 with
-an empty standard output). Fixed seed; the first 1429 certificates are those of the runs of revision 2."""
+an empty standard output). Fixed seed; the first 1429 certificates are those of the runs of revision 2 (since
+contract 0.2 they are written in format 0.2, and the mutation "wrong-format" uses `oscint-certificate/9.9`, because
+0.2 is now a valid format).
+Contract 0.2 (section 7): a case may carry an expected status written from the contract; the script fails when either
+implementation's status differs from it, whether or not the two agree. Verdicts must also have format
+`oscint-verdict/0.2`, at most 64 reasons of at most 512 characters, and a `kind` that is a known kind or null."""
 import copy, json, os, random, subprocess, sys
 from fractions import Fraction as F
 
@@ -21,12 +26,12 @@ from oscint_cert import rational as R
 ST, SHA = C.load_statements(statements)
 rng = random.Random(20261116)
 os.makedirs(out, exist_ok=True)
-corpus = []  # (category, raw text)
+corpus = []  # (category, raw text, expected status or None)
 
 
-def add(cat, obj=None, raw=None):
-    """raw may be text or bytes."""
-    corpus.append((cat, raw if raw is not None else json.dumps(obj)))
+def add(cat, obj=None, raw=None, expect=None):
+    """raw may be text or bytes; expect is the status the contract prescribes, or None where it is not fixed."""
+    corpus.append((cat, raw if raw is not None else json.dumps(obj), expect))
 
 
 def rq(lo, hi, den):
@@ -79,25 +84,26 @@ def box(c):
 for c in valid[::4]:
     lo, hi = F(box(c)["lo"]), F(box(c)["hi"])
     w = max(hi - lo, F(1, 10**30))
-    m = copy.deepcopy(c); box(m)["lo"], box(m)["hi"] = R.fmt(lo + 7 * w), R.fmt(hi + 7 * w); add("claim-shifted", m)
+    m = copy.deepcopy(c); box(m)["lo"], box(m)["hi"] = R.fmt(lo + 7 * w), R.fmt(hi + 7 * w); add("claim-shifted", m, expect="REJECTED")
     m = copy.deepcopy(c); box(m)["lo"], box(m)["hi"] = R.fmt(lo - w), R.fmt(hi + w); add("claim-widened", m)
-    m = copy.deepcopy(c); box(m)["lo"], box(m)["hi"] = R.fmt(hi), R.fmt(lo) ; add("claim-reversed", m) if hi != lo else None
+    m = copy.deepcopy(c); box(m)["lo"], box(m)["hi"] = R.fmt(hi), R.fmt(lo) ; add("claim-reversed", m, expect="REJECTED") if hi != lo else None
     m = copy.deepcopy(c); box(m)["hi"] = R.fmt(lo + w / 3); add("claim-cut", m)
     m = copy.deepcopy(c); m["producer"] = "someone else"; add("producer-changed", m)
-    m = copy.deepcopy(c); m["extra"] = 1; add("extra-key", m)
-    m = copy.deepcopy(c); del m["producer"]; add("missing-key", m)
-    m = copy.deepcopy(c); m["assumptions"] = list(reversed(m["assumptions"])) + ["x"]; add("assumptions-altered", m)
-    m = copy.deepcopy(c); m["format"] = "oscint-certificate/0.2"; add("wrong-format", m)
+    m = copy.deepcopy(c); m["extra"] = 1; add("extra-key", m, expect="REJECTED")
+    m = copy.deepcopy(c); del m["producer"]; add("missing-key", m, expect="REJECTED")
+    m = copy.deepcopy(c); m["assumptions"] = list(reversed(m["assumptions"])) + ["x"]; add("assumptions-altered", m, expect="REJECTED")
+    m = copy.deepcopy(c); m["format"] = "oscint-certificate/9.9"; add("wrong-format", m, expect="REJECTED")
     if c["statement"]:
-        m = copy.deepcopy(c); m["statement"]["commitment"] = "0" * 64; add("wrong-commitment", m)
-        m = copy.deepcopy(c); m["statement"]["label"] = "S1.1"; add("wrong-label", m)
+        m = copy.deepcopy(c); m["statement"]["commitment"] = "0" * 64; add("wrong-commitment", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["statement"]["label"] = "S1.1"; add("wrong-label", m, expect="REJECTED")
     else:
-        m = copy.deepcopy(c); m["statement"] = {"label": "LS-D", "name": "n", "commitment": "c"}; add("statement-on-none", m)
+        m = copy.deepcopy(c); m["statement"] = {"label": "LS-D", "name": "n", "commitment": "c"}; add("statement-on-none", m, expect="REJECTED")
     for bad in [1.5, "1e3", "nan", None, True, "+1", " 1", "1/-2", ".5", "5.", "1_0", "01", "-0", "2/4"]:
-        m = copy.deepcopy(c); box(m)["lo"] = bad; add(f"claim-lo-{bad!r}", m)
+        # "01", "-0" and "2/4" are well-formed numerals (rev 3 section 2): their status is not fixed here
+        m = copy.deepcopy(c); box(m)["lo"] = bad; add(f"claim-lo-{bad!r}", m, expect=None if bad in ("01", "-0", "2/4") else "REJECTED")
     k0 = sorted(c["inputs"])[-1]
     for bad in [1.5, "1e3", None, True, "x"]:
-        m = copy.deepcopy(c); m["inputs"][k0] = bad; add(f"input-{k0}-{bad!r}", m)
+        m = copy.deepcopy(c); m["inputs"][k0] = bad; add(f"input-{k0}-{bad!r}", m, expect="REJECTED")
 
 # range and hypothesis-of-statement cases
 S = lambda lab: {"label": lab, "name": ST[lab]["name"], "commitment": ST[lab]["commitment"]}
@@ -122,9 +128,9 @@ good = json.dumps(valid[0])
 add("raw-duplicate-key", raw=good[:-1] + ', "kind": "bessel-j"}')
 add("raw-not-json", raw="{not json")
 add("raw-empty", raw="")
-add("raw-array", raw="[" + good + "]")
-add("raw-nan-token", raw=good.replace('"producer"', '"z": NaN, "producer"', 1))
-add("raw-bom", raw="﻿" + good)
+add("raw-array", raw="[" + good + "]", expect="REJECTED")
+add("raw-nan-token", raw=good.replace('"producer"', '"z": NaN, "producer"', 1), expect="REJECTED")
+add("raw-bom", raw="﻿" + good, expect="REJECTED")
 
 
 
@@ -136,11 +142,11 @@ def cert(kind, inputs, claim):
 
 
 vb = {"holds": True, "bound": {"lo": "0", "hi": "1000000"}}
-add("raw-null", raw="null")
-add("raw-number", raw="3")
-add("raw-string", raw='"x"')
-add("raw-not-utf8", raw=b"\xff\xfe\x00")
-add("raw-latin1-in-producer", raw=good.encode().replace(b'"producer": "', b'"producer": "\xe9'))
+add("raw-null", raw="null", expect="REJECTED")
+add("raw-number", raw="3", expect="REJECTED")
+add("raw-string", raw='"x"', expect="REJECTED")
+add("raw-not-utf8", raw=b"\xff\xfe\x00", expect="REJECTED")
+add("raw-latin1-in-producer", raw=good.encode().replace(b'"producer": "', b'"producer": "\xe9'), expect="REJECTED")
 for n in (100, 101):
     x = "1." + "0" * (n - 2)
     add(f"numeral-x-{n}-chars", cert("bessel-j", {"n": 0, "x": x}, wide))
@@ -171,22 +177,48 @@ add("bessel-x-400", cert("bessel-j", {"n": 0, "x": "-400"}, {"lo": "-1", "hi": "
 # cases added in session 18 (after the first 1463, whose order is unchanged): structure before supported range
 # (contract section 5, rule 1; packet findings INT-01 to INT-04 and INT-07, reproduced live on 2026-11-29)
 one = {"lo": "1", "hi": "1"}
-add("s18-malformed-long-x", cert("bessel-j", {"n": 0, "x": "x" * 101}, one))
-add("s18-zero-denominator-long-x", cert("bessel-j", {"n": 0, "x": "1/" + "0" * 100}, one))
-add("s18-long-x-only", cert("bessel-j", {"n": 0, "x": "1" * 101}, wide))
-add("s18-malformed-4001-claim", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1/" + "0" * 4000, "hi": "1"}))
+add("s18-malformed-long-x", cert("bessel-j", {"n": 0, "x": "x" * 101}, one), expect="REJECTED")
+add("s18-zero-denominator-long-x", cert("bessel-j", {"n": 0, "x": "1/" + "0" * 100}, one), expect="REJECTED")
+add("s18-long-x-only", cert("bessel-j", {"n": 0, "x": "1" * 101}, wide), expect="UNRESOLVED")
+add("s18-malformed-4001-claim", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1/" + "0" * 4000, "hi": "1"}), expect="REJECTED")
 for sign in (1, -1):
-    add(f"s18-int-301-digits-{sign}", cert("bessel-j", {"n": sign * 10 ** 300, "x": "0"}, one))
-    add(f"s18-int-300-digits-{sign}", cert("bessel-j", {"n": sign * (10 ** 300 - 1), "x": "0"}, one))
-add("s18-bad-claim-unsupported-n", cert("bessel-j", {"n": 10001, "x": "0"}, {"lo": "bad", "hi": "1"}))
-add("s18-order-17-bad-claim", cert("vdc-hypothesis", dict(base, order=17), {"holds": False, "bound": vb["bound"]}))
+    add(f"s18-int-301-digits-{sign}", cert("bessel-j", {"n": sign * 10 ** 300, "x": "0"}, one), expect="REJECTED")
+    add(f"s18-int-300-digits-{sign}", cert("bessel-j", {"n": sign * (10 ** 300 - 1), "x": "0"}, one), expect="UNRESOLVED")
+add("s18-bad-claim-unsupported-n", cert("bessel-j", {"n": 10001, "x": "0"}, {"lo": "bad", "hi": "1"}), expect="REJECTED")
+add("s18-order-17-bad-claim", cert("vdc-hypothesis", dict(base, order=17), {"holds": False, "bound": vb["bound"]}), expect="REJECTED")
 bad_term = {"amp": "1", "freq": 1, "fn": "tan"}
-add("s18-phase-65-last-bad", cert("vdc-hypothesis", dict(base, phase=many + [bad_term]), vb))
-add("s18-freq-1001-then-bad", cert("vdc-hypothesis", dict(base, phase=[{"amp": "1", "freq": 1001, "fn": "cos"}, bad_term]), vb))
-add("s18-float-1e400", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": 1e400'))
-add("s18-float-minus-zero", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": -0.0'))
-add("s18-integer-5000-digits", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": ' + "9" * 5000))
-add("s18-nested-100000", raw="[" * 100000 + "]" * 100000)
+add("s18-phase-65-last-bad", cert("vdc-hypothesis", dict(base, phase=many + [bad_term]), vb), expect="REJECTED")
+add("s18-freq-1001-then-bad", cert("vdc-hypothesis", dict(base, phase=[{"amp": "1", "freq": 1001, "fn": "cos"}, bad_term]), vb), expect="REJECTED")
+add("s18-float-1e400", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": 1e400'), expect="REJECTED")
+add("s18-float-minus-zero", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": -0.0'), expect="REJECTED")
+add("s18-integer-5000-digits", raw=json.dumps(cert("bessel-j", {"n": 0, "x": "0"}, one)).replace('"n": 0', '"n": ' + "9" * 5000), expect="REJECTED")
+add("s18-nested-100000", raw="[" * 100000 + "]" * 100000, expect="REJECTED")
+# cases added for contract 0.2 (after the first 1479, whose order is unchanged). Every one carries the status the
+# 0.2 page prescribes. The two status disagreements of rev 3 (lone surrogate; two over-long numerals) are permanent.
+J0 = cert("bessel-j", {"n": 0, "x": "0"}, one)            # J_0(0) = 1 exactly: CERTIFIED
+g0 = json.dumps(J0)
+add("v02-j0-exact", J0, expect="CERTIFIED")
+add("v02-format-0.1", dict(J0, format="oscint-certificate/0.1"), expect="CERTIFIED")
+add("v02-surrogate-producer", raw=g0.replace('"producer": "c"', '"producer": "\\ud800"'), expect="REJECTED")
+add("v02-surrogate-low-producer", raw=g0.replace('"producer": "c"', '"producer": "a\\udc00b"'), expect="REJECTED")
+add("v02-surrogate-reversed", raw=g0.replace('"producer": "c"', '"producer": "\\udc00\\ud800"'), expect="REJECTED")
+add("v02-surrogate-in-key", raw=g0.replace('"producer": "c"', '"producer": "c", "\\ud800": 1'), expect="REJECTED")
+add("v02-surrogate-pair-ok", raw=g0.replace('"producer": "c"', '"producer": "\\ud83d\\ude00"'), expect="CERTIFIED")
+L = "0" * 4500
+add("v02-long-int-a-gt-b", cert("vdc-hypothesis", dict(base, a="2" + L, b="1"), vb), expect="REJECTED")
+add("v02-long-int-lo-gt-hi", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "2" + L, "hi": "1"}), expect="REJECTED")
+add("v02-long-dec-lo-gt-hi", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "2." + L + "1", "hi": "2." + L}), expect="REJECTED")
+add("v02-long-dec-zeros-equal", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "000" + "1." + L, "hi": "1"}), expect="UNRESOLVED")
+add("v02-long-neg-lo-gt-hi", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "-1", "hi": "-2" + L}), expect="REJECTED")
+add("v02-long-signs-decide", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1" + L + "/3", "hi": "-1/2"}), expect="REJECTED")
+add("v02-long-fraction-undecided", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1" + L + "/3", "hi": "1/2"}), expect="UNRESOLVED")
+add("v02-long-int-vs-short-fraction", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "1" + L, "hi": "1/2"}), expect="UNRESOLVED")
+add("v02-long-ok-order", cert("bessel-j", {"n": 0, "x": "0"}, {"lo": "-2" + L, "hi": "2" + L}), expect="UNRESOLVED")
+add("v02-unknown-kind", dict(J0, kind="no-such-kind-" + "x" * 300), expect="REJECTED")
+add("v02-depth-33", raw=g0.replace('"producer": "c"', '"producer": "c", "z": ' + "[" * 32 + "]" * 32), expect="REJECTED")
+add("v02-depth-32", raw=g0.replace('"producer": "c"', '"producer": "c", "z": ' + "[" * 31 + "]" * 31), expect="REJECTED")
+add("v02-many-reasons", cert("vdc-hypothesis", dict(base, phase=[{"amp": "x", "freq": 1, "fn": "tan"}] * 64), vb), expect="REJECTED")
+add("v02-padded-to-limit", raw=g0 + " " * (1048576 - len(g0.encode())), expect="CERTIFIED")
 
 import hashlib
 
@@ -195,8 +227,9 @@ KEYS = {"format", "status", "kind", "reasons", "checker", "statements_sha256", "
 CMD = {"python": [sys.executable, "-m", "oscint_cert"], "rust": [rust]}
 
 
-def run(who, args):
-    r = subprocess.run(CMD[who] + args, cwd=pkg if who == "python" else None, capture_output=True)
+def run(who, args, stdin=None):
+    r = subprocess.run(CMD[who] + args, cwd=pkg if who == "python" else None, capture_output=True,
+                       input=stdin, timeout=600)
     try:
         v = json.loads(r.stdout.decode("utf-8"))
         return v["status"], r.returncode, v, r.stdout
@@ -205,8 +238,9 @@ def run(who, args):
 
 
 EXIT = {"CERTIFIED": 0, "REJECTED": 1, "UNRESOLVED": 2}
-rows, table, defects = [], {}, []
-for i, (cat, raw) in enumerate(corpus):
+KNOWN_KINDS = set(C.KINDS)
+rows, table, defects, wrong = [], {}, [], []
+for i, (cat, raw, expect) in enumerate(corpus):
     path = os.path.join(out, f"c{i:04d}.json")
     data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
     open(path, "wb").write(data)
@@ -216,8 +250,14 @@ for i, (cat, raw) in enumerate(corpus):
         st, rc, v, _ = run(who, ["check", path, "--statements", statements])
         res[who] = st
         if v is None or rc != EXIT.get(st) or set(v) != KEYS or v["certificate_sha256"] != h \
-                or v["statements_sha256"] != SHA or v["statements_pinned"] is not False:
+                or v["statements_sha256"] != SHA or v["statements_pinned"] is not False \
+                or v["format"] != "oscint-verdict/0.2" or not isinstance(v["reasons"], list) \
+                or len(v["reasons"]) > 64 or any(len(x) > 512 for x in v["reasons"]) \
+                or not (v["kind"] is None or v["kind"] in KNOWN_KINDS) \
+                or (cat == "v02-unknown-kind" and v["kind"] is not None):
             defects.append((i, cat, who, st, rc, sorted(set(v) ^ KEYS) if v else None))
+        if expect is not None and st != expect:
+            wrong.append((i, cat, who, st, expect))
     a, b = res["python"], res["rust"]
     table[(a, b)] = table.get((a, b), 0) + 1
     rows.append((i, cat, a, b))
@@ -239,9 +279,14 @@ for i, cat, a, b in unsafe[:20]:
 print(f"verdict-shape defects (exit code, key set, certificate hash, list hash, pin flag): {len(defects)}")
 for d in defects[:20]:
     print(f"    c{d[0]:04d} {d[1]}: {d[2]} status {d[3]} exit {d[4]} key difference {d[5]}")
-print("revision-3 and session-18 cases:")
+n_exp = sum(1 for _, _, e in corpus if e is not None)
+print(f"cases with an expected status: {n_exp}; statuses different from the expected one: {len(wrong)}")
+for i, cat, who, st, expect in wrong[:40]:
+    print(f"    c{i:04d} {cat}: {who} {st}, expected {expect}")
+print("revision-3, session-18 and contract-0.2 cases:")
 for i, cat, a, b in rows[1429:]:
-    print(f"    c{i:04d} {cat}: python {a}, rust {b}")
+    e = corpus[i][2]
+    print(f"    c{i:04d} {cat}: python {a}, rust {b}" + (f" (expected {e})" if e else ""))
 
 # command-line behaviour: the pin option and unusable statement lists
 gp = os.path.join(out, "good.json")
@@ -261,6 +306,22 @@ for name, text in lists.items():
 lp = os.path.join(out, "list-not-utf8.json")
 open(lp, "wb").write(b"\xff\xfe")
 cli.append(("statement list: not UTF-8", ["check", gp, "--statements", lp], 3, None))
+# contract 0.2, section 5: transport limits (a certificate 1 MiB, a statement list 8 MiB) and section 1 in the list
+raw_list = open(statements, "rb").read()
+lp = os.path.join(out, "list-surrogate.json")
+open(lp, "wb").write(raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": "\\ud800"', 1))
+cli.append(("statement list: lone surrogate", ["check", gp, "--statements", lp], 3, None))
+lp = os.path.join(out, "list-8MiB.json")
+open(lp, "wb").write(raw_list + b" " * (8388608 - len(raw_list)))
+cli.append(("statement list: exactly 8 MiB", ["check", gp, "--statements", lp], 0, False))
+lp = os.path.join(out, "list-8MiB-plus-1.json")
+open(lp, "wb").write(raw_list + b" " * (8388609 - len(raw_list)))
+cli.append(("statement list: 8 MiB + 1 byte", ["check", gp, "--statements", lp], 3, None))
+big = os.path.join(out, "cert-1MiB-plus-1.json")
+open(big, "wb").write(good.encode() + b" " * (1048577 - len(good.encode())))
+cli.append(("certificate: 1 MiB + 1 byte (file)", ["check", big, "--statements", statements], 3, None))
+STDIN = {"certificate: 1 MiB + 1 byte (standard input)": (good.encode() + b" " * (1048577 - len(good.encode())), 3),
+         "certificate: exactly 1 MiB (standard input)": (good.encode() + b" " * (1048576 - len(good.encode())), 0)}
 cli += [("pin: match", ["check", gp, "--statements", statements, "--expect-statements-sha256", SHA], 0, True),
         ("pin: match, upper case", ["check", gp, "--statements", statements, "--expect-statements-sha256", SHA.upper()], 0, True),
         ("pin: mismatch", ["check", gp, "--statements", statements, "--expect-statements-sha256", "0" * 64], 3, None),
@@ -274,10 +335,12 @@ cli += [("pin: match", ["check", gp, "--statements", statements, "--expect-state
         ("make: outside the statement", ["make", "lattice-envelope", "--inputs", '{"d": 1, "t": "0"}', "--statements", statements], 3, None)]
 bad = 0
 print(f"command-line cases: {len(cli)}")
+for name, (data, rc_) in STDIN.items():
+    cli.append((name, ["check", "-", "--statements", statements], rc_, False if rc_ == 0 else None))
 for name, args, want_rc, want_pin in cli:
     got = {}
     for who in ("python", "rust"):
-        st, rc, v, stdout = run(who, args)
+        st, rc, v, stdout = run(who, args, stdin=STDIN[name][0] if name in STDIN else None)
         ok = rc == want_rc and ((want_rc == 3 and stdout == b"") or (want_rc != 3 and v is not None and v["statements_pinned"] is want_pin))
         got[who] = "ok" if ok else f"NOT AS SPECIFIED (exit {rc}, {len(stdout)} bytes on standard output)"
         bad += not ok
@@ -296,4 +359,5 @@ for kind, inp in [("lattice-envelope", {"d": 2, "t": "7/2"}), ("lattice-populati
 print(f"cross make/check not CERTIFIED: {cross}")
 json.dump(rows, open(os.path.join(out, "results.json"), "w"))
 # The exit code is the verdict (session 18): before, the script printed its counts and exited 0 whatever they were.
-sys.exit(1 if (dis or defects or bad or cross) else 0)
+# Contract 0.2 (section 7): a status different from the expected one fails the run, whether or not the two agree.
+sys.exit(1 if (dis or defects or bad or cross or wrong) else 0)
