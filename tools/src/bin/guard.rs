@@ -22,16 +22,30 @@ pub const FORBIDDEN: &[&str] = &[
     "withOptions", "addDecl", "addAndCompile", "attribute",
 ];
 
-fn lean_files(root: &Path, out: &mut Vec<PathBuf>) {
-    if let Ok(rd) = fs::read_dir(root) {
-        let mut v: Vec<_> = rd.flatten().map(|e| e.path()).collect();
-        v.sort();
-        for p in v {
-            if p.is_dir() {
-                lean_files(&p, out);
-            } else if p.extension().is_some_and(|e| e == "lean") {
-                out.push(p);
-            }
+/// Every `.lean` file under `root`, recursively, sorted per directory. A directory or entry that cannot be read is
+/// reported in `errs` (and so becomes a violation), never skipped (session 18, REP-A: the earlier version skipped an
+/// unreadable directory and dropped unreadable entries through `.flatten()`).
+fn lean_files(root: &Path, out: &mut Vec<PathBuf>, errs: &mut Vec<String>) {
+    let rd = match fs::read_dir(root) {
+        Ok(rd) => rd,
+        Err(e) => {
+            errs.push(format!("{}: cannot be listed: {e}", root.display()));
+            return;
+        }
+    };
+    let mut v = Vec::new();
+    for e in rd {
+        match e {
+            Ok(e) => v.push(e.path()),
+            Err(e) => errs.push(format!("{}: unreadable entry: {e}", root.display())),
+        }
+    }
+    v.sort();
+    for p in v {
+        if p.is_dir() {
+            lean_files(&p, out, errs);
+        } else if p.extension().is_some_and(|e| e == "lean") {
+            out.push(p);
         }
     }
 }
@@ -49,9 +63,9 @@ pub fn scan(root: &Path) -> Report {
             files.push(root.join(f));
         }
     }
-    lean_files(&root.join("OscInt"), &mut files);
-    lean_files(&root.join("Blueprint"), &mut files);
     let mut violations = Vec::new();
+    lean_files(&root.join("OscInt"), &mut files, &mut violations);
+    lean_files(&root.join("Blueprint"), &mut files, &mut violations);
     let mut theorems = 0;
     for f in &files {
         let rel = f.strip_prefix(root).unwrap_or(f).display().to_string();
@@ -75,9 +89,18 @@ pub fn scan(root: &Path) -> Report {
 /// Every theorem named in a `comparator*.json` that the library declares must have an `#assert_type_is` line in
 /// `StatementTypes.lean` (unproved challenge theorems are not yet in the library).
 pub fn check_statement_types(root: &Path) -> Vec<String> {
-    let mut cfgs: Vec<PathBuf> = fs::read_dir(root)
-        .map(|rd| rd.flatten().map(|e| e.path()).collect())
-        .unwrap_or_default();
+    let mut cfgs: Vec<PathBuf> = Vec::new();
+    match fs::read_dir(root) {
+        Ok(rd) => {
+            for e in rd {
+                match e {
+                    Ok(e) => cfgs.push(e.path()),
+                    Err(e) => return vec![format!("{}: unreadable entry: {e}", root.display())],
+                }
+            }
+        }
+        Err(e) => return vec![format!("{}: cannot be listed: {e}", root.display())],
+    }
     cfgs.retain(|p| p.file_name().is_some_and(|n| {
         let n = n.to_string_lossy();
         n.starts_with("comparator") && n.ends_with(".json")
@@ -87,9 +110,15 @@ pub fn check_statement_types(root: &Path) -> Vec<String> {
 }
 
 fn check_config(root: &Path, path: &Path) -> Vec<String> {
-    let Ok(cfg) = fs::read_to_string(path) else { return Vec::new() };
+    let cfg = match fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(e) => return vec![format!("{}: unreadable: {e}", path.display())],
+    };
     let st = fs::read_to_string(root.join("StatementTypes.lean")).unwrap_or_default();
-    let lib = lean_sources_text(root);
+    let lib = match lean_sources_text(root) {
+        Ok(l) => l,
+        Err(errs) => return errs,
+    };
     let Ok(j) = oscint_tools::json::parse(&cfg) else { return vec!["comparator.json: not valid JSON".into()] };
     let names = j.get("theorem_names").and_then(|v| v.as_arr()).map(|a| a.to_vec()).unwrap_or_default();
     names
@@ -102,10 +131,20 @@ fn check_config(root: &Path, path: &Path) -> Vec<String> {
 }
 
 /// Concatenated stripped sources of the library (`OscInt.lean`, `OscInt/**`).
-fn lean_sources_text(root: &Path) -> String {
+/// Fails on a file or directory that cannot be read: a skipped file could hide a declared theorem whose
+/// `#assert_type_is` line is then not required (REP-A).
+fn lean_sources_text(root: &Path) -> Result<String, Vec<String>> {
     let mut files = vec![root.join("OscInt.lean")];
-    lean_files(&root.join("OscInt"), &mut files);
-    files.iter().filter_map(|f| fs::read_to_string(f).ok()).map(|s| strip(&s)).collect::<Vec<_>>().join("\n")
+    let mut errs = Vec::new();
+    lean_files(&root.join("OscInt"), &mut files, &mut errs);
+    let mut texts = Vec::new();
+    for f in &files {
+        match fs::read_to_string(f) {
+            Ok(s) => texts.push(strip(&s)),
+            Err(e) => errs.push(format!("{}: unreadable: {e}", f.display())),
+        }
+    }
+    if errs.is_empty() { Ok(texts.join("\n")) } else { Err(errs) }
 }
 
 /// Whether `OscInt.x` is declared as `theorem x` (inside `namespace OscInt`) or `theorem OscInt.x`.
@@ -214,6 +253,23 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // REP-A (session 18): a library path that cannot be listed is a violation, not an empty library.
+    #[test]
+    fn listing_errors_are_violations() {
+        let d = std::env::temp_dir().join(format!("oscint-guard-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("OscInt")).unwrap();
+        fs::write(d.join("OscInt/A.lean"), "theorem a : True := trivial\n").unwrap();
+        fs::write(d.join("Blueprint"), "a file where a directory is expected").unwrap();
+        let rep = scan(&d);
+        assert_eq!(rep.files, 1);
+        assert!(rep.violations.iter().any(|v| v.contains("Blueprint") && v.contains("cannot be listed")), "{:?}", rep.violations);
+        let mut out = Vec::new();
+        let mut errs = Vec::new();
+        lean_files(&d.join("Blueprint"), &mut out, &mut errs);
+        assert!(out.is_empty() && errs.len() == 1);
+        let _ = fs::remove_dir_all(d);
+    }
     #[test]
     fn negative_controls() {
         for bad in [

@@ -31,26 +31,83 @@ use std::time::Instant;
 
 const PERMITTED: &[&str] = &["propext", "Classical.choice", "Quot.sound"];
 
-fn modules(root: &Path) -> Vec<String> {
-    fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) {
-        let Ok(rd) = fs::read_dir(dir) else { return };
-        let mut v: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
+/// The module inventory of the `OscInt` and `Blueprint` libraries, sorted per directory. Fails closed: a missing
+/// library directory, a directory or entry that cannot be read, a file name that is not UTF-8 and an empty inventory
+/// are errors, never a shorter list (session 18, REP-A: the earlier version returned silently on a `read_dir` error and
+/// dropped unreadable entries through `.flatten()`).
+fn modules(root: &Path) -> Result<Vec<String>, String> {
+    fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) -> Result<(), String> {
+        let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        let mut v: Vec<PathBuf> = Vec::new();
+        for e in rd {
+            v.push(e.map_err(|e| format!("{}: {e}", dir.display()))?.path());
+        }
         v.sort();
         for p in v {
             if p.is_dir() {
-                walk(&p, root, out);
+                walk(&p, root, out)?;
             } else if p.extension().is_some_and(|e| e == "lean") {
-                let rel = p.strip_prefix(root).unwrap().with_extension("");
-                out.push(rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join("."));
+                let rel = p.strip_prefix(root).map_err(|e| format!("{}: {e}", p.display()))?.with_extension("");
+                let mut parts = Vec::new();
+                for c in rel.components() {
+                    parts.push(c.as_os_str().to_str().ok_or_else(|| format!("{}: file name is not UTF-8", p.display()))?.to_string());
+                }
+                out.push(parts.join("."));
             }
         }
+        Ok(())
     }
     // The root module `OscInt` only imports; checking it re-checks every submodule in one process, which exceeded
     // 13 GB at 21 modules (OOM-killed, lessons 14). Each submodule is checked on its own instead.
     let mut out = Vec::new();
-    walk(&root.join("OscInt"), root, &mut out);
-    walk(&root.join("Blueprint"), root, &mut out);
-    out
+    walk(&root.join("OscInt"), root, &mut out)?;
+    walk(&root.join("Blueprint"), root, &mut out)?;
+    if out.is_empty() {
+        return Err("no module found under OscInt/ and Blueprint/".into());
+    }
+    let mut seen = std::collections::HashSet::new();
+    if let Some(d) = out.iter().find(|m| !seen.insert(m.as_str())) {
+        return Err(format!("module {d} found twice"));
+    }
+    Ok(out)
+}
+
+/// Every `.olean` under `dir`, recursively; errors as in `modules`.
+fn oleans(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
+    let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    for e in rd {
+        let p = e.map_err(|e| format!("{}: {e}", dir.display()))?.path();
+        if p.is_dir() {
+            oleans(&p, out)?;
+        } else if p.extension().is_some_and(|e| e == "olean") {
+            out.push(p);
+        }
+    }
+    Ok(())
+}
+
+/// Modules with an `.olean` but no source (stale: leanchecker would check them) and modules with a source but no
+/// `.olean` (not built). `lib` is `.lake/build/lib/lean`.
+fn stale_and_unbuilt(lib: &Path, mods: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
+    let mut found = Vec::new();
+    oleans(&lib.join("OscInt"), &mut found)?;
+    oleans(&lib.join("Blueprint"), &mut found)?;
+    let mut built = std::collections::HashSet::new();
+    let mut stale = Vec::new();
+    for o in found {
+        let rel = o.strip_prefix(lib).map_err(|e| format!("{}: {e}", o.display()))?.with_extension("");
+        let mut parts = Vec::new();
+        for c in rel.components() {
+            parts.push(c.as_os_str().to_str().ok_or_else(|| format!("{}: file name is not UTF-8", o.display()))?.to_string());
+        }
+        let m = parts.join(".");
+        if !mods.contains(&m) {
+            stale.push(m.clone());
+        }
+        built.insert(m);
+    }
+    let unbuilt = mods.iter().filter(|m| !built.contains(*m)).cloned().collect();
+    Ok((stale, unbuilt))
 }
 
 pub const EXEMPT: &str = "no typechecker errors";
@@ -129,7 +186,14 @@ fn main() {
 fn go(root: &str, names_path: &str, outdir: &str) -> i32 {
     let root = Path::new(root);
     let out = Path::new(outdir);
-    let _ = fs::remove_dir_all(out.join("raw"));
+    // Raw logs of an earlier run must not mix with this run's (REP-A): a removal that fails for any reason other
+    // than an absent directory stops the replay.
+    if let Err(e) = fs::remove_dir_all(out.join("raw")) {
+        if e.kind() != std::io::ErrorKind::NotFound {
+            eprintln!("replay: cannot clear {}: {e}", out.join("raw").display());
+            return 1;
+        }
+    }
     fs::create_dir_all(out.join("raw")).expect("outdir");
     let names: Vec<String> = fs::read_to_string(names_path)
         .unwrap_or_default()
@@ -158,31 +222,22 @@ fn go(root: &str, names_path: &str, outdir: &str) -> i32 {
     if names.is_empty() {
         log.step("audited names", || Err(format!("{names_path} is empty or missing")));
     }
+    // One inventory, taken once, for the stale-build check and the per-module replay (REP-A).
+    let inventory = modules(root);
     log.step("no stale build products", || {
-        let mods = modules(root);
-        let mut stale = Vec::new();
-        let mut oleans = Vec::new();
-        fn walk(d: &Path, out: &mut Vec<PathBuf>) {
-            let Ok(rd) = fs::read_dir(d) else { return };
-            for p in rd.flatten().map(|e| e.path()) {
-                if p.is_dir() { walk(&p, out) } else if p.extension().is_some_and(|e| e == "olean") { out.push(p) }
-            }
+        let mods = inventory.as_ref().map_err(|e| format!("module inventory failed: {e}"))?;
+        let (stale, unbuilt) = stale_and_unbuilt(&root.join(".lake/build/lib/lean"), mods)?;
+        if !stale.is_empty() {
+            return Err(format!("oleans without sources (leanchecker would check them): {}", stale.join(", ")));
         }
-        let lib = root.join(".lake/build/lib/lean");
-        walk(&lib.join("OscInt"), &mut oleans);
-        walk(&lib.join("Blueprint"), &mut oleans);
-        for o in oleans {
-            let rel = o.strip_prefix(&lib).unwrap().with_extension("");
-            let m = rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect::<Vec<_>>().join(".");
-            if !mods.contains(&m) {
-                stale.push(m);
-            }
+        if !unbuilt.is_empty() {
+            return Err(format!("sources without oleans (not built): {}", unbuilt.join(", ")));
         }
-        if stale.is_empty() { Ok(format!("{} module(s)", mods.len())) } else { Err(format!("oleans without sources (leanchecker would check them): {}", stale.join(", "))) }
+        Ok(format!("{} module(s)", mods.len()))
     });
-    for m in modules(root) {
+    for m in inventory.as_deref().unwrap_or_default() {
         log.step(&format!("leanchecker {m}"), || {
-            let (ok, o) = lake(&["env", "leanchecker", &m])?;
+            let (ok, o) = lake(&["env", "leanchecker", m.as_str()])?;
             keep(out, &format!("leanchecker {m}"), ok, &o)?;
             if !ok {
                 return Err(format!("non-zero exit: {}", o.trim()));
@@ -280,6 +335,67 @@ mod tests {
         // (external review of batch KL, 2026-11-19).
         assert!(verdict(true, "con-leche: not accepted 5 declarations", "con-leche: accepted").is_err());
         assert!(verdict(true, "con-leche: accepted 5 declarations (--verified)", "con-leche: accepted").is_ok());
+    }
+    fn scratch(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("oscint-replay-test-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+    fn touch(p: &Path) {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, "").unwrap();
+    }
+    // REP-A (session 18): the inventory fails closed instead of returning a shorter list.
+    #[test]
+    fn inventory_fails_closed() {
+        let d = scratch("inv");
+        // a missing library directory (the earlier version returned an empty list for it)
+        touch(&d.join("OscInt/A.lean"));
+        assert!(modules(&d).unwrap_err().contains("Blueprint"));
+        // a complete tree: deterministic order, per directory sorted
+        touch(&d.join("Blueprint/B.lean"));
+        touch(&d.join("OscInt/Sub/C.lean"));
+        touch(&d.join("OscInt/notes.txt"));
+        assert_eq!(modules(&d).unwrap(), vec!["OscInt.A", "OscInt.Sub.C", "Blueprint.B"]);
+        // an I/O error inside the walk: a library path that is a file, not a directory
+        let e = scratch("inv-file");
+        touch(&e.join("OscInt/A.lean"));
+        fs::write(e.join("Blueprint"), "not a directory").unwrap();
+        assert!(modules(&e).is_err());
+        // no module at all
+        let f = scratch("inv-empty");
+        fs::create_dir_all(f.join("OscInt")).unwrap();
+        fs::create_dir_all(f.join("Blueprint")).unwrap();
+        assert!(modules(&f).unwrap_err().contains("no module"));
+        // a file name that is not UTF-8 is an error, not a lossy (renamed) module
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let g = scratch("inv-utf8");
+            touch(&g.join("Blueprint/B.lean"));
+            touch(&g.join("OscInt").join(std::ffi::OsStr::from_bytes(b"bad\xff.lean")));
+            assert!(modules(&g).unwrap_err().contains("UTF-8"));
+            let _ = fs::remove_dir_all(&g);
+        }
+        for x in [d, e, f] {
+            let _ = fs::remove_dir_all(x);
+        }
+    }
+    #[test]
+    fn stale_and_unbuilt_products() {
+        let d = scratch("olean");
+        let lib = d.join("lib");
+        touch(&lib.join("OscInt/A.olean"));
+        touch(&lib.join("OscInt/Old.olean"));
+        touch(&lib.join("Blueprint/B.olean"));
+        let mods = vec!["OscInt.A".to_string(), "OscInt.New".to_string(), "Blueprint.B".to_string()];
+        let (stale, unbuilt) = stale_and_unbuilt(&lib, &mods).unwrap();
+        assert_eq!(stale, vec!["OscInt.Old"]);
+        assert_eq!(unbuilt, vec!["OscInt.New"]);
+        // a missing build directory is an error (the earlier version found no olean and reported no stale module)
+        assert!(stale_and_unbuilt(&d.join("nowhere"), &mods).is_err());
+        let _ = fs::remove_dir_all(d);
     }
     #[test]
     fn export_axiom_check() {

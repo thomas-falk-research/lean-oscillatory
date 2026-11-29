@@ -129,6 +129,16 @@ def fail(msg):
     print(f"oscint-check: FAIL: {msg}")
 
 
+def lean_sources(top):
+    """Every `.lean` file under `top`. Fails closed (session 18, REP-A): a directory that is missing or cannot be
+    listed raises OSError instead of contributing nothing, as `os.walk` without `onerror` did."""
+    def boom(e):
+        raise e
+    if not os.path.isdir(top):
+        raise FileNotFoundError(f"no directory {top}")
+    return [os.path.join(r, n) for r, _, ns in os.walk(top, onerror=boom) for n in ns if n.endswith(".lean")]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--project", default=".", help="your Lake project root (default: .)")
@@ -206,9 +216,13 @@ def main(argv=None):
             fail(f"{f['file']} has sha256 {frozen_sha256(p)} (frozen content), its stamp {f['stamp']} records "
                  f"{f['sha256']}: the frozen statement file was edited. Re-fetch the package (`lake update oscint`).")
             bad += 1
-    on_disk = sorted(os.path.relpath(os.path.join(r, n), oscint).replace(os.sep, "/")
-                     for r, _, ns in os.walk(os.path.join(oscint, "OscInt", "Statements")) for n in ns
-                     if n.endswith(".lean"))
+    try:
+        on_disk = sorted(os.path.relpath(p, oscint).replace(os.sep, "/")
+                         for p in lean_sources(os.path.join(oscint, "OscInt", "Statements")))
+    except OSError as e:
+        fail(f"cannot list the statement files: {e}")
+        bad += 1
+        on_disk = []
     extra = sorted(set(on_disk) - {f["file"] for f in files})
     if extra:
         fail(f"statement file(s) {extra} are not in stamps/statements.json (not frozen by any stamp)")
@@ -246,6 +260,11 @@ def main(argv=None):
                   f"(the check imports OscInt's root module and replays every OscInt and Blueprint module), then "
                   f"retry:\n{out}")
             return 2
+        if r.returncode != 0:
+            # result lines never override a failed process (session 18, REP-A): the per-statement results below are
+            # still reported, and the run fails
+            fail(f"`lake env lean` exited with code {r.returncode} after printing result lines:\n{out}")
+            bad += 1
         for s in selected:
             m = re.search(rf"^OSCINT-OK {re.escape(s['proved_by'])} : {re.escape(s['name'])} axioms \[(.*)\]$",
                           out, re.M)
@@ -265,10 +284,21 @@ def main(argv=None):
             skipped.append("kernel replay")
             print("oscint-check: SKIPPED: kernel replay (--no-kernel)")
         else:
-            mods = set(os.path.relpath(os.path.join(r, n), oscint)[:-len(".lean")].replace(os.sep, ".")
-                       for lib in ("OscInt", "Blueprint")
-                       for r, _, ns in os.walk(os.path.join(oscint, lib)) for n in ns if n.endswith(".lean"))
             kbad = []
+            mods = set()
+            for lib in ("OscInt", "Blueprint"):
+                d = os.path.join(oscint, lib)
+                if lib == "OscInt" and not os.path.isdir(d):
+                    kbad.append((lib, f"no directory {d}"))
+                    continue
+                if not os.path.isdir(d):
+                    # the dependency closure below is the requirement; the whole library is extra coverage
+                    print(f"oscint-check: note: no {lib} directory under {oscint}; replaying OscInt and the closure")
+                    continue
+                try:
+                    mods |= {os.path.relpath(p, oscint)[:-len(".lean")].replace(os.sep, ".") for p in lean_sources(d)}
+                except OSError as e:
+                    kbad.append((lib, f"cannot list the library sources: {e}"))
             # every module in the dependency closure of a checked theorem is replayed; the root module `OscInt` may
             # only import (it is never replayed whole: lessons 14), so a closure constant declared there fails
             for s in selected:
