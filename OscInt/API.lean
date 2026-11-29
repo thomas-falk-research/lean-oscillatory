@@ -43,6 +43,7 @@ import OscInt.Front.StationaryLeadingSharpSanity
 import OscInt.Front.TriangularCrossoverSanity
 import OscInt.Front.TorusLocalizationC2Sanity
 import OscInt.Front.FiniteRangeSanity
+import OscInt.Front.FiniteRangeAssembly
 import OscInt.Front.StationaryLeadingSharpAssembly
 import OscInt.Front.StationaryLeadingSharpFinal
 import OscInt.Front.TorusLocalizationC2Final
