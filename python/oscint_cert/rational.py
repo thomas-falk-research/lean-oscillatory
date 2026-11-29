@@ -65,8 +65,8 @@ def _magnitude_key(s: str):
 
 def compare_numerals(s: str, t: str, budget: int = MAX_NUMERAL):
     """-1, 0 or 1 as the value of s is below, equal to or above that of t (both well-formed); None if that cannot be
-    decided within the budget: only when a fraction longer than `budget` characters is involved and the signs and
-    the forms do not settle it."""
+    decided within the budget (contract 0.2, section 2, step 3 as corrected on 2026-11-29): at least one of the two
+    is a fraction, at least one is longer than `budget` characters, and the signs are equal and nonzero."""
     a, b = numeral_sign(s), numeral_sign(t)
     if a != b or a == 0:
         return (a > b) - (a < b)

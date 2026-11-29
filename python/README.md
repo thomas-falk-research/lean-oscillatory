@@ -18,7 +18,8 @@ python3 -m oscint_cert kinds
 python3 -m oscint_cert make lattice-envelope --inputs '{"d": 1, "t": "2"}' --statements ../stamps/statements.json > cert.json
 python3 -m oscint_cert check cert.json --statements ../stamps/statements.json \
   --expect-statements-sha256 "$(sha256sum ../stamps/statements.json | cut -d' ' -f1)"
-python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02   # Arb tests need python-flint
+python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2
+# (the Arb tests in tests.test_cert need python-flint)
 ```
 
 A verdict is only as good as the statement list given to `check`. The line above pins the list to the copy in this
@@ -48,11 +49,20 @@ precision of `make` and `check`; use the same value for both.
   escape such as `"\ud800"` (or a reversed pair) makes a certificate REJECTED and a statement list unusable (exit
   code 3). A proper pair such as `"\ud83d\ude00"` is fine.
 - **Two numerals.** `a ≤ b` and `lo ≤ hi` are decided exactly when both numerals have at most 4000 characters;
-  otherwise from the text (signs, then the digits of integers and decimals); a long fraction with the same nonzero
-  sign as the other end is undecided and the length limit gives UNRESOLVED.
-- **Unknown kind.** REJECTED, and the verdict's `kind` is `null` (it was the string before).
+  otherwise from the text (signs, then the digits of integers and decimals); when a fraction is involved and the
+  signs are equal and nonzero, the condition is undecided and the length limit gives UNRESOLVED.
+- **Unknown kind, or not a JSON value.** An unknown kind is REJECTED, and the verdict's `kind` is `null` (it was the
+  string before); so is a text that is not a JSON value under contract 0.2 (invalid UTF-8, a lone surrogate
+  anywhere, depth over 32, a duplicate key, a grammar error), whatever kind it names.
 - **A computation the checker cannot complete** after the certificate passed rule 1 (a limit of the checker, an
-  exhausted budget, any internal failure) is UNRESOLVED with a reason that says so; never REJECTED.
+  exhausted budget) is UNRESOLVED with a reason that says so; an internal failure of the checker anywhere else
+  after parsing (a defect of the checker) is UNRESOLVED with a reason that names an internal failure. Neither is
+  ever REJECTED or CERTIFIED.
+- **Statement lists** are unusable (exit code 3) unless `statements` is an array of objects and every number in the
+  list is an integer of at most 300 digits written without a fraction or an exponent.
+- **The hypothesis of `vdc-hypothesis`.** When the bisection runs out of budget, the checker also evaluates the
+  derivative at the end points and on a grid, and narrows a certified sign change to a point where the hypothesis is
+  certified to fail; it can only turn UNRESOLVED into REJECTED with an exhibited point, never touch a PASS.
 
 ## From Python (experimental, 0.3.0)
 
@@ -81,16 +91,30 @@ and a `RegistryError`. All of these are `OscIntError`s, the command line's exit 
 **What a `PinnedRegistry` guarantees, and what it does not.** A registry is made only by `PinnedRegistry.from_bytes`
 or `.from_file`, which validate and hash the bytes they are given. It holds nothing but those bytes and the expected
 hash; its entries and `sha256` are derived from the bytes it holds, which are hashed again, and checked against the
-pin, every time it is used. Calling the class (`PinnedRegistry(sha256=..., _statements=...)`, the way finding E-6 of
-the earlier review obtained a pinned CERTIFIED over an altered list in 0.2.2) raises TypeError, and so do
-`dataclasses.replace`, `copy.replace` and subclassing; assigning or deleting an attribute raises
-`dataclasses.FrozenInstanceError`; `copy.copy` and `copy.deepcopy` return the same immutable object; unpickling
-validates and hashes the pickled bytes again, so an edited pickle gives a `RegistryError` when it was pinned and
-otherwise a registry whose hash is that of the edited bytes; entries are read-only at every depth. That is a guard
-against accidental and ordinary misuse, not a security boundary: Python has no access control, and code running in
-the same process can rebind the module's functions, edit its private cache of parsed lists or replace the checker
-altogether (a test shows one such edit succeeding). A verdict is worth what the process that computed it is worth;
-for a verdict others rely on, run the command line in a process you control, with `--expect-statements-sha256`.
+expected hash, every time it is used. Calling the class (`PinnedRegistry(sha256=..., _statements=...)`, the way
+finding E-6 of the earlier review obtained a pinned CERTIFIED over an altered list in 0.2.2) raises TypeError, and so
+do `dataclasses.replace`, `copy.replace` and subclassing; assigning or deleting an attribute raises
+`dataclasses.FrozenInstanceError`; `copy.copy` and `copy.deepcopy` return the same immutable object; entries are
+read-only at every depth. Unpickling re-parses and re-hashes the pickled bytes (`from_bytes` on the pickled bytes and
+the pickled expected hash), and a pickle is data you must trust like any other input: a pickle edited in the bytes
+only gives a `RegistryError` if it was pinned, or an unpinned registry with the hash of the edited bytes, but a pickle
+edited in both the bytes and the stored expected hash gives a pinned registry over the edited bytes (just as
+`from_bytes` would with those two values; unpickling untrusted data is unsafe in Python anyway).
+
+That is a guard against accidental and ordinary misuse, not a security boundary. Python has no access control, and
+code running in the same process is outside the boundary: `object.__setattr__(reg, "_expected", reg.sha256)` pins an
+unpinned registry, replacing `_raw` changes the list (the hash reported is then that of the new bytes), and such code
+can equally rebind the module's functions, edit its private cache of parsed lists or replace the checker altogether
+(a test shows one such edit succeeding). A verdict is worth what the process that computed it is worth; for a verdict
+others rely on, run the command line in a process you control, with `--expect-statements-sha256`.
+
+`CheckResult` is guarded the same way (finding M-2): it is made only by `verify_bytes` / `verify_file`, holds only the
+verdict's text and parses every field from it, and cannot be constructed, replaced, subclassed or pickled. The
+lower-level `oscint_cert.cert.check_bytes(raw, statement_list, *, digits=30, expected_sha256=None)` returns the
+verdict as a dict; it takes the statement list's bytes (or a `PinnedRegistry`) and hashes them itself (finding M-1:
+in the first 0.3.0 draft it took a mapping, a hash and a pin flag from the caller, which let ordinary code obtain a
+pinned CERTIFIED with the genuine hash over a made-up list). No public function takes a statement mapping together
+with a hash or a pin flag; the functions that do are internal (`_check`, `_check_bytes`).
 
 ## A worked example: your own phase
 

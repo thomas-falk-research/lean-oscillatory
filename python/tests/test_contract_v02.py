@@ -58,11 +58,11 @@ def set_claim(c, **kw):
 
 
 def verdict(c):
-    return C.check(c, STATEMENTS, SHA)
+    return C._check(c, STATEMENTS, SHA)
 
 
 def status_of_bytes(raw):
-    return C.check_bytes(raw, STATEMENTS, SHA)["status"]
+    return C._check_bytes(raw, STATEMENTS, SHA)["status"]
 
 
 def tmpfile(data, suffix=".json"):
@@ -106,9 +106,9 @@ class UnicodeScalarValues(unittest.TestCase):
                     b"\\ud800x", b"x\\ud800", b"\\ud800\\ud800", b"\\udc00\\udc00", b"\\ud83d\\ude00\\ud800"]:
             raw = GOOD.replace(b'"producer": "test"', b'"producer": "' + esc + b'"')
             self.assertNotEqual(raw, GOOD)
-            v = C.check_bytes(raw, STATEMENTS, SHA)
+            v = C._check_bytes(raw, STATEMENTS, SHA)
             self.assertEqual(v["status"], "REJECTED", esc)
-            self.assertEqual(v["kind"], "bessel-j", esc)  # the kind is known, and still echoed
+            self.assertIsNone(v["kind"], esc)  # not a JSON value under contract 0.2: kind null (section 3, L-2)
             self.assertTrue(any("scalar" in r for r in v["reasons"]), v["reasons"])
             rc, out, err = cli(["check", tmpfile(raw), "--statements", STATEMENTS_PATH])
             self.assertEqual((rc, json.loads(out)["status"]), (1, "REJECTED"), esc)
@@ -235,7 +235,7 @@ class EchoedKind(unittest.TestCase):
             v = verdict(c)
             self.assertEqual((v["status"], v["kind"]), ("REJECTED", None), repr(kind)[:40])
             raw = json.dumps(c).encode()
-            v = C.check_bytes(raw, STATEMENTS, SHA)
+            v = C._check_bytes(raw, STATEMENTS, SHA)
             self.assertEqual((v["status"], v["kind"]), ("REJECTED", None), repr(kind)[:40])
             rc, out, err = cli(["check", tmpfile(raw), "--statements", STATEMENTS_PATH])
             self.assertEqual((rc, json.loads(out)["kind"]), (1, None))
@@ -378,9 +378,9 @@ class TransportLimits(unittest.TestCase):
         self.assertEqual(api.verify_file(self.at_path, reg).status, "CERTIFIED")
         with self.assertRaises(api.TransportError):
             api.verify_file(self.over_path, reg)
-        self.assertEqual(C.check_bytes(self.at, STATEMENTS, SHA)["status"], "CERTIFIED")
+        self.assertEqual(C._check_bytes(self.at, STATEMENTS, SHA)["status"], "CERTIFIED")
         with self.assertRaises(C.TransportError):
-            C.check_bytes(self.over, STATEMENTS, SHA)
+            C._check_bytes(self.over, STATEMENTS, SHA)
         self.assertFalse(issubclass(api.TransportError, (api.UsageError, api.RegistryError)))
         with self.assertRaises(api.TransportError):
             api.verify_file(HERE, reg)  # a directory: a read that fails
@@ -392,7 +392,7 @@ class TransportLimits(unittest.TestCase):
             with self.assertRaises(api.TransportError):
                 api.verify_bytes(self.over, reg)
             with self.assertRaises(C.TransportError):
-                C.check_bytes(b"{" * (CERT_LIMIT + 1), STATEMENTS, SHA)
+                C._check_bytes(b"{" * (CERT_LIMIT + 1), STATEMENTS, SHA)
 
     def test_certificate_reads_stop_at_limit_plus_one(self):
         src = _EndlessStream()
@@ -521,10 +521,10 @@ class Depth(unittest.TestCase):
                     C.loads_certificate(deep)
                 with self.assertRaises(C.CertError):
                     C.loads_strict(deep)
-                v = C.check_bytes(deep.encode(), STATEMENTS, SHA)
+                v = C._check_bytes(deep.encode(), STATEMENTS, SHA)
             self.assertEqual(v["status"], "REJECTED")
             self.assertIn("deeper than 32", v["reasons"][0])
-            self.assertNotIn("deeper", C.check_bytes(ok.encode(), STATEMENTS, SHA)["reasons"][0])
+            self.assertNotIn("deeper", C._check_bytes(ok.encode(), STATEMENTS, SHA)["reasons"][0])
 
     def test_brackets_inside_strings_do_not_count(self):
         for s in ['["' + "[" * 40 + '"]', '["\\"' + "[" * 40 + '"]', '["\\\\", ' + '"' + "{" * 40 + '"]',
@@ -536,10 +536,10 @@ class Depth(unittest.TestCase):
 
     def test_a_deep_certificate_in_a_valid_place(self):
         raw = GOOD.replace(b'"producer": "test"', b'"producer": "test", "z": ' + b"[" * 31 + b"]" * 31)
-        v = C.check_bytes(raw, STATEMENTS, SHA)
+        v = C._check_bytes(raw, STATEMENTS, SHA)
         self.assertEqual(v["status"], "REJECTED")  # an extra key, at depth 32: structure, not depth
         raw = GOOD.replace(b'"producer": "test"', b'"producer": "test", "z": ' + b"[" * 32 + b"]" * 32)
-        self.assertIn("deeper than 32", C.check_bytes(raw, STATEMENTS, SHA)["reasons"][0])
+        self.assertIn("deeper than 32", C._check_bytes(raw, STATEMENTS, SHA)["reasons"][0])
 
     def test_python_objects_and_cycles(self):
         c = base_cert()

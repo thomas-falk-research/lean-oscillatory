@@ -65,7 +65,7 @@ def main(argv=None):
             raw = C.read_limited(stdin, C.CERT_LIMIT, "certificate")
         else:
             raw = C.read_file_limited(a.certificate, C.CERT_LIMIT, "certificate")
-        v = C.check_bytes(raw, statements, sha, a.digits, pinned=want is not None)
+        v = C._check_bytes(raw, statements, sha, a.digits, pinned=want is not None)  # sha: of the bytes just parsed
         print(json.dumps(v, indent=1, sort_keys=True))
         return {"CERTIFIED": 0, "REJECTED": 1, "UNRESOLVED": 2}[v["status"]]
     except C.TransportError as e:  # not a verdict: the input was not examined

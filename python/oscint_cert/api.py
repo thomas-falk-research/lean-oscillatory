@@ -3,8 +3,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """A typed veneer over the checker (experimental, additive).
 
-Every verdict comes from `cert.check_bytes`, the same function behind `python -m oscint_cert check`; a
-`CheckResult` holds that verdict exactly as the command line prints it. Nothing here can confer CERTIFIED by itself:
+Every verdict comes from the internal `cert._check_bytes`, the same function behind `python -m oscint_cert check`
+(and behind the public `cert.check_bytes`, which takes the statement list's bytes or a `PinnedRegistry`); a
+`CheckResult` holds that verdict exactly as the command line prints it, and is made only by `verify_bytes` /
+`verify_file`. No public function takes a statement mapping together with a hash or a pin flag from the caller. Nothing here can confer CERTIFIED by itself:
 `make_certificate` is an untrusted producer, and only `verify_bytes` / `verify_file` report a status.
 
     registry = PinnedRegistry.from_file("stamps/statements.json", expected_sha256="<hex from the release notes>")
@@ -25,7 +27,6 @@ import json
 import os
 import types
 from collections.abc import Mapping
-from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from . import cert as _C
@@ -130,18 +131,24 @@ class PinnedRegistry:
 
     Instances are made only by `from_bytes` and `from_file`, which hash the bytes they parse. A registry holds
     nothing but those bytes and the expected hash; its entries and its `sha256` are derived from the bytes it holds,
-    and the bytes are hashed again (and checked against the pin) at every use. So its contents cannot differ from
-    the hashed bytes through the ordinary ways of making or changing an object: calling the class raises TypeError;
-    attribute assignment and deletion raise `dataclasses.FrozenInstanceError`; `dataclasses.replace` and
-    `copy.replace` raise TypeError; `copy.copy` and `copy.deepcopy` return the same, immutable object; unpickling
-    validates and hashes the pickled bytes again (`from_bytes`), so an edited pickle gives either a registry whose
-    hash is that of the edited bytes, or a RegistryError when it was pinned; subclassing raises TypeError.
+    and the bytes are hashed again (and checked against the expected hash) at every use. What holds:
+    - calling the class raises TypeError, and so do `dataclasses.replace`, `copy.replace` and subclassing;
+    - assigning or deleting an attribute raises `dataclasses.FrozenInstanceError`; entries are read-only at every
+      depth; `copy.copy` and `copy.deepcopy` return the same, immutable object;
+    - unpickling re-parses and re-hashes the pickled bytes, by `from_bytes` on the pickled bytes and the pickled
+      expected hash. A pickle is data the caller must trust like any other input: a pickle edited in the bytes only
+      gives a RegistryError if it was pinned, or an unpinned registry whose hash is that of the edited bytes; a
+      pickle edited in both the bytes and the stored expected hash gives a PINNED registry over the edited bytes,
+      exactly as `from_bytes(edited_bytes, their_hash)` would. (Unpickling untrusted data is unsafe in Python in
+      any case.)
 
     Trust boundary: Python has no access control. This guard stops accidental and ordinary misuse; it does not and
-    cannot resist malicious code running in the same process, which can, for example, rebind this module's
-    functions, edit its private cache of parsed lists or replace the checker itself. A verdict is worth what the
-    process that computed it is worth: run the checker in a process you control (the command line, pinned with
-    `--expect-statements-sha256`, is the reference)."""
+    cannot resist malicious code running in the same process. `object.__setattr__` and similar are in-process
+    tampering, outside the boundary: for example `object.__setattr__(reg, "_expected", reg.sha256)` pins an unpinned
+    registry, and replacing `_raw` changes the list (the hash reported is then that of the new bytes). Such code can
+    equally rebind this module's functions, edit its private cache of parsed lists or replace the checker itself. A
+    verdict is worth what the process that computed it is worth: run the checker in a process you control (the
+    command line, pinned with `--expect-statements-sha256`, is the reference)."""
     __slots__ = ("_raw", "_expected")
 
     def __new__(cls, *args, **kwargs):
@@ -252,21 +259,62 @@ def _registry_state(registry):
     return registry._state()
 
 
-@dataclass(frozen=True, eq=False)
 class CheckResult:
-    """A verdict of the checker. `verdict_json` is exactly what `python -m oscint_cert check` prints for the same
-    bytes, statement list, pin and precision; `verdict` parses it afresh on every access."""
-    status: Status
-    reasons: tuple[str, ...]
-    certificate_sha256: str
-    statements_sha256: str
-    statements_pinned: bool
-    verdict_json: str = field(repr=False)
+    """A verdict of the checker, made only by `verify_bytes` and `verify_file`. It holds nothing but the verdict's
+    text, `verdict_json`, exactly what `python -m oscint_cert check` prints for the same bytes, statement list, pin
+    and precision; every other field (`status`, `reasons`, `certificate_sha256`, `statements_sha256`,
+    `statements_pinned`, `verdict`, `exit_code`) is parsed from that text at every access, so no field can disagree
+    with it. Calling the class, subclassing, `dataclasses.replace`, `copy.replace` and pickling raise TypeError;
+    assigning or deleting an attribute raises `dataclasses.FrozenInstanceError`; `copy.copy` and `copy.deepcopy`
+    return the same object. A verdict that leaves the process is text, and is worth what its source is worth; within
+    the process the same trust boundary as for `PinnedRegistry` holds (`object.__setattr__` is outside it)."""
+    __slots__ = ("_text",)
+
+    def __new__(cls, *args, **kwargs):
+        raise TypeError("CheckResult instances are made only by verify_bytes and verify_file")
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError("CheckResult cannot be subclassed")
+
+    def _v(self) -> dict[str, Any]:
+        try:
+            text = self._text
+        except AttributeError:
+            raise UsageError("not a CheckResult made by verify_bytes or verify_file") from None
+        if type(text) is not str:
+            raise UsageError("not a CheckResult made by verify_bytes or verify_file")
+        return json.loads(text)
+
+    @property
+    def verdict_json(self) -> str:
+        """The verdict exactly as the command line prints it (with the final newline)."""
+        self._v()
+        return self._text
 
     @property
     def verdict(self) -> dict[str, Any]:
         """The full verdict (contract section 5) as a new dict."""
-        return json.loads(self.verdict_json)
+        return self._v()
+
+    @property
+    def status(self) -> Status:
+        return self._v()["status"]
+
+    @property
+    def reasons(self) -> tuple[str, ...]:
+        return tuple(self._v()["reasons"])
+
+    @property
+    def certificate_sha256(self) -> str:
+        return self._v()["certificate_sha256"]
+
+    @property
+    def statements_sha256(self) -> str:
+        return self._v()["statements_sha256"]
+
+    @property
+    def statements_pinned(self) -> bool:
+        return self._v()["statements_pinned"]
 
     @property
     def exit_code(self) -> int:
@@ -275,6 +323,33 @@ class CheckResult:
 
     def __bool__(self):
         raise TypeError("a CheckResult has no truth value: compare result.status with 'CERTIFIED'")
+
+    def __setattr__(self, name, value):
+        raise dataclasses.FrozenInstanceError(f"cannot assign to field {name!r}: a CheckResult is immutable")
+
+    def __delattr__(self, name):
+        raise dataclasses.FrozenInstanceError(f"cannot delete field {name!r}: a CheckResult is immutable")
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return self
+
+    def __reduce__(self):
+        raise TypeError("a CheckResult cannot be pickled: keep verdict_json (text) and the certificate instead")
+
+    def __repr__(self):
+        try:
+            return f"CheckResult(status={self.status!r}, certificate_sha256={self.certificate_sha256!r})"
+        except UsageError:
+            return "CheckResult(<not usable>)"
+
+
+def _result(text: str) -> CheckResult:
+    r = object.__new__(CheckResult)
+    object.__setattr__(r, "_text", text)
+    return r
 
 
 def verify_bytes(raw: bytes, registry: PinnedRegistry, *, digits: int = 30) -> CheckResult:
@@ -285,13 +360,11 @@ def verify_bytes(raw: bytes, registry: PinnedRegistry, *, digits: int = 30) -> C
     statements, sha, pinned = _registry_state(registry)
     digits = _digits(digits)
     try:
-        v = _C.check_bytes(raw, statements, sha, digits, pinned=pinned)
+        v = _C._check_bytes(raw, statements, sha, digits, pinned=pinned)  # sha and pin: derived from the bytes held
     except _C.TransportError as e:  # defensive: measured above already
         raise TransportError(str(e)) from None
     text = json.dumps(v, indent=1, sort_keys=True) + "\n"  # the command line's print() adds the newline
-    return CheckResult(status=v["status"], reasons=tuple(v["reasons"]), certificate_sha256=v["certificate_sha256"],
-                       statements_sha256=v["statements_sha256"], statements_pinned=v["statements_pinned"],
-                       verdict_json=text)
+    return _result(text)
 
 
 def verify_file(path: str | os.PathLike[str], registry: PinnedRegistry, *, digits: int = 30) -> CheckResult:

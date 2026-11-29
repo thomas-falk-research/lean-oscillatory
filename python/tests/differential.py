@@ -219,6 +219,11 @@ add("v02-depth-33", raw=g0.replace('"producer": "c"', '"producer": "c", "z": ' +
 add("v02-depth-32", raw=g0.replace('"producer": "c"', '"producer": "c", "z": ' + "[" * 31 + "]" * 31), expect="REJECTED")
 add("v02-many-reasons", cert("vdc-hypothesis", dict(base, phase=[{"amp": "x", "freq": 1, "fn": "tan"}] * 64), vb), expect="REJECTED")
 add("v02-padded-to-limit", raw=g0 + " " * (1048576 - len(g0.encode())), expect="CERTIFIED")
+# engineering review finding L-4: order 16, a hypothesis that plainly fails (Rust found FAIL, Python 0.3.0 round 1 gave
+# UNRESOLVED); rev 3 rule 3 allows no PASS/FAIL difference, and a FAIL is REJECTED
+for tag, term, b in (("sin64", {"amp": "1", "freq": 64, "fn": "sin"}, "1"), ("sin1000", {"amp": "1", "freq": 1000, "fn": "sin"}, "1/16"),
+                     ("cos64", {"amp": "1", "freq": 64, "fn": "cos"}, "1"), ("cos1000", {"amp": "1", "freq": 1000, "fn": "cos"}, "1/16")):
+    add(f"v02-L4-order16-{tag}", cert("vdc-hypothesis", dict(base, phase=[term], order=16, a="0", b=b, mu="1"), vb), expect="REJECTED")
 
 import hashlib
 
@@ -239,16 +244,24 @@ def run(who, args, stdin=None):
 
 EXIT = {"CERTIFIED": 0, "REJECTED": 1, "UNRESOLVED": 2}
 KNOWN_KINDS = set(C.KINDS)
+# expected verdict kind for cases where the contract fixes it (0.2, section 3 and its erratum: a text that is not a JSON
+# value gives null); every case also requires the two implementations to report the same kind (review finding L-2)
+EXPECT_KIND = {"v02-surrogate-producer": None, "v02-surrogate-low-producer": None, "v02-surrogate-reversed": None,
+               "v02-surrogate-in-key": None, "v02-depth-33": None, "v02-depth-32": "bessel-j",
+               "v02-unknown-kind": None, "v02-surrogate-pair-ok": "bessel-j", "v02-j0-exact": "bessel-j"}
 rows, table, defects, wrong = [], {}, [], []
 for i, (cat, raw, expect) in enumerate(corpus):
     path = os.path.join(out, f"c{i:04d}.json")
     data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
     open(path, "wb").write(data)
     h = hashlib.sha256(data).hexdigest()
-    res = {}
+    res, kinds = {}, {}
     for who in ("python", "rust"):
         st, rc, v, _ = run(who, ["check", path, "--statements", statements])
         res[who] = st
+        kinds[who] = v["kind"] if v else "NO VERDICT"
+        if cat in EXPECT_KIND and kinds[who] != EXPECT_KIND[cat]:
+            wrong.append((i, cat, who, f"kind {kinds[who]!r}", f"kind {EXPECT_KIND[cat]!r}"))
         if v is None or rc != EXIT.get(st) or set(v) != KEYS or v["certificate_sha256"] != h \
                 or v["statements_sha256"] != SHA or v["statements_pinned"] is not False \
                 or v["format"] != "oscint-verdict/0.2" or not isinstance(v["reasons"], list) \
@@ -258,6 +271,8 @@ for i, (cat, raw, expect) in enumerate(corpus):
             defects.append((i, cat, who, st, rc, sorted(set(v) ^ KEYS) if v else None))
         if expect is not None and st != expect:
             wrong.append((i, cat, who, st, expect))
+    if kinds["python"] != kinds["rust"]:
+        defects.append((i, cat, "both", f"kind python {kinds['python']!r}", f"rust {kinds['rust']!r}", None))
     a, b = res["python"], res["rust"]
     table[(a, b)] = table.get((a, b), 0) + 1
     rows.append((i, cat, a, b))
@@ -311,6 +326,19 @@ raw_list = open(statements, "rb").read()
 lp = os.path.join(out, "list-surrogate.json")
 open(lp, "wb").write(raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": "\\ud800"', 1))
 cli.append(("statement list: lone surrogate", ["check", gp, "--statements", lp], 3, None))
+# erratum of section 5 (review finding L-1): `statements` an array of objects; numbers integers of at most 300 digits
+L1 = {"statements-empty-string": raw_list.replace(b'"statements": [', b'"statements": "", "was": [', 1),
+      "statements-object": b'{"format": "oscint-statements 1", "statements": {}}',
+      "number-1e400": raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": 1e400', 1),
+      "number-fraction": raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": 1.5', 1),
+      "integer-400-digits": raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": ' + b"9" * 400, 1)}
+for name, data in L1.items():
+    lp = os.path.join(out, f"list-{name}.json")
+    open(lp, "wb").write(data)
+    cli.append((f"statement list: {name}", ["check", gp, "--statements", lp], 3, None))
+lp = os.path.join(out, "list-integer-300-digits.json")
+open(lp, "wb").write(raw_list.replace(b'"format": "oscint-statements 1"', b'"format": "oscint-statements 1", "x": ' + b"9" * 300, 1))
+cli.append(("statement list: an integer of 300 digits", ["check", gp, "--statements", lp], 0, False))
 lp = os.path.join(out, "list-8MiB.json")
 open(lp, "wb").write(raw_list + b" " * (8388608 - len(raw_list)))
 cli.append(("statement list: exactly 8 MiB", ["check", gp, "--statements", lp], 0, False))

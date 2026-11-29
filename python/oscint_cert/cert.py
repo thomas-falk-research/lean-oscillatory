@@ -4,17 +4,21 @@
 """Make and check certificates (contract: docs/contract/certificate-v0.md, revision 3, as amended by
 docs/contract/certificate-v0.2.md, version 0.2 revision 1).
 
-Trust boundary: `check` is the only function whose verdict may be CERTIFIED. It trusts nothing in the certificate: it
+Trust boundary: `check_bytes` is the only public function whose verdict may be CERTIFIED. It takes the bytes of the
+statement list (or a `PinnedRegistry`) and hashes them itself: no public function takes a statement mapping together
+with a hash or a pin flag supplied by the caller (finding M-1 of the 2026-11-29 review). The internal `_check` and
+`_check_bytes` do, for the command line and `oscint_cert.api`, which hash the list they parsed. It trusts nothing in the certificate: it
 recomputes every number with exact rational arithmetic, looks the statement up in the statement list it is given, and
 derives the list of assumptions itself. A producer, a wrapper or a display layer can never confer CERTIFIED.
 
-`check` works in three phases, in the order of the rules of contract section 5:
+The checker works in three phases, in the order of the rules of contract section 5:
   1. structure: every key, shape and lexeme of the certificate is examined (numerals lexically, so that no huge
      integer is built), and every defect is collected; if there is one, the verdict is REJECTED and nothing is
      computed;
   2. supported range: the length limits and the ranges of the UNRESOLVED column of contract section 4;
   3. only then the numerals are converted and the quantity is recomputed (`_compute`); a computation that cannot be
-     completed for any reason of the checker's own is UNRESOLVED (contract 0.2, section 4).
+     completed for any reason of the checker's own is UNRESOLVED (contract 0.2, section 4), and so is an internal
+     failure anywhere else after the certificate was parsed (contract 0.2, section 4, erratum L-7).
 
 Before any of this, the bytes are bounded (contract 0.2, section 5): a certificate of more than 1 MiB or a statement
 list of more than 8 MiB is a `TransportError`, which is not a verdict; the nesting depth (at most 32) is checked on
@@ -104,10 +108,15 @@ def read_file_limited(path, limit, what="input"):
         raise TransportError(f"cannot read the {what}: {e}") from None
 
 
+def check_length(n, limit, what):
+    """`n` bytes against the transport limit `limit` (contract 0.2, section 5)."""
+    if n > limit:
+        raise TransportError(f"the {what} is longer than {limit} bytes (transport limit); it was not examined")
+
+
 def check_size(raw, limit, what):
     """Bytes in memory are measured before any parsing (contract 0.2, section 5)."""
-    if len(raw) > limit:
-        raise TransportError(f"the {what} is longer than {limit} bytes (transport limit); it was not examined")
+    check_length(raw.nbytes if isinstance(raw, memoryview) else len(raw), limit, what)
 
 
 # a JSON string (terminated, or unterminated: then the parser stops there), or a bracket
@@ -227,32 +236,50 @@ def _scalar_values(v):
     return v
 
 
+def _list_int(text):
+    if len(text) - text.startswith("-") > INT_DIGITS:
+        raise CertError(f"a number of more than {INT_DIGITS} digits")
+    return int(text)
+
+
+def _list_float(text):
+    raise CertError(f"a number with a fraction or an exponent ({R.show(text)})")
+
+
 def loads_strict(text):
     """JSON with duplicate keys, NaN and Infinity refused (contract section 3), nesting at most 32 (checked on the
-    text first) and Unicode scalar values only (contract 0.2, sections 1 and 5). Used for the statement list."""
+    text first), Unicode scalar values only (contract 0.2, sections 1 and 5), and every number an integer of at most
+    300 digits without fraction or exponent (contract 0.2, section 5, "Statement lists", erratum L-1). Used for the
+    statement list."""
     return _scalar_values(json.loads(_bounded_text(text), object_pairs_hook=_no_duplicates,
-                                     parse_constant=_no_constants))
+                                     parse_constant=_no_constants, parse_int=_list_int, parse_float=_list_float))
 
 
 def loads_certificate(text):
     """`loads_strict`, and in addition: a JSON float becomes a `JsonFloat` and an integer of more than 300 digits an
     `OversizeInt`, both refused by the checks in their context; no number token is converted unless it is an
-    integer of at most 300 digits (so the interpreter's limit on integer-string conversion never decides). Lone
-    surrogates are left to `check` (a structural finding, so that the verdict can still echo a known kind)."""
-    return json.loads(_bounded_text(text), object_pairs_hook=_no_duplicates, parse_constant=_no_constants,
-                      parse_int=_parse_int, parse_float=JsonFloat)
+    integer of at most 300 digits (so the interpreter's limit on integer-string conversion never decides). A lone
+    surrogate anywhere is a CertError, like a duplicate key: the text is not a JSON value under contract 0.2, and
+    the verdict's kind is null (contract 0.2, section 3, erratum L-2)."""
+    return _scalar_values(json.loads(_bounded_text(text), object_pairs_hook=_no_duplicates,
+                                     parse_constant=_no_constants, parse_int=_parse_int, parse_float=JsonFloat))
 
 
 def parse_statements(raw):
     """The statement list from its bytes, as {label: entry}, and the SHA-256 of the bytes. More than 8 MiB is a
-    TransportError (measured before anything is parsed); any other defect is a CertError."""
+    TransportError (measured before anything is parsed); any other defect is a CertError. The list is usable only if
+    `statements` is an array of objects, each with non-empty string `label`, `name` and `commitment`, labels
+    distinct, and every number in it an integer of at most 300 digits."""
     check_size(raw, STATEMENTS_LIMIT, "statement list")
     try:
         data = loads_strict(raw.decode("utf-8"))
         if not isinstance(data, dict) or data.get("format") != "oscint-statements 1":
             raise CertError("unknown statement-list format")
+        entries = data["statements"]
+        if not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
+            raise CertError("unusable statement list: 'statements' must be an array of objects")
         out = {}
-        for s in data["statements"]:
+        for s in entries:
             if not all(isinstance(s.get(k), str) and s.get(k) for k in ("label", "name", "commitment")):
                 raise CertError("a statement entry lacks label, name or commitment")
             if s["label"] in out:
@@ -298,7 +325,8 @@ def _enclosure_finding(obj, name):
     f = _num_finding(obj["lo"], name + ".lo") or _num_finding(obj["hi"], name + ".hi")
     if f:
         return f
-    # None (undecided) only for a fraction longer than 4000 characters, which phase 2 reports as UNRESOLVED
+    # None (undecided, contract 0.2 section 2 step 3): a fraction is involved, a numeral is longer than 4000
+    # characters and the signs are equal and nonzero; phase 2 then reports the length limit as UNRESOLVED
     if R.compare_numerals(obj["lo"], obj["hi"]) == 1:
         return f"{name}: lo exceeds hi"
     return None
@@ -334,7 +362,8 @@ def _inputs_finding(kind, inputs):
         f = f or _num_finding(inputs[k], k)
     if f:
         return f
-    # compare_numerals is None (undecided) only for a fraction longer than 4000 characters: UNRESOLVED in phase 2
+    # compare_numerals is None (undecided, contract 0.2 section 2 step 3) only when a fraction is involved, a numeral
+    # is longer than 4000 characters (so longer than 100: UNRESOLVED in phase 2) and the signs are equal and nonzero
     if R.compare_numerals(inputs["a"], inputs["b"]) == 1 or R.numeral_sign(inputs["mu"]) <= 0 or \
             R.numeral_sign(inputs["t"]) <= 0:
         return "vdc-hypothesis: need a <= b, mu > 0, t > 0"
@@ -512,18 +541,34 @@ def _failed(e):
             f"{type(e).__name__}: {e}")
 
 
-def check(cert, statements, statements_sha256, digits=30):
-    """The checker. Returns a verdict object whose status is CERTIFIED, REJECTED or UNRESOLVED."""
+def _internal(e):
+    return (f"internal failure of the checker (a defect of the checker, not a verdict on the certificate): "
+            f"{type(e).__name__}: {e}")
+
+
+def _check(cert, statements, statements_sha256, digits=30):
+    """The checker on a parsed certificate, against a statement mapping whose hash the CALLER vouches for: internal
+    (the command line and `oscint_cert.api` pass the hash of the bytes they parsed). Returns a verdict whose status
+    is CERTIFIED, REJECTED or UNRESOLVED; an internal failure outside the computation is UNRESOLVED (contract 0.2,
+    section 4, erratum L-7), never REJECTED, CERTIFIED or an exception."""
+    try:
+        return _check_object(cert, statements, statements_sha256, digits)
+    except Exception as e:  # noqa: BLE001 -- a defect of the checker: never CERTIFIED, never REJECTED
+        try:  # echo a known kind only for a value that is a JSON value under contract 0.2 (section 3)
+            safe = cert if isinstance(cert, dict) and text_defect(cert) is None else {}
+        except Exception:  # noqa: BLE001
+            safe = {}
+        return _verdict("UNRESOLVED", safe, [_internal(e)], {"statements_sha256": statements_sha256})
+
+
+def _check_object(cert, statements, statements_sha256, digits):
     if not isinstance(cert, dict):
         return _verdict("REJECTED", {}, ["certificate is not an object"], {"statements_sha256": statements_sha256})
     # phase 1: structure. Nothing below runs unless the whole certificate is well-formed.
     text = text_defect(cert)  # depth and Unicode scalar values (contract 0.2, sections 1 and 5)
-    if text is not None:
-        return _verdict("REJECTED", cert, [f"malformed certificate: {text}"], {"statements_sha256": statements_sha256})
-    try:
-        found = _structure(cert, statements)
-    except (CertError, ValueError, KeyError, TypeError, RecursionError) as e:  # defensive: never CERTIFIED
-        found = [str(e)]
+    if text is not None:  # not a JSON value under contract 0.2: kind null (section 3, erratum L-2)
+        return _verdict("REJECTED", {}, [f"malformed certificate: {text}"], {"statements_sha256": statements_sha256})
+    found = _structure(cert, statements)  # an exception here is an internal failure (UNRESOLVED), see _check
     if found:
         return _verdict("REJECTED", cert, [f"malformed certificate: {f}" for f in found],
                         {"statements_sha256": statements_sha256})
@@ -589,21 +634,54 @@ def check(cert, statements, statements_sha256, digits=30):
     return _verdict("UNRESOLVED", cert, [last], extra)
 
 
-def check_bytes(raw, statements, statements_sha256, digits=30, pinned=False):
-    """The checker on the bytes of a certificate: the one function behind both `python -m oscint_cert check` and
-    `oscint_cert.api.verify_bytes`. More than 1 MiB is a TransportError, raised before anything is parsed or hashed
-    (no verdict). Bytes that are not strict JSON in UTF-8 give REJECTED; `pinned` is recorded as
-    `statements_pinned`, and `certificate_sha256` is the SHA-256 of `raw`."""
+def _check_bytes(raw, statements, statements_sha256, digits=30, pinned=False):
+    """Internal: the checker on the bytes of a certificate, against a statement mapping whose hash and pin the CALLER
+    vouches for; the one function behind `python -m oscint_cert check`, `oscint_cert.api.verify_bytes` and the public
+    `check_bytes`, each of which hashes the list it parsed. More than 1 MiB is a TransportError, raised before
+    anything is parsed or hashed (no verdict). Bytes that are not a JSON value under contract 0.2 (invalid UTF-8, a
+    lone surrogate, depth over 32, a duplicate key, a grammar error) give REJECTED with kind null; `pinned` is
+    recorded as `statements_pinned`, and `certificate_sha256` is the SHA-256 of `raw`."""
     check_size(raw, CERT_LIMIT, "certificate")
     try:
         cert = loads_certificate(raw.decode("utf-8"))
-    except ValueError as e:  # JSONDecodeError, UnicodeDecodeError and CertError are ValueErrors
+    except (json.JSONDecodeError, UnicodeDecodeError, CertError) as e:
         v = _verdict("REJECTED", {}, [f"not strict JSON in UTF-8: {e}"], {"statements_sha256": statements_sha256})
-    except RecursionError:  # defensive: the depth is checked on the text first
-        v = _verdict("REJECTED", {}, ["JSON nested too deeply to be a certificate"],
-                     {"statements_sha256": statements_sha256})
+    except Exception as e:  # noqa: BLE001 -- not a property of the text: a defect of the checker (erratum L-7)
+        v = _verdict("UNRESOLVED", {}, [_internal(e)], {"statements_sha256": statements_sha256})
     else:
-        v = check(cert, statements, statements_sha256, digits)
+        v = _check(cert, statements, statements_sha256, digits)
     v["statements_pinned"] = bool(pinned)
     v["certificate_sha256"] = hashlib.sha256(raw).hexdigest()
     return v
+
+
+def check_bytes(raw, statement_list, *, digits=30, expected_sha256=None):
+    """The checker, as a library function: the verdict (a dict, exactly what `python -m oscint_cert check` prints)
+    for the certificate whose bytes are `raw`, against `statement_list`, which is either the statement list's BYTES,
+    parsed and hashed here (pinned if `expected_sha256` is given: the list must have that SHA-256, any letter case),
+    or a `oscint_cert.api.PinnedRegistry` (which carries its own pin; `expected_sha256` must then be None). No
+    statement mapping, hash or pin flag is taken from the caller. More than 1 MiB of certificate or 8 MiB of list is
+    a TransportError; an unusable list, or one without the expected hash, is a CertError; bad certificate content is
+    a REJECTED verdict."""
+    from .api import PinnedRegistry  # imported here: api imports this module
+    if not isinstance(raw, (bytes, bytearray, memoryview)):
+        raise TypeError(f"raw must be bytes, not {type(raw).__name__}")
+    check_size(raw, CERT_LIMIT, "certificate")
+    if isinstance(digits, bool) or not isinstance(digits, int) or not 10 <= digits <= 200:
+        raise ValueError("digits must be an integer between 10 and 200")
+    if type(statement_list) is PinnedRegistry:
+        if expected_sha256 is not None:
+            raise TypeError("a PinnedRegistry carries its own pin: pass expected_sha256 to PinnedRegistry instead")
+        statements, sha, pinned = statement_list._state()
+    elif isinstance(statement_list, (bytes, bytearray, memoryview)):
+        if expected_sha256 is not None and not isinstance(expected_sha256, str):
+            raise TypeError("expected_sha256 must be a string or None")
+        check_size(statement_list, STATEMENTS_LIMIT, "statement list")
+        statements, sha = parse_statements(bytes(statement_list))
+        if expected_sha256 is not None and expected_sha256.lower() != sha:
+            raise CertError(f"the statement list has SHA-256 {sha}, not the expected {expected_sha256}")
+        pinned = expected_sha256 is not None
+    else:
+        raise TypeError("statement_list must be the statement list's bytes or a PinnedRegistry, not "
+                        f"{type(statement_list).__name__}")
+    return _check_bytes(bytes(raw), statements, sha, digits, pinned=pinned)

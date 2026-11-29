@@ -250,11 +250,11 @@ class Certificates(unittest.TestCase):
         self.certs = [C.make(k, i, STATEMENTS, 15) for k, i in EXAMPLES]
 
     def status(self, c, statements=None):
-        return C.check(c, statements or STATEMENTS, SHA)["status"]
+        return C._check(c, statements or STATEMENTS, SHA)["status"]
 
     def test_honest_certificates_are_certified(self):
         for c in self.certs:
-            v = C.check(json.loads(json.dumps(c)), STATEMENTS, SHA)
+            v = C._check(json.loads(json.dumps(c)), STATEMENTS, SHA)
             self.assertEqual(v["status"], "CERTIFIED", v)
             self.assertEqual(v["statements_sha256"], SHA)
 
@@ -405,7 +405,7 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(set(v), self.KEYS)
             self.assertIs(v["statements_pinned"], False)
             self.assertEqual(v["certificate_sha256"], hashlib.sha256(json.dumps(c).encode()).hexdigest())
-            self.assertEqual(set(C.check(c, STATEMENTS, SHA)), self.KEYS)  # the library call has the same keys
+            self.assertEqual(set(C._check(c, STATEMENTS, SHA)), self.KEYS)  # the library call has the same keys
 
     def test_statement_list_pin(self):
         c = json.dumps(C.make(*EXAMPLES[2], STATEMENTS, 15)).encode()
@@ -495,11 +495,11 @@ def set_claim(c, **kw):
 
 
 def status_of(c):
-    return C.check(c, STATEMENTS, SHA)["status"]
+    return C._check(c, STATEMENTS, SHA)["status"]
 
 
 def status_of_bytes(raw):
-    return C.check_bytes(raw, STATEMENTS, SHA)["status"]
+    return C._check_bytes(raw, STATEMENTS, SHA)["status"]
 
 
 TERM = {"amp": "1", "freq": 1, "fn": "cos"}
@@ -623,7 +623,7 @@ class StructureBeforeRange(unittest.TestCase):
             self.assertEqual(status_of_bytes(good.replace('"order": 2', '"order": ' + const).encode()), "REJECTED")
 
     def test_reasons_stay_short_for_huge_values(self):
-        v = C.check(base_cert(x="x" * 10**6), STATEMENTS, SHA)
+        v = C._check(base_cert(x="x" * 10**6), STATEMENTS, SHA)
         self.assertEqual(v["status"], "REJECTED")
         self.assertLess(len(json.dumps(v)), 4000)
 
@@ -654,7 +654,7 @@ class NoComputationForMalformedCertificates(unittest.TestCase):
             p.start()
         try:
             try:
-                v = C.check(c, STATEMENTS, SHA)
+                v = C._check(c, STATEMENTS, SHA)
             except _ComputeCalled:
                 v = None
         finally:
@@ -760,7 +760,7 @@ class CrashClass(unittest.TestCase):
         certificate came out REJECTED as malformed."""
         dens = [10**1990 + 1, 10**1990 + 3, 10**1990 + 7]
         c = base_cert("vdc-hypothesis", phase=[dict(TERM)] + [dict(TERM, amp=f"1/{d}") for d in dens])
-        v = C.check(c, STATEMENTS, SHA)
+        v = C._check(c, STATEMENTS, SHA)
         self.assertEqual((v["status"], v["hypothesis"]["status"]), ("CERTIFIED", "PASS"))
         self.assertGreaterEqual(F(v["hypothesis"]["detail"]["lipschitz"]), 1 + sum(F(1, d) for d in dens))
 
@@ -799,7 +799,7 @@ class CrashClass(unittest.TestCase):
         for pb in [float("inf"), [1], 1, "", None, True]:
             st = copy.deepcopy(STATEMENTS)
             st["LS-D"]["proved_by"] = pb
-            v = C.check(c, st, SHA)
+            v = C._check(c, st, SHA)
             self.assertEqual((v["status"], v["statement"]["rung"]), ("UNRESOLVED", "stated, not proved"), pb)
             self.assertIn(v["statement"]["proved_by"], (None, ""))
             json.dumps(v, allow_nan=False)
