@@ -31,5 +31,6 @@ import Blueprint.TorusLocalizationC2
 import Blueprint.TriangularCrossover
 import Blueprint.TriangularDecay
 import Blueprint.FiniteRange
+import Blueprint.FiniteRangePropagation
 
 /-! Root of the blueprint library: intermediate propositions (definitions only, no proofs). -/
