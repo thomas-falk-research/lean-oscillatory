@@ -2186,3 +2186,58 @@ finding A-1 and A-6). The sanity layer does not pin the explicit constant: the p
 1/8, drop the term `(3/2)‖χ‖`, replace the Laplacian or weaken C² to C¹ are NOT DETECTED
 (`docs/replay/plants/2026-11-28-LOC2/README.md`). The constant rests on the review of the text and on the proof. In
 item 2, `√13` bounds the square root of `Σ_n (1 + |n|²)^{−2}`, which is about 3.227 (square root about 1.80).
+
+## Batch FRG: the scalar finite-range lattice group on ℤ^d (session 18, 2026-11-29)
+
+Order. As batch K2: the statements in `OscInt/Statements/FiniteRange.lean`, sanity theorems with planted controls, a
+challenge file (`Challenge/FiniteRange.lean`) and a comparator (`comparator-FRG.json`), frozen and stamped before the
+blind pre-proof reviews; a registered numeric test (`docs/prereg/2026-11-29-FRG.md`) before the freeze. A route on
+paper predates the freeze: the session-18 research packet (`review/2026-11-29-session18-packet-answers.md`, work
+packages HOP-2 and PROPAGATION); it contains no Lean text. No Lean proof of these statements is in the repository
+history before the stamp of the answers to the blind reviews. Requested by the owner on 2026-11-29 (session 18).
+
+Why. Batch LS gives the Schrödinger group for the nearest-neighbour Laplacian only. Lattice models with other
+couplings (the anisotropic triangular lattice of batches TRI, K2 and A5U, longer-range or complex hoppings, a magnetic
+phase on a bond) need the group for a general finite-range hopping, its kernel, and an explicit finite-time bound at
+one site that a numerical certificate can evaluate exactly. FRG supplies the three, in the solution form of batch LS.
+
+Notation. `ℤ^d = Fin d → ℤ`; `ℓ²(ℤ^d)` is `LatticeL2 d` of batch LS. `S` is a finite set of offsets and
+`h : ℤ^d → ℂ`; only the values of h on S enter. `(Hg)(x) = Σ_{z∈S} h(z) g(x − z)` (`hopApply`), for any function
+`g : ℤ^d → ℂ` (a finite sum at each site). `M = Σ_{z∈S} |h(z)|` (`hopMass`). `h` is *Hermitian on S*
+(`IsHermitianHopping`) if `−z ∈ S` and `h(−z) = conj h(z)` for every `z ∈ S`. A *solution* with datum `f ∈ ℓ²`
+(`IsFiniteRangeSolution`) is `u : ℝ → ℓ²` with `u(0) = f`, differentiable in the `ℓ²` norm at every real t, with
+derivative `i (H u(t))(x)` at every site x. `P(k) = Σ_{z∈S} h(z) e^{−i z·k}` (`hopSymbol`) and
+`G(t, n) = (2π)^{−d} ∫_{[−π,π]^d} e^{i(t P(k) + n·k)} dk` (`hopKernel`).
+
+**FRG-E (existence and uniqueness).** For every d, S, h and `f ∈ ℓ²(ℤ^d)` there is exactly one solution with datum f.
+
+**FRG-N (norm conservation).** If h is Hermitian on S, every solution satisfies `‖u(t)‖ = ‖f‖` for every real t.
+
+**FRG-T (single-site Taylor bound).** If h is Hermitian on S, every solution, every real t, every `N ∈ ℕ` and every
+site x satisfy `|u(t, x) − Σ_{k=0}^{N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖`, where `H^k f` is the
+k-fold application of the coordinate formula to f.
+
+**FRG-K (kernel).** If h is Hermitian on S, every solution, every real t and every site x satisfy: the series
+`Σ_y |G(t, x − y) f(y)|` converges and `u(t, x) = Σ_y G(t, x − y) f(y)`.
+
+What the statements say and do not say (modelling choices and omissions, for the reviewer).
+1. **Sign convention.** `u′ = iHu`, as batch LS (`i u′ + Δu = 0` is the instance `S = {0, ±e_j}`, `h(±e_j) = 1`,
+   `h(0) = −2d`, where `hopApply` is `latticeLaplacian`). A physical Hamiltonian `H_phys` with `i ψ′ = H_phys ψ` is
+   the case `h = −h_phys`; the kernel orientation (the sign of `n·k`, of `z·k` and of t) was checked by hand at first
+   order and is tested by the registered test (line K and control CK).
+2. **Hermitian hypothesis.** Needed for FRG-N and FRG-T (both fail for `d = 0`, `S = {0}`, `h(0) = −i`, where
+   `u(t) = e^{t} f`). FRG-E does not need it and does not assume it. FRG-K holds without it as well; it is assumed
+   there because the route goes through unitarity and the downstream uses are Hermitian.
+3. **The Taylor bound** is the single-site form of `‖e^{itH} − Σ_{k≤N} (itH)^k/k!‖ ≤ (|t|‖H‖)^{N+1}/(N+1)!`, which
+   holds for self-adjoint bounded H (the integral remainder contains the unitary `e^{isH}`), with `‖H‖ ≤ M`. It has no
+   factor `e^{|t|M}`. It is not sharp, and it is trivial once it exceeds `‖f‖ + |Σ_k …|`.
+4. **Included edge cases:** `d = 0` (one site), `S = ∅` (`H = 0`), offsets with `h(z) = 0`, `t < 0`, `N = 0`.
+5. **Not stated:** matrix-valued hopping; compression to a finite set (open devices), periodic boxes, path-counting
+   bounds and perturbation in h or t (planned as later batches); an all-site maximum; decay in t (for the triangular
+   hopping `h(±e₁) = h(±e₂) = 1/2`, `h(±(e₁+e₂)) = α/2`, `P = triPhase α` and `G(t, ·) = (2π)^{−2} triKernel α t ·`
+   under `Fin 2 → ℤ ≅ ℤ × ℤ`, so K2 and A5U give decay through FRG-K; that bridge is not part of this batch).
+
+Prior art (classical; no novelty claimed): bounded self-adjoint generators and their unitary groups (e.g. Reed and
+Simon, Methods of Modern Mathematical Physics I, ch. VIII); Taylor remainders of operator exponentials; Fourier
+diagonalisation of convolution operators on ℤ^d; locality of matrix functions (Benzi and Razouk, 2007). The packet's
+contribution to this batch is the contract and its intended use in certificates, not the mathematics.

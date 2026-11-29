@@ -1,0 +1,14 @@
+  M1: d=1 M=1.690712 done at 0.8s
+  M2(alpha=0.0): d=2 M=2.0 done at 155.9s
+  M2(alpha=0.353553): d=2 M=2.3535534 done at 331.1s
+  M2(alpha=-0.7): d=2 M=2.7 done at 504.1s
+  M3: d=2 M=2.1 done at 656.6s
+K: PASS  max |series - kernel| = 6.23e-60; Q-doubling change 3.16e-60
+T: PASS  max error/bound = 0.429923; regime datum per model: [True, True, True, True, True]
+N: PASS  max |norm^2 - 1| = 2.33e-60
+E: PASS  max |difference quotient - iHu| = 2.1e-25
+CT: FAIL  (control, must FAIL) mass M/2: max error/bound = 191659.0
+CK: FAIL  (control, must FAIL) kernel with -t: max |series - kernel| = 0.58
+CN: FAIL  (control, must FAIL) non-Hermitian h: norm^2 at t = 3 is 427.56412
+CTN: FAIL  (control, must FAIL) non-Hermitian h in T: max error/bound = 2.01312
+OVERALL: PASS  (criteria PASS, controls as required; 812.2s; mpmath 1.3.0, Python 3.13.18)
