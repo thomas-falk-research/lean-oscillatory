@@ -81,6 +81,41 @@ No existing statement's text, commitment or stamp changes. The constants and rou
 packet (`review/2026-11-28-postK2-packet-answers.md`); nothing is claimed as new. Report D (the constant 38/5) was not
 opened: its report is not available to the repository.
 
+Batch FRG (`OscInt/Statements/FiniteRange.lean`, stamp `stamps/20261129T022051Z-ef8ba3f62348`; pre-proof answers
+stamped `stamps/20261129T031608Z-b821660f557a`): four new entries, proved in Lean on 2026-11-29, post-proof and claims
+reviews answered (stamped `stamps/20261129T042557Z-d634a122eb9e`), replayed
+(`docs/replay/2026-11-29-session18-verify-all.txt`, commit 8240068): machine-checked as stated, for
+`u′ = iHu`, `(Hg)(x) = Σ_{z∈S} h(z) g(x − z)` on `ℓ²(ℤ^d)` with a finite set `S` and any `h`,
+- FRG-E `FiniteRangeExistsUniqueStatement` (`proved_by` `OscInt.API.finiteRangeExistsUnique`): every datum has exactly
+  one solution;
+- FRG-N `FiniteRangeNormStatement` (`proved_by` `OscInt.API.finiteRangeNorm`): for Hermitian `h` every solution keeps
+  its norm;
+- FRG-T `FiniteRangeTaylorStatement` (`proved_by` `OscInt.API.finiteRangeTaylor`): for Hermitian `h`,
+  `|u(t, x) − Σ_{k≤N} (it)^k/k! (H^k f)(x)| ≤ (|t|M)^{N+1}/(N+1)! ‖f‖` with `M = Σ_S |h|`;
+- FRG-K `FiniteRangeKernelStatement` (`proved_by` `OscInt.API.finiteRangeKernel`): `u(t, x) = Σ_y G(t, x − y) f(y)`,
+  absolutely convergent, `G(t, n) = (2π)^{−d} ∫_{[−π,π]^d} e^{i(tP(k) + n·k)} dk`; its Hermitian hypothesis is not
+  used (`docs/statements.md`, clarification FRG-b).
+
+No existing statement's text, commitment or stamp changes. The mathematics is classical (bounded generators, Taylor
+remainders, Fourier series on the torus); nothing is claimed as new. These are scalar results: no matrix phase
+classification and no finite-device scattering claim follows from them.
+
+### Process and tooling (session 18)
+
+- Fail-closed inventories: `tools/src/bin/replay.rs` and `tools/src/bin/guard.rs` fail on a missing directory, a
+  listing or entry error, a non-UTF-8 name, a duplicate or an empty module list; `tools/oscint_check.py` fails on a
+  listing error, a missing `OscInt` tree and a nonzero `lake env lean` exit even after `OSCINT-` lines. Controls:
+  `tools/test_oscint_check_failclosed.py` (5 of 7 fail on the old checker, 0 on the new), run by CI's push-gate step.
+- Certificate checkers (contract v0.1 rev3 unchanged): Python `oscint_cert` 0.2.2 fixes the parser defects INT-01 to
+  INT-04 and INT-07 of the session-18 packet (reproduced on 0.2.1: a malformed field anywhere is now REJECTED, as in
+  Rust); Rust `oscint-cert` 0.2.1 replaces a quadratic duplicate-key check; each gains a library API, and the two stay
+  independent implementations (neither calls the other). `python/tests/differential.py` exits nonzero on any disagreement or defect; two
+  known status disagreements remain open for owner decision (`docs/decisions/2026-11-29-certificate-open-questions.md`;
+  `docs/contract/certificate-v0.md` §6). Review: `review/2026-11-29-engineering-review-answers.md`.
+- `ci.yml`: the checker step runs the Rust tests and release build, both Python suites and the differential, and fails
+  on a nonzero differential exit; the push-gate step runs the fail-closed controls.
+- Researcher quickstart `docs/researcher-quickstart.md` and the README navigation table (hygiene overlay, reconciled).
+
 ### Process and tooling (session 17)
 
 - `tools/push_gate.py` fails closed: paths from rename-free diffs and from every commit of the range, every git

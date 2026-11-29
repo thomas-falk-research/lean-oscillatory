@@ -9,7 +9,37 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 17, 2026-11-28, branch `claude/sleepy-davinci-0hoj9d`, pull request 27; read first)
+## Resume here (session 18, 2026-11-29, branch `claude/bold-cori-toruaj`, no pull request yet; read first)
+
+- **What this session did** (from the session-18 revised packet, intake `review/2026-11-29-session18-packet-answers.md`;
+  coordination ledger `docs/progress/2026-11-29-session18-ledger.tsv`):
+  - **Batch FRG, four statements, machine-checked as stated** (`OscInt/Statements/FiniteRange.lean`, frozen at
+    `stamps/20261129T022051Z-ef8ba3f62348` before any proof; registry 110): `finiteRangeExistsUnique`,
+    `finiteRangeNorm`, `finiteRangeTaylor`, `finiteRangeKernel`, the scalar finite-range lattice group (packet HOP1 and
+    PROP-T). Pre-proof answers stamped `stamps/20261129T031608Z-b821660f557a`; route `docs/proof-FRG.md`; post-proof and
+    claims answers stamped `stamps/20261129T042557Z-d634a122eb9e`; replay `docs/replay/2026-11-29-session18-verify-all.txt`
+    (8240068, RESULT PASS, watcher 208 of 208 clean; a first attempt failed its preflight, recorded there).
+  - **Engineering lanes, tested, not replayed on CI:** fail-closed inventories (REP-A, bc05e5a); Python 0.2.2 and Rust
+    0.2.1 certificate checkers with library APIs and a differential that fails on disagreement (INT-A/B, 794cfa8,
+    adfdd69, bd99a18, 2589914); hygiene overlay reconciled (HYG, a2d879f).
+  - **Process deviations,** all recorded in the session log (rows "correction" and 04:01:30) and in
+    `review/2026-11-29-FRG-post-proof-answers.md`: three rule-4 slips (commits or push gates while referees ran),
+    task texts not kept as files, a commit message written before its evidence.
+- **Exact next step (owner).** Decide whether to open a pull request from `claude/bold-cori-toruaj`; only then do
+  `ci.yml` and `verify.yml` run on this work. Then read their results on the pull request's head and fix failures on
+  this branch. Owner decisions are also open on the certificate questions
+  (`docs/decisions/2026-11-29-certificate-open-questions.md`), on the scheduler (REP-B: sequential retained, no
+  equivalence run), and on arithmetic/RH scope (not approved; not started).
+- **Not done, with the reason (ledger):** LOC-S, TRANS, A5L, D4-P and the D4 windows, PDE1/PDE2, PROP-S/U/B and HOP2:
+  not started (session capacity: one statement batch through the full protocol). INT-C (hop-entry checker kind):
+  blocked until a composite hop-entry statement is frozen and a Lean recurrence bridge exists. Report D: absent; no
+  claim. Open engineering findings: coverage gaps E-3, E-5 and the forgeable Python `PinnedRegistry` constructor (E-6)
+  (`review/2026-11-29-engineering-review-answers.md`); and, found by the lead, not yet reviewed or fixed: the
+  directory listings in `tools/src/bin/commit.rs:125`, `challenge.rs:117` and `stamp.rs:93` drop entry errors with
+  `.flatten()` (the pattern REP-A removed from `replay.rs` and `guard.rs`).
+- Session record: `docs/progress/2026-11-29-session18-log.md`.
+
+## Resume here (session 17, 2026-11-28, branch `claude/sleepy-davinci-0hoj9d`, pull request 27; historical)
 
 - **What this session did** (one consolidated branch and pull request at the owner's request, from the post-K2
   research packet; intake `review/2026-11-28-postK2-packet-answers.md`):
