@@ -1,0 +1,63 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeNormStatement`: Hermitian hypothesis dropped. -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ),
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ = ‖f‖
+
+/-- Witness datum: `t ↦ exp(i h(0) t) • f` solves the one-site equation (`d = 0`, `S = {0}`), for any `h`. -/
+theorem w_expSolution (h : (Fin 0 → ℤ) → ℂ) (f : LatticeL2 0) :
+    IsFiniteRangeSolution 0 {0} h f (fun t => Complex.exp (Complex.I * h 0 * t) • f) := by
+  refine ⟨by simp, fun t => ⟨(Complex.exp (Complex.I * h 0 * t) * (Complex.I * h 0)) • f, ?_, fun x => ?_⟩⟩
+  · have h1 : HasDerivAt (fun s : ℝ => Complex.I * h 0 * (s : ℂ)) (Complex.I * h 0) t := by
+      simpa using ((hasDerivAt_id t).ofReal_comp).const_mul (Complex.I * h 0)
+    exact h1.cexp.smul_const f
+  · have hx : x = 0 := Subsingleton.elim _ _
+    subst hx
+    simp only [hopApply, Finset.sum_singleton, sub_zero, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The witness solution at the site: `(exp(i h(0) t) • δ₀)(0) = exp(i h(0) t)`. -/
+theorem w_val (c : ℂ) (t : ℝ) :
+    ((Complex.exp (Complex.I * c * t) • delta0 0 : LatticeL2 0) : (Fin 0 → ℤ) → ℂ) 0 =
+      Complex.exp (Complex.I * c * t) := by
+  simp [lp.coeFn_smul, delta0_apply]
+
+/-- `sin 1 > 5/6`. -/
+theorem w_sin_one : 5 / 6 < Real.sin 1 := by
+  have := Real.sin_gt_sub_cube (x := 1) one_pos
+  norm_num at this
+  linarith
+
+/-- `|e^{i} − 1| ≥ sin 1 > 1/2`. -/
+theorem w_exp_I_sub_one : 1 / 2 < ‖Complex.exp Complex.I - 1‖ := by
+  have h := Complex.abs_im_le_norm (Complex.exp Complex.I - 1)
+  have e : (Complex.exp Complex.I - 1).im = Real.sin 1 := by simp [Complex.exp_im]
+  rw [e, abs_of_pos (by linarith [w_sin_one])] at h
+  linarith [w_sin_one]
+
+/-- Witness: `d = 0`, `h(0) = −i` (not Hermitian): `u(t) = e^t δ₀` is a solution and `‖u(1)‖ = e ≠ 1 = ‖δ₀‖`. -/
+theorem witness_N_a : ¬ P_FiniteRangeNormStatement := by
+  intro hN
+  have h := hN 0 {0} (fun _ => -Complex.I) (delta0 0) _ (w_expSolution _ _) 1
+  rw [norm_smul, norm_delta0, mul_one, Complex.norm_exp] at h
+  have e : (Complex.I * -Complex.I * ((1 : ℝ) : ℂ)).re = 1 := by simp
+  rw [e] at h
+  linarith [Real.exp_one_gt_d9]
+
+#print axioms w_expSolution
+
+#print axioms w_val
+
+#print axioms w_sin_one
+
+#print axioms w_exp_I_sub_one
+
+#print axioms witness_N_a
+
+end OscInt.API.FiniteRangeSanity

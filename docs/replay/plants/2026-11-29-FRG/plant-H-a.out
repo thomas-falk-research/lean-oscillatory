@@ -1,0 +1,241 @@
+exit code 1
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-H-a.lean:23:2: error: unsolved goals
+case inl
+⊢ 1 - Complex.I * 2 = 1 + Complex.I * 2
+plant-H-a.lean:27:2: error: unsolved goals
+case inr.inl
+⊢ 1 + 2 * Complex.I = 1 - 2 * Complex.I
+plant-H-a.lean:32:4: error: No goals to be solved
+plant-H-a.lean:25:10: warning: This simp argument is unused:
+  map_div₀
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.conj_I, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:25:20: warning: This simp argument is unused:
+  Complex.conj_I
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_div₀, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:25:36: warning: This simp argument is unused:
+  map_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_div₀, Complex.conj_I]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:29:10: warning: This simp argument is unused:
+  map_div₀
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Complex.conj_I, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:29:20: warning: This simp argument is unused:
+  Complex.conj_I
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_div₀, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:29:36: warning: This simp argument is unused:
+  map_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [map_div₀, Complex.conj_I]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:45:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (starRingEnd ℂ) Complex.I
+in the target expression
+  (fun x => Complex.I) (-latticeUnit 1 0) = (fun x => Complex.I) (latticeUnit 1 0)
+
+h : P_IsHermitianHopping 1 {latticeUnit 1 0, -latticeUnit 1 0} fun x => Complex.I
+this : (fun x => Complex.I) (-latticeUnit 1 0) = (fun x => Complex.I) (latticeUnit 1 0)
+⊢ False
+plant-H-a.lean:54:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?f (-?a)
+in the target expression
+  (fun x => -Complex.I) (-0) = (fun x => -Complex.I) 0
+
+h : P_IsHermitianHopping 0 {0} fun x => -Complex.I
+this : (fun x => -Complex.I) (-0) = (fun x => -Complex.I) 0
+⊢ False
+plant-H-a.lean:64:18: error: Application type mismatch: The argument
+  Eq.symm (Complex.conj_ofReal r)
+has type
+  ↑r = (starRingEnd ℂ) ↑r
+but is expected to have type
+  (fun x => ↑r) (-0) = (fun x => ↑r) 0
+in the application
+  ⟨?m.29, Eq.symm (Complex.conj_ofReal r)⟩
+plant-H-a.lean:76:43: warning: This simp argument is unused:
+  map_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [triH]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-H-a.lean:79:79: error: unsolved goals
+case inl
+⊢ 1 - Complex.I = 1 + Complex.I
+
+case inr.inl
+⊢ 1 + Complex.I = 1 - Complex.I
+
+case inr.inr.inl
+⊢ 2 - Complex.I * 3 = 2 + Complex.I * 3
+
+case inr.inr.inr
+⊢ 2 + Complex.I * 3 = 2 - Complex.I * 3
+plant-H-a.lean:83:21: warning: This simp argument is unused:
+  map_div₀
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rangeTwoH, Complex.conj_I, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:83:31: warning: This simp argument is unused:
+  Complex.conj_I
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rangeTwoH, map_div₀, map_ofNat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:83:47: warning: This simp argument is unused:
+  map_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [rangeTwoH, map_div₀, Complex.conj_I]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-H-a.lean:95:4: error: No goals to be solved
+plant-H-a.lean:129:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:141:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:154:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:169:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:186:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:200:31: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hT 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:222:51: error: Application type mismatch: The argument
+  P_isHermitian_dim0 (1 / 3)
+has type
+  P_IsHermitianHopping 0 {0} fun x => ↑(1 / 3)
+but is expected to have type
+  IsHermitianHopping 0 {0} fun x => ↑(1 / 3)
+in the application
+  hK 0 {0} (fun x => ↑(1 / 3)) (P_isHermitian_dim0 (1 / 3))
+plant-H-a.lean:239:27: error: Application type mismatch: The argument
+  P_isHermitian_empty 1 hermH1
+has type
+  P_IsHermitianHopping 1 ∅ hermH1
+but is expected to have type
+  IsHermitianHopping 1 ∅ hermH1
+in the application
+  hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1)
+plant-H-a.lean:249:28: error: Application type mismatch: The argument
+  P_isHermitian_empty 1 hermH1
+has type
+  P_IsHermitianHopping 1 ∅ hermH1
+but is expected to have type
+  IsHermitianHopping 1 ∅ hermH1
+in the application
+  hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1)
+plant-H-a.lean:250:28: error: Application type mismatch: The argument
+  P_isHermitian_empty 1 hermH1
+has type
+  P_IsHermitianHopping 1 ∅ hermH1
+but is expected to have type
+  IsHermitianHopping 1 ∅ hermH1
+in the application
+  hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1)
+plant-H-a.lean:257:32: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hK 1 hermS1 hermH1 P_isHermitian_herm1
+plant-H-a.lean:269:32: error: Application type mismatch: The argument
+  P_isHermitian_herm1
+has type
+  P_IsHermitianHopping 1 hermS1 hermH1
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hK 1 hermS1 hermH1 P_isHermitian_herm1

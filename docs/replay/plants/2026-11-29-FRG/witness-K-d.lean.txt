@@ -1,0 +1,44 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeKernelStatement`: kernel argument x − y ↦ y − x. -/
+def P_FiniteRangeKernelStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (x : Fin d → ℤ),
+        Summable (fun y : Fin d → ℤ => ‖hopKernel d S h t (y - x) * f y‖) ∧
+          u t x = ∑' y : Fin d → ℤ, hopKernel d S h t (y - x) * f y
+
+/-- Witness relative to the drafts FRG-E, FRG-K and FRG-T (not proved): at the `d = 1` data with datum `δ₀` the
+plant gives `u(1/4, e) = G(1/4, −e)`, FRG-K gives `G(1/4, −e) = u(1/4, −e)`, and FRG-T puts `u(1/4, ±e)` within
+`(M/4)²/2 < 1/10` of `(i/4) h(±e)`, which are `1/3` apart. -/
+theorem witness_K_d_rel (hE : FiniteRangeExistsUniqueStatement) (hK : FiniteRangeKernelStatement)
+    (hT : FiniteRangeTaylorStatement) : ¬ P_FiniteRangeKernelStatement := by
+  intro hP
+  obtain ⟨u, hu, hb1⟩ := taylor_one_e hE hT
+  obtain ⟨v, hv, hb2⟩ := taylor_one_neg_e hE hT
+  obtain rfl := unique_herm1 hE _ u v hu hv
+  have hp := (hP 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu (1 / 4) (latticeUnit 1 0)).2
+  rw [tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, ite_eq_left rfl, mul_one,
+    zero_sub] at hp
+  have hk := (hK 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu (1 / 4) (-latticeUnit 1 0)).2
+  rw [tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, ite_eq_left rfl, mul_one,
+    sub_zero] at hk
+  rw [hp, ← hk] at hb1
+  have e : Complex.I / 4 * ((1 + 2 * Complex.I) / 3) - Complex.I / 4 * ((1 - 2 * Complex.I) / 3) =
+      ((-1 / 3 : ℝ) : ℂ) := by
+    push_cast
+    ring_nf
+    rw [Complex.I_sq]
+    ring
+  have h3 := norm_sub_le_norm_sub_add_norm_sub (Complex.I / 4 * ((1 + 2 * Complex.I) / 3))
+    (u (1 / 4) (-latticeUnit 1 0)) (Complex.I / 4 * ((1 - 2 * Complex.I) / 3))
+  rw [e, norm_sub_rev, Complex.norm_real, Real.norm_eq_abs, abs_of_neg (by norm_num)] at h3
+  linarith [taylor_bounds_nontrivial.2]
+
+#print axioms witness_K_d_rel
+
+end OscInt.API.FiniteRangeSanity

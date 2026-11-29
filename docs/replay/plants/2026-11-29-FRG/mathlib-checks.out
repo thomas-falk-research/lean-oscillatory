@@ -1,0 +1,109 @@
+Complex.hasDerivAt_exp : ∀ (x : ℂ), HasDerivAt Complex.exp (Complex.exp x) x
+@HasDerivAt.cexp : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] [inst_1 : NormedAlgebra 𝕜 ℂ] {f : 𝕜 → ℂ} {f' : ℂ}
+  {x : 𝕜}, HasDerivAt f f' x → HasDerivAt (fun x => Complex.exp (f x)) (Complex.exp (f x) * f') x
+@HasDerivAt.smul_const : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {F : Type u_2}
+  [inst_1 : NormedAddCommGroup F] [inst_2 : NormedSpace 𝕜 F] {x : 𝕜} {𝕜' : Type u_3} [inst_3 : NormedRing 𝕜']
+  [inst_4 : NormedAlgebra 𝕜 𝕜'] [inst_5 : Module 𝕜' F] [IsBoundedSMul 𝕜' F] [IsScalarTower 𝕜 𝕜' F] {c : 𝕜 → 𝕜'}
+  {c' : 𝕜'}, HasDerivAt c c' x → ∀ (f : F), HasDerivAt (fun y => c y • f) (c' • f) x
+Real.hasDerivAt_exp : ∀ (x : ℝ), HasDerivAt Real.exp (Real.exp x) x
+@hasDerivAt_const : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {F : Type u_2} [inst_1 : NormedAddCommGroup F]
+  [inst_2 : NormedSpace 𝕜 F] (x : 𝕜) (c : F), HasDerivAt (fun x => c) 0 x
+@HasDerivAt.unique : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {F : Type u_2} [inst_1 : NormedAddCommGroup F]
+  [inst_2 : NormedSpace 𝕜 F] {f : 𝕜 → F} {f₀' f₁' : F} {x : 𝕜}, HasDerivAt f f₀' x → HasDerivAt f f₁' x → f₀' = f₁'
+@HasDerivAt.ofReal_comp : ∀ {z : ℝ} {f : ℝ → ℝ} {u : ℝ}, HasDerivAt f u z → HasDerivAt (fun y => ↑(f y)) (↑u) z
+@HasDerivAt.mul_const : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {x : 𝕜} {𝔸 : Type u_2}
+  [inst_1 : NormedRing 𝔸] [inst_2 : NormedAlgebra 𝕜 𝔸] {c : 𝕜 → 𝔸} {c' : 𝔸},
+  HasDerivAt c c' x → ∀ (d : 𝔸), HasDerivAt (fun y => c y * d) (c' * d) x
+@hasDerivAt_id : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] (x : 𝕜), HasDerivAt id 1 x
+@lp.coeFn_smul : ∀ {𝕜 : Type u_1} {α : Type u_2} {E : α → Type u_3} {p : ENNReal}
+  [inst : (i : α) → NormedAddCommGroup (E i)] [inst_1 : NormedRing 𝕜] [inst_2 : (i : α) → Module 𝕜 (E i)]
+  [inst_3 : ∀ (i : α), IsBoundedSMul 𝕜 (E i)] (c : 𝕜) (f : ↥(lp E p)), ↑(c • f) = c • ↑f
+@lp.coeFn_add : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  (f g : ↥(lp E p)), ↑(f + g) = ↑f + ↑g
+@lp.coeFn_zero : ∀ {α : Type u_1} (E : α → Type u_2) (p : ENNReal) [inst : (i : α) → NormedAddCommGroup (E i)], ↑0 = 0
+@lp.single_apply : ∀ {α : Type u_1} {E : α → Type u_2} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α] (p : ENNReal) (i : α) (a : E i) (j : α), ↑(lp.single p i a) j = Pi.single i a j
+@lp.norm_single : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α], 0 < p → ∀ (i : α) (x : E i), ‖lp.single p i x‖ = ‖x‖
+@MeasureTheory.setIntegral_const : ∀ {X : Type u_1} {E : Type u_2} {mX : MeasurableSpace X}
+  [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {s : Set X} {μ : MeasureTheory.Measure X} [CompleteSpace E]
+  (c : E), ∫ (x : X) in s, c ∂μ = μ.real s • c
+@MeasureTheory.measureReal_def : ∀ {α : Type u_1} {m : MeasurableSpace α} (μ : MeasureTheory.Measure α) (s : Set α),
+  μ.real s = (μ s).toReal
+@MeasureTheory.volume_pi_pi : ∀ {ι : Type u_1} {α : ι → Type u_2} [inst : Fintype ι]
+  [inst_1 : (i : ι) → MeasureTheory.MeasureSpace (α i)] [∀ (i : ι), MeasureTheory.SigmaFinite MeasureTheory.volume]
+  (s : (i : ι) → Set (α i)), MeasureTheory.volume (Set.univ.pi s) = ∏ i, MeasureTheory.volume (s i)
+@Real.sin_gt_sub_cube : ∀ {x : ℝ}, 0 < x → x - x ^ 3 / 6 < Real.sin x
+Real.cos_one_le : Real.cos 1 ≤ 5 / 9
+Real.exp_one_gt_d9 : 2.7182818283 < Real.exp 1
+Real.exp_one_lt_d9 : Real.exp 1 < 2.7182818286
+@Real.sin_pos_of_pos_of_lt_pi : ∀ {x : ℝ}, 0 < x → x < Real.pi → 0 < Real.sin x
+Real.pi_gt_three : 3 < Real.pi
+Complex.exp_re : ∀ (x : ℂ), (Complex.exp x).re = Real.exp x.re * Real.cos x.im
+Complex.exp_im : ∀ (x : ℂ), (Complex.exp x).im = Real.exp x.re * Real.sin x.im
+Complex.abs_im_le_norm : ∀ (z : ℂ), |z.im| ≤ ‖z‖
+Complex.abs_re_le_norm : ∀ (z : ℂ), |z.re| ≤ ‖z‖
+Complex.norm_def : ∀ (z : ℂ), ‖z‖ = √(Complex.normSq z)
+Complex.norm_eq_sqrt_sq_add_sq : ∀ (z : ℂ), ‖z‖ = √(z.re ^ 2 + z.im ^ 2)
+Complex.sq_norm : ∀ (z : ℂ), ‖z‖ ^ 2 = Complex.normSq z
+Complex.normSq_apply : ∀ (z : ℂ), Complex.normSq z = z.re * z.re + z.im * z.im
+@Finset.sum_insert : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} {a : ι} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι], a ∉ s → ∑ x ∈ insert a s, f x = f a + ∑ x ∈ s, f x
+@Finset.sum_union : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι], Disjoint s₁ s₂ → ∑ x ∈ s₁ ∪ s₂, f x = ∑ x ∈ s₁, f x + ∑ x ∈ s₂, f x
+@Finset.sum_image : ∀ {ι : Type u_1} {κ : Type u_2} {M : Type u_3} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι] {s : Finset κ} {g : κ → ι}, Set.InjOn g ↑s → ∑ x ∈ Finset.image g s, f x = ∑ x ∈ s, f (g x)
+@Finset.disjoint_left : ∀ {α : Type u_1} {s t : Finset α}, Disjoint s t ↔ ∀ ⦃a : α⦄, a ∈ s → a ∉ t
+@Pi.single_apply : ∀ {ι : Type u_1} [inst : DecidableEq ι] {M : Type u_2} [inst_1 : Zero M] (i : ι) (x : M) (i' : ι),
+  Pi.single i x i' = if i' = i then x else 0
+Complex.ofReal_cos : ∀ (x : ℝ), ↑(Real.cos x) = Complex.cos ↑x
+Complex.cos : ℂ → ℂ
+Complex.two_cos : ∀ (x : ℂ), 2 * Complex.cos x = Complex.exp (x * Complex.I) + Complex.exp (-x * Complex.I)
+Complex.cos.eq_1 : ∀ (z : ℂ), Complex.cos z = (Complex.exp (z * Complex.I) + Complex.exp (-z * Complex.I)) / 2
+@Real.sqrt_lt' : ∀ {x y : ℝ}, 0 < y → (√x < y ↔ x < y ^ 2)
+@Real.lt_sqrt : ∀ {x y : ℝ}, 0 ≤ x → (x < √y ↔ x ^ 2 < y)
+Complex.conj_ofReal : ∀ (r : ℝ), (starRingEnd ℂ) ↑r = ↑r
+Complex.conj_I : (starRingEnd ℂ) Complex.I = -Complex.I
+@tsum_eq_single : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α]
+  {L : SummationFilter β} [L.LeAtTop] {f : β → α} (b : β), (∀ (b' : β), b' ≠ b → f b' = 0) → ∑'[L] (b : β), f b = f b
+@tsum_fintype : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α]
+  {L : SummationFilter β} [L.LeAtTop] [inst_3 : Fintype β] (f : β → α), ∑'[L] (b : β), f b = ∑ b, f b
+Complex.exp_ne_zero : ∀ (x : ℂ), Complex.exp x ≠ 0
+@Complex.ext_iff : ∀ {z w : ℂ}, z = w ↔ z.re = w.re ∧ z.im = w.im
+@Real.add_one_lt_exp : ∀ {x : ℝ}, x ≠ 0 → x + 1 < Real.exp x
+Real.exp_one_gt_d9 : 2.7182818283 < Real.exp 1
+@Fin.sum_univ_zero : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : Fin 0 → M), ∑ i, f i = 0
+@Fin.sum_univ_one : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : Fin 1 → M), ∑ i, f i = f 0
+@Fin.sum_univ_two : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : Fin 2 → M), ∑ i, f i = f 0 + f 1
+@Finset.sum_singleton : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] (f : ι → M) (a : ι),
+  ∑ x ∈ {a}, f x = f a
+@Pi.single_eq_same : ∀ {ι : Type u_1} {M : ι → Type u_2} [inst : (i : ι) → Zero (M i)] [inst_1 : DecidableEq ι] (i : ι)
+  (x : M i), Pi.single i x i = x
+@Pi.single_eq_of_ne : ∀ {ι : Type u_1} {M : ι → Type u_2} [inst : (i : ι) → Zero (M i)] [inst_1 : DecidableEq ι]
+  {i i' : ι}, i' ≠ i → ∀ (x : M i), Pi.single i x i' = 0
+@Function.iterate_succ_apply' : ∀ {α : Type u_1} (f : α → α) (n : ℕ) (x : α), f^[n.succ] x = f (f^[n] x)
+@Function.iterate_zero_apply : ∀ {α : Type u_1} (f : α → α) (x : α), f^[0] x = x
+@Finset.sum_range_succ : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M) (n : ℕ),
+  ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n
+@Finset.sum_range_one : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M), ∑ k ∈ Finset.range 1, f k = f 0
+OscInt.API.latticeSchrodingerExists : LatticeSchrodingerExistsStatement
+OscInt.API.latticeSchrodingerKernel : LatticeSchrodingerKernelStatement
+OscInt.API.LatticeGroupSanity.delta0_apply : ∀ (d : ℕ) (y : Fin d → ℤ),
+  ↑(OscInt.API.LatticeGroupSanity.delta0 d) y = if y = 0 then 1 else 0
+OscInt.API.HypercubicSanity.hypercubeBox_volume : ∀ (d : ℕ),
+  MeasureTheory.volume (hypercubeBox d) = ENNReal.ofReal (2 * Real.pi) ^ d
+OscInt.LatticeGroupAux.shiftVector : (d : ℕ) → (Fin d → ℤ) → ↥(LatticeL2 d) → ↥(LatticeL2 d)
+Real.sqrt_nonneg : ∀ (x : ℝ), 0 ≤ √x
+@Real.sq_sqrt : ∀ {x : ℝ}, 0 ≤ x → √x ^ 2 = x
+@Real.mul_self_sqrt : ∀ {x : ℝ}, 0 ≤ x → √x * √x = x
+Complex.norm_real : ∀ (r : ℝ), ‖↑r‖ = ‖r‖
+Complex.norm_I : ‖Complex.I‖ = 1
+Complex.exp_mul_I : ∀ (x : ℂ), Complex.exp (x * Complex.I) = Complex.cos x + Complex.sin x * Complex.I
+Complex.norm_exp_ofReal_mul_I : ∀ (x : ℝ), ‖Complex.exp (↑x * Complex.I)‖ = 1
+@Real.sin_lt : ∀ {x : ℝ}, 0 < x → Real.sin x < x
+@Real.sin_le : ∀ {x : ℝ}, 0 ≤ x → Real.sin x ≤ x
+@Real.one_sub_sq_div_two_le_cos : ∀ {x : ℝ}, 1 - x ^ 2 / 2 ≤ Real.cos x
+/tmp/claude-0/-home-user-lean-oscillatory/0d00d54b-a24b-598b-b29c-ed0452f15ea6/scratchpad/frg-sanity/chk/Checks.lean:82:8: error(lean.unknownIdentifier): Unknown constant `Real.cos_lt_one`
+@Real.cos_bound : ∀ {x : ℝ}, |x| ≤ 1 → |Real.cos x - (1 - x ^ 2 / 2)| ≤ |x| ^ 4 * (5 / 96)
+@Real.sin_bound : ∀ {x : ℝ}, |x| ≤ 1 → |Real.sin x - (x - x ^ 3 / 6)| ≤ |x| ^ 5 / 100
+elapsed 3.917297632 s rc=1

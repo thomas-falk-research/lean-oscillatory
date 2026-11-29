@@ -1,0 +1,88 @@
+exit code 1
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:19:63: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h : ‖↑(u (1 / 4)) 0 - 1‖ ≤ (1 / 4 * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (0 + 1) / ↑(0 + 1).factorial * 1
+⊢ 1 / 40 + √5 * (1 / 12) = 1 / 20 + √5 * (1 / 6)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:31:64: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h : ‖↑(u (-1 / 4)) 0 - 1‖ ≤ (-(-1 / 4) * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (0 + 1) / ↑(0 + 1).factorial * 1
+⊢ 1 / 40 + √5 * (1 / 12) = 1 / 20 + √5 * (1 / 6)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:53:13: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) - (0 + Complex.I * ↑(1 / 4) * ((1 + 2 * Complex.I) / 3))‖ ≤
+    (1 / 4 * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (1 + 1) / ↑(1 + 1).factorial * 1
+⊢ 1 / 1600 + √5 * (1 / 240) + √5 ^ 2 * (1 / 144) = 1 / 400 + √5 * (1 / 60) + √5 ^ 2 * (1 / 36)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:68:13: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (-1 / 4)) (latticeUnit 1 0) - (0 + Complex.I * ↑(-1 / 4) * ((1 + 2 * Complex.I) / 3))‖ ≤
+    (-(-1 / 4) * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (1 + 1) / ↑(1 + 1).factorial * 1
+⊢ 1 / 1600 + √5 * (1 / 240) + √5 ^ 2 * (1 / 144) = 1 / 400 + √5 * (1 / 60) + √5 ^ 2 * (1 / 36)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:85:13: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+hm : -latticeUnit 1 0 ∈ hermS1
+h :
+  ‖↑(u (1 / 4)) (-latticeUnit 1 0) - (0 + Complex.I * ↑(1 / 4) * ((1 - 2 * Complex.I) / 3))‖ ≤
+    (1 / 4 * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (1 + 1) / ↑(1 + 1).factorial * 1
+⊢ 1 / 1600 + √5 * (1 / 240) + √5 ^ 2 * (1 / 144) = 1 / 400 + √5 * (1 / 60) + √5 ^ 2 * (1 / 36)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-T-a.lean:98:13: error: unsolved goals
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (1 / 4)) 0 - (1 + Complex.I * ↑(1 / 4) * (1 / 5))‖ ≤
+    (1 / 4 * ((2 * √5 / 3 + 1 / 5) / 2)) ^ (1 + 1) / ↑(1 + 1).factorial * 1
+⊢ 1 / 1600 + √5 * (1 / 240) + √5 ^ 2 * (1 / 144) = 1 / 400 + √5 * (1 / 60) + √5 ^ 2 * (1 / 36)

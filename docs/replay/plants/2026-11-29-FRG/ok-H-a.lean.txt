@@ -1,0 +1,273 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- Unplanted copy of `IsHermitianHopping`. -/
+def P_IsHermitianHopping (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) : Prop :=
+  ∀ z ∈ S, -z ∈ S ∧ h (-z) = (starRingEnd ℂ) (h z)
+
+/-- Unplanted copy of `FiniteRangeNormStatement`. -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), P_IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ = ‖f‖
+
+/-- **`IsHermitianHopping` holds for the `d = 1` data.** -/
+theorem P_isHermitian_herm1 : P_IsHermitianHopping 1 hermS1 hermH1 := by
+  intro z hz
+  simp only [hermS1, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl
+  · refine ⟨by simp [hermS1], ?_⟩
+    rw [hermH1_neg_e, hermH1_e]
+    simp [map_div₀, Complex.conj_I, map_ofNat]
+    ring
+  · refine ⟨by simp [hermS1], ?_⟩
+    rw [neg_neg, hermH1_neg_e, hermH1_e]
+    simp [map_div₀, Complex.conj_I, map_ofNat]
+  · refine ⟨by simp [hermS1], ?_⟩
+    rw [neg_zero, hermH1_zero]
+    simp [map_ofNat]
+
+/-- **Bite (a)**: `S = {e}` is not Hermitian (`−e ∉ S`), whatever `h`. -/
+theorem P_not_hermitian_missing : ¬ P_IsHermitianHopping 1 {latticeUnit 1 0} hermH1 := by
+  intro h
+  have := (h _ (Finset.mem_singleton_self _)).1
+  rw [Finset.mem_singleton] at this
+  exact e1_ne_neg this.symm
+
+/-- **Bite (b)**: `S = {e, −e}`, `h(e) = h(−e) = i` is not Hermitian (`h(−e) ≠ conj h(e)`). -/
+theorem P_not_hermitian_conj : ¬ P_IsHermitianHopping 1 {latticeUnit 1 0, -latticeUnit 1 0} (fun _ => Complex.I) := by
+  intro h
+  have := (h (latticeUnit 1 0) (by simp)).2
+  rw [Complex.conj_I] at this
+  have h2 := congrArg Complex.im this
+  simp at h2
+  norm_num at h2
+
+/-- **Bite (c)**: `d = 0`, `S = {0}`, `h(0) = −i` (a non-real on-site term) is not Hermitian. -/
+theorem P_not_hermitian_onsite : ¬ P_IsHermitianHopping 0 {0} (fun _ => -Complex.I) := by
+  intro h
+  have := (h 0 (Finset.mem_singleton_self _)).2
+  rw [map_neg, Complex.conj_I, neg_neg] at this
+  have h2 := congrArg Complex.im this
+  simp at h2
+  norm_num at h2
+
+/-- `d = 0`, `S = {0}`, a real on-site value `r` is Hermitian. -/
+theorem P_isHermitian_dim0 (r : ℝ) : P_IsHermitianHopping 0 {0} (fun _ => (r : ℂ)) := by
+  intro z hz
+  rw [Finset.mem_singleton] at hz
+  subst hz
+  exact ⟨by simp, (Complex.conj_ofReal r).symm⟩
+
+/-- The empty offset set is Hermitian. -/
+theorem P_isHermitian_empty (d : ℕ) (h : (Fin d → ℤ) → ℂ) : P_IsHermitianHopping d ∅ h := by
+  intro z hz
+  simp at hz
+
+/-- **`IsHermitianHopping` holds for the triangular hopping**, every real `α`. -/
+theorem P_isHermitian_tri (α : ℝ) : P_IsHermitianHopping 2 triS (triH α) := by
+  intro z hz
+  simp only [triS, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    refine ⟨by decide, ?_⟩ <;> simp [triH, map_ofNat]
+
+/-- **`IsHermitianHopping` holds for the range-2 data.** -/
+theorem P_isHermitian_rangeTwo : P_IsHermitianHopping 2 rangeTwoS rangeTwoH := by
+  intro z hz
+  simp only [rangeTwoS, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl | rfl | rfl <;> refine ⟨by decide, ?_⟩ <;>
+    simp [rangeTwoH, map_div₀, Complex.conj_I, map_ofNat] <;> ring
+
+/-- **`IsHermitianHopping` holds for the LS data**, every `d`. -/
+theorem P_isHermitian_ls (d : ℕ) : P_IsHermitianHopping d (lsS d) (lsH d) := by
+  intro z hz
+  refine ⟨?_, ?_⟩
+  · simp only [lsS, Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and] at hz ⊢
+    rcases hz with rfl | ⟨j, rfl⟩ | ⟨j, rfl⟩
+    · exact Or.inl neg_zero
+    · exact Or.inr (Or.inr ⟨j, rfl⟩)
+    · exact Or.inr (Or.inl ⟨j, (neg_neg _).symm⟩)
+  · simp only [lsH, neg_eq_zero]
+    split_ifs <;> simp [map_ofNat]
+
+/-- **FRG-N with the LS bridge**: every LS solution keeps its norm, every `d`. -/
+theorem P_ls_norm (hN : P_FiniteRangeNormStatement) (d : ℕ) (f : LatticeL2 d) (u : ℝ → LatticeL2 d)
+    (hu : IsLatticeSchrodingerSolution d f u) (t : ℝ) : ‖u t‖ = ‖f‖ :=
+  hN d (lsS d) (lsH d) (P_isHermitian_ls d) f u ((solution_iff_ls d f u).2 hu) t
+
+/-- **FRG-N with the proved LS-E**: the LS solution with datum `δ₀` has norm `1` at every time, every `d`. -/
+theorem P_ls_norm_delta0 (hN : P_FiniteRangeNormStatement) (d : ℕ) :
+    ∃ u : ℝ → LatticeL2 d, IsLatticeSchrodingerSolution d (delta0 d) u ∧ ∀ t, ‖u t‖ = 1 := by
+  obtain ⟨u, hu⟩ := OscInt.API.latticeSchrodingerExists d (delta0 d)
+  exact ⟨u, hu, fun t => (P_ls_norm hN d _ u hu t).trans (norm_delta0 d)⟩
+
+/-- **FRG-N with FRG-E**: the solution for the `d = 1` data with datum `δ₀` has norm `1` at every time. -/
+theorem P_norm_herm1 (hE : FiniteRangeExistsUniqueStatement) (hN : P_FiniteRangeNormStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧ ∀ t, ‖u t‖ = 1 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  exact ⟨u, hu, fun t => (hN 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu t).trans (norm_delta0 1)⟩
+
+/-- **FRG-N with FRG-E** for the triangular data (every `α`) and the range-2 data, datum `δ₀`, at `t = 3`. -/
+theorem P_norm_tri_rangeTwo (hE : FiniteRangeExistsUniqueStatement) (hN : P_FiniteRangeNormStatement) (α : ℝ) :
+    (∃ u : ℝ → LatticeL2 2, IsFiniteRangeSolution 2 triS (triH α) (delta0 2) u ∧ ‖u 3‖ = 1) ∧
+      ∃ u : ℝ → LatticeL2 2, IsFiniteRangeSolution 2 rangeTwoS rangeTwoH (delta0 2) u ∧ ‖u 3‖ = 1 := by
+  obtain ⟨u, hu⟩ := (hE 2 triS (triH α) (delta0 2)).exists
+  obtain ⟨v, hv⟩ := (hE 2 rangeTwoS rangeTwoH (delta0 2)).exists
+  exact ⟨⟨u, hu, (hN 2 triS (triH α) (P_isHermitian_tri α) (delta0 2) u hu 3).trans (norm_delta0 2)⟩,
+    ⟨v, hv, (hN 2 rangeTwoS rangeTwoH P_isHermitian_rangeTwo (delta0 2) v hv 3).trans (norm_delta0 2)⟩⟩
+
+/-- **FRG-T with FRG-E** at `N = 0`, `t = 1/4`, `x = 0`: `|u(1/4, 0) − 1| ≤ M/4`. -/
+theorem P_taylor_zero_origin (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (1 / 4) 0 - 1‖ ≤ (2 * Real.sqrt 5 / 3 + 1 / 5) / 4 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (1 / 4) 0 0
+  rw [taylorSum_zero, ite_eq_left rfl, hopMass_herm1, norm_delta0, abs_of_pos (by norm_num)] at h
+  refine h.trans_eq ?_
+  norm_num
+  ring
+
+/-- **FRG-T with FRG-E** at a negative time, `N = 0`, `t = −1/4`, `x = 0`: `|u(−1/4, 0) − 1| ≤ M/4`. -/
+theorem P_taylor_zero_origin_neg (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (-1 / 4) 0 - 1‖ ≤ (2 * Real.sqrt 5 / 3 + 1 / 5) / 4 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (-1 / 4) 0 0
+  rw [taylorSum_zero, ite_eq_left rfl, hopMass_herm1, norm_delta0, abs_of_neg (by norm_num)] at h
+  refine h.trans_eq ?_
+  norm_num
+  ring
+
+/-- **FRG-T with FRG-E** at `N = 1`, `t = 1/4`, `x = e`: `|u(1/4, e) − (i/4) h(e)| ≤ (M/4)²/2`. -/
+theorem P_taylor_one_e (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (1 / 4) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤
+        ((2 * Real.sqrt 5 / 3 + 1 / 5) / 4) ^ 2 / 2 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (1 / 4) 1 (latticeUnit 1 0)
+  rw [taylorSum_one, ite_eq_right latticeUnit_ne_zero, ite_eq_left e1_mem_hermS1, hermH1_e, hopMass_herm1, norm_delta0,
+    abs_of_pos (by norm_num)] at h
+  calc _ = ‖u (1 / 4) (latticeUnit 1 0) -
+        (0 + Complex.I * ((1 / 4 : ℝ) : ℂ) * ((1 + 2 * Complex.I) / 3))‖ := by push_cast; ring_nf
+    _ ≤ _ := h
+    _ = _ := by norm_num; ring
+
+/-- **FRG-T with FRG-E** at `N = 1`, `t = −1/4`, `x = e`: `|u(−1/4, e) + (i/4) h(e)| ≤ (M/4)²/2`. -/
+theorem P_taylor_one_e_neg (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (-1 / 4) (latticeUnit 1 0) + Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤
+        ((2 * Real.sqrt 5 / 3 + 1 / 5) / 4) ^ 2 / 2 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (-1 / 4) 1 (latticeUnit 1 0)
+  rw [taylorSum_one, ite_eq_right latticeUnit_ne_zero, ite_eq_left e1_mem_hermS1, hermH1_e, hopMass_herm1, norm_delta0,
+    abs_of_neg (by norm_num)] at h
+  calc _ = ‖u (-1 / 4) (latticeUnit 1 0) -
+        (0 + Complex.I * ((-1 / 4 : ℝ) : ℂ) * ((1 + 2 * Complex.I) / 3))‖ := by push_cast; ring_nf
+    _ ≤ _ := h
+    _ = _ := by norm_num; ring
+
+/-- **FRG-T with FRG-E** at `N = 1`, `t = 1/4`, `x = −e`: `|u(1/4, −e) − (i/4) h(−e)| ≤ (M/4)²/2` (separates `h(e)`
+from `h(−e) = conj h(e)`). -/
+theorem P_taylor_one_neg_e (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (1 / 4) (-latticeUnit 1 0) - Complex.I / 4 * ((1 - 2 * Complex.I) / 3)‖ ≤
+        ((2 * Real.sqrt 5 / 3 + 1 / 5) / 4) ^ 2 / 2 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have hm : -latticeUnit 1 0 ∈ hermS1 := by simp [hermS1]
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (1 / 4) 1 (-latticeUnit 1 0)
+  rw [taylorSum_one, ite_eq_right neg_e1_ne_zero, ite_eq_left hm, hermH1_neg_e, hopMass_herm1, norm_delta0,
+    abs_of_pos (by norm_num)] at h
+  calc _ = ‖u (1 / 4) (-latticeUnit 1 0) -
+        (0 + Complex.I * ((1 / 4 : ℝ) : ℂ) * ((1 - 2 * Complex.I) / 3))‖ := by push_cast; ring_nf
+    _ ≤ _ := h
+    _ = _ := by norm_num; ring
+
+/-- **FRG-T with FRG-E** at `N = 1`, `t = 1/4`, `x = 0`: `|u(1/4, 0) − (1 + i/20)| ≤ (M/4)²/2`. -/
+theorem P_taylor_one_origin (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      ‖u (1 / 4) 0 - (1 + Complex.I / 20)‖ ≤ ((2 * Real.sqrt 5 / 3 + 1 / 5) / 4) ^ 2 / 2 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  refine ⟨u, hu, ?_⟩
+  have h := hT 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (1 / 4) 1 0
+  rw [taylorSum_one, ite_eq_left rfl, ite_eq_left zero_mem_hermS1, hermH1_zero, hopMass_herm1, norm_delta0,
+    abs_of_pos (by norm_num)] at h
+  calc _ = ‖u (1 / 4) 0 - (1 + Complex.I * ((1 / 4 : ℝ) : ℂ) * (1 / 5))‖ := by push_cast; ring_nf
+    _ ≤ _ := h
+    _ = _ := by norm_num; ring
+
+/-- **FRG-T with FRG-E**: the bound at `x = e` is strong enough to show that the solution has left the origin,
+`u(1/4, e) ≠ 0` (`|(i/4) h(e)| = √5/12 > (M/4)²/2`). -/
+theorem P_taylor_e_ne_zero (hE : FiniteRangeExistsUniqueStatement) (hT : FiniteRangeTaylorStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧ u (1 / 4) (latticeUnit 1 0) ≠ 0 := by
+  obtain ⟨u, hu, hb⟩ := P_taylor_one_e hE hT
+  refine ⟨u, hu, fun h0 => ?_⟩
+  rw [h0, zero_sub, norm_neg, norm_mul, norm_hermH1_e, norm_div, Complex.norm_I, Complex.norm_ofNat] at hb
+  have h1 := taylor_bounds_nontrivial.2
+  have h5 : (2 : ℝ) < Real.sqrt 5 := (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  linarith
+
+/-- **FRG-K** at `d = 0`, `S = {0}`, `h(0) = 1/3`: every solution is `u(t, 0) = exp(i t/3) f(0)`. -/
+theorem P_kernel_dim0 (hK : FiniteRangeKernelStatement) (f : LatticeL2 0) (u : ℝ → LatticeL2 0)
+    (hu : IsFiniteRangeSolution 0 {0} (fun _ => ((1 / 3 : ℝ) : ℂ)) f u) (t : ℝ) :
+    u t 0 = Complex.exp (↑t * (1 / 3) * Complex.I) * f 0 := by
+  have h := (hK 0 {0} (fun _ => ((1 / 3 : ℝ) : ℂ)) (P_isHermitian_dim0 (1 / 3)) f u hu t 0).2
+  rw [tsum_eq_single 0 (fun y hy => absurd (Subsingleton.elim y 0) hy), hopKernel_dim0, Finset.sum_singleton] at h
+  rw [h]
+  push_cast
+  ring_nf
+
+/-- **FRG-K with FRG-E** at `d = 0`, `h(0) = 1/3`, datum `δ₀`: `u(t, 0) = exp(i t/3)`. -/
+theorem P_kernel_dim0_delta (hE : FiniteRangeExistsUniqueStatement) (hK : FiniteRangeKernelStatement) :
+    ∃ u : ℝ → LatticeL2 0, IsFiniteRangeSolution 0 {0} (fun _ => ((1 / 3 : ℝ) : ℂ)) (delta0 0) u ∧
+      ∀ t : ℝ, u t 0 = Complex.exp (↑t * (1 / 3) * Complex.I) := by
+  obtain ⟨u, hu⟩ := (hE 0 {0} (fun _ => ((1 / 3 : ℝ) : ℂ)) (delta0 0)).exists
+  refine ⟨u, hu, fun t => ?_⟩
+  rw [P_kernel_dim0 hK _ u hu t, delta0_apply, ite_eq_left rfl, mul_one]
+
+/-- **FRG-K** at `d = 1`, `S = ∅` (values of `h` off `S` do not enter): `G(t, ·) = δ₀` at every time. -/
+theorem P_kernel_empty (hK : FiniteRangeKernelStatement) (t : ℝ) (n : Fin 1 → ℤ) :
+    hopKernel 1 ∅ hermH1 t n = if n = 0 then 1 else 0 := by
+  have h := (hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1) (delta0 1) _
+    (const_solution 1 ∅ hermH1 (by simp) (delta0 1)) t n).2
+  rw [tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, delta0_apply, ite_eq_left rfl,
+    mul_one, sub_zero] at h
+  exact h.symm
+
+/-- **FRG-K** at `d = 1`, `S = ∅`: every solution is constant, `u(t) = f`. -/
+theorem P_kernel_empty_const (hK : FiniteRangeKernelStatement) (f : LatticeL2 1) (u : ℝ → LatticeL2 1)
+    (hu : IsFiniteRangeSolution 1 ∅ hermH1 f u) (t : ℝ) : u t = f := by
+  refine lp.ext (funext fun x => ?_)
+  have h1 := (hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1) f u hu t x).2
+  have h2 := (hK 1 ∅ hermH1 (P_isHermitian_empty 1 hermH1) f _ (const_solution 1 ∅ hermH1 (by simp) f) t x).2
+  exact h1.trans h2.symm
+
+/-- **FRG-K with FRG-E** at the `d = 1` data, `t = 0`: `G(0, x) = δ₀(x)`. -/
+theorem P_kernel_zero_time_herm1 (hE : FiniteRangeExistsUniqueStatement) (hK : FiniteRangeKernelStatement)
+    (x : Fin 1 → ℤ) : hopKernel 1 hermS1 hermH1 0 x = if x = 0 then 1 else 0 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  have h := (hK 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu 0 x).2
+  rw [hu.1, tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, delta0_apply, ite_eq_left rfl,
+    mul_one, sub_zero] at h
+  exact h.symm
+
+/-- **FRG-K with FRG-T and FRG-E** at the `d = 1` data: `|G(1/4, e) − (i/4) h(e)| ≤ (M/4)²/2`. With `G(−t, ·)` or
+`G(t, −·)` in place of `G(t, ·)` the left side would be at least `√5/6 − (M/4)²/2` or `1/3 − (M/4)²/2`. -/
+theorem P_kernel_taylor_e (hE : FiniteRangeExistsUniqueStatement) (hK : FiniteRangeKernelStatement)
+    (hT : FiniteRangeTaylorStatement) :
+    ‖hopKernel 1 hermS1 hermH1 (1 / 4) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤
+      ((2 * Real.sqrt 5 / 3 + 1 / 5) / 4) ^ 2 / 2 := by
+  obtain ⟨u, hu, hb⟩ := P_taylor_one_e hE hT
+  have h := (hK 1 hermS1 hermH1 P_isHermitian_herm1 (delta0 1) u hu (1 / 4) (latticeUnit 1 0)).2
+  rw [tsum_eq_single 0 (fun y hy => by simp [delta0_apply, hy]), delta0_apply, ite_eq_left rfl, mul_one,
+    sub_zero] at h
+  rwa [h] at hb
+
+end OscInt.API.FiniteRangeSanity

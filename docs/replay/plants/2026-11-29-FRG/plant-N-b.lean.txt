@@ -1,0 +1,39 @@
+import OscInt.Front.FiniteRangeSanity
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `FiniteRangeNormStatement`: norm equality ↦ ≤. -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ ≤ ‖f‖
+
+/-- **FRG-N with the LS bridge**: every LS solution keeps its norm, every `d`. -/
+theorem P_ls_norm (hN : P_FiniteRangeNormStatement) (d : ℕ) (f : LatticeL2 d) (u : ℝ → LatticeL2 d)
+    (hu : IsLatticeSchrodingerSolution d f u) (t : ℝ) : ‖u t‖ = ‖f‖ :=
+  hN d (lsS d) (lsH d) (isHermitian_ls d) f u ((solution_iff_ls d f u).2 hu) t
+
+/-- **FRG-N with the proved LS-E**: the LS solution with datum `δ₀` has norm `1` at every time, every `d`. -/
+theorem P_ls_norm_delta0 (hN : P_FiniteRangeNormStatement) (d : ℕ) :
+    ∃ u : ℝ → LatticeL2 d, IsLatticeSchrodingerSolution d (delta0 d) u ∧ ∀ t, ‖u t‖ = 1 := by
+  obtain ⟨u, hu⟩ := OscInt.API.latticeSchrodingerExists d (delta0 d)
+  exact ⟨u, hu, fun t => (P_ls_norm hN d _ u hu t).trans (norm_delta0 d)⟩
+
+/-- **FRG-N with FRG-E**: the solution for the `d = 1` data with datum `δ₀` has norm `1` at every time. -/
+theorem P_norm_herm1 (hE : FiniteRangeExistsUniqueStatement) (hN : P_FiniteRangeNormStatement) :
+    ∃ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧ ∀ t, ‖u t‖ = 1 := by
+  obtain ⟨u, hu⟩ := exists_herm1 hE
+  exact ⟨u, hu, fun t => (hN 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu t).trans (norm_delta0 1)⟩
+
+/-- **FRG-N with FRG-E** for the triangular data (every `α`) and the range-2 data, datum `δ₀`, at `t = 3`. -/
+theorem P_norm_tri_rangeTwo (hE : FiniteRangeExistsUniqueStatement) (hN : P_FiniteRangeNormStatement) (α : ℝ) :
+    (∃ u : ℝ → LatticeL2 2, IsFiniteRangeSolution 2 triS (triH α) (delta0 2) u ∧ ‖u 3‖ = 1) ∧
+      ∃ u : ℝ → LatticeL2 2, IsFiniteRangeSolution 2 rangeTwoS rangeTwoH (delta0 2) u ∧ ‖u 3‖ = 1 := by
+  obtain ⟨u, hu⟩ := (hE 2 triS (triH α) (delta0 2)).exists
+  obtain ⟨v, hv⟩ := (hE 2 rangeTwoS rangeTwoH (delta0 2)).exists
+  exact ⟨⟨u, hu, (hN 2 triS (triH α) (isHermitian_tri α) (delta0 2) u hu 3).trans (norm_delta0 2)⟩,
+    ⟨v, hv, (hN 2 rangeTwoS rangeTwoH isHermitian_rangeTwo (delta0 2) v hv 3).trans (norm_delta0 2)⟩⟩
+
+end OscInt.API.FiniteRangeSanity
