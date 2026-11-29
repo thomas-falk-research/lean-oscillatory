@@ -144,3 +144,9 @@ OscInt.Statements.FiniteRangeNormStatement stamps/20261129T022051Z-ef8ba3f62348
 OscInt.Statements.FiniteRangeTaylorStatement stamps/20261129T022051Z-ef8ba3f62348
 OscInt.Statements.FiniteRangeKernelStatement stamps/20261129T022051Z-ef8ba3f62348
 challenge:comparator-FRG.json stamps/20261129T022051Z-ef8ba3f62348
+OscInt.Statements.FiniteRangeEnclosureStatement stamps/20261129T112906Z-0ccafd7f37d8
+OscInt.Statements.FiniteRangeSupportStatement stamps/20261129T112906Z-0ccafd7f37d8
+OscInt.Statements.FiniteRangePerturbationStatement stamps/20261129T112906Z-0ccafd7f37d8
+OscInt.Statements.FiniteRangeRecurrenceStatement stamps/20261129T112906Z-0ccafd7f37d8
+OscInt.Statements.HopEntryStatement stamps/20261129T112906Z-0ccafd7f37d8
+challenge:comparator-PRP.json stamps/20261129T112906Z-0ccafd7f37d8

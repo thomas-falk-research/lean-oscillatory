@@ -447,4 +447,24 @@ example : FiniteRangeTaylorStatement := OscInt.API.finiteRangeTaylor
 
 example : FiniteRangeKernelStatement := OscInt.API.finiteRangeKernel
 
+/-! ### PROP-P: Rectangle, modulus and squared-modulus enclosures of `u(t, x)` from the Taylor polynomial of FRG-T, for a Hermitian hopping. -/
+
+example (h : FiniteRangeEnclosureStatement) : FiniteRangeEnclosureStatement := h
+
+/-! ### PROP-S: For the unit datum at `y`: the Taylor polynomial vanishes outside the reachable set `R_N(y)`, and a bound `m` for its modulus on `R_N(y)` bounds `|u(t, x)|` by `min(1, m + r_N)` at every site. -/
+
+example (h : FiniteRangeSupportStatement) : FiniteRangeSupportStatement := h
+
+/-! ### PROP-U: Two Hermitian hoppings `h`, `g` on one offset set, solutions `u`, `v` of one datum `f`: for all real `t`, `s`, `‖u(t) − v(s)‖ ≤ 2‖f‖`, `≤ (|t − s| M_h + |s| M_{h−g}) ‖f‖` and `≤ (|t − s| M_g + |t| M_{h−g}) ‖f‖`. -/
+
+example (h : FiniteRangePerturbationStatement) : FiniteRangePerturbationStatement := h
+
+/-! ### PROP-R: The exact Gaussian-integer recurrence computes the Taylor polynomial: if `h(z) = c(z)/D` on `S`, `D > 0`, and `t = a/b`, `b > 0`, then `p_N(x) = A_N(x)/((b D)^N N!)` for the unit datum at `y`, every `N` and `x`. -/
+
+example (h : FiniteRangeRecurrenceStatement) : FiniteRangeRecurrenceStatement := h
+
+/-! ### HOP-E: The composite statement of the certificate kind `hop-entry`: under the hypotheses of PROP-R and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the four enclosures with centre `P = A_N(x)/((b D)^N N!)` and radius `r = (|a/b| M')^{N+1}/(N+1)!`, `M' = Σ_{z ∈ S} (|Re c(z)| + |Im c(z)|)/D`. -/
+
+example (h : HopEntryStatement) : HopEntryStatement := h
+
 end OscIntSnippets

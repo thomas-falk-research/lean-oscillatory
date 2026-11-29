@@ -1788,6 +1788,91 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : FiniteRangeKernelStatement := OscInt.API.finiteRangeKernel"
+  },
+  "PROP-P": {
+   "hypotheses": [
+    "S a finite set of offsets, h : ℤ^d → ℂ Hermitian on S; (Hg)(x) = Σ_{z∈S} h(z) g(x − z)",
+    "u a strong ℓ² solution of u′ = iHu with u(0) = f (IsFiniteRangeSolution)",
+    "t real, N ∈ ℕ, x a site; p = Σ_{k≤N} (it)^k/k! (H^k f)(x) (hopTaylor), ρ = (|t| M)^{N+1}/(N+1)! · ‖f‖, M = hopMass"
+   ],
+   "conclusion": "|Re u(t,x) − Re p| ≤ ρ, |Im u(t,x) − Im p| ≤ ρ, |p| − ρ ≤ |u(t,x)| ≤ min(‖f‖, |p| + ρ), and the squares max(0, |p| − ρ)² ≤ |u(t,x)|² ≤ min(‖f‖, |p| + ρ)²",
+   "rate": "— (finite-time enclosure)",
+   "uniform_over": "d, S, h, f, t, N, x",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-T",
+    "FRG-N",
+    "HOP-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeEnclosureStatement) : FiniteRangeEnclosureStatement := h"
+  },
+  "PROP-S": {
+   "hypotheses": [
+    "h Hermitian on S",
+    "u a solution with datum δ_y = lp.single 2 y 1",
+    "t real, N ∈ ℕ; R_N(y) the sites within N hops of S from y (hopReach); r_N = (|t| M)^{N+1}/(N+1)!"
+   ],
+   "conclusion": "the Taylor polynomial of δ_y vanishes outside R_N(y); any bound m for its modulus on R_N(y) gives |u(t,x)| ≤ min(1, m + r_N) at every site x",
+   "rate": "— (finite-time, all sites)",
+   "uniform_over": "d, S, h, y, t, N, m, x",
+   "smoothness": "—",
+   "see_also": [
+    "PROP-P",
+    "FRG-T"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeSupportStatement) : FiniteRangeSupportStatement := h"
+  },
+  "PROP-U": {
+   "hypotheses": [
+    "h and g Hermitian on the same S",
+    "u, v solutions for h and g with the same datum f"
+   ],
+   "conclusion": "for all real t, s: ‖u(t) − v(s)‖ ≤ 2‖f‖, ≤ (|t − s| M_h + |s| M_{h−g}) ‖f‖ and ≤ (|t − s| M_g + |t| M_{h−g}) ‖f‖, M_{h−g} = Σ_{z∈S} |h(z) − g(z)|",
+   "rate": "— (Lipschitz in t and in h)",
+   "uniform_over": "d, S, h, g, f, t, s",
+   "smoothness": "—",
+   "see_also": [
+    "FRG-N",
+    "FRG-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangePerturbationStatement) : FiniteRangePerturbationStatement := h"
+  },
+  "PROP-R": {
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i] (Gaussian integers), D ∈ ℕ, D > 0, h(z) = c(z)/D on S (no Hermitian hypothesis)",
+    "t = a/b, a ∈ ℤ, b ∈ ℕ, b > 0; y, x sites, N ∈ ℕ",
+    "W_0 = δ_y, W_k(x) = Σ_{z∈S} c(z) W_{k−1}(x − z) (gaussWalk); A_0 = δ_y, A_k = (bDk) A_{k−1} + (ia)^k W_k (gaussTaylorNum)"
+   ],
+   "conclusion": "Σ_{k≤N} (it)^k/k! (H^k δ_y)(x) = A_N(x)/((bD)^N N!) exactly",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, c, D, a, b, y, N, x",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "FRG-T"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : FiniteRangeRecurrenceStatement) : FiniteRangeRecurrenceStatement := h"
+  },
+  "HOP-E": {
+   "hypotheses": [
+    "the hypotheses of PROP-R, and h Hermitian on S",
+    "P = A_N(x)/((bD)^N N!), M' = Σ_{z∈S} (|Re c(z)| + |Im c(z)|)/D (gaussMass), r = (|a/b| M')^{N+1}/(N+1)!"
+   ],
+   "conclusion": "δ_y has exactly one solution; every solution u satisfies at t = a/b: |Re u − Re P| ≤ r, |Im u − Im P| ≤ r, |P| − r ≤ |u| ≤ min(1, |P| + r), max(0, |P| − r)² ≤ |u|² ≤ min(1, |P| + r)² (the statement of the certificate kind hop-entry)",
+   "rate": "— (finite-time enclosure, exact rational data)",
+   "uniform_over": "d, S, c, D, a, b, y, N, x",
+   "smoothness": "—",
+   "see_also": [
+    "PROP-R",
+    "PROP-P",
+    "FRG-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : HopEntryStatement) : HopEntryStatement := h"
   }
  },
  "helpers": [
