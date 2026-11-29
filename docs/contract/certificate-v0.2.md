@@ -109,6 +109,65 @@ other; agreement of the two is checked as well, but it is never the only check. 
 characters) are permanent cases of the corpus. Transport limits are tested at limit and at limit + 1 bytes, from a
 file, from standard input and from memory, and with a source that never ends (a pipe fed for longer than the limit).
 
+## 8. The kind `hop-entry` (draft of revision 2; experimental and gated; not implemented yet)
+
+Drafted for revision 2 of version 0.2 (2026-11-29), before the freeze of the statement it cites, so that the blind
+reviewers of batch PRP can check that HOP-E covers what a checker of this kind computes. Not yet implemented. Certificates of this kind must have format `oscint-certificate/0.2`.
+It cites statement HOP-E (`OscInt.Statements.HopEntryStatement`, `OscInt/Statements/FiniteRangePropagation.lean`,
+`docs/statements.md` "Batch PRP"): for a Hermitian finite-range hopping with rational coefficients and a rational time
+t, the amplitude `u(t, x)` of the solution of `u′ = iHu` on `ℓ²(ℤ^d)` started at the unit vector at the source y.
+
+**Gate.** Until the owner decides `docs/design/2026-11-29-acceptance-provenance.md` and HOP-E has passed the whole
+acceptance protocol (post-proof and claims reviews answered and stamped, an isolated replay record), a checker never
+answers CERTIFIED for `hop-entry`: where rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with a reason
+that names the gate. Every other outcome (REJECTED, UNRESOLVED for range or budget) is as specified below, so
+producers and consumers can be built and tested against it now. Lifting the gate is a later revision of this page.
+
+**Inputs** (exactly these keys):
+
+| Key | Content | REJECTED | UNRESOLVED |
+|---|---|---|---|
+| `d` | JSON integer, the dimension | d < 0 | d > 4 |
+| `hops` | array of objects with exactly the keys `z` (array of d JSON integers), `re`, `im` (rationals) | a `z` of the wrong length; two entries with one `z`; a hop list that is not Hermitian (below) | more than 64 entries; a coordinate of a `z` with modulus above 1000 |
+| `t` | rational, the time | | (numeral limits of section 2 of rev 3) |
+| `degree` | JSON integer N, the order of the Taylor polynomial | N < 0 | N > 256 |
+| `source`, `target` | arrays of d JSON integers, the sites y and x | wrong length | a coordinate with modulus above 10⁶ |
+| `domain` | the object `{"type": "infinite"}` | anything else (open and periodic boxes are not defined in this revision) | |
+| `digits` | JSON integer, the decimal precision of the modulus enclosure | outside 1…100 | |
+
+*Hermitian:* for every entry with offset z and coefficient `h = re + i·im` there is an entry with offset −z and
+coefficient `conj h`; an entry with `z = 0` has `im = 0`. Entries with coefficient 0 are allowed (and needed when the
+support is not symmetric). The order of entries is free. A checker also applies a budget of its own to the work of the
+recurrence (the number of sites times hops times N); beyond it: UNRESOLVED (rule 2). Every conforming checker decides
+inputs with at most 10⁴ reachable sites and N ≤ 64.
+
+**Claim:** an object with exactly the keys `re`, `im`, `amplitude`, `probability`, each an enclosure.
+
+**The checker's enclosure** (exact rational arithmetic; the notation of HOP-E). D is the least common multiple of the
+denominators of all `re` and `im` (1 for no hops), `c(z) = D·h(z)` (Gaussian integers), `t = a/b` in lowest terms with
+`b > 0`; `A_N(x)` by the recurrence of PROP-R, `P = A_N(x)/((bD)^N N!)` exactly; `M' = Σ (|re| + |im|)` over the
+entries; `r = (|t| M')^{N+1}/(N+1)!` exactly. Rational `L ≤ |P| ≤ U` with `U − L ≤ 2·10^(−digits)` by an integer
+square root, rounded outward. The enclosures: `re ∈ [Re P − r, Re P + r]`, `im ∈ [Im P − r, Im P + r]`, amplitude
+`∈ [max(0, L − r), min(1, U + r)]`, probability `∈ [max(0, L − r)², min(1, U + r)²]`. HOP-E says that the true values
+lie in these intervals (with L and U replaced by |P|, which only widens them).
+
+**Rule 4 for this kind:** each of the four claimed enclosures is compared with the checker's. If one is disjoint from
+the checker's: REJECTED (the true value lies in the checker's enclosure, so the claim is false). If every claimed
+enclosure contains the checker's: go on. Otherwise the checker recomputes the modulus with `2·digits + 10` digits
+(capped at 210) and compares again; still neither: UNRESOLVED. A claim of zero width is accepted only if the
+checker's enclosure is that point.
+
+**Assumptions** (in this order): `single-site-datum-zd` (the initial datum is the unit vector at `source` on the
+infinite lattice ℤ^d; a device is finite; modelling assumption), `sign-convention` (the equation is `u′ = iHu` with
+`(Hg)(x) = Σ h(z) g(x − z)`; a physical Hamiltonian `i ψ′ = H_phys ψ` corresponds to `h = −h_phys`, and time is in the
+units of the coefficients; modelling assumption).
+
+**What a CERTIFIED verdict will mean, once the gate is lifted, and no more:** HOP-E is machine-checked as stated and
+accepted; the four claimed enclosures contain the checker's own enclosures of the four quantities, for the infinite
+lattice and this sign convention. It says nothing about a finite device, a measured system, matrix-valued hopping, a
+different datum, or the time at which the amplitude is largest. The correctness of the checker's code is tested, not
+proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not planned, lead).
+
 ## A. Differences from version 0.1 revision 3
 
 A certificate within the limits of section 5 whose content is not covered by the rows below gets, from a 0.2 checker,
