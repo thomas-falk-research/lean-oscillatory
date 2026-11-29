@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# The certificate contract, version 0.2, revision 1 (experimental)
+# The certificate contract, version 0.2, revision 2 (experimental)
 
 Version 0.2 is version 0.1 revision 3 (`docs/contract/certificate-v0.md`, "rev 3" below) with the amendments of this
 page, adopted by the owner on 2026-11-29 (`docs/decisions/2026-11-29-certificate-open-questions.md`, all five
@@ -13,7 +13,8 @@ numerals, the four kinds and their tables, the verdict keys, the rules and their
 conformance margin. Version 0.2 is experimental like 0.1: it is frozen as version 1 only after consumers from two
 different domains have used it (`docs/ROADMAP.md`, item I5). Section A lists every behaviour that differs from rev 3.
 
-Implementations: Python `oscint_cert` 0.3.0 and Rust `oscint-cert` 0.3.0 implement this page. Python 0.2.2 and Rust
+Implementations: Python `oscint_cert` 0.3.0 and Rust `oscint-cert` 0.3.0 implement revision 1 (sections 1 to 7);
+version 0.4.0 of both also implements section 8 (revision 2, 2026-11-29: the kind `hop-entry`, gated). Python 0.2.2 and Rust
 0.2.1 implement rev 3 and stay in the history; nothing here is retroactive for them.
 
 ## 1. Strings: Unicode scalar values (amends rev 3 sections 2 and 5 rule 1)
@@ -128,10 +129,12 @@ other; agreement of the two is checked as well, but it is never the only check. 
 characters) are permanent cases of the corpus. Transport limits are tested at limit and at limit + 1 bytes, from a
 file, from standard input and from memory, and with a source that never ends (a pipe fed for longer than the limit).
 
-## 8. The kind `hop-entry` (draft of revision 2; experimental and gated; not implemented yet; not in force)
+## 8. The kind `hop-entry` (revision 2; experimental and gated)
 
-Drafted for revision 2 of version 0.2 (2026-11-29), before the freeze of the statement it cites, so that the blind
-reviewers of batch PRP can check that HOP-E covers what a checker of this kind computes. Not yet implemented. Certificates of this kind must have format `oscint-certificate/0.2`.
+Drafted before the freeze of the statement it cites, so that the blind reviewers of batch PRP could check that HOP-E
+covers what a checker of this kind computes (they found that it does: `review/2026-11-29-PRP-preproof-answers.md`);
+in force from revision 2, after two independent implementations reported the points settled in "Revision 2" at the
+end of this section. Certificates of this kind must have format `oscint-certificate/0.2`.
 It cites statement HOP-E (`OscInt.Statements.HopEntryStatement`, `OscInt/Statements/FiniteRangePropagation.lean`,
 `docs/statements.md` "Batch PRP"): for a Hermitian finite-range hopping with rational coefficients and a rational time
 t, the amplitude `u(t, x)` of the solution of `u′ = iHu` on `ℓ²(ℤ^d)` started at the unit vector at the source y.
@@ -168,7 +171,8 @@ denominators of all `re` and `im` (1 for no hops), `c(z) = D·h(z)` (Gaussian in
 entries; `r = (|t| M')^{N+1}/(N+1)!` exactly. Rational `L ≤ |P| ≤ U` with `U − L ≤ 2·10^(−digits)` by an integer
 square root, rounded outward. The enclosures: `re ∈ [Re P − r, Re P + r]`, `im ∈ [Im P − r, Im P + r]`, amplitude
 `∈ [max(0, L − r), min(1, U + r)]`, probability `∈ [max(0, L − r)², min(1, U + r)²]`. HOP-E says that the true values
-lie in these intervals (with L and U replaced by |P|, which only widens them).
+lie in these intervals; using L and U in place of |P| only widens them (wording corrected in revision 2, finding F2
+of the PRP pre-proof review).
 
 **Rule 4 for this kind:** each of the four claimed enclosures is compared with the checker's. If one is disjoint from
 the checker's: REJECTED (the true value lies in the checker's enclosure, so the claim is false). If every claimed
@@ -186,6 +190,26 @@ accepted; the four claimed enclosures contain the checker's own enclosures of th
 lattice and this sign convention. It says nothing about a finite device, a measured system, matrix-valued hopping, a
 different datum, or the time at which the amplitude is largest. The correctness of the checker's code is tested, not
 proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not planned, lead).
+
+**Revision 2** (2026-11-29; both implementers reported items 4 and 5 independently):
+1. The section is in force for checkers from 0.4.0; the kind is echoed (section 3); the gate stays.
+2. The gate applies after rule 5. With a statement list where HOP-E has no proof, rule 5 already gives UNRESOLVED
+   and its reason is reported; the gate's reason is reported where rules 1 to 5 would otherwise certify.
+3. `re`, `im` and `t` are input numerals (rev 3: more than 100 characters is UNRESOLVED). The Hermitian condition
+   between two numerals is decided as a section-2 condition (exactly when both have at most 4000 characters;
+   otherwise from the text where it suffices; otherwise UNRESOLVED by the length limit).
+4. Conformance envelope: every conforming checker decides inputs with at most 64 entries, N ≤ 64, at most 10⁴ sites in
+   R_N(y), and every `re`, `im` and `t` numeral of at most 20 characters; beyond, a checker may answer UNRESOLVED by
+   its own budget. (Revision 1 did not bound the coefficients; 64 entries with 100-digit denominators need gigabytes.)
+5. The producer writes the checker's enclosure rounded outward to `digits` decimal places (each lower end down and
+   each upper end up to a multiple of 10^(−digits), written as a finite decimal, or as an integer when it is one), so
+   a claim fits the numeral limit for every input in the envelope; a zero-width claim only when the enclosure is that
+   point. (Revision 1's "exactly the checker's enclosure" can need numerals over 4000 characters.)
+6. The `re` and `im` enclosures are exact and do not depend on `digits`; only the modulus and probability enclosures
+   do. A claimed `re` or `im` enclosure that neither contains nor is disjoint from the checker's is UNRESOLVED.
+7. `recomputed` for this kind: an object with the four enclosures; its printing is the implementation's.
+8. D: HOP-E holds for every common denominator; implementations use the least common multiple of the reduced
+   denominators (P and r do not depend on the choice).
 
 ## 9. Evidence (2026-11-29)
 
@@ -222,7 +246,7 @@ the same status and exit code as rev 3 prescribes. The rows are the complete lis
 | format strings | certificate 0.1 only; verdict `oscint-verdict/0.1` | certificate 0.1 or 0.2; verdict `oscint-verdict/0.2` |
 
 A consumer that relied on rev 3 changes only where it reads the verdict's format string, an unknown kind's echo, or
-exit code 3 for an oversized input. Section 8 (`hop-entry`) is a draft and adds nothing until it is in force; the
+exit code 3 for an oversized input. Section 8 (`hop-entry`, revision 2) adds a fifth kind, gated, and changes no verdict of the four kinds of rev 3; the
 errata of sections 3, 4 and 5 (2026-11-29, after the engineering review) add the rows: a text that is not a JSON value
 echoes `kind` null; an internal failure outside the computation is UNRESOLVED; a statement list whose `statements` is
 not an array, or that holds a number other than an integer of at most 300 digits, is unusable (exit 3).
