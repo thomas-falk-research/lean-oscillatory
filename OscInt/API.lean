@@ -39,6 +39,7 @@ import OscInt.Statements.StationaryLeadingSharp
 import OscInt.Statements.TriangularCrossover
 import OscInt.Statements.TorusLocalizationC2
 import OscInt.Statements.FiniteRange
+import OscInt.Statements.FiniteRangePropagation
 import OscInt.Front.StationaryLeadingSharpSanity
 import OscInt.Front.TriangularCrossoverSanity
 import OscInt.Front.TorusLocalizationC2Sanity

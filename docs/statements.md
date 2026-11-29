@@ -2253,3 +2253,76 @@ finding n4 and `review/2026-11-29-FRG-post-proof-answers.md`). Item 2 above says
 "because the route goes through unitarity". That reason is wrong: the proof as built (F-conv) goes through the
 exponential series and the Fourier formula of the stencil and does not use the hypothesis. FRG-K is unchanged (a
 frozen statement); its Hermitian hypothesis is unused, as plant K-b already showed.
+
+## Batch PRP: finite-time propagation bounds and the hop-entry certificate statement (session 18, 2026-11-29)
+
+Order. As batch FRG: the statements in `OscInt/Statements/FiniteRangePropagation.lean`, sanity theorems with planted
+controls, a challenge file and a comparator (named in the freeze commit), frozen
+and stamped before the blind pre-proof reviews; a registered numeric test (`docs/prereg/2026-11-29-PRP.md`) before the
+freeze. The route on paper is the session-18 research packet, work package PROPAGATION (P0, P1 and the exact algorithm
+of P2; `review/2026-11-29-session18-packet-answers.md`); it contains no Lean text. Requested by the owner on 2026-11-29
+(the decision after batch FRG: PROP-P and the exact recurrence first, then the composite hop-entry statement, then
+PROP-S, PROP-U).
+
+Why. FRG-T bounds `u(t, x)` against the Taylor polynomial, but a certificate checker evaluates something else: an
+exact recurrence on Gaussian integers, and enclosures of the real part, imaginary part, modulus and probability. PRP
+states the enclosures (PROP-P), identifies the recurrence with the Taylor polynomial exactly (PROP-R, the semantic
+bridge), and composes both into one statement per certificate kind (HOP-E for `hop-entry`), so that the kind cites a
+single frozen proposition and no step between the theorem and the computed numbers is left to prose. PROP-S and
+PROP-U are the next two items of the packet: an all-site bound and the perturbation bound in time and hopping.
+
+Notation (batch FRG, unchanged: `hopApply`, `hopMass`, `IsHermitianHopping`, `IsFiniteRangeSolution`). `δ_y` is the
+unit datum at y (`siteDelta d y` as a coordinate function, `lp.single 2 y 1` as an `ℓ²` vector). For a coordinate
+function g, `p_N(x) = Σ_{k=0}^{N} (it)^k/k! (H^k g)(x)` (`hopTaylor`) and `r_N(M, t) = (|t| M)^{N+1}/(N+1)!`
+(`hopRadius`). `R_N(y)` (`hopReach`): `R_0 = {y}`, `R_{N+1} = R_N ∪ (R_N + S)`. For Gaussian integers `c(z)` and
+`D, a, b` with `D > 0`, `b > 0`: `W_0 = δ_y`, `W_k(x) = Σ_{z∈S} c(z) W_{k−1}(x − z)` (`gaussWalk`); `A_0 = δ_y`,
+`A_k = (bDk) A_{k−1} + (ia)^k W_k` (`gaussTaylorNum`); `M' = Σ_{z∈S} (|Re c(z)| + |Im c(z)|)/D` (`gaussMass`).
+
+**PROP-P (enclosures).** If h is Hermitian on S, every solution with datum f, every real t, `N ∈ ℕ` and site x, with
+`p = p_N(x)` for `g = f` and `ρ = r_N(M, t) ‖f‖`: `|Re u(t, x) − Re p| ≤ ρ`, `|Im u(t, x) − Im p| ≤ ρ`,
+`|p| − ρ ≤ |u(t, x)| ≤ min(‖f‖, |p| + ρ)`, and `max(0, |p| − ρ)² ≤ |u(t, x)|² ≤ min(‖f‖, |p| + ρ)²`.
+
+**PROP-S (support and all-site bound).** If h is Hermitian on S and u is a solution with datum `δ_y`, then for every
+real t and N: `p_N(x) = 0` (for `g = δ_y`) at every `x ∉ R_N(y)`; and for every real m with `|p_N(x)| ≤ m` on
+`R_N(y)`, `|u(t, x)| ≤ min(1, m + r_N(M, t))` at every site x of `ℤ^d`.
+
+**PROP-U (perturbation).** If h and g are Hermitian on the same S and u, v are solutions for h and g with the same
+datum f, then for all real t, s: `‖u(t) − v(s)‖ ≤ 2‖f‖`, `‖u(t) − v(s)‖ ≤ (|t − s| M_h + |s| M_{h−g}) ‖f‖` and
+`‖u(t) − v(s)‖ ≤ (|t − s| M_g + |t| M_{h−g}) ‖f‖`, where `M_{h−g} = Σ_{z∈S} |h(z) − g(z)|`.
+
+**PROP-R (exact recurrence).** If `h(z) = c(z)/D` for `z ∈ S` with Gaussian integers `c(z)` and an integer `D > 0`, and
+`t = a/b` with integers a and `b > 0`, then for every y, N and x: `p_N(x) = A_N(x)/((bD)^N N!)` for `g = δ_y`. No
+Hermitian hypothesis.
+
+**HOP-E (the statement of the certificate kind `hop-entry`).** Under the hypotheses of PROP-R, if h is Hermitian on S
+then: the datum `δ_y` has exactly one solution; and every solution u satisfies at `t = a/b` and every N and x, with
+`P = A_N(x)/((bD)^N N!)` and `r = r_N(M', a/b)`: `|Re u(t, x) − Re P| ≤ r`, `|Im u(t, x) − Im P| ≤ r`,
+`|P| − r ≤ |u(t, x)| ≤ min(1, |P| + r)`, `max(0, |P| − r)² ≤ |u(t, x)|² ≤ min(1, |P| + r)²`.
+
+What the statements say and do not say (for the reviewer).
+1. **Consequences of FRG.** PROP-P follows from FRG-T, FRG-N and `|g(x)| ≤ ‖g‖`; PROP-S from the support of
+   `H^k δ_y` and PROP-P; HOP-E from FRG-E, PROP-R, PROP-P for `f = δ_y` (`‖δ_y‖ = 1`) and `M ≤ M'`. PROP-U is new
+   analysis (the Duhamel formula for two generators, and the group's Lipschitz bound); it uses neither commutation
+   nor the spectral theorem.
+2. **Hermitian hypothesis.** Needed wherever unitarity enters: PROP-P (the cap `‖f‖` and the radius both fail for
+   `d = 0`, `S = {0}`, `h(0) = −i`), PROP-S, PROP-U, HOP-E. PROP-R is algebra and holds for every h of the form `c/D`.
+3. **The rational mass.** HOP-E uses `M'`, not M, so that a checker computes the radius exactly in rational
+   arithmetic; `|c/D| ≤ (|Re c| + |Im c|)/D`, and the bound with `M' ≥ M` is weaker than FRG-T's, never stronger.
+4. **Rectangle against disk, amplitude against probability.** The rectangle bounds on Re and Im are not the disk
+   `|u − p| ≤ ρ` (which FRG-T states); the modulus bounds are for the amplitude, the squared ones for the probability
+   `|u(t, x)|²`. A lower end `|p| − ρ < 0` is vacuous; the squared lower end takes `max(0, ·)` first.
+5. **PROP-S** is a finite-time statement: the witness for a lower bound is any site (PROP-P at that site); nothing is
+   said about where `sup_x |u(t, x)|` is attained or about its asymptotics. `R_N(y)` is an over-approximation of the
+   support (cancellation may make `p_N` vanish inside it).
+6. **Included edge cases:** `d = 0`, `S = ∅` (then `p_N = δ_y`, `A_N = (bD)^N N! δ_y`), `t = 0` and `a = 0`
+   (`0⁰ = 1`), `a < 0`, `N = 0`, on-site terms (`0 ∈ S`; real when Hermitian), offsets with `c(z) = 0`.
+7. **Not stated:** matrix-valued hopping; finite devices, open or periodic boxes and path-exclusion bounds (PROP-B and
+   HOP-2, later batches); asymptotic decay; any statement about a program. The correctness of the Python and Rust
+   code that evaluates `A_N`, `M'` and the enclosures is not part of any statement: it is tested (rung L1/L2), not
+   proved.
+
+Prior art (classical; no novelty claimed): Taylor remainders of the unitary group and their use for rigorous
+time-stepping; Duhamel's formula for the difference of two groups (e.g. Kato, Perturbation Theory for Linear
+Operators, IX); Lieb–Robinson-type finite-speed bounds for finite-range Hamiltonians, of which PROP-S is the elementary
+single-particle form. Clearing denominators in an exact recurrence is standard. The packet's contribution is the
+composition into one statement per certificate kind, not the mathematics.
