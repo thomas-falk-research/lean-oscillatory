@@ -25,6 +25,7 @@ import Challenge.StationaryLeadingSharp
 import Challenge.TriangularCrossover
 import Challenge.TorusLocalizationC2
 import Challenge.FiniteRange
+import Challenge.FiniteRangePropagation
 
 /-! Root of the frozen challenge library. Never a default target, never imported. -/
 
