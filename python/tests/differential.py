@@ -333,10 +333,10 @@ cli += [("pin: match", ["check", gp, "--statements", statements, "--expect-state
         ("make: hypothesis undecided", ["make", "vdc-hypothesis", "--inputs", json.dumps(dict(base, b="100")), "--statements", statements], 3, None),
         ("make: beyond the range", ["make", "bessel-j", "--inputs", '{"n": 0, "x": "401"}', "--statements", statements], 3, None),
         ("make: outside the statement", ["make", "lattice-envelope", "--inputs", '{"d": 1, "t": "0"}', "--statements", statements], 3, None)]
-bad = 0
-print(f"command-line cases: {len(cli)}")
 for name, (data, rc_) in STDIN.items():
     cli.append((name, ["check", "-", "--statements", statements], rc_, False if rc_ == 0 else None))
+bad = 0
+print(f"command-line cases: {len(cli)}")
 for name, args, want_rc, want_pin in cli:
     got = {}
     for who in ("python", "rust"):

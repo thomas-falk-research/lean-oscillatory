@@ -2,23 +2,42 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-//! Strict JSON reading for certificates and the statement list.
+//! Strict JSON reading for certificates and the statement list (contract
+//! 0.2, sections 1 and 5).
 //!
-//! `serde_json` decides whether the text is JSON at all (it rejects `NaN`,
-//! `Infinity`, trailing text, lone surrogates and nesting deeper than 128).
-//! A second, small reader then walks the same text to keep what
-//! `serde_json::Value` loses: the literal spelling of every number (so that
-//! `1`, `1.0` and `1e0` are told apart without any floating point) and
-//! duplicate object keys, which are refused. The two readings are compared
-//! before the result is used.
+//! The reader of this module decides on its own, without relying on
+//! `serde_json`:
+//! - the grammar of RFC 8259 (no `NaN`, `Infinity`, trailing commas,
+//!   comments, single quotes, leading `+`, leading zeros, text after the
+//!   value, a byte-order mark);
+//! - strings: no raw control character; an escape `\uD800`–`\uDBFF` only
+//!   when immediately followed by an escape `\uDC00`–`\uDFFF` (the pair is
+//!   one scalar value), every other escape in `\uD800`–`\uDFFF` refused
+//!   (section 1 of contract 0.2); raw bytes are valid UTF-8 because the
+//!   input is a `&str`;
+//! - nesting: the top-level value has depth 1, and an opening bracket at
+//!   depth [`MAX_DEPTH`] + 1 stops the reader before any value is built
+//!   for it (section 5);
+//! - duplicate object keys, at every depth, are refused;
+//! - numbers keep their literal spelling, so that `1`, `1.0` and `1e0` are
+//!   told apart without any floating point.
+//!
+//! Only after this reader has accepted the text (so the nesting is at most
+//! [`MAX_DEPTH`]) is the text also given to `serde_json`, and the two
+//! readings must agree. That second reading can only refuse more (it
+//! refuses, for example, a number token beyond the range of an `f64` such
+//! as `1e999`); it is never what accepts a text.
 
 use num_bigint::BigInt;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
+/// Deepest nesting accepted (contract 0.2, section 5).
+pub(crate) const MAX_DEPTH: usize = 32;
+
 /// A JSON value with numbers kept as written.
 #[derive(Debug, Clone, PartialEq)]
-pub enum J {
+pub(crate) enum J {
     Null,
     Bool(bool),
     /// The number's literal text.
@@ -30,14 +49,14 @@ pub enum J {
 }
 
 impl J {
-    pub fn get(&self, key: &str) -> Option<&J> {
+    pub(crate) fn get(&self, key: &str) -> Option<&J> {
         match self {
             J::Obj(kv) => kv.iter().find(|(k, _)| k == key).map(|(_, v)| v),
             _ => None,
         }
     }
     /// A short name of the JSON type, for messages.
-    pub fn type_name(&self) -> &'static str {
+    pub(crate) fn type_name(&self) -> &'static str {
         match self {
             J::Null => "null",
             J::Bool(_) => "a boolean",
@@ -49,7 +68,7 @@ impl J {
     }
     /// The value of a JSON integer: a number written without fraction or
     /// exponent. `None` for anything else, including `1.0` and `1e0`.
-    pub fn as_integer(&self) -> Option<BigInt> {
+    pub(crate) fn as_integer(&self) -> Option<BigInt> {
         match self {
             J::Num(raw) => {
                 let digits = raw.strip_prefix('-').unwrap_or(raw);
@@ -63,6 +82,7 @@ impl J {
     }
 }
 
+/// The reader: a cursor over the text.
 struct Reader<'a> {
     text: &'a str,
     b: &'a [u8],
@@ -98,34 +118,174 @@ impl<'a> Reader<'a> {
         }
     }
 
+    /// Four hexadecimal digits of a `\u` escape, as a UTF-16 code unit.
+    fn hex4(&mut self) -> Result<u32, String> {
+        let at = self.i;
+        let digits = self
+            .b
+            .get(at..at + 4)
+            .ok_or_else(|| format!("unterminated \\u escape at byte {at}"))?;
+        let mut unit = 0u32;
+        for &d in digits {
+            let v = match d {
+                b'0'..=b'9' => d - b'0',
+                b'a'..=b'f' => d - b'a' + 10,
+                b'A'..=b'F' => d - b'A' + 10,
+                _ => return Err(format!("bad \\u escape at byte {at}")),
+            };
+            unit = unit * 16 + u32::from(v);
+        }
+        self.i += 4;
+        Ok(unit)
+    }
+
+    /// One escape after a backslash (the backslash already consumed).
+    fn escape(&mut self, out: &mut String) -> Result<(), String> {
+        let at = self.i;
+        let c = self
+            .b
+            .get(at)
+            .copied()
+            .ok_or_else(|| "unterminated escape".to_string())?;
+        self.i += 1;
+        let ch = match c {
+            b'"' => '"',
+            b'\\' => '\\',
+            b'/' => '/',
+            b'b' => '\u{8}',
+            b'f' => '\u{c}',
+            b'n' => '\n',
+            b'r' => '\r',
+            b't' => '\t',
+            b'u' => {
+                let unit = self.hex4()?;
+                let scalar = match unit {
+                    0xD800..=0xDBFF => {
+                        // a high surrogate: valid only when immediately
+                        // followed by an escaped low surrogate
+                        if self.b.get(self.i..self.i + 2) != Some(b"\\u".as_slice()) {
+                            return Err(format!(
+                                "a lone high surrogate escape \\u{unit:04X} at byte {at} is not a Unicode scalar value"
+                            ));
+                        }
+                        self.i += 2;
+                        let low = self.hex4()?;
+                        if !(0xDC00..=0xDFFF).contains(&low) {
+                            return Err(format!(
+                                "the high surrogate escape \\u{unit:04X} at byte {at} is not followed by a low surrogate escape"
+                            ));
+                        }
+                        0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00)
+                    }
+                    0xDC00..=0xDFFF => {
+                        return Err(format!(
+                            "a lone low surrogate escape \\u{unit:04X} at byte {at} is not a Unicode scalar value"
+                        ))
+                    }
+                    other => other,
+                };
+                char::from_u32(scalar).ok_or_else(|| format!("bad \\u escape at byte {at}"))?
+            }
+            _ => return Err(format!("bad escape at byte {at}")),
+        };
+        out.push(ch);
+        Ok(())
+    }
+
     fn string(&mut self) -> Result<String, String> {
-        let start = self.i;
         self.expect(b'"')?;
+        let mut out = String::new();
         loop {
-            match self.b.get(self.i) {
-                None => return Err("unterminated string".into()),
-                Some(b'\\') => self.i += 2,
-                Some(b'"') => {
-                    self.i += 1;
+            let start = self.i;
+            while let Some(&c) = self.b.get(self.i) {
+                if c == b'"' || c == b'\\' || c < 0x20 {
                     break;
                 }
-                Some(_) => self.i += 1,
+                self.i += 1;
+            }
+            // the run ends at an ASCII byte or at the end of the text, so
+            // it is a boundary of UTF-8 characters
+            out.push_str(
+                self.text
+                    .get(start..self.i)
+                    .ok_or_else(|| "string boundary".to_string())?,
+            );
+            match self.b.get(self.i) {
+                None => return Err("unterminated string".into()),
+                Some(b'"') => {
+                    self.i += 1;
+                    return Ok(out);
+                }
+                Some(b'\\') => {
+                    self.i += 1;
+                    self.escape(&mut out)?;
+                }
+                Some(_) => return Err(format!("a raw control character in a string at byte {}", self.i)),
+            }
+        }
+    }
+
+    fn digits(&mut self) -> usize {
+        let start = self.i;
+        while self.b.get(self.i).is_some_and(u8::is_ascii_digit) {
+            self.i += 1;
+        }
+        self.i - start
+    }
+
+    /// A number token of RFC 8259, kept as written:
+    /// `-? (0 | [1-9][0-9]*) (. [0-9]+)? ([eE] [+-]? [0-9]+)?`.
+    fn number(&mut self) -> Result<J, String> {
+        let start = self.i;
+        let bad = || format!("not a JSON number at byte {start}");
+        if self.b.get(self.i) == Some(&b'-') {
+            self.i += 1;
+        }
+        match self.b.get(self.i) {
+            Some(b'0') => {
+                self.i += 1;
+                if self.b.get(self.i).is_some_and(u8::is_ascii_digit) {
+                    return Err(format!("a number with a leading zero at byte {start}"));
+                }
+            }
+            Some(b'1'..=b'9') => {
+                self.digits();
+            }
+            _ => return Err(bad()),
+        }
+        if self.b.get(self.i) == Some(&b'.') {
+            self.i += 1;
+            if self.digits() == 0 {
+                return Err(bad());
+            }
+        }
+        if matches!(self.b.get(self.i), Some(b'e' | b'E')) {
+            self.i += 1;
+            if matches!(self.b.get(self.i), Some(b'+' | b'-')) {
+                self.i += 1;
+            }
+            if self.digits() == 0 {
+                return Err(bad());
             }
         }
         let raw = self
             .text
             .get(start..self.i)
-            .ok_or_else(|| "string boundary".to_string())?;
-        serde_json::from_str::<String>(raw).map_err(|e| format!("bad string: {e}"))
+            .ok_or_else(|| "number boundary".to_string())?;
+        Ok(J::Num(raw.to_string()))
     }
 
+    /// A value of depth `depth` (the top-level value has depth 1). An
+    /// opening bracket at a depth beyond [`MAX_DEPTH`] stops the reader
+    /// before anything is built for it.
     fn value(&mut self, depth: usize) -> Result<J, String> {
-        if depth > 200 {
-            return Err("nesting too deep".into());
-        }
         self.ws();
         match self.b.get(self.i).copied() {
             None => Err("unexpected end of text".into()),
+            Some(b'{' | b'[') if depth > MAX_DEPTH => Err(format!(
+                "nesting deeper than {MAX_DEPTH} levels at byte {}",
+                self.i
+            )),
             Some(b'{') => {
                 self.i += 1;
                 let mut members: Vec<(String, J)> = Vec::new();
@@ -183,26 +343,25 @@ impl<'a> Reader<'a> {
             Some(b't') => self.literal("true", J::Bool(true)),
             Some(b'f') => self.literal("false", J::Bool(false)),
             Some(b'n') => self.literal("null", J::Null),
-            Some(_) => {
-                let start = self.i;
-                while let Some(c) = self.b.get(self.i) {
-                    if matches!(c, b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9') {
-                        self.i += 1;
-                    } else {
-                        break;
-                    }
-                }
-                if self.i == start {
-                    return Err(format!("unexpected character at byte {start}"));
-                }
-                let raw = self
-                    .text
-                    .get(start..self.i)
-                    .ok_or_else(|| "number boundary".to_string())?;
-                Ok(J::Num(raw.to_string()))
-            }
+            Some(b'-' | b'0'..=b'9') => self.number(),
+            Some(_) => Err(format!("unexpected character at byte {}", self.i)),
         }
     }
+}
+
+/// Reads one JSON document with this module's reader alone.
+fn read_own(text: &str) -> Result<J, String> {
+    let mut r = Reader {
+        text,
+        b: text.as_bytes(),
+        i: 0,
+    };
+    let j = r.value(1)?;
+    r.ws();
+    if r.i != r.b.len() {
+        return Err(format!("text after the JSON value at byte {}", r.i));
+    }
+    Ok(j)
 }
 
 /// Both readings must describe the same value.
@@ -228,19 +387,12 @@ fn agree(j: &J, v: &Value) -> bool {
     }
 }
 
-/// Reads one JSON document, strictly.
-pub fn parse(text: &str) -> Result<J, String> {
+/// Reads one JSON document, strictly: this module's reader first, then
+/// `serde_json` on a text the first reader accepted, and both readings
+/// must agree.
+pub(crate) fn parse(text: &str) -> Result<J, String> {
+    let j = read_own(text).map_err(|e| format!("not valid JSON: {e}"))?;
     let v: Value = serde_json::from_str(text).map_err(|e| format!("not valid JSON: {e}"))?;
-    let mut r = Reader {
-        text,
-        b: text.as_bytes(),
-        i: 0,
-    };
-    let j = r.value(0)?;
-    r.ws();
-    if r.i != r.b.len() {
-        return Err("text after the JSON value".into());
-    }
     if !agree(&j, &v) {
         return Err("the two JSON readers disagree".into());
     }
@@ -322,8 +474,121 @@ mod tests {
                 J::Obj(vec![])
             ]))
         );
-        // deep nesting is refused by serde_json's recursion limit
+        // deep nesting is refused by this module's reader (depth 32)
         let deep = format!("{}{}", "[".repeat(500), "]".repeat(500));
         assert!(parse(&deep).is_err());
+    }
+
+    /// Contract 0.2, section 1: the reader of this module refuses every
+    /// escape in D800-DFFF that is not a high surrogate immediately
+    /// followed by a low one, on its own (`read_own`, without serde_json).
+    #[test]
+    fn surrogate_escapes_are_decided_by_this_reader() {
+        let refused = [
+            r#""\ud800""#,
+            r#""\uD800""#,
+            r#""\udbff""#,
+            r#""\udc00""#,
+            r#""\uDFFF""#,
+            r#""a\ud800b""#,
+            r#""\ud800A""#,
+            r#""\ud800\n""#,
+            r#""\ud800\u0041""#,
+            r#""\ud800\ud800""#,
+            r#""\udc00\ud800""#,
+            r#""\ud800\""#,
+            r#""\ud800\u""#,
+            r#""\ud800\udc0""#,
+            r#""\ud83d""#,
+            r#""\ude00""#,
+            r#"{"\ud800": 1}"#,
+            r#"{"a": ["x", {"b": "\udfff"}]}"#,
+        ];
+        for text in refused {
+            let err = read_own(text).expect_err(text);
+            assert!(
+                err.contains("surrogate") || err.contains("escape") || err.contains("unterminated"),
+                "{text}: {err}"
+            );
+            assert!(parse(text).is_err(), "{text}");
+        }
+        // which of them serde_json refuses as well is recorded, not relied on
+        for text in [r#""\ud800""#, r#""\udc00""#, r#""\ud800\u0041""#] {
+            assert!(serde_json::from_str::<Value>(text).is_err(), "{text}");
+        }
+        let accepted = [
+            (r#""\ud83d\ude00""#, "\u{1F600}"),
+            (r#""\uD83D\uDE00""#, "\u{1F600}"),
+            (r#""\ud800\udc00""#, "\u{10000}"),
+            (r#""\udbff\udfff""#, "\u{10FFFF}"),
+            (r#""\ud7ff""#, "\u{D7FF}"),
+            (r#""\ue000""#, "\u{E000}"),
+            (r#""x\ud83d\ude00y""#, "x\u{1F600}y"),
+            (r#""\u0000""#, "\u{0}"),
+        ];
+        for (text, want) in accepted {
+            assert_eq!(read_own(text), Ok(J::Str(want.to_string())), "{text}");
+            assert_eq!(parse(text), Ok(J::Str(want.to_string())), "{text}");
+        }
+    }
+
+    /// Contract 0.2, section 5: depth 32 is read, an opening bracket at
+    /// depth 33 stops the reader before anything is built for it.
+    #[test]
+    fn nesting_depth_32_is_read_and_33_is_refused() {
+        let arrays = |n: usize| format!("{}{}", "[".repeat(n), "]".repeat(n));
+        let objects = |n: usize| format!("{}1{}", "{\"a\":".repeat(n), "}".repeat(n));
+        let mixed = |n: usize| {
+            let mut open = String::new();
+            let mut close = String::new();
+            for i in 0..n {
+                if i % 2 == 0 {
+                    open.push('[');
+                    close.insert(0, ']');
+                } else {
+                    open.push_str("{\"k\": ");
+                    close.insert(0, '}');
+                }
+            }
+            format!("{open}1{close}")
+        };
+        for make in [&arrays as &dyn Fn(usize) -> String, &objects, &mixed] {
+            for n in [1, 2, 31, 32] {
+                assert!(read_own(&make(n)).is_ok(), "depth {n}");
+                assert!(parse(&make(n)).is_ok(), "depth {n}");
+            }
+            for n in [33, 34, 100, 100_000] {
+                let err = read_own(&make(n)).expect_err("too deep");
+                assert!(err.contains("nesting deeper than 32"), "{n}: {err}");
+                assert!(parse(&make(n)).is_err());
+            }
+        }
+        // scalars inside a value of depth 32 add nothing
+        let full = format!("{}1, \"s\", null, true{}", "[".repeat(32), "]".repeat(32));
+        assert!(parse(&full).is_ok());
+        // the reader stops at the 33rd bracket: what follows it is never
+        // looked at (an unterminated text gives the depth error, not an
+        // end-of-text error), and the error names the byte of that bracket
+        let err = read_own(&"[".repeat(33)).expect_err("too deep");
+        assert_eq!(err, "nesting deeper than 32 levels at byte 32");
+        let err = read_own(&format!("{}{}", "[".repeat(33), "\"\\ud800")).expect_err("too deep");
+        assert!(err.contains("nesting deeper than 32"), "{err}");
+    }
+
+    /// The grammar of numbers is this reader's own.
+    #[test]
+    fn number_grammar_is_this_readers_own() {
+        for text in ["0", "-0", "1", "-12", "1.5", "1e5", "1E+5", "1e-5", "-0.0e0", "123456789012345678901234567890"] {
+            assert_eq!(read_own(text), Ok(J::Num(text.to_string())), "{text}");
+        }
+        for text in ["01", "-01", "+1", "1.", ".5", "1e", "1e+", "--1", "-", "0x10", "1.e5", "NaN", "Infinity", "-Infinity", "1_000"] {
+            assert!(read_own(text).is_err(), "{text}");
+        }
+        // raw control characters inside a string are refused, escaped ones read
+        assert!(read_own("\"a\u{1}b\"").is_err());
+        assert!(read_own("\"a\nb\"").is_err());
+        assert_eq!(read_own(r#""a\nb""#), Ok(J::Str("a\nb".into())));
+        assert!(read_own(r#""\x41""#).is_err());
+        assert!(read_own(r#""\u12G4""#).is_err());
     }
 }

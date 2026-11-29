@@ -12,16 +12,16 @@ use num_rational::BigRational;
 use num_traits::{Signed, ToPrimitive, Zero};
 
 /// Largest |n| computed. The contract gives no bound; this is the checker's budget.
-pub const N_MAX: u64 = 10_000;
+pub(crate) const N_MAX: u64 = 10_000;
 /// Largest |x| supported (contract, section 4).
-pub const X_MAX: i64 = 400;
+pub(crate) const X_MAX: i64 = 400;
 /// Largest working precision tried, in bits.
 const W_CAP: u64 = 1 << 15;
 
 /// An enclosure of J_n(x). When the working-precision cap allows, its
 /// relative width is at most 2^-t (exact values 0 and 1 are returned as
 /// points).
-pub fn bessel_j(n: &BigInt, x: &BigRational, t: u64) -> Res<Iv> {
+pub(crate) fn bessel_j(n: &BigInt, x: &BigRational, t: u64) -> Res<Iv> {
     let n_abs = n
         .abs()
         .to_u64()

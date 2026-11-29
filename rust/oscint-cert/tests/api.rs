@@ -6,11 +6,9 @@
 //! command line gives: same status, same exit code, same bytes on standard
 //! output, for a corpus with every kind and every status, pinned and not.
 
+use num_bigint::BigInt;
 use num_rational::BigRational;
-use oscint_cert::check::{compute, kind_spec, make, read_inputs, Findings, StatementsError};
-use oscint_cert::json;
-use oscint_cert::num::fmt_ratio;
-use oscint_cert::{kinds, verify_bytes, PinnedRegistry, Status};
+use oscint_cert::{kinds, make, verify_bytes, PinnedRegistry, StatementsError, Status};
 use serde_json::{json, Value};
 use std::io::Write;
 use std::path::PathBuf;
@@ -64,8 +62,7 @@ fn without_proof(shipped: &[u8], label: &str) -> Vec<u8> {
 
 /// (name, certificate bytes, expected status) for every kind and every status.
 fn corpus(list: &PinnedRegistry) -> Vec<(String, Vec<u8>, Status)> {
-    let stmts = list.statement_list();
-    let good = |kind: &str, inputs: &str| make(kind, inputs, stmts, 96).expect("certificate");
+    let good = |kind: &str, inputs: &str| make(kind, inputs, list, 96).expect("certificate");
     let vdc = r#"{"phase": [{"amp": "1", "freq": 1, "fn": "cos"}, {"amp": "-1/8", "freq": 2, "fn": "sin"}],
                   "order": 2, "a": "0", "b": "1/4", "mu": "0.4", "t": "7"}"#;
     let bases: Vec<(&str, Value, &str, &str, Value)> = vec![
@@ -133,21 +130,22 @@ fn corpus(list: &PinnedRegistry) -> Vec<(String, Vec<u8>, Status)> {
         push(format!("{kind}-certified-wide"), &wide, Status::Certified);
     }
     // a claim ending at the midpoint of the checker's 512-bit enclosure:
-    // neither contained nor disjoint at either precision
+    // neither contained nor disjoint at either precision. The enclosures
+    // are read from the verdicts' `recomputed` (the checker's machinery is
+    // private to the crate since 0.3.0): a wide claim shows the first
+    // (256-bit) enclosure, a claim ending at its midpoint the second.
     let bessel = &bases[0].1;
-    let spec = kind_spec("bessel-j").expect("kind");
-    let mut f = Findings::default();
-    let inputs = read_inputs(
-        spec,
-        &json::parse(r#"{"n": 3, "x": "7/2"}"#).expect("json"),
-        &mut f,
-    )
-    .expect("inputs");
-    let (lo2, hi2) = compute(&inputs, 512)
-        .expect("compute")
-        .to_ratios()
-        .expect("ratios");
-    let cut = fmt_ratio(&((&lo2 + &hi2) / BigRational::from_integer(2.into())));
+    let recomputed = |claim: Value| -> (BigRational, BigRational) {
+        let bytes = serde_json::to_vec(&set(bessel, "/claim", claim)).expect("json");
+        let r = verify_bytes(&bytes, list).expect("within the limit");
+        let end = |k: &str| rat(r.verdict()["recomputed"][k].as_str().expect("recomputed"));
+        (end("lo"), end("hi"))
+    };
+    let mid = |(lo, hi): (BigRational, BigRational)| fmt_ratio(&((lo + hi) / BigRational::from_integer(2.into())));
+    let first = recomputed(json!({"lo": "-1", "hi": "1"}));
+    let (lo2, hi2) = recomputed(json!({"lo": "-1", "hi": mid(first.clone())}));
+    assert!(lo2 >= first.0 && hi2 <= first.1 && (lo2.clone(), hi2.clone()) != first);
+    let cut = mid((lo2, hi2));
     push(
         "bessel-j-unresolved-straddling".into(),
         &set(bessel, "/claim", json!({"lo": "-1", "hi": cut})),
@@ -186,9 +184,24 @@ fn corpus(list: &PinnedRegistry) -> Vec<(String, Vec<u8>, Status)> {
     out
 }
 
+fn rat(s: &str) -> BigRational {
+    match s.split_once('/') {
+        Some((p, q)) => BigRational::new(p.parse::<BigInt>().expect("p"), q.parse::<BigInt>().expect("q")),
+        None => BigRational::from_integer(s.parse::<BigInt>().expect("integer")),
+    }
+}
+
+fn fmt_ratio(r: &BigRational) -> String {
+    if *r.denom() == BigInt::from(1) {
+        r.numer().to_string()
+    } else {
+        format!("{}/{}", r.numer(), r.denom())
+    }
+}
+
 /// API and command line agree on `bytes` checked against the list at `list_path`.
 fn assert_same(name: &str, bytes: &[u8], list_path: &str, registry: &PinnedRegistry, expect: Status) {
-    let api = verify_bytes(bytes, registry);
+    let api = verify_bytes(bytes, registry).expect("within the limit");
     assert_eq!(api.status(), expect, "{name}: {}", api.verdict());
     let path = scratch(&format!("{name}.json"), bytes);
     let mut args = vec!["check", path.to_str().expect("path"), "--statements", list_path];
@@ -269,7 +282,7 @@ fn the_api_verdict_is_the_command_line_verdict() {
         let cert = make(
             "lattice-population",
             r#"{"n": 1, "t": "3/2"}"#,
-            registry.statement_list(),
+            &registry,
             96,
         )
         .expect("certificate");
@@ -282,7 +295,9 @@ fn the_api_verdict_is_the_command_line_verdict() {
             Status::Unresolved,
         );
         assert_eq!(
-            verify_bytes(&bytes, &registry).verdict()["statement"]["proved_by"],
+            verify_bytes(&bytes, &registry)
+                .expect("within the limit")
+                .verdict()["statement"]["proved_by"],
             Value::Null
         );
     }
@@ -326,7 +341,7 @@ fn registry_errors_are_the_command_lines_exit_code_3() {
     ];
     for (name, list, expected) in cases {
         let err = PinnedRegistry::from_bytes(&list, expected).expect_err(name);
-        match (name, err.kind()) {
+        match (name, err.statements_error().expect("a statement-list error")) {
             ("wrong-digest" | "not-utf8-but-pinned-wrong", StatementsError::DigestMismatch { .. })
             | ("short-digest", StatementsError::BadExpectedDigest) => {}
             (n, StatementsError::Unusable(_)) if !n.contains("digest") && !n.contains("pinned") => {}
@@ -350,4 +365,69 @@ fn registry_errors_are_the_command_lines_exit_code_3() {
     let registry = PinnedRegistry::from_bytes(&shipped, Some(&sha.to_ascii_uppercase())).expect("pinned");
     assert!(registry.is_pinned());
     assert_eq!(registry.sha256(), sha);
+}
+
+/// Contract 0.2, section 5, through the public interface: a certificate in
+/// memory is measured before anything is parsed (exactly 1 MiB is checked,
+/// 1 MiB + 1 is a transport error, never a verdict); a reader is read for
+/// at most the limit plus one byte, so an endless one is safe; the same for
+/// the statement list at 8 MiB.
+#[test]
+fn transport_errors_are_not_verdicts() {
+    use oscint_cert::{verify_reader, TransportError, MAX_CERTIFICATE_BYTES, MAX_STATEMENTS_BYTES};
+    assert_eq!(MAX_CERTIFICATE_BYTES, 1_048_576);
+    assert_eq!(MAX_STATEMENTS_BYTES, 8_388_608);
+    let shipped = std::fs::read(SHIPPED).expect("shipped list");
+    let registry = PinnedRegistry::from_bytes(&shipped, None).expect("registry");
+    let cert = make("bessel-j", r#"{"n": 3, "x": "7/2"}"#, &registry, 96).expect("certificate");
+    let mut at = serde_json::to_vec(&cert).expect("json");
+    at.resize(MAX_CERTIFICATE_BYTES, b' ');
+    let r = verify_bytes(&at, &registry).expect("exactly the limit");
+    assert_eq!(r.status(), Status::Certified);
+    assert_eq!(r.certificate_sha256(), oscint_cert::sha256::sha256_hex(&at));
+    let r = verify_reader(at.as_slice(), &registry).expect("exactly the limit, from a reader");
+    assert_eq!(r.status(), Status::Certified);
+    let mut beyond = at.clone();
+    beyond.push(b' ');
+    let too_large = TransportError::CertificateTooLarge {
+        limit: MAX_CERTIFICATE_BYTES,
+    };
+    assert_eq!(verify_bytes(&beyond, &registry).expect_err("limit + 1"), too_large);
+    assert_eq!(verify_reader(beyond.as_slice(), &registry).expect_err("limit + 1"), too_large);
+    // garbage beyond the limit is a transport error too, not REJECTED
+    assert_eq!(
+        verify_bytes(&vec![0xff; MAX_CERTIFICATE_BYTES + 1], &registry).expect_err("garbage"),
+        too_large
+    );
+    // endless readers
+    let start = std::time::Instant::now();
+    assert_eq!(
+        verify_reader(std::io::repeat(b'['), &registry).expect_err("endless"),
+        too_large
+    );
+    let err = PinnedRegistry::from_reader(std::io::repeat(b' '), None).expect_err("endless list");
+    assert_eq!(
+        err.statements_error(),
+        Some(&StatementsError::TooLarge {
+            limit: MAX_STATEMENTS_BYTES
+        })
+    );
+    assert!(start.elapsed() < std::time::Duration::from_secs(10));
+    // the statement list at the limit and one byte beyond, in memory, pinned or not
+    let mut list = shipped.clone();
+    list.resize(MAX_STATEMENTS_BYTES, b'\n');
+    let sha = oscint_cert::sha256::sha256_hex(&list);
+    assert!(PinnedRegistry::from_bytes(&list, Some(&sha)).expect("at the limit").is_pinned());
+    list.push(b'\n');
+    let sha = oscint_cert::sha256::sha256_hex(&list);
+    for expected in [None, Some(sha.as_str())] {
+        let err = PinnedRegistry::from_bytes(&list, expected).expect_err("limit + 1");
+        assert_eq!(
+            err.statements_error(),
+            Some(&StatementsError::TooLarge {
+                limit: MAX_STATEMENTS_BYTES
+            })
+        );
+        assert!(err.to_string().contains("8388608"), "{err}");
+    }
 }

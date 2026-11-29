@@ -18,7 +18,7 @@ use std::cmp::Ordering;
 
 /// Why a computation did not produce an enclosure.
 #[derive(Debug, Clone)]
-pub enum CalcError {
+pub(crate) enum CalcError {
     /// Outside the supported range or the computation budget (verdict: UNRESOLVED).
     Budget(String),
     /// An internal invariant failed (verdict: UNRESOLVED; never CERTIFIED).
@@ -26,7 +26,7 @@ pub enum CalcError {
 }
 
 impl CalcError {
-    pub fn message(&self) -> String {
+    pub(crate) fn message(&self) -> String {
         match self {
             CalcError::Budget(s) => format!("outside the supported range or budget: {s}"),
             CalcError::Internal(s) => format!("internal error in the checker: {s}"),
@@ -34,24 +34,26 @@ impl CalcError {
     }
 }
 
-pub type Res<T> = Result<T, CalcError>;
+pub(crate) type Res<T> = Result<T, CalcError>;
 
 /// Longest numeral (characters) that is turned into a number (contract,
 /// section 2). A longer one is beyond the supported range: UNRESOLVED.
-pub const MAX_NUMERAL_LEN: usize = 4000;
+pub(crate) const MAX_NUMERAL_LEN: usize = 4000;
 
 /// Longest numeral (characters) among the `inputs` of a certificate, phase
 /// amplitudes excepted (contract, sections 2 and 4). The count is of the
 /// whole string: sign, digits, `/` and `.`.
-pub const MAX_INPUT_NUMERAL_LEN: usize = 100;
+pub(crate) const MAX_INPUT_NUMERAL_LEN: usize = 100;
 
 /// Largest binary exponent (in modulus) the checker will turn into a
 /// rational for comparison and printing.
-pub const MAX_RESULT_EXP: i64 = 1 << 20;
+pub(crate) const MAX_RESULT_EXP: i64 = 1 << 20;
 
 /// Why a string is not an accepted number.
+#[cfg(test)]
+#[allow(dead_code)] // the messages are read through `Debug` in failing tests
 #[derive(Debug, Clone)]
-pub enum NumErr {
+pub(crate) enum NumErr {
     Malformed(String),
     Budget(String),
 }
@@ -70,14 +72,60 @@ fn digits_to_int(b: &[u8]) -> Result<BigInt, String> {
 
 /// A numeral of the contract as read from its text.
 #[derive(Debug, Clone)]
-pub struct Numeral {
+pub(crate) struct Numeral {
     /// Number of characters of the numeral (all of them ASCII).
-    pub len: usize,
+    pub(crate) len: usize,
     /// -1, 0 or 1: the sign of the value, read off the text.
-    pub sign: i8,
+    pub(crate) sign: i8,
     /// The exact value; `None` for a numeral longer than
     /// [`MAX_NUMERAL_LEN`], which is never turned into a number.
-    pub value: Option<BigRational>,
+    pub(crate) value: Option<BigRational>,
+    /// For an integer `-?D+` or a finite decimal `-?D+.D+`: the digits of
+    /// its magnitude, the integer part without its leading zeros and the
+    /// fractional part without its trailing zeros (contract 0.2, section
+    /// 2). `None` for a fraction.
+    pub(crate) digits: Option<(String, String)>,
+}
+
+/// Compares the magnitudes of two integers or finite decimals from their
+/// digits (as kept in [`Numeral::digits`]).
+fn cmp_digit_magnitudes(a: &(String, String), b: &(String, String)) -> Ordering {
+    // integer parts without leading zeros: the longer is the larger, and
+    // of two of the same length the order is that of the digit strings;
+    // fractional parts without trailing zeros: the order of the digit
+    // strings (a proper prefix is the smaller, its continuation having a
+    // nonzero digit)
+    a.0.len()
+        .cmp(&b.0.len())
+        .then_with(|| a.0.as_bytes().cmp(b.0.as_bytes()))
+        .then_with(|| a.1.as_bytes().cmp(b.1.as_bytes()))
+}
+
+/// Contract 0.2, section 2: the order of two well-formed numerals, when it
+/// can be told. Both of at most [`MAX_NUMERAL_LEN`] characters: by exact
+/// rational comparison. Otherwise from the text: by the signs, then, for
+/// two integers or finite decimals, by the digits of the magnitudes.
+/// `None` when neither applies (a fraction is involved, one of the two is
+/// longer than [`MAX_NUMERAL_LEN`], and the signs are equal and nonzero).
+pub(crate) fn compare_numerals(a: &Numeral, b: &Numeral) -> Option<Ordering> {
+    if let (Some(x), Some(y)) = (&a.value, &b.value) {
+        return Some(x.cmp(y));
+    }
+    if a.sign != b.sign {
+        return Some(a.sign.cmp(&b.sign));
+    }
+    if a.sign == 0 {
+        return Some(Ordering::Equal);
+    }
+    let (Some(da), Some(db)) = (&a.digits, &b.digits) else {
+        return None;
+    };
+    let magnitudes = cmp_digit_magnitudes(da, db);
+    Some(if a.sign < 0 {
+        magnitudes.reverse()
+    } else {
+        magnitudes
+    })
 }
 
 /// Reads one of the contract's exact rationals (section 2), strictly:
@@ -89,7 +137,7 @@ pub struct Numeral {
 /// that is both malformed and too long is malformed (rule 1 of the verdict
 /// comes before rule 2); the sign is read off the text too. Only a numeral
 /// of at most [`MAX_NUMERAL_LEN`] characters is converted.
-pub fn read_numeral(s: &str) -> Result<Numeral, String> {
+pub(crate) fn read_numeral(s: &str) -> Result<Numeral, String> {
     let b = s.as_bytes();
     let (neg, body) = match b.first() {
         Some(b'-') => (true, &b[1..]),
@@ -132,6 +180,20 @@ pub fn read_numeral(s: &str) -> Result<Numeral, String> {
         (false, true) => -1,
         (false, false) => 1,
     };
+    let digits = match shape {
+        Shape::Fraction(..) => None,
+        Shape::Decimal(i, f) => Some((i, f)),
+        Shape::Integer(i) => Some((i, &[][..])),
+    }
+    .map(|(i, f)| {
+        let i = &i[i.iter().position(|&c| c != b'0').unwrap_or(i.len())..];
+        let f = &f[..f.iter().rposition(|&c| c != b'0').map_or(0, |p| p + 1)];
+        // ASCII digits only
+        (
+            String::from_utf8_lossy(i).into_owned(),
+            String::from_utf8_lossy(f).into_owned(),
+        )
+    });
     // every character is an ASCII digit, `-`, `/` or `.`: bytes are characters
     let len = b.len();
     if len > MAX_NUMERAL_LEN {
@@ -139,6 +201,7 @@ pub fn read_numeral(s: &str) -> Result<Numeral, String> {
             len,
             sign,
             value: None,
+            digits,
         });
     }
     let magnitude = match shape {
@@ -155,11 +218,13 @@ pub fn read_numeral(s: &str) -> Result<Numeral, String> {
         len,
         sign,
         value: Some(if neg { -magnitude } else { magnitude }),
+        digits,
     })
 }
 
 /// The value of a numeral of at most [`MAX_NUMERAL_LEN`] characters.
-pub fn parse_rational(s: &str) -> Result<BigRational, NumErr> {
+#[cfg(test)]
+pub(crate) fn parse_rational(s: &str) -> Result<BigRational, NumErr> {
     let numeral = read_numeral(s).map_err(NumErr::Malformed)?;
     numeral.value.ok_or_else(|| {
         NumErr::Budget(format!(
@@ -178,7 +243,7 @@ fn short(s: &str) -> String {
 }
 
 /// Prints a rational in the contract's syntax: an integer or `p/q`.
-pub fn fmt_ratio(r: &BigRational) -> String {
+pub(crate) fn fmt_ratio(r: &BigRational) -> String {
     if r.denom().is_one() {
         r.numer().to_string()
     } else {
@@ -187,7 +252,7 @@ pub fn fmt_ratio(r: &BigRational) -> String {
 }
 
 /// floor(m / 2^s).
-pub fn shr_floor(m: &BigInt, s: u64) -> BigInt {
+pub(crate) fn shr_floor(m: &BigInt, s: u64) -> BigInt {
     if s == 0 || m.is_zero() {
         return m.clone();
     }
@@ -209,12 +274,12 @@ pub fn shr_floor(m: &BigInt, s: u64) -> BigInt {
 }
 
 /// ceil(m / 2^s).
-pub fn shr_ceil(m: &BigInt, s: u64) -> BigInt {
+pub(crate) fn shr_ceil(m: &BigInt, s: u64) -> BigInt {
     -shr_floor(&(-m), s)
 }
 
 /// ceil(a / b) for b > 0.
-pub fn div_ceil(a: &BigInt, b: &BigInt) -> BigInt {
+pub(crate) fn div_ceil(a: &BigInt, b: &BigInt) -> BigInt {
     -((-a).div_floor(b))
 }
 
@@ -227,7 +292,7 @@ pub fn div_ceil(a: &BigInt, b: &BigInt) -> BigInt {
 /// below floor(n^(1/k)); so the first x that does not decrease is the
 /// floor. The result does not rest on that argument: it is verified by
 /// x^k <= n < (x+1)^k before it is returned.
-pub fn iroot(n: &BigInt, k: u32) -> Res<(BigInt, bool)> {
+pub(crate) fn iroot(n: &BigInt, k: u32) -> Res<(BigInt, bool)> {
     if n.is_negative() || k == 0 {
         return Err(CalcError::Internal(
             "root of a negative number or of order 0".into(),
@@ -260,54 +325,48 @@ pub fn iroot(n: &BigInt, k: u32) -> Res<(BigInt, bool)> {
 
 /// A dyadic number `m * 2^e`, exact.
 #[derive(Debug, Clone)]
-pub struct Fl {
-    pub m: BigInt,
-    pub e: i64,
+pub(crate) struct Fl {
+    pub(crate) m: BigInt,
+    pub(crate) e: i64,
 }
 
 impl Fl {
-    pub fn zero() -> Fl {
+    pub(crate) fn zero() -> Fl {
         Fl {
             m: BigInt::zero(),
             e: 0,
         }
     }
-    pub fn one() -> Fl {
+    pub(crate) fn one() -> Fl {
         Fl {
             m: BigInt::one(),
             e: 0,
         }
     }
-    pub fn from_int(i: &BigInt) -> Fl {
+    pub(crate) fn from_int(i: &BigInt) -> Fl {
         Fl { m: i.clone(), e: 0 }
     }
-    pub fn is_zero(&self) -> bool {
+    pub(crate) fn is_zero(&self) -> bool {
         self.m.is_zero()
     }
-    pub fn is_neg(&self) -> bool {
+    pub(crate) fn is_neg(&self) -> bool {
         self.m.is_negative()
     }
-    pub fn is_pos(&self) -> bool {
+    pub(crate) fn is_pos(&self) -> bool {
         self.m.is_positive()
     }
     /// For x != 0: 2^(top-1) <= |x| < 2^top.
-    pub fn top(&self) -> i64 {
+    pub(crate) fn top(&self) -> i64 {
         self.e + self.m.bits() as i64
     }
-    pub fn neg(&self) -> Fl {
+    pub(crate) fn neg(&self) -> Fl {
         Fl {
             m: -&self.m,
             e: self.e,
         }
     }
-    pub fn abs(&self) -> Fl {
-        Fl {
-            m: self.m.abs(),
-            e: self.e,
-        }
-    }
     /// Exact sum.
-    pub fn add(&self, o: &Fl) -> Fl {
+    pub(crate) fn add(&self, o: &Fl) -> Fl {
         if self.m.is_zero() {
             return o.clone();
         }
@@ -320,25 +379,25 @@ impl Fl {
         Fl { m: a + b, e }
     }
     /// Exact difference.
-    pub fn sub(&self, o: &Fl) -> Fl {
+    pub(crate) fn sub(&self, o: &Fl) -> Fl {
         self.add(&o.neg())
     }
     /// Exact product.
-    pub fn mul(&self, o: &Fl) -> Fl {
+    pub(crate) fn mul(&self, o: &Fl) -> Fl {
         Fl {
             m: &self.m * &o.m,
             e: self.e + o.e,
         }
     }
     /// Exact multiplication by 2^k.
-    pub fn shift(&self, k: i64) -> Fl {
+    pub(crate) fn shift(&self, k: i64) -> Fl {
         Fl {
             m: self.m.clone(),
             e: self.e + k,
         }
     }
     /// Rounds to at most `w` significant bits, up or down (towards +inf or -inf).
-    pub fn round(&self, w: u64, up: bool) -> Fl {
+    pub(crate) fn round(&self, w: u64, up: bool) -> Fl {
         let b = self.m.bits();
         if b <= w {
             return self.clone();
@@ -356,7 +415,7 @@ impl Fl {
     }
     /// Rounds to a multiple of 2^`min_e`, up or down (towards +inf or
     /// -inf); a number whose exponent is at least `min_e` is unchanged.
-    pub fn round_to_exp(&self, min_e: i64, up: bool) -> Fl {
+    pub(crate) fn round_to_exp(&self, min_e: i64, up: bool) -> Fl {
         if self.m.is_zero() || self.e >= min_e {
             return self.clone();
         }
@@ -369,7 +428,7 @@ impl Fl {
         Fl { m, e: min_e }
     }
     /// Exact comparison.
-    pub fn compare(&self, o: &Fl) -> Ordering {
+    pub(crate) fn compare(&self, o: &Fl) -> Ordering {
         let sa = self.m.sign();
         let sb = o.m.sign();
         if sa != sb {
@@ -389,23 +448,23 @@ impl Fl {
         let b = &o.m << ((o.e - e) as u64);
         a.cmp(&b)
     }
-    pub fn le(&self, o: &Fl) -> bool {
+    pub(crate) fn le(&self, o: &Fl) -> bool {
         self.compare(o) != Ordering::Greater
     }
-    pub fn lt(&self, o: &Fl) -> bool {
+    pub(crate) fn lt(&self, o: &Fl) -> bool {
         self.compare(o) == Ordering::Less
     }
-    pub fn ge(&self, o: &Fl) -> bool {
+    pub(crate) fn ge(&self, o: &Fl) -> bool {
         self.compare(o) != Ordering::Less
     }
-    pub fn min(&self, o: &Fl) -> Fl {
+    pub(crate) fn min(&self, o: &Fl) -> Fl {
         if self.le(o) {
             self.clone()
         } else {
             o.clone()
         }
     }
-    pub fn max(&self, o: &Fl) -> Fl {
+    pub(crate) fn max(&self, o: &Fl) -> Fl {
         if self.ge(o) {
             self.clone()
         } else {
@@ -413,7 +472,7 @@ impl Fl {
         }
     }
     /// The exact rational value. The caller bounds the exponent first.
-    pub fn to_ratio(&self) -> BigRational {
+    pub(crate) fn to_ratio(&self) -> BigRational {
         if self.e >= 0 {
             BigRational::from_integer(&self.m << (self.e as u64))
         } else {
@@ -421,7 +480,7 @@ impl Fl {
         }
     }
     /// A rational rounded to about `w` significant bits, up or down.
-    pub fn from_ratio(r: &BigRational, w: u64, up: bool) -> Fl {
+    pub(crate) fn from_ratio(r: &BigRational, w: u64, up: bool) -> Fl {
         let n = r.numer();
         let d = r.denom(); // positive: num-rational keeps the sign in the numerator
         if n.is_zero() {
@@ -441,7 +500,7 @@ impl Fl {
         Fl { m: q, e: -s }.round(w, up)
     }
     /// a / b rounded to about `w` significant bits, up or down; b != 0.
-    pub fn div(a: &Fl, b: &Fl, w: u64, up: bool) -> Res<Fl> {
+    pub(crate) fn div(a: &Fl, b: &Fl, w: u64, up: bool) -> Res<Fl> {
         if b.m.is_zero() {
             return Err(CalcError::Internal("division by zero".into()));
         }
@@ -471,7 +530,7 @@ impl Fl {
 /// Exact comparison of a rational with a dyadic number, without building
 /// the dyadic number as a rational (its exponent may be millions of bits
 /// below zero).
-pub fn cmp_ratio_fl(r: &BigRational, x: &Fl) -> Ordering {
+pub(crate) fn cmp_ratio_fl(r: &BigRational, x: &Fl) -> Ordering {
     let p = r.numer();
     let q = r.denom(); // positive: num-rational keeps the sign in the numerator
     let (sp, sm) = (p.sign(), x.m.sign());
@@ -502,53 +561,53 @@ pub fn cmp_ratio_fl(r: &BigRational, x: &Fl) -> Ordering {
 
 /// A closed interval [lo, hi] with dyadic end points, lo <= hi.
 #[derive(Debug, Clone)]
-pub struct Iv {
-    pub lo: Fl,
-    pub hi: Fl,
+pub(crate) struct Iv {
+    pub(crate) lo: Fl,
+    pub(crate) hi: Fl,
 }
 
 impl Iv {
-    pub fn point(x: Fl) -> Iv {
+    pub(crate) fn point(x: Fl) -> Iv {
         Iv { lo: x.clone(), hi: x }
     }
-    pub fn zero() -> Iv {
+    pub(crate) fn zero() -> Iv {
         Iv::point(Fl::zero())
     }
-    pub fn one() -> Iv {
+    pub(crate) fn one() -> Iv {
         Iv::point(Fl::one())
     }
-    pub fn from_i64(i: i64) -> Iv {
+    pub(crate) fn from_i64(i: i64) -> Iv {
         Iv::point(Fl::from_int(&BigInt::from(i)))
     }
-    pub fn from_int(i: &BigInt) -> Iv {
+    pub(crate) fn from_int(i: &BigInt) -> Iv {
         Iv::point(Fl::from_int(i))
     }
     /// An enclosure of a rational with about `w` significant bits.
-    pub fn from_ratio(r: &BigRational, w: u64) -> Iv {
+    pub(crate) fn from_ratio(r: &BigRational, w: u64) -> Iv {
         Iv {
             lo: Fl::from_ratio(r, w, false),
             hi: Fl::from_ratio(r, w, true),
         }
     }
-    pub fn neg(&self) -> Iv {
+    pub(crate) fn neg(&self) -> Iv {
         Iv {
             lo: self.hi.neg(),
             hi: self.lo.neg(),
         }
     }
-    pub fn add(&self, o: &Iv, w: u64) -> Iv {
+    pub(crate) fn add(&self, o: &Iv, w: u64) -> Iv {
         Iv {
             lo: self.lo.add(&o.lo).round(w, false),
             hi: self.hi.add(&o.hi).round(w, true),
         }
     }
-    pub fn sub(&self, o: &Iv, w: u64) -> Iv {
+    pub(crate) fn sub(&self, o: &Iv, w: u64) -> Iv {
         Iv {
             lo: self.lo.sub(&o.hi).round(w, false),
             hi: self.hi.sub(&o.lo).round(w, true),
         }
     }
-    pub fn mul(&self, o: &Iv, w: u64) -> Iv {
+    pub(crate) fn mul(&self, o: &Iv, w: u64) -> Iv {
         if !self.lo.is_neg() && !o.lo.is_neg() {
             // both intervals lie in [0, inf)
             return Iv {
@@ -578,11 +637,11 @@ impl Iv {
         }
     }
     /// Multiplication by an exact integer.
-    pub fn mul_int(&self, k: &BigInt, w: u64) -> Iv {
+    pub(crate) fn mul_int(&self, k: &BigInt, w: u64) -> Iv {
         self.mul(&Iv::from_int(k), w)
     }
     /// Division by a positive machine integer.
-    pub fn div_u(&self, d: u64, w: u64) -> Res<Iv> {
+    pub(crate) fn div_u(&self, d: u64, w: u64) -> Res<Iv> {
         if d == 0 {
             return Err(CalcError::Internal("division by zero".into()));
         }
@@ -593,7 +652,7 @@ impl Iv {
         })
     }
     /// Division by an interval that does not contain zero.
-    pub fn div(&self, o: &Iv, w: u64) -> Res<Iv> {
+    pub(crate) fn div(&self, o: &Iv, w: u64) -> Res<Iv> {
         if !(o.lo.is_pos() || o.hi.is_neg()) {
             return Err(CalcError::Internal(
                 "division by an interval that contains zero".into(),
@@ -623,7 +682,7 @@ impl Iv {
         }
     }
     /// The square, as a set: { x^2 : x in self }.
-    pub fn sqr(&self, w: u64) -> Iv {
+    pub(crate) fn sqr(&self, w: u64) -> Iv {
         let a = self.lo.mul(&self.lo);
         let b = self.hi.mul(&self.hi);
         if !self.lo.is_neg() {
@@ -644,7 +703,7 @@ impl Iv {
         }
     }
     /// The n-th power by repeated multiplication (an enclosure).
-    pub fn powu(&self, n: u64, w: u64) -> Iv {
+    pub(crate) fn powu(&self, n: u64, w: u64) -> Iv {
         let mut result = Iv::one();
         let mut base = self.clone();
         let mut k = n;
@@ -661,24 +720,20 @@ impl Iv {
     }
     /// The k-th root of an interval in [0, inf): the integer root of a
     /// scaled mantissa, rounded down for the lower end and up for the upper.
-    pub fn root(&self, k: u32, w: u64) -> Res<Iv> {
+    pub(crate) fn root(&self, k: u32, w: u64) -> Res<Iv> {
         Ok(Iv {
             lo: root_fl(&self.lo, k, w, false)?,
             hi: root_fl(&self.hi, k, w, true)?,
         })
     }
-    pub fn hull(&self, o: &Iv) -> Iv {
+    pub(crate) fn hull(&self, o: &Iv) -> Iv {
         Iv {
             lo: self.lo.min(&o.lo),
             hi: self.hi.max(&o.hi),
         }
     }
-    /// max |x| over the interval.
-    pub fn mag(&self) -> Fl {
-        self.lo.abs().max(&self.hi.abs())
-    }
     /// min |x| over the interval.
-    pub fn mig(&self) -> Fl {
+    pub(crate) fn mig(&self) -> Fl {
         if self.lo.is_pos() {
             self.lo.clone()
         } else if self.hi.is_neg() {
@@ -687,11 +742,11 @@ impl Iv {
             Fl::zero()
         }
     }
-    pub fn width(&self) -> Fl {
+    pub(crate) fn width(&self) -> Fl {
         self.hi.sub(&self.lo)
     }
     /// width <= 2^-t * min |x| (true for a point, false across zero).
-    pub fn rel_width_ok(&self, t: u64) -> bool {
+    pub(crate) fn rel_width_ok(&self, t: u64) -> bool {
         let wd = self.width();
         if wd.is_zero() {
             return true;
@@ -699,14 +754,14 @@ impl Iv {
         wd.shift(t as i64).le(&self.mig())
     }
     /// Rounds both ends outward to `w` significant bits.
-    pub fn round(&self, w: u64) -> Iv {
+    pub(crate) fn round(&self, w: u64) -> Iv {
         Iv {
             lo: self.lo.round(w, false),
             hi: self.hi.round(w, true),
         }
     }
     /// The end points as exact rationals, if their exponents are in budget.
-    pub fn to_ratios(&self) -> Res<(BigRational, BigRational)> {
+    pub(crate) fn to_ratios(&self) -> Res<(BigRational, BigRational)> {
         for x in [&self.lo, &self.hi] {
             if !x.is_zero() && (x.e.abs() > MAX_RESULT_EXP || x.top().abs() > MAX_RESULT_EXP) {
                 return Err(CalcError::Budget(

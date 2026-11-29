@@ -7,12 +7,12 @@
 //! and huge integer tokens (INT-07), and inputs that must give a REJECTED
 //! verdict, never a crash or a hang.
 
-use oscint_cert::check::{check, check_staged, make, Stage, StatementList, Status};
-use oscint_cert::{verify_bytes, PinnedRegistry};
+use crate::check::{check, check_staged, make, Stage, StatementList, Status};
+use crate::{verify_bytes, PinnedRegistry};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
-const SHIPPED: &[u8] = include_bytes!("data/statements.json");
+const SHIPPED: &[u8] = include_bytes!("../../tests/data/statements.json");
 
 fn stmts() -> StatementList {
     PinnedRegistry::from_bytes(SHIPPED, None)
@@ -94,19 +94,19 @@ fn the_leads_reproduced_cases_stay_as_they_are() {
     }
 }
 
-/// A lone surrogate in a string (`"\ud800"`) is not specified by the
-/// contract; an owner decision is pending. This crate refuses it in the
-/// JSON reader (serde_json: "unexpected end of hex escape"), so the
-/// certificate is REJECTED. This test documents that behaviour; it is not
-/// a requirement of the contract.
+/// A lone surrogate in a string (`"\ud800"`): unspecified in revision 3
+/// (Rust 0.2.1 refused it through serde_json); REJECTED by contract 0.2,
+/// section 1, now decided by the crate's own JSON reader (see
+/// `json::tests::surrogate_escapes_are_decided_by_this_reader`).
 #[test]
-fn a_lone_surrogate_in_the_producer_is_rejected_pending_an_owner_decision() {
+fn a_lone_surrogate_in_the_producer_is_rejected() {
     let bessel = good("bessel-j");
     for token in [r#""\ud800""#, r#""\udc00""#, r#""a\ud800b""#, r#""\ud800A""#] {
         let text = with_token(&bessel, "/producer", token);
         let v = assert_status(&text, Status::Rejected, token);
         let reason = v["reasons"][0].as_str().expect("reason");
         assert!(reason.contains("not valid JSON"), "{token}: {reason}");
+        assert!(reason.contains("surrogate"), "{token}: {reason}");
         assert_eq!(v["kind"], Value::Null);
     }
     // a surrogate pair is an ordinary character
@@ -194,7 +194,9 @@ fn int04_rule_1_decides_across_the_whole_certificate() {
         ("producer", with_token(&o17, "/producer", "1")),
         (
             "format",
-            with_token(&o17, "/format", "\"oscint-certificate/0.2\""),
+            // contract 0.2, section 6: "oscint-certificate/0.2" is a valid
+            // format since 0.3.0, so the malformed one is now 0.3
+            with_token(&o17, "/format", "\"oscint-certificate/0.3\""),
         ),
         ("mu = 0", with_token(&o17, "/inputs/mu", "\"0\"")),
         ("t malformed", with_token(&o17, "/inputs/t", "\"7.\"")),
@@ -411,7 +413,7 @@ fn an_object_with_many_keys_is_read_in_time() {
     let mut with_dup = keys.clone();
     with_dup.push("\"k7\": 1".into());
     let text = format!("{{{}}}", with_dup.join(", "));
-    let err = oscint_cert::json::parse(&text).expect_err("duplicate");
+    let err = crate::json::parse(&text).expect_err("duplicate");
     assert!(err.contains("duplicate object key \"k7\""), "{err}");
     // and an extra top-level key with many members is REJECTED as well
     let text = cert
@@ -421,40 +423,43 @@ fn an_object_with_many_keys_is_read_in_time() {
 }
 
 /// Long strings and numerals are read in linear time and do not change a
-/// decision: a 10 MB producer is ignored, a 10 MB numeral is beyond the
-/// supported range (UNRESOLVED) unless it decides rule 1 by its sign.
+/// decision: a producer of almost 1 MiB is ignored, a numeral of almost
+/// 1 MiB is beyond the supported range (UNRESOLVED) unless it decides rule
+/// 1 by its sign. Up to 0.2.1 this test used 10 MB; contract 0.2, section
+/// 5, makes a certificate of more than 1 MiB a transport error, which is
+/// tested at 10 MB here too.
 #[test]
 fn long_strings_and_numerals() {
     let cert = good("bessel-j");
     let registry = PinnedRegistry::from_bytes(SHIPPED, None).expect("list");
-    let long = "p".repeat(10_000_000);
+    const LONG: usize = 1_040_000;
+    let long = "p".repeat(LONG);
     let text = set(&cert, "/producer", json!(long)).to_string();
+    assert!(text.len() <= crate::MAX_CERTIFICATE_BYTES);
     assert_eq!(
-        verify_bytes(text.as_bytes(), &registry).status(),
+        verify_bytes(text.as_bytes(), &registry)
+            .expect("within the limit")
+            .status(),
         Status::Certified
     );
+    let ten_mb = set(&cert, "/producer", json!("p".repeat(10_000_000))).to_string();
+    assert_eq!(
+        verify_bytes(ten_mb.as_bytes(), &registry).expect_err("10 MB"),
+        crate::TransportError::CertificateTooLarge {
+            limit: crate::MAX_CERTIFICATE_BYTES
+        }
+    );
     let cases = [
-        ("/inputs/x", "1".repeat(10_000_000), Status::Unresolved),
-        (
-            "/inputs/x",
-            format!("1/{}", "3".repeat(10_000_000)),
-            Status::Unresolved,
-        ),
-        (
-            "/claim/hi",
-            format!("-{}", "1".repeat(10_000_000)),
-            Status::Rejected,
-        ),
-        (
-            "/claim/lo",
-            format!("{}x", "1".repeat(10_000_000)),
-            Status::Rejected,
-        ),
+        ("/inputs/x", "1".repeat(LONG), Status::Unresolved),
+        ("/inputs/x", format!("1/{}", "3".repeat(LONG)), Status::Unresolved),
+        ("/claim/hi", format!("-{}", "1".repeat(LONG)), Status::Rejected),
+        ("/claim/lo", format!("{}x", "1".repeat(LONG)), Status::Rejected),
     ];
     for (pointer, numeral, expect) in cases {
         let text = set(&cert, pointer, json!(numeral)).to_string();
+        assert!(text.len() <= crate::MAX_CERTIFICATE_BYTES);
         let start = Instant::now();
-        let r = verify_bytes(text.as_bytes(), &registry);
+        let r = verify_bytes(text.as_bytes(), &registry).expect("within the limit");
         assert_eq!(r.status(), expect, "{pointer}: {:?}", r.reasons());
         assert!(
             start.elapsed() < Duration::from_secs(10),

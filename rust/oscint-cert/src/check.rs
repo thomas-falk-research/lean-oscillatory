@@ -2,8 +2,15 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-//! The checker of certificate contract 0.1, revision 3: reads a certificate
-//! and a statement list, recomputes everything, and returns a verdict.
+//! The checker of certificate contract 0.2, revision 1 (contract 0.1,
+//! revision 3, with the amendments of `docs/contract/certificate-v0.2.md`):
+//! reads a certificate and a statement list, recomputes everything, and
+//! returns a verdict.
+//!
+//! Nothing in this module is public outside the crate except [`Status`],
+//! [`StatementsError`] and the read-only views [`StatementList`] and
+//! [`StatementEntry`], which cannot be constructed outside the crate (see
+//! the trust boundary in the crate's README).
 //!
 //! Order of the decision (contract, section 5); the first rule that
 //! decides, decides:
@@ -23,8 +30,8 @@
 use crate::bessel::{bessel_j, N_MAX, X_MAX};
 use crate::json::{self, J};
 use crate::num::{
-    cmp_ratio_fl, fmt_ratio, read_numeral, CalcError, Iv, Numeral, Res, MAX_INPUT_NUMERAL_LEN,
-    MAX_NUMERAL_LEN, MAX_RESULT_EXP,
+    cmp_ratio_fl, compare_numerals, fmt_ratio, read_numeral, CalcError, Iv, Numeral, Res,
+    MAX_INPUT_NUMERAL_LEN, MAX_NUMERAL_LEN, MAX_RESULT_EXP,
 };
 use crate::quant::{
     decide_hypothesis, envelope, population, vdc_bound, vdc_bound_exact, HypStatus, PhaseTerm, PIECE_BUDGET,
@@ -36,26 +43,39 @@ use num_traits::{Signed, ToPrimitive};
 use serde_json::{json, Value};
 use std::cmp::Ordering;
 
-pub const CHECKER: &str = concat!("oscint-cert-rs ", env!("CARGO_PKG_VERSION"));
-pub const CERT_FORMAT: &str = "oscint-certificate/0.1";
-pub const VERDICT_FORMAT: &str = "oscint-verdict/0.1";
-pub const STATEMENTS_FORMAT: &str = "oscint-statements 1";
+pub(crate) const CHECKER: &str = concat!("oscint-cert-rs ", env!("CARGO_PKG_VERSION"));
+/// The format `make` writes (contract 0.2, section 6).
+pub(crate) const CERT_FORMAT: &str = "oscint-certificate/0.2";
+/// The certificate formats `check` accepts (contract 0.2, section 6): for
+/// the four kinds the two have identical schemas and identical verdicts.
+pub(crate) const CERT_FORMATS: [&str; 2] = ["oscint-certificate/0.1", "oscint-certificate/0.2"];
+pub(crate) const VERDICT_FORMAT: &str = "oscint-verdict/0.2";
+pub(crate) const STATEMENTS_FORMAT: &str = "oscint-statements 1";
+
+/// Most bytes of a certificate (contract 0.2, section 5): 1 MiB.
+pub(crate) const MAX_CERTIFICATE_BYTES: usize = 1 << 20;
+/// Most bytes of a statement list (contract 0.2, section 5): 8 MiB.
+pub(crate) const MAX_STATEMENTS_BYTES: usize = 8 << 20;
+/// Most reasons in a verdict (contract 0.2, section 5).
+pub(crate) const MAX_REASONS: usize = 64;
+/// Most characters (Unicode scalar values) of one reason (contract 0.2, section 5).
+pub(crate) const MAX_REASON_CHARS: usize = 512;
 
 /// Relative precision, in bits, of the first comparison; the second uses twice as many.
-pub const FIRST_PRECISION_BITS: u64 = 256;
+pub(crate) const FIRST_PRECISION_BITS: u64 = 256;
 
 /// A JSON integer of more digits than this is malformed (contract, section 2).
-pub const MAX_INTEGER_DIGITS: usize = 300;
+pub(crate) const MAX_INTEGER_DIGITS: usize = 300;
 
 /// Most terms of a phase (contract, section 4).
-pub const MAX_PHASE_TERMS: usize = 64;
+pub(crate) const MAX_PHASE_TERMS: usize = 64;
 
 /// The finest binary grid on which an enclosure is printed, in a verdict
 /// and in a certificate made here: end points are multiples of 2^-12000
 /// at the finest. A denominator 2^12000 has 3613 digits, so with a
 /// numerator of up to 1000 bits the numeral stays within the 4000
 /// characters of section 2, and what `make` writes `check` can read.
-pub const PRINT_MIN_EXP: i64 = -12_000;
+pub(crate) const PRINT_MIN_EXP: i64 = -12_000;
 
 const STATEMENT_RUNG: &str =
     "L4 (machine-checked; statement fidelity reviewed by AI referees, not yet by a human expert)";
@@ -63,6 +83,7 @@ const STATEMENT_RUNG_UNPROVED: &str = "none (no machine-checked proof in the sta
 const NUMERIC_RUNG: &str =
     "L2 (exact rational interval arithmetic; the checker is tested, not proved correct)";
 
+/// The status of a verdict (contract, section 5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {
     Certified,
@@ -71,6 +92,7 @@ pub enum Status {
 }
 
 impl Status {
+    /// `"CERTIFIED"`, `"REJECTED"` or `"UNRESOLVED"`.
     pub fn as_str(self) -> &'static str {
         match self {
             Status::Certified => "CERTIFIED",
@@ -88,27 +110,72 @@ impl Status {
     }
 }
 
-#[derive(Debug, Clone)]
+/// One entry of a statement list, as read from the list's bytes.
+///
+/// A read-only view: its fields are private to this crate and there is no
+/// public constructor, so an entry exists outside the crate only as part
+/// of a [`StatementList`] read by [`crate::PinnedRegistry`].
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StatementEntry {
-    pub label: String,
-    pub name: String,
-    pub commitment: String,
-    pub proved_by: Option<String>,
+    pub(crate) label: String,
+    pub(crate) name: String,
+    pub(crate) commitment: String,
+    pub(crate) proved_by: Option<String>,
 }
 
+impl StatementEntry {
+    /// The entry's `label` (for example `LS-K`).
+    pub fn label(&self) -> &str {
+        &self.label
+    }
+    /// The entry's Lean `name`.
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    /// The entry's `commitment`.
+    pub fn commitment(&self) -> &str {
+        &self.commitment
+    }
+    /// The entry's `proved_by`, when it is a non-empty string; `None`
+    /// otherwise (no machine-checked proof in the list).
+    pub fn proved_by(&self) -> Option<&str> {
+        self.proved_by.as_deref()
+    }
+}
+
+/// A statement list as the checker read it from its bytes, with the
+/// SHA-256 of those bytes and whether it was pinned.
+///
+/// A read-only view, obtained only from [`crate::PinnedRegistry::statement_list`]:
+/// its fields are private to this crate, there is no public constructor,
+/// and no public function takes a `StatementList`, so a list built or
+/// edited outside the crate cannot reach a verdict.
 #[derive(Debug, Clone)]
 pub struct StatementList {
     /// SHA-256 of the bytes of the list, lower-case hexadecimal.
-    pub sha256: String,
-    pub entries: Vec<StatementEntry>,
+    pub(crate) sha256: String,
+    pub(crate) entries: Vec<StatementEntry>,
     /// The list was required to have a given SHA-256 and has it
     /// (`--expect-statements-sha256`); the verdict's `statements_pinned`.
-    pub pinned: bool,
+    pub(crate) pinned: bool,
 }
 
 impl StatementList {
+    /// The entry with this label, if any.
     pub fn find(&self, label: &str) -> Option<&StatementEntry> {
         self.entries.iter().find(|e| e.label == label)
+    }
+    /// The entries, in the order of the list.
+    pub fn entries(&self) -> &[StatementEntry] {
+        &self.entries
+    }
+    /// SHA-256 of the bytes the list was read from, lower-case hexadecimal.
+    pub fn sha256(&self) -> &str {
+        &self.sha256
+    }
+    /// The list was required to have a given SHA-256 and has it.
+    pub fn is_pinned(&self) -> bool {
+        self.pinned
     }
 }
 
@@ -118,27 +185,40 @@ impl StatementList {
 /// bytes that are not UTF-8), another format, no array `statements`, an
 /// entry without a non-empty string `label`, `name` and `commitment`, or
 /// two entries with one label.
-pub fn load_statements(bytes: &[u8]) -> Result<StatementList, String> {
+#[cfg(test)]
+pub(crate) fn load_statements(bytes: &[u8]) -> Result<StatementList, String> {
     load_statements_expecting(bytes, None)
 }
 
 /// Why a statement list cannot be used (contract, section 5: exit code 3
 /// of `check`, not a verdict).
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum StatementsError {
+    /// The list is longer than 8 MiB (contract 0.2, section 5); not a byte
+    /// of it was parsed or hashed.
+    TooLarge { limit: usize },
+    /// The list could not be read (an I/O error; the message).
+    Unreadable(String),
     /// The expected SHA-256 given is not 64 hexadecimal digits.
     BadExpectedDigest,
     /// The list's SHA-256 is not the expected one (both lower case).
     DigestMismatch { actual: String, expected: String },
-    /// The list is unusable: not strict JSON, not UTF-8, another format, no
-    /// array `statements`, an entry without a non-empty string `label`,
-    /// `name` or `commitment`, or two entries with one label.
+    /// The list is unusable: not strict JSON (also a lone surrogate escape
+    /// or nesting deeper than 32), not UTF-8, another format, no array
+    /// `statements`, an entry without a non-empty string `label`, `name` or
+    /// `commitment`, or two entries with one label.
     Unusable(String),
 }
 
 impl std::fmt::Display for StatementsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            StatementsError::TooLarge { limit } => write!(
+                f,
+                "the statement list is longer than {limit} bytes; it was not read further"
+            ),
+            StatementsError::Unreadable(m) => write!(f, "cannot read the statement list: {m}"),
             StatementsError::BadExpectedDigest => {
                 f.write_str("the expected SHA-256 of the statement list must be 64 hexadecimal digits")
             }
@@ -157,13 +237,26 @@ impl std::error::Error for StatementsError {}
 /// SHA-256 (64 hexadecimal digits, compared without regard to letter case)
 /// and is then marked as pinned. The digest is compared before the list is
 /// read.
-pub fn load_statements_expecting(bytes: &[u8], expected: Option<&str>) -> Result<StatementList, String> {
+#[cfg(test)]
+pub(crate) fn load_statements_expecting(bytes: &[u8], expected: Option<&str>) -> Result<StatementList, String> {
     load_statements_typed(bytes, expected).map_err(|e| e.to_string())
 }
 
-/// Like [`load_statements_expecting`], with a typed error. The SHA-256 is
-/// computed once, over `bytes` as given.
-pub fn load_statements_typed(bytes: &[u8], expected: Option<&str>) -> Result<StatementList, StatementsError> {
+/// Reads a statement list, with a typed error. A list longer than
+/// [`MAX_STATEMENTS_BYTES`] is refused before anything else (no hash, no
+/// parsing). The SHA-256 is computed once, over `bytes` as given; with
+/// `expected`, the list must have that SHA-256 (64 hexadecimal digits,
+/// compared without regard to letter case) and is then marked as pinned.
+/// The digest is compared before the list is parsed.
+pub(crate) fn load_statements_typed(
+    bytes: &[u8],
+    expected: Option<&str>,
+) -> Result<StatementList, StatementsError> {
+    if bytes.len() > MAX_STATEMENTS_BYTES {
+        return Err(StatementsError::TooLarge {
+            limit: MAX_STATEMENTS_BYTES,
+        });
+    }
     let sha256 = sha256_hex(bytes);
     if let Some(expected) = expected {
         if expected.len() != 64 || !expected.bytes().all(|c| c.is_ascii_hexdigit()) {
@@ -229,14 +322,14 @@ pub fn load_statements_typed(bytes: &[u8], expected: Option<&str>) -> Result<Sta
 }
 
 /// What the contract fixes for a kind.
-pub struct KindSpec {
-    pub name: &'static str,
-    pub label: Option<&'static str>,
-    pub assumptions: &'static [&'static str],
-    pub input_keys: &'static [&'static str],
+pub(crate) struct KindSpec {
+    pub(crate) name: &'static str,
+    pub(crate) label: Option<&'static str>,
+    pub(crate) assumptions: &'static [&'static str],
+    pub(crate) input_keys: &'static [&'static str],
 }
 
-pub const KINDS: [KindSpec; 4] = [
+pub(crate) const KINDS: [KindSpec; 4] = [
     KindSpec {
         name: "bessel-j",
         label: None,
@@ -263,7 +356,7 @@ pub const KINDS: [KindSpec; 4] = [
     },
 ];
 
-pub fn kind_spec(name: &str) -> Option<&'static KindSpec> {
+pub(crate) fn kind_spec(name: &str) -> Option<&'static KindSpec> {
     KINDS.iter().find(|k| k.name == name)
 }
 
@@ -293,7 +386,7 @@ fn assumption_text(key: &str) -> (&'static str, &'static str) {
 /// The inputs of a certificate, typed.
 #[derive(Debug, Clone)]
 #[allow(clippy::large_enum_variant)] // one value per run; boxing would only obscure it
-pub enum Inputs {
+pub(crate) enum Inputs {
     Bessel {
         n: BigInt,
         x: BigRational,
@@ -318,11 +411,11 @@ pub enum Inputs {
 
 /// Collects the reasons found while reading a certificate.
 #[derive(Default)]
-pub struct Findings {
+pub(crate) struct Findings {
     /// rule 1: malformed, mismatching or outside the hypotheses
-    pub rejected: Vec<String>,
+    pub(crate) rejected: Vec<String>,
     /// rule 2: outside the supported range or the budget
-    pub unresolved: Vec<String>,
+    pub(crate) unresolved: Vec<String>,
 }
 
 fn exact_keys(obj: &J, keys: &[&str], what: &str, f: &mut Findings) -> bool {
@@ -389,13 +482,13 @@ fn value(n: &Option<Numeral>) -> Option<&BigRational> {
     n.as_ref().and_then(|n| n.value.as_ref())
 }
 
-/// `a > b`, when that can be told: from the values, or from the signs
-/// alone when a numeral is too long to have a value.
+/// `a > b`, when that can be told (contract 0.2, section 2): exactly for
+/// two numerals of at most 4000 characters, otherwise from the text (the
+/// signs, then the digits of two integers or finite decimals). `false`
+/// when it cannot be told: the condition is then undecided, and the length
+/// limit already recorded for the long numeral gives UNRESOLVED (rule 2).
 fn certainly_greater(a: &Numeral, b: &Numeral) -> bool {
-    match (&a.value, &b.value) {
-        (Some(x), Some(y)) => x > y,
-        _ => a.sign > b.sign,
-    }
+    compare_numerals(a, b) == Some(Ordering::Greater)
 }
 
 fn get_integer(obj: &J, key: &str, what: &str, f: &mut Findings) -> Option<BigInt> {
@@ -463,7 +556,7 @@ fn rat_from(i: i64) -> BigRational {
 /// Inputs are returned whenever they could all be read as numbers; the
 /// caller must not compute with them unless both lists of findings are
 /// empty.
-pub fn read_inputs(spec: &KindSpec, inputs: &J, f: &mut Findings) -> Option<Inputs> {
+pub(crate) fn read_inputs(spec: &KindSpec, inputs: &J, f: &mut Findings) -> Option<Inputs> {
     if !exact_keys(inputs, spec.input_keys, "inputs", f) {
         return None;
     }
@@ -632,9 +725,9 @@ fn read_phase(v: Option<&J>, f: &mut Findings) -> Option<Vec<PhaseTerm>> {
 }
 
 /// The claim of a certificate, typed.
-pub struct Claim {
-    pub lo: BigRational,
-    pub hi: BigRational,
+pub(crate) struct Claim {
+    pub(crate) lo: BigRational,
+    pub(crate) hi: BigRational,
 }
 
 /// The claim: an enclosure object for the three numeric kinds, and
@@ -673,7 +766,9 @@ fn read_claim(spec: &KindSpec, claim: &J, f: &mut Findings) -> Option<Claim> {
 }
 
 /// The checker's enclosure of the quantity of a kind at `bits` of relative precision.
-pub fn compute(inputs: &Inputs, bits: u64) -> Res<Iv> {
+pub(crate) fn compute(inputs: &Inputs, bits: u64) -> Res<Iv> {
+    #[cfg(test)]
+    forced::apply()?;
     match inputs {
         Inputs::Bessel { n, x } => bessel_j(n, x, bits),
         Inputs::Population { n, t } => population(n, t, bits),
@@ -696,14 +791,14 @@ pub fn compute(inputs: &Inputs, bits: u64) -> Res<Iv> {
 /// with dyadic end points, or the exact value when it is a rational number
 /// the checker can name (a van der Corput bound whose root is rational).
 #[derive(Debug, Clone)]
-pub enum Enclosure {
+pub(crate) enum Enclosure {
     Interval(Iv),
     Exact(BigRational),
 }
 
 impl Enclosure {
     /// The enclosure lies inside the closed interval [lo, hi].
-    pub fn within(&self, lo: &BigRational, hi: &BigRational) -> bool {
+    pub(crate) fn within(&self, lo: &BigRational, hi: &BigRational) -> bool {
         match self {
             Enclosure::Interval(iv) => {
                 cmp_ratio_fl(lo, &iv.lo) != Ordering::Greater && cmp_ratio_fl(hi, &iv.hi) != Ordering::Less
@@ -713,7 +808,7 @@ impl Enclosure {
     }
 
     /// The enclosure and the closed interval [lo, hi] have no common point.
-    pub fn disjoint(&self, lo: &BigRational, hi: &BigRational) -> bool {
+    pub(crate) fn disjoint(&self, lo: &BigRational, hi: &BigRational) -> bool {
         match self {
             Enclosure::Interval(iv) => {
                 cmp_ratio_fl(lo, &iv.hi) == Ordering::Greater || cmp_ratio_fl(hi, &iv.lo) == Ordering::Less
@@ -735,7 +830,7 @@ impl Enclosure {
     /// (a value of J_10000 can be 10^-1000000). What is printed still
     /// contains the quantity; the comparison of rule 4 is made with the
     /// enclosure itself, not with what is printed.
-    pub fn printed(&self) -> Res<(BigRational, BigRational)> {
+    pub(crate) fn printed(&self) -> Res<(BigRational, BigRational)> {
         match self {
             Enclosure::Interval(iv) => {
                 for x in [&iv.lo, &iv.hi] {
@@ -757,7 +852,9 @@ impl Enclosure {
 
 /// The enclosure rule 4 compares with the claim, at `bits` of relative
 /// precision.
-pub fn enclose(inputs: &Inputs, bits: u64) -> Res<Enclosure> {
+pub(crate) fn enclose(inputs: &Inputs, bits: u64) -> Res<Enclosure> {
+    #[cfg(test)]
+    forced::apply()?;
     if let Inputs::Vdc { order, mu, t, .. } = inputs {
         let k = order
             .to_u32()
@@ -771,7 +868,7 @@ pub fn enclose(inputs: &Inputs, bits: u64) -> Res<Enclosure> {
 
 /// The rule of section 5 that decided a verdict.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Stage {
+pub(crate) enum Stage {
     /// rule 1
     Structure,
     /// rule 2: an input in the UNRESOLVED column, or the budget
@@ -837,7 +934,7 @@ impl<'a> Verdict<'a> {
         let reasons = if status == Status::Certified {
             Vec::new()
         } else {
-            reasons
+            cap_reasons(reasons)
         };
         let v = json!({
             "format": VERDICT_FORMAT,
@@ -861,23 +958,62 @@ impl<'a> Verdict<'a> {
         self.finish(Status::Rejected, Stage::Structure, reasons)
     }
 
-    /// A failure of the computation: the budget is rule 2, anything else
-    /// is a fault of the checker. Both are UNRESOLVED.
+    /// A computation the checker cannot complete after rule 1 (contract
+    /// 0.2, section 4): the budget is rule 2, anything else is a fault or
+    /// a limit of the checker. Both are UNRESOLVED, never REJECTED and
+    /// never CERTIFIED, with a reason that says so.
     fn failed(&self, e: &CalcError) -> (Status, Value, Stage) {
         let stage = match e {
             CalcError::Budget(_) => Stage::Range,
             CalcError::Internal(_) => Stage::Internal,
         };
-        self.finish(Status::Unresolved, stage, vec![e.message()])
+        self.finish(
+            Status::Unresolved,
+            stage,
+            vec![format!("{COMPUTATION_NOT_COMPLETED}: {}", e.message())],
+        )
     }
 
     fn internal(&self, what: &str) -> (Status, Value, Stage) {
         self.finish(
             Status::Unresolved,
             Stage::Internal,
-            vec![format!("internal error in the checker: {what}")],
+            vec![format!(
+                "{COMPUTATION_NOT_COMPLETED}: internal error in the checker: {what}"
+            )],
         )
     }
+}
+
+/// The start of the reason of a verdict whose computation could not be
+/// completed after rule 1 (contract 0.2, section 4).
+pub(crate) const COMPUTATION_NOT_COMPLETED: &str =
+    "the checker could not complete the computation for this certificate (UNRESOLVED, not a finding about the certificate)";
+
+/// Contract 0.2, section 5: at most 64 reasons (the first 63 and one that
+/// counts the others), each of at most 512 Unicode scalar values (the
+/// first 511 and `…`).
+pub(crate) fn cap_reasons(reasons: Vec<String>) -> Vec<String> {
+    let cut = |r: String| -> String {
+        if r.chars().count() > MAX_REASON_CHARS {
+            let mut short: String = r.chars().take(MAX_REASON_CHARS - 1).collect();
+            short.push('…');
+            short
+        } else {
+            r
+        }
+    };
+    let total = reasons.len();
+    if total <= MAX_REASONS {
+        return reasons.into_iter().map(cut).collect();
+    }
+    let kept = MAX_REASONS - 1;
+    let mut out: Vec<String> = reasons.into_iter().take(kept).map(cut).collect();
+    out.push(format!(
+        "{} further reasons were omitted (a verdict lists at most {MAX_REASONS})",
+        total - kept
+    ));
+    out
 }
 
 const CERT_KEYS: [&str; 7] = [
@@ -970,14 +1106,15 @@ fn enclosure_value(lo: &BigRational, hi: &BigRational) -> Value {
 }
 
 /// Checks one certificate against a statement list. Never panics on any
-/// input; a failure inside the checker is reported as UNRESOLVED.
-pub fn check(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
+/// input; a failure inside the checker is reported as UNRESOLVED. The
+/// size limit of the certificate is the caller's ([`crate::verify_bytes`]).
+pub(crate) fn check(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
     let (status, verdict, _) = check_staged(cert, stmts);
     (status, verdict)
 }
 
 /// Like [`check`], and also names the rule that decided.
-pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage) {
+pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage) {
     let mut v = Verdict::new(cert, stmts);
 
     // ---- rule 1: structure ----
@@ -998,10 +1135,11 @@ pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage
     }
     exact_keys(&doc, &CERT_KEYS, "certificate", &mut f);
     match doc.get("format") {
-        Some(J::Str(s)) if s == CERT_FORMAT => {}
-        Some(_) => f
-            .rejected
-            .push(format!("format must be the string {CERT_FORMAT:?}")),
+        Some(J::Str(s)) if CERT_FORMATS.contains(&s.as_str()) => {}
+        Some(_) => f.rejected.push(format!(
+            "format must be the string {:?} or {:?}",
+            CERT_FORMATS[0], CERT_FORMATS[1]
+        )),
         None => {}
     }
     match doc.get("producer") {
@@ -1011,13 +1149,14 @@ pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage
             .push(format!("producer must be a string, not {}", other.type_name())),
     }
     match doc.get("kind") {
-        Some(J::Str(s)) => {
-            v.kind = Some(s.clone());
-            v.spec = kind_spec(s);
-            if v.spec.is_none() {
-                f.rejected.push(format!("unknown kind {s:?}"));
+        // contract 0.2, section 3: the verdict echoes a known kind only
+        Some(J::Str(s)) => match kind_spec(s) {
+            Some(spec) => {
+                v.kind = Some(spec.name.to_string());
+                v.spec = Some(spec);
             }
-        }
+            None => f.rejected.push(format!("unknown kind {:?}", short_text(s))),
+        },
         Some(other) => f
             .rejected
             .push(format!("kind must be a string, not {}", other.type_name())),
@@ -1064,7 +1203,10 @@ pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage
         let Some(k) = order.to_u32() else {
             return v.internal("order out of range");
         };
-        let h = decide_hypothesis(phase, k, a, b, mu, PIECE_BUDGET);
+        let h = match computed(|| decide_hypothesis(phase, k, a, b, mu, PIECE_BUDGET)) {
+            Some(h) => h,
+            None => return v.internal("the checker panicked while deciding the hypothesis"),
+        };
         v.hypothesis = json!({"status": h.status.as_str(), "detail": h.detail});
         match h.status {
             HypStatus::Pass => {}
@@ -1091,9 +1233,10 @@ pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage
     // ---- rule 4: the claimed enclosure against the checker's own ----
     let mut contained = false;
     for bits in [FIRST_PRECISION_BITS, 2 * FIRST_PRECISION_BITS] {
-        let own = match enclose(&inputs, bits) {
-            Ok(e) => e,
-            Err(e) => return v.failed(&e),
+        let own = match computed(|| enclose(&inputs, bits)) {
+            Some(Ok(e)) => e,
+            Some(Err(e)) => return v.failed(&e),
+            None => return v.internal("the checker panicked while computing its enclosure"),
         };
         if own.is_empty() {
             return v.internal("empty enclosure");
@@ -1147,8 +1290,16 @@ pub fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage
     v.finish(Status::Certified, Stage::Certified, Vec::new())
 }
 
-/// Like [`check`], and turns a panic inside the checker into UNRESOLVED.
-pub fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
+/// Runs a computation of rules 3 and 4; a panic inside it is `None`, which
+/// the caller turns into UNRESOLVED (contract 0.2, section 4) with the
+/// verdict read so far (kind, statement, assumptions).
+fn computed<T>(f: impl FnOnce() -> T) -> Option<T> {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).ok()
+}
+
+/// Like [`check`], and turns a panic anywhere else inside the checker into
+/// UNRESOLVED (a last resort: the verdict then has `kind` null).
+pub(crate) fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
     match std::panic::catch_unwind(|| check(cert, stmts)) {
         Ok(r) => r,
         Err(_) => {
@@ -1169,7 +1320,12 @@ pub fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
 /// list. The certificate is checked before it is returned: `make` returns
 /// only what [`check`] certifies against the same list, the one exception
 /// being a statement without a proof in that list (UNRESOLVED by rule 5).
-pub fn make(kind: &str, inputs_text: &str, stmts: &StatementList, claim_bits: u64) -> Result<Value, String> {
+pub(crate) fn make(
+    kind: &str,
+    inputs_text: &str,
+    stmts: &StatementList,
+    claim_bits: u64,
+) -> Result<Value, String> {
     let spec = kind_spec(kind).ok_or_else(|| format!("unknown kind {kind:?}"))?;
     let inputs_j = json::parse(inputs_text).map_err(|e| format!("inputs: {e}"))?;
     let mut f = Findings::default();
@@ -1246,5 +1402,46 @@ fn j_to_value(j: &J) -> Value {
         J::Str(s) => Value::String(s.clone()),
         J::Arr(items) => Value::Array(items.iter().map(j_to_value).collect()),
         J::Obj(members) => Value::Object(members.iter().map(|(k, v)| (k.clone(), j_to_value(v))).collect()),
+    }
+}
+
+/// At most 40 characters of a text, for a reason.
+fn short_text(s: &str) -> String {
+    let mut t: String = s.chars().take(40).collect();
+    if s.chars().count() > 40 {
+        t.push('…');
+    }
+    t
+}
+
+/// A computation failure forced by a test (contract 0.2, section 4), in
+/// the thread that sets it, for the next computation only.
+#[cfg(test)]
+pub(crate) mod forced {
+    use crate::num::CalcError;
+    use std::cell::Cell;
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(crate) enum Failure {
+        Budget,
+        Internal,
+        Panic,
+    }
+
+    thread_local! {
+        static NEXT: Cell<Option<Failure>> = const { Cell::new(None) };
+    }
+
+    pub(crate) fn set(f: Option<Failure>) {
+        NEXT.with(|n| n.set(f));
+    }
+
+    pub(crate) fn apply() -> Result<(), CalcError> {
+        match NEXT.with(|n| n.take()) {
+            None => Ok(()),
+            Some(Failure::Budget) => Err(CalcError::Budget("forced by a test".into())),
+            Some(Failure::Internal) => Err(CalcError::Internal("forced by a test".into())),
+            Some(Failure::Panic) => panic!("forced by a test"),
+        }
     }
 }
