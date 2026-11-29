@@ -50,14 +50,20 @@ or zero test of rev 3 section 4) is always decided from the text, whatever its l
 ## 3. The echoed kind (amends rev 3 section 5, verdict key `kind`)
 
 The verdict's `kind` is the certificate's `kind` if that is one of the kinds of rev 3 section 4 (or of a later
-section of this contract that adds a kind); otherwise it is `null`. An unknown kind is REJECTED, as in rev 3.
+section of this contract that is in force and adds a kind); otherwise it is `null`. An unknown kind is REJECTED, as in
+rev 3. Erratum of 2026-11-29 (engineering review, finding L-2): a text that is not a JSON value under this page
+(invalid UTF-8, a lone surrogate anywhere, nesting deeper than 32, a duplicate key, a grammar error) is a certificate
+whose kind could not be read: `kind` is `null`, whatever the text contains.
 
 ## 4. Computation failure after structural validation (amends rev 3 section 5, rule 2)
 
 A certificate that passed rule 1 and whose computation the checker cannot complete for any reason of its own (an
 arithmetic or printing limit of the implementation, an exhausted budget, an internal size limit) is rule 2:
 UNRESOLVED, with a reason that says so. It is never REJECTED and never CERTIFIED. A malformed certificate is decided
-by rule 1 before any computation starts, so this rule cannot hide a malformed input.
+by rule 1 before any computation starts, so this rule cannot hide a malformed input. Erratum of 2026-11-29
+(engineering review, finding L-7): an internal failure of the checker outside the computation (a panic or an uncaught
+exception during validation, which is a defect of the checker) must not give CERTIFIED or REJECTED either; it gives
+UNRESOLVED with a reason that names an internal failure.
 
 ## 5. Transport limits (new)
 
@@ -88,9 +94,22 @@ for it. Every valid certificate of the four kinds of rev 3 has depth at most 4 (
 
 **Reasons.** If a checker has more than 64 reasons, the verdict holds its first 63, in the checker's order, followed by
 one reason that says how many further reasons were omitted. A reason longer than 512 characters is cut to its first
-511 characters followed by `…` (one character). Lengths count Unicode scalar values. These two rules bound a verdict:
-every other key of a verdict has bounded size already (enclosures are printed with at most 80 digits, the kind is
-`null` or a known kind, hashes have 64 characters).
+511 characters followed by `…` (one character). Lengths count Unicode scalar values. With these two rules, the kind
+(`null` or a known kind) and the hashes (64 characters), the size of a verdict is bounded except for `recomputed` and
+`detail`, whose size is bounded by each implementation's computation budget: the Python reference prints at most 80
+digits, the Rust implementation prints exact rationals (a denominator of 3613 digits was observed for a 100-character
+input; erratum of 2026-11-29, finding L-8: an earlier version of this sentence said "at most 80 digits" for every
+implementation).
+
+**Statement lists** (erratum of 2026-11-29, finding L-1). A statement list is unusable (exit 3) unless its
+`statements` is an array of objects, and unless every JSON number anywhere in it is an integer of at most 300 digits
+written without a fraction or an exponent. (Rev 3 did not say this, and the two implementations differed on
+`"statements": ""` and on numbers outside the double-precision range.)
+
+**Standard input** (known difference, finding L-3). A closed standard input is a read failure, so a transport error.
+The Rust runtime reopens a closed descriptor 0 on `/dev/null` before the program starts, so the Rust checker reads 0
+bytes there and answers REJECTED (an empty certificate). Neither answer is CERTIFIED; the difference is recorded, not
+removed.
 
 ## 6. Formats
 
@@ -109,7 +128,7 @@ other; agreement of the two is checked as well, but it is never the only check. 
 characters) are permanent cases of the corpus. Transport limits are tested at limit and at limit + 1 bytes, from a
 file, from standard input and from memory, and with a source that never ends (a pipe fed for longer than the limit).
 
-## 8. The kind `hop-entry` (draft of revision 2; experimental and gated; not implemented yet)
+## 8. The kind `hop-entry` (draft of revision 2; experimental and gated; not implemented yet; not in force)
 
 Drafted for revision 2 of version 0.2 (2026-11-29), before the freeze of the statement it cites, so that the blind
 reviewers of batch PRP can check that HOP-E covers what a checker of this kind computes. Not yet implemented. Certificates of this kind must have format `oscint-certificate/0.2`.
@@ -172,8 +191,10 @@ proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not plan
 
 - **Python `oscint_cert` 0.3.0** (fresh-context agent, the contract pages and the Python source only): 108 tests
   (`python/tests/test_cert.py`, `test_api.py`, `test_contract_v02.py`), normal and `-O`, all 108 with python-flint 0.9.0;
-  the 48 new tests fail on 0.2.2 (33 failures, 10 errors in the combined suite), among them an endless pipe that 0.2.2
-  reads until memory runs out. Finding E-6 closed: a `PinnedRegistry` is made only from hashed bytes.
+  on 0.2.2 the combined suite gives 33 failures and 10 errors (43 failing tests; 8 of the 48 new tests pass there,
+  corrected after the engineering review, finding L-6), among them an endless pipe that 0.2.2 reads until memory runs
+  out. `PinnedRegistry` is made only from hashed bytes (finding E-6); the engineering review then found two public
+  paths around it (findings M-1, M-2), answered in `review/2026-11-29-contract-v02-review-answers.md`.
 - **Rust `oscint-cert` 0.3.0** (fresh-context agent, the contract pages and the Rust source only): 130 tests on rustc
   1.97.0 and 1.79.0; 10 of the 12 new command-line tests fail on 0.2.1 (it read 1 GiB from an endless pipe). Five ways for
   safe code in another crate to forge a verdict in 0.2.1 are closed (`rust/oscint-cert/tests/trust_boundary.md`).
@@ -201,4 +222,7 @@ the same status and exit code as rev 3 prescribes. The rows are the complete lis
 | format strings | certificate 0.1 only; verdict `oscint-verdict/0.1` | certificate 0.1 or 0.2; verdict `oscint-verdict/0.2` |
 
 A consumer that relied on rev 3 changes only where it reads the verdict's format string, an unknown kind's echo, or
-exit code 3 for an oversized input.
+exit code 3 for an oversized input. Section 8 (`hop-entry`) is a draft and adds nothing until it is in force; the
+errata of sections 3, 4 and 5 (2026-11-29, after the engineering review) add the rows: a text that is not a JSON value
+echoes `kind` null; an internal failure outside the computation is UNRESOLVED; a statement list whose `statements` is
+not an array, or that holds a number other than an integer of at most 300 digits, is unusable (exit 3).

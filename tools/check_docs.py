@@ -191,6 +191,9 @@ def check_readme(statements, status_text, readme):
         bad.append(f"README.md: says all machine-checked as stated; docs/STATUS.md has {k} of {n}")
     if not all_k and not nk and k:
         bad.append(f"README.md: does not say how many statements are machine-checked as stated ({k})")
+    if not all_k and not nk and "machine-checked" in cell:
+        # any other wording of the stronger claim (engineering review N-5): a count is required
+        bad.append("README.md: the Proved row says machine-checked without a count of the statements it covers")
     bad += [f"README.md: says {x} machine-checked as stated; docs/STATUS.md has {k}" for x in nk if x != k]
     return bad
 
@@ -310,6 +313,8 @@ def self_test():
         (row("4 pinned statements; 2 proved in Lean, 1 of them machine-checked as stated"), 1),   # stale total
         (row("3 pinned statements; 2 proved in Lean, 2 of them machine-checked as stated"), 1),   # replay overstated
         (row("3 pinned statements; 2 proved in Lean"), 1),                                         # replay unstated
+        (row("3 pinned statements; 2 proved in Lean, 1 of them proved in Lean and machine-checked as stated"), 1),
+        (row("3 pinned statements; 2 proved in Lean, and they are machine-checked"), 2),     # uncounted claim
         ("no row\n", 1)]
     results.append(("readme flags counts and words that disagree with the list and STATUS",
                     all(len(check_readme(st3, stx, t)) == want for t, want in readme_cases)))
