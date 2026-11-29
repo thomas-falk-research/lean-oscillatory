@@ -4,10 +4,12 @@
 """oscint_cert: certificates for evaluated OscInt statements, and the one checker that may say CERTIFIED.
 
 Contract: docs/contract/certificate-v0.md (version 0.1 revision 3) as amended by docs/contract/certificate-v0.2.md
-(version 0.2 revision 1) in the OscInt repository. Standard library only. The typed API
+(version 0.2 revision 1) in the OscInt repository, with the gated kind `hop-entry` of its section 8 (a draft of
+revision 2; never CERTIFIED: statement HOP-E is not proved and has not passed the acceptance protocol). Standard
+library only. The typed API
 (`PinnedRegistry`, `verify_bytes`, `verify_file`, `make_certificate`, `kinds`) is in `oscint_cert.api`.
 """
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 CERT_FORMAT = "oscint-certificate/0.2"                              # what `make` writes (contract 0.2, section 6)
 CERT_FORMATS = ("oscint-certificate/0.1", "oscint-certificate/0.2")  # what `check` accepts
 VERDICT_FORMAT = "oscint-verdict/0.2"

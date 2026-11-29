@@ -47,10 +47,23 @@ pub const MAX_CERTIFICATE_BYTES: usize = CERT_LIMIT;
 pub const MAX_STATEMENTS_BYTES: usize = LIST_LIMIT;
 
 /// The kinds of section 4 of the contract, in the contract's order.
-const KIND_NAMES: [&str; 4] = [KINDS[0].name, KINDS[1].name, KINDS[2].name, KINDS[3].name];
+const KIND_NAMES: [&str; 5] = [
+    KINDS[0].name,
+    KINDS[1].name,
+    KINDS[2].name,
+    KINDS[3].name,
+    KINDS[4].name,
+];
+
+/// The reason a `hop-entry` verdict gives where rules 1 to 5 would give
+/// CERTIFIED (contract 0.2, section 8): the kind is gated, and this checker
+/// never answers CERTIFIED for it.
+pub const HOP_ENTRY_GATE: &str = check::HOP_ENTRY_GATE;
 
 /// The certificate kinds this checker knows (contract, section 4):
-/// `bessel-j`, `lattice-population`, `lattice-envelope`, `vdc-hypothesis`.
+/// `bessel-j`, `lattice-population`, `lattice-envelope`, `vdc-hypothesis`,
+/// and `hop-entry` (contract 0.2, section 8: a draft, gated, never
+/// CERTIFIED by this checker; see [`HOP_ENTRY_GATE`]).
 ///
 /// Knowing a kind is not a verdict: a certificate of any kind is CERTIFIED
 /// only relative to the statement list of the [`PinnedRegistry`] it is
@@ -341,14 +354,18 @@ pub fn verify_reader<R: Read>(source: R, registry: &PinnedRegistry) -> Result<Ch
 /// `claim_bits` significant bits (8 to 240; the command line's default is
 /// 96).
 ///
+/// For `hop-entry` (contract 0.2, section 8) the claim is exactly the
+/// checker's own four enclosures at the certificate's `digits`, and
+/// `claim_bits` does not apply.
+///
 /// No certificate is made when the inputs are outside the tables of
-/// section 4 (in either column), when the hypothesis fails (the message
-/// names the point) or is undecided, or when the statement is not in the
-/// list. The certificate is checked before it is returned: what this
-/// returns is CERTIFIED by [`verify_bytes`] against the same registry, the
-/// one exception being a statement without a proof in that list
-/// (UNRESOLVED). A certificate is not a verdict: whoever receives one
-/// checks it.
+/// section 4 or 8 (in either column), when the hypothesis fails (the
+/// message names the point) or is undecided, or when the statement is not
+/// in the list. The certificate is checked before it is returned: what this
+/// returns is CERTIFIED by [`verify_bytes`] against the same registry, with
+/// two exceptions, both UNRESOLVED: a statement without a proof in that
+/// list, and every `hop-entry` certificate (the gate, [`HOP_ENTRY_GATE`]).
+/// A certificate is not a verdict: whoever receives one checks it.
 pub fn make(
     kind: &str,
     inputs_json: &str,
@@ -373,7 +390,9 @@ mod tests {
                 "bessel-j",
                 "lattice-population",
                 "lattice-envelope",
-                "vdc-hypothesis"
+                "vdc-hypothesis",
+                // contract 0.2, section 8 (added in 0.4.0)
+                "hop-entry"
             ]
         );
         for (k, spec) in kinds().iter().zip(KINDS.iter()) {

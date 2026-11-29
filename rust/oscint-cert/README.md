@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 Independent Rust implementation of [the OscInt numerical certificate contract](../../docs/contract/certificate-v0.md), version 0.2, revision 1 ([the amendments](../../docs/contract/certificate-v0.2.md) to 0.1 revision 3). It is not one of the trust-chain verification tools in `tools/`. It uses exact BigInt/rational arithmetic and no unsafe code. The crate source declares MSRV 1.79 and `publish=false`. Use the intended checkout and the pinned dependencies; no crates.io release is implied.
 
-Version 0.3.0 implements contract 0.2. Version 0.2.1 implemented 0.1 revision 3 and stays in the history.
+Version 0.4.0 (not released) implements contract 0.2 and the kind `hop-entry` of its section 8 as decided in revision 2 of that section (in force from checkers 0.4.0), gated: this checker never answers CERTIFIED for it (below). Version 0.3.0 implemented contract 0.2 without that kind, and 0.2.1 implemented 0.1 revision 3; both stay in the history.
 
 ```sh
 # From rust/oscint-cert/ in the intended checkout:
@@ -70,7 +70,59 @@ Measured peak memory (resident set size, one `check` run each on 1 MiB inputs, r
 
 Most of the memory is the reader's tree of the text. Before serde_json was taken off the reading path, the same inputs needed up to 145 MiB.
 
-## Library (experimental, 0.3.0)
+## The kind `hop-entry` (contract 0.2, section 8, revision 2; gated)
+
+What a `hop-entry` certificate is about:
+- **The equation.** `u′ = iHu` on ℓ²(ℤ^d), d ≤ 4, with `(Hg)(x) = Σ_{z∈S} h(z) g(x − z)` for a finite Hermitian list of offsets `z` with rational coefficients `h(z) = re + i·im`.
+- **The datum.** The unit vector at `source`.
+- **The claim.** Four enclosures of `u(t, target)` at a rational time `t`: of `re`, `im`, the `amplitude` `|u|` and the `probability` `|u|²`.
+- **The statement it cites.** HOP-E (`OscInt.Statements.HopEntryStatement`). It is frozen and **not proved**: its `proved_by` is null in `stamps/statements.json`.
+
+**The checker** (`src/hop.rs`, `src/check.rs`) does the following, in exact Gaussian-integer and rational arithmetic, written from the Lean definitions `gaussWalk`, `gaussTaylorNum`, `gaussMass` and `hopRadius`:
+- **Validation.** Every row of the input table of section 8:
+  - REJECTED: d < 0, a wrong length, two entries with one offset, a list that is not Hermitian (checked exactly), N < 0, a domain other than `{"type": "infinite"}`, digits outside 1 to 100, format `0.1`.
+  - UNRESOLVED: d > 4, more than 64 entries, offset coordinates above 1000, N > 256, source or target coordinates above 10^6, numerals of more than 100 characters.
+- **The centre and radius.** `P = A_N(x)/((bD)^N N!)` and `r = (|t| M′)^{N+1}/(N+1)!`. `D` is the lcm of the reduced denominators of every `re` and `im` (any common denominator gives the same P and r; tested), `c = D·h`, and `t = a/b` in lowest terms.
+- **Numerals.** `re`, `im` and `t` are input numerals, so more than 100 characters is UNRESOLVED. The Hermitian condition between two numerals is a section-2 condition: exact when both have at most 4000 characters, otherwise decided from the text where it suffices, otherwise UNRESOLVED by the length limit.
+- **The modulus.** `L ≤ |P| ≤ U` with `L = floor(10^g |P|)/10^g` and `U = ceil(10^g |P|)/10^g`, by an integer square root. This is within the `2·10^(−g)` that section 8 allows.
+- **Rule 4.** The four claimed enclosures are compared with the checker's: one disjoint gives REJECTED; all containing goes on. Otherwise the modulus is recomputed once at `2·digits + 10` digits (capped at 210), and if still neither, UNRESOLVED. The `re` and `im` enclosures are exact and do not depend on `digits`, so a straddling `re` or `im` claim is UNRESOLVED after the recomputation.
+- **`recomputed`** is an object of the four enclosures, printed exactly. An enclosure with an end point of more than 4000 characters is printed as `null`; the decision uses the exact values.
+- **The assumptions.** `single-site-datum-zd` and `sign-convention`, in that order.
+- **The conformance envelope** (revision 2, item 4', the lead's correction of item 4). Every input with at most 16 entries, N ≤ 32 and at most 2000 sites in `R_N(y)`, and with D, the reduced time's numerator and denominator and every reduced coefficient numerator at most 10^6 in modulus, is decided by exact arithmetic. No budget of this checker refuses it. `hop::admit` checks these conditions, and the budgets below, before any arithmetic.
+  - Corners measured on the test machine (`make` and `check` together, release build): 16 entries in d = 1 with 1921 sites, D = 999999, numerators 10^6 and t = −10^6/999999 at N = 32 took 0.45 s; the largest radius (D = 1, numerators 10^6, t = 10^6) took 0.33 s; d = 2 with 1985 sites at N = 31 took 0.04 s; d = 4 with 1201 sites at N = 5 took 0.004 s.
+  - The exact centre at the first corner agrees with the test's independent dense oracle. The longest claim numeral `make` writes at the corners has 511 characters.
+- **Budgets** (rule 2, UNRESOLVED). Outside the envelope only, except the first, which the envelope satisfies:
+  - `|R_N(y)| · max(1, |S|) · max(1, N) ≤ 10^4 · 64 · 64`, counted on the reachable set before any arithmetic;
+  - an estimate of the size of every integer built, at most 2^20 bits;
+  - at most 4·10^9 limb products in the recurrence, estimated before it starts and counted while it runs.
+- **Beyond the envelope.** Inputs within these budgets are still decided; for example, a 64-entry line with small common denominators at N = 64 takes about 12 s for `make` and `check`. Others are refused at once, before the recurrence: 64 entries with pairwise distinct 17-digit denominators make D about 3500 bits long. For that case, one exact centre took 4.6 s at N = 8, 39 s at N = 16 and 333 s at N = 32, and did not finish in 30 minutes at N = 64. This is why revision 2's first envelope (64 entries, N ≤ 64, 10^4 sites, numerals of 20 characters) was corrected.
+
+**The gate.** Where rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with the reason `hop-entry is gated: statement HOP-E has not passed the acceptance protocol` (the constant `oscint_cert::HOP_ENTRY_GATE`). It is a constant in the code, not an option. With the shipped statement list, rule 5 decides first: HOP-E has no proof there, so the reason is rule 5's. Either way, no `hop-entry` verdict of this checker is CERTIFIED.
+
+**The producer** (revision 2, item 5). `oscint-cert make hop-entry --inputs '<json>' --statements <list>` writes a certificate of format `oscint-certificate/0.2`. Its claim is the checker's own four enclosures at the given `digits`, rounded outward: each lower end down and each upper end up, to a multiple of 10^(−digits). Each end is written as an integer when it is one, and otherwise as a finite decimal without trailing zeros. A zero-width claim arises only when the enclosure is that point.
+- Inside the envelope of item 4' an end has at most about 520 characters: |re|, |im| ≤ 1 + r with r ≤ (10^6 · 32·10^6)^33/33! < 10^409, plus at most 100 decimal places. The corner with the largest radius writes 511 characters.
+- Outside it, a claim is still short whenever the radius is small: the 64-entry line, whose exact enclosure has a 4214-character end, gets a claim of 34 characters at most.
+- `make` exits 0 and says on standard error that the checker will answer UNRESOLVED.
+- It exits 3, as for the other kinds, for inputs outside the table or a statement missing from the list. Outside the envelope only, it also exits 3 for an end point of more than 4000 characters.
+- In the library, `oscint_cert::make("hop-entry", …)` does the same, and `kinds()` lists the kind.
+
+**What a CERTIFIED verdict would mean once the gate is lifted** (a later revision of the contract, and a change of this code):
+- HOP-E is machine-checked as stated and accepted;
+- the four claimed enclosures contain the checker's own enclosures of the four quantities, for the infinite lattice ℤ^d, the unit datum at `source` and the sign convention `u′ = iHu` (a physical `i ψ′ = H_phys ψ` is `h = −h_phys`).
+
+**What it never means:**
+- anything about a finite device, an open or periodic box, a measured system, matrix-valued hopping, another datum, or the time at which the amplitude is largest;
+- that the code is correct. The code is tested (rung L1/L2), not proved: ASSUMED(L4, a proof of the checkers' arithmetic is not planned, lead).
+
+**Tests** (`src/tests/hop_entry.rs`, `tests/hop_entry.rs`):
+- hand-computed exact values: d = 0 with one on-site hop, an empty list, a complex one-dimensional hop with N = 0, 1 and 2 at t = −3/2, 1/2 and 0, and a d = 2 case;
+- 240 random small Hermitian stencils against an oracle written in the test from `hopTaylor` and `hopApply`. The oracle applies the coordinate formula densely in exact complex rationals and does not use the code under test;
+- orientation and sign controls: a copy of the recurrence with `x + z` or `(−ia)^k` disagrees with the oracle on complex inputs at an odd distance;
+- the gate, every REJECTED and UNRESOLVED row, the four disjoint keys, a straddling claim, format 0.1, the statement, the producer and the command line.
+
+Each of 13 mutants of this code fails at least one of these tests.
+
+## Library (experimental, 0.4.0)
 
 Calls:
 - `oscint_cert::PinnedRegistry::from_bytes(raw, Some(expected_sha256))`, or `from_reader(source, …)`, reads the statement list.
@@ -145,5 +197,6 @@ A verdict is a JSON text: anyone can write one. Several limits remain:
 | `bessel::{N_MAX, X_MAX, bessel_j}` | public | crate-private |
 | `trig::{pi_fx, Trig (new, pi, cos, sin), pi_iv}` | public | crate-private |
 | `sha256::sha256_hex` | public | public (a pure function: it computes a pin, it cannot forge one) |
+| — | — | new in 0.4.0, public: `HOP_ENTRY_GATE` (the gate's reason, a `&str` constant); `kinds()` lists `hop-entry`; `make` makes it. Module `hop` and the kind's validation are crate-private |
 
 The tests that use the private machinery moved from `tests/adversarial.rs` and `tests/audit.rs` to `src/tests/`, as unit tests of the crate.

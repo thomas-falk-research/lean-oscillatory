@@ -149,7 +149,7 @@ producers and consumers can be built and tested against it now. Lifting the gate
 
 | Key | Content | REJECTED | UNRESOLVED |
 |---|---|---|---|
-| `d` | JSON integer, the dimension | d < 0 | d > 4 |
+| `d` | JSON integer, the dimension | d < 0 | d > 4 (and see the conformance envelope, revision 2, item 4) |
 | `hops` | array of objects with exactly the keys `z` (array of d JSON integers), `re`, `im` (rationals) | a `z` of the wrong length; two entries with one `z`; a hop list that is not Hermitian (below) | more than 64 entries; a coordinate of a `z` with modulus above 1000 |
 | `t` | rational, the time | | (numeral limits of section 2 of rev 3) |
 | `degree` | JSON integer N, the order of the Taylor polynomial | N < 0 | N > 256 |
@@ -160,8 +160,8 @@ producers and consumers can be built and tested against it now. Lifting the gate
 *Hermitian:* for every entry with offset z and coefficient `h = re + i·im` there is an entry with offset −z and
 coefficient `conj h`; an entry with `z = 0` has `im = 0`. Entries with coefficient 0 are allowed (and needed when the
 support is not symmetric). The order of entries is free. A checker also applies a budget of its own to the work of the
-recurrence (the number of sites times hops times N); beyond it: UNRESOLVED (rule 2). Every conforming checker decides
-inputs with at most 10⁴ reachable sites and N ≤ 64.
+recurrence (the number of sites times hops times N); beyond it: UNRESOLVED (rule 2). Which inputs every conforming
+checker must decide is the conformance envelope of revision 2, item 4.
 
 **Claim:** an object with exactly the keys `re`, `im`, `amplitude`, `probability`, each an enclosure.
 
@@ -198,9 +198,14 @@ proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not plan
 3. `re`, `im` and `t` are input numerals (rev 3: more than 100 characters is UNRESOLVED). The Hermitian condition
    between two numerals is decided as a section-2 condition (exactly when both have at most 4000 characters;
    otherwise from the text where it suffices; otherwise UNRESOLVED by the length limit).
-4. Conformance envelope: every conforming checker decides inputs with at most 64 entries, N ≤ 64, at most 10⁴ sites in
-   R_N(y), and every `re`, `im` and `t` numeral of at most 20 characters; beyond, a checker may answer UNRESOLVED by
-   its own budget. (Revision 1 did not bound the coefficients; 64 entries with 100-digit denominators need gigabytes.)
+4. Conformance envelope (corrected before implementation; the session log and the PRP post-proof answers record it): every conforming checker decides, by
+   exact arithmetic, every input with at most 16 entries, N ≤ 32, at most 2000 sites in R_N(y), and with the least
+   common denominator D of the reduced coefficients, the reduced time's numerator and denominator, and every reduced
+   coefficient numerator at most 10⁶ in modulus; beyond, a checker may answer UNRESOLVED by its own budget. No
+   approximate or fixed-point evaluation is part of this revision. (Revision 1 did not bound the coefficients. A
+   first form of this item, 64 entries, N ≤ 64, 10⁴ sites and numerals of 20 characters, was withdrawn on 2026-11-29
+   after the Python implementer measured up to about 10⁴ s of exact arithmetic inside it; the Rust implementer's
+   measurement agreed.)
 5. The producer writes the checker's enclosure rounded outward to `digits` decimal places (each lower end down and
    each upper end up to a multiple of 10^(−digits), written as a finite decimal, or as an integer when it is one), so
    a claim fits the numeral limit for every input in the envelope; a zero-width claim only when the enclosure is that
@@ -225,6 +230,14 @@ proved (rung L1/L2): ASSUMED(L4, a proof of the checkers' arithmetic is not plan
 - **Differential** (`python/tests/differential-2026-11-29-contract-v02.txt`): 1500 certificates, 0 disagreements, 993
   expected statuses all met, 28 command-line cases and 8 cross make/check pairs as specified. The same corpus on Python
   0.2.2 and Rust 0.2.1 fails (exit 1), also where the two old checkers agree (every verdict's format).
+- **Second round** (after the engineering review, `review/2026-11-29-contract-v02-review-answers.md`): Python 131 tests,
+  Rust 138 tests; differential 1504 certificates, 0 disagreements, 997 expected statuses, 34 command-line cases
+  (`python/tests/differential-2026-11-29-contract-v02-round2.txt`).
+- **The kind `hop-entry`, version 0.4.0** (section 8, revision 2; the same two implementers, from this page and the
+  frozen statement text): Python 175 tests, Rust 156 tests (stable and 1.79), each with an independent oracle in its
+  tests and mutants of its own code; the corners of the conformance envelope decided by exact arithmetic in under
+  0.5 s each in both; differential 1562 certificates, 0 disagreements, 1055 expected statuses, 20 gated cross checks
+  as specified (`python/tests/differential-2026-11-29-hop-entry.txt`).
 - One erratum during implementation (section 2, step 3), reported by the Python implementer. Both implementations are
   by AI agents of one model family: independent in code, not in kind. Neither checker is proved correct.
 

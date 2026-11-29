@@ -57,7 +57,7 @@ def rand_inputs(kind):
 
 
 valid = []
-for kind in C.KINDS:
+for kind in [k for k in C.KINDS if k != "hop-entry"]:  # the four kinds of rev 3 (the first 1429 cases)
     n = 0
     while n < 40:
         inp = rand_inputs(kind)
@@ -224,6 +224,45 @@ add("v02-padded-to-limit", raw=g0 + " " * (1048576 - len(g0.encode())), expect="
 for tag, term, b in (("sin64", {"amp": "1", "freq": 64, "fn": "sin"}, "1"), ("sin1000", {"amp": "1", "freq": 1000, "fn": "sin"}, "1/16"),
                      ("cos64", {"amp": "1", "freq": 64, "fn": "cos"}, "1"), ("cos1000", {"amp": "1", "freq": 1000, "fn": "cos"}, "1/16")):
     add(f"v02-L4-order16-{tag}", cert("vdc-hypothesis", dict(base, phase=[term], order=16, a="0", b=b, mu="1"), vb), expect="REJECTED")
+# the kind hop-entry (contract 0.2 section 8, revision 2; gated). A correct certificate is UNRESOLVED: by rule 5 against
+# a list where HOP-E has no proof, by the gate against one where it has (the shipped list has had a proved_by since the
+# proof was committed, before its replay); never CERTIFIED.
+HOP = []
+if "hop-entry" in C.KINDS:
+    hp = lambda z, re, im="0": {"z": z, "re": re, "im": im}  # noqa: E731
+    HOP = [
+        ("1d-complex", {"d": 1, "hops": [hp([1], "1/2", "1/3"), hp([-1], "1/2", "-1/3"), hp([0], "-2/5")], "t": "-3/4", "degree": 6,
+                         "source": [2], "target": [3], "domain": {"type": "infinite"}, "digits": 20}),
+        ("d0-onsite", {"d": 0, "hops": [hp([], "3/4")], "t": "5/2", "degree": 4, "source": [], "target": [], "domain": {"type": "infinite"}, "digits": 12}),
+        ("no-hops", {"d": 2, "hops": [], "t": "7", "degree": 3, "source": [0, 0], "target": [0, 0], "domain": {"type": "infinite"}, "digits": 10}),
+        ("2d-triangular", {"d": 2, "hops": [hp([1, 0], "1/2"), hp([-1, 0], "1/2"), hp([0, 1], "1/2"), hp([0, -1], "1/2"),
+                                             hp([1, 1], "7/40"), hp([-1, -1], "7/40")], "t": "3/2", "degree": 10,
+                           "source": [0, 0], "target": [1, -1], "domain": {"type": "infinite"}, "digits": 30}),
+        ("t-zero", {"d": 1, "hops": [hp([1], "0", "1"), hp([-1], "0", "-1")], "t": "0", "degree": 2, "source": [0], "target": [0],
+                    "domain": {"type": "infinite"}, "digits": 5}),
+    ]
+    for tag, inp in HOP:
+        c = C.make("hop-entry", inp, ST, 30)
+        add(f"hop-{tag}", c, expect="UNRESOLVED")
+        m = copy.deepcopy(c); lo, hi = F(m["claim"]["re"]["lo"]), F(m["claim"]["re"]["hi"]); w = max(hi - lo, F(1, 10**6))
+        m["claim"]["re"] = {"lo": R.fmt(hi + 3 * w), "hi": R.fmt(hi + 4 * w)}; add(f"hop-{tag}-re-disjoint", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["claim"]["probability"] = {"lo": "2", "hi": "3"}; add(f"hop-{tag}-probability-disjoint", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["claim"]["amplitude"] = {"lo": "-1", "hi": "2"}; add(f"hop-{tag}-amplitude-wide", m, expect="UNRESOLVED")
+        m = copy.deepcopy(c); m["format"] = "oscint-certificate/0.1"; add(f"hop-{tag}-format-0.1", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["inputs"]["domain"] = {"type": "open", "lo": [0] * inp["d"], "hi": [3] * inp["d"]}; add(f"hop-{tag}-domain-open", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["inputs"]["digits"] = 0; add(f"hop-{tag}-digits-0", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["inputs"]["degree"] = -1; add(f"hop-{tag}-degree-negative", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["inputs"]["degree"] = 257; add(f"hop-{tag}-degree-257", m, expect="UNRESOLVED")
+        m = copy.deepcopy(c); m["statement"]["commitment"] = "0" * 64; add(f"hop-{tag}-wrong-commitment", m, expect="REJECTED")
+        if inp["hops"] and any(h["im"] != "0" or any(h["z"]) for h in inp["hops"]):
+            m = copy.deepcopy(c); m["inputs"]["hops"] = [h for h in m["inputs"]["hops"] if h["z"] != inp["hops"][0]["z"]] if any(inp["hops"][0]["z"]) else m["inputs"]["hops"]
+            if m["inputs"]["hops"] != c["inputs"]["hops"]:
+                add(f"hop-{tag}-not-hermitian", m, expect="REJECTED")
+        m = copy.deepcopy(c); m["inputs"]["hops"] = m["inputs"]["hops"] + m["inputs"]["hops"][:1]
+        if m["inputs"]["hops"] != c["inputs"]["hops"]:
+            add(f"hop-{tag}-duplicate-offset", m, expect="REJECTED")
+    add("hop-d5", cert("hop-entry", {"d": 5, "hops": [], "t": "1", "degree": 1, "source": [0] * 5, "target": [0] * 5,
+                                     "domain": {"type": "infinite"}, "digits": 5}, {k: {"lo": "-1", "hi": "1"} for k in ("re", "im", "amplitude", "probability")}), expect="UNRESOLVED")
 
 import hashlib
 
@@ -385,7 +424,37 @@ for kind, inp in [("lattice-envelope", {"d": 2, "t": "7/2"}), ("lattice-populati
         cross += st != "CERTIFIED"
         print(f"    made by {maker}, checked by {checker}, {kind}: {st}")
 print(f"cross make/check not CERTIFIED: {cross}")
+# hop-entry: made by one implementation, checked by the other, against a list where HOP-E has no proof (rule 5) and one
+# where it has (the gate): UNRESOLVED in every case, never CERTIFIED (contract 0.2 section 8)
+def hop_list(proved_by, name):
+    data = json.loads(open(statements, "rb").read())
+    for e in data["statements"]:
+        if e["label"] == "HOP-E":
+            e["proved_by"] = proved_by
+    path = os.path.join(out, name)
+    open(path, "w").write(json.dumps(data))
+    return path
+
+
+gl = hop_list("OscInt.API.hopEntry", "list-hop-e-proved.json")
+ul = hop_list(None, "list-hop-e-unproved.json")
+hop_bad = 0
+for tag, inp in HOP:
+    for maker, checker in (("python", "rust"), ("rust", "python")):
+        _, rc, c, stdout = run(maker, ["make", "hop-entry", "--inputs", json.dumps(inp), "--statements", statements])
+        cp = os.path.join(out, f"cross-hop-{maker}-{tag}.json")
+        open(cp, "wb").write(stdout)
+        for lst, why in ((ul, "rule 5"), (gl, "gate")):
+            st, rc2, v, _ = run(checker, ["check", cp, "--statements", lst])
+            ok = rc == 0 and st == "UNRESOLVED" and v is not None and v["kind"] == "hop-entry"
+            if why == "gate":
+                ok = ok and any("gated" in r for r in v["reasons"])
+            else:
+                ok = ok and not any("gated" in r for r in v["reasons"])
+            hop_bad += not ok
+            print(f"    hop-entry {tag}: made by {maker}, checked by {checker} ({why}): {st}{'' if ok else '  NOT AS SPECIFIED'}")
+print(f"hop-entry cross cases not as specified: {hop_bad}")
 json.dump(rows, open(os.path.join(out, "results.json"), "w"))
 # The exit code is the verdict (session 18): before, the script printed its counts and exited 0 whatever they were.
 # Contract 0.2 (section 7): a status different from the expected one fails the run, whether or not the two agree.
-sys.exit(1 if (dis or defects or bad or cross or wrong) else 0)
+sys.exit(1 if (dis or defects or bad or cross or wrong or hop_bad) else 0)

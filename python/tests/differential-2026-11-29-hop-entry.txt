@@ -1,0 +1,212 @@
+# Differential test with the gated kind hop-entry (2026-11-29): python oscint_cert 0.4.0 against rust oscint-cert 0.4.0, both in the tree after integration.
+# Command (from python/): python3 tests/differential.py . ../rust/oscint-cert/target/release/oscint-cert ../stamps/statements.json <scratch>; run 14:02:00Z-14:03:19Z; exit code 0. Python 3.13.18; rustc 1.97.0.
+# New: 58 hop-entry cases with expected statuses (5 inputs made by the Python producer, each with 9 to 11 mutations, and one UNRESOLVED-range case); 10 cross make/check pairs, each checked against a list where HOP-E has no proof (rule 5) and one where it has (the gate): UNRESOLVED with the right reason in all 20 checks, never CERTIFIED.
+# ---- output ----
+corpus: 1562 certificates
+  python CERTIFIED   rust CERTIFIED  : 343
+  python REJECTED    rust REJECTED   : 1179
+  python UNRESOLVED  rust UNRESOLVED : 40
+disagreements: 0
+disagreements in which exactly one side says CERTIFIED: 0
+verdict-shape defects (exit code, key set, certificate hash, list hash, pin flag): 0
+cases with an expected status: 1055; statuses different from the expected one: 0
+revision-3, session-18 and contract-0.2 cases:
+    c1429 raw-null: python REJECTED, rust REJECTED (expected REJECTED)
+    c1430 raw-number: python REJECTED, rust REJECTED (expected REJECTED)
+    c1431 raw-string: python REJECTED, rust REJECTED (expected REJECTED)
+    c1432 raw-not-utf8: python REJECTED, rust REJECTED (expected REJECTED)
+    c1433 raw-latin1-in-producer: python REJECTED, rust REJECTED (expected REJECTED)
+    c1434 numeral-x-100-chars: python CERTIFIED, rust CERTIFIED
+    c1435 numeral-t-100-chars: python CERTIFIED, rust CERTIFIED
+    c1436 numeral-envelope-t-100-chars: python CERTIFIED, rust CERTIFIED
+    c1437 numeral-vdc-a-100-chars: python CERTIFIED, rust CERTIFIED
+    c1438 numeral-vdc-b-100-chars: python CERTIFIED, rust CERTIFIED
+    c1439 numeral-vdc-mu-100-chars: python CERTIFIED, rust CERTIFIED
+    c1440 numeral-vdc-t-100-chars: python CERTIFIED, rust CERTIFIED
+    c1441 numeral-x-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1442 numeral-t-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1443 numeral-envelope-t-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1444 numeral-vdc-a-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1445 numeral-vdc-b-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1446 numeral-vdc-mu-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1447 numeral-vdc-t-101-chars: python UNRESOLVED, rust UNRESOLVED
+    c1448 numeral-amp-101-chars: python CERTIFIED, rust CERTIFIED
+    c1449 numeral-amp-4000-chars: python CERTIFIED, rust CERTIFIED
+    c1450 numeral-amp-4001-chars: python UNRESOLVED, rust UNRESOLVED
+    c1451 tiny-mu-claim-false: python REJECTED, rust REJECTED
+    c1452 tiny-mu-claim-true: python CERTIFIED, rust CERTIFIED
+    c1453 tiny-t-envelope-is-one: python CERTIFIED, rust CERTIFIED
+    c1454 tiny-t-envelope-false: python REJECTED, rust REJECTED
+    c1455 huge-t-envelope: python CERTIFIED, rust CERTIFIED
+    c1456 fail-on-long-interval: python REJECTED, rust REJECTED
+    c1457 fail-on-long-interval-2: python REJECTED, rust REJECTED
+    c1458 phase-64-terms: python REJECTED, rust REJECTED
+    c1459 phase-65-terms: python UNRESOLVED, rust UNRESOLVED
+    c1460 bessel-large-order: python CERTIFIED, rust CERTIFIED
+    c1461 bessel-order-10001: python UNRESOLVED, rust UNRESOLVED
+    c1462 bessel-x-400: python CERTIFIED, rust CERTIFIED
+    c1463 s18-malformed-long-x: python REJECTED, rust REJECTED (expected REJECTED)
+    c1464 s18-zero-denominator-long-x: python REJECTED, rust REJECTED (expected REJECTED)
+    c1465 s18-long-x-only: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1466 s18-malformed-4001-claim: python REJECTED, rust REJECTED (expected REJECTED)
+    c1467 s18-int-301-digits-1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1468 s18-int-300-digits-1: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1469 s18-int-301-digits--1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1470 s18-int-300-digits--1: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1471 s18-bad-claim-unsupported-n: python REJECTED, rust REJECTED (expected REJECTED)
+    c1472 s18-order-17-bad-claim: python REJECTED, rust REJECTED (expected REJECTED)
+    c1473 s18-phase-65-last-bad: python REJECTED, rust REJECTED (expected REJECTED)
+    c1474 s18-freq-1001-then-bad: python REJECTED, rust REJECTED (expected REJECTED)
+    c1475 s18-float-1e400: python REJECTED, rust REJECTED (expected REJECTED)
+    c1476 s18-float-minus-zero: python REJECTED, rust REJECTED (expected REJECTED)
+    c1477 s18-integer-5000-digits: python REJECTED, rust REJECTED (expected REJECTED)
+    c1478 s18-nested-100000: python REJECTED, rust REJECTED (expected REJECTED)
+    c1479 v02-j0-exact: python CERTIFIED, rust CERTIFIED (expected CERTIFIED)
+    c1480 v02-format-0.1: python CERTIFIED, rust CERTIFIED (expected CERTIFIED)
+    c1481 v02-surrogate-producer: python REJECTED, rust REJECTED (expected REJECTED)
+    c1482 v02-surrogate-low-producer: python REJECTED, rust REJECTED (expected REJECTED)
+    c1483 v02-surrogate-reversed: python REJECTED, rust REJECTED (expected REJECTED)
+    c1484 v02-surrogate-in-key: python REJECTED, rust REJECTED (expected REJECTED)
+    c1485 v02-surrogate-pair-ok: python CERTIFIED, rust CERTIFIED (expected CERTIFIED)
+    c1486 v02-long-int-a-gt-b: python REJECTED, rust REJECTED (expected REJECTED)
+    c1487 v02-long-int-lo-gt-hi: python REJECTED, rust REJECTED (expected REJECTED)
+    c1488 v02-long-dec-lo-gt-hi: python REJECTED, rust REJECTED (expected REJECTED)
+    c1489 v02-long-dec-zeros-equal: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1490 v02-long-neg-lo-gt-hi: python REJECTED, rust REJECTED (expected REJECTED)
+    c1491 v02-long-signs-decide: python REJECTED, rust REJECTED (expected REJECTED)
+    c1492 v02-long-fraction-undecided: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1493 v02-long-int-vs-short-fraction: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1494 v02-long-ok-order: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1495 v02-unknown-kind: python REJECTED, rust REJECTED (expected REJECTED)
+    c1496 v02-depth-33: python REJECTED, rust REJECTED (expected REJECTED)
+    c1497 v02-depth-32: python REJECTED, rust REJECTED (expected REJECTED)
+    c1498 v02-many-reasons: python REJECTED, rust REJECTED (expected REJECTED)
+    c1499 v02-padded-to-limit: python CERTIFIED, rust CERTIFIED (expected CERTIFIED)
+    c1500 v02-L4-order16-sin64: python REJECTED, rust REJECTED (expected REJECTED)
+    c1501 v02-L4-order16-sin1000: python REJECTED, rust REJECTED (expected REJECTED)
+    c1502 v02-L4-order16-cos64: python REJECTED, rust REJECTED (expected REJECTED)
+    c1503 v02-L4-order16-cos1000: python REJECTED, rust REJECTED (expected REJECTED)
+    c1504 hop-1d-complex: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1505 hop-1d-complex-re-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1506 hop-1d-complex-probability-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1507 hop-1d-complex-amplitude-wide: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1508 hop-1d-complex-format-0.1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1509 hop-1d-complex-domain-open: python REJECTED, rust REJECTED (expected REJECTED)
+    c1510 hop-1d-complex-digits-0: python REJECTED, rust REJECTED (expected REJECTED)
+    c1511 hop-1d-complex-degree-negative: python REJECTED, rust REJECTED (expected REJECTED)
+    c1512 hop-1d-complex-degree-257: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1513 hop-1d-complex-wrong-commitment: python REJECTED, rust REJECTED (expected REJECTED)
+    c1514 hop-1d-complex-not-hermitian: python REJECTED, rust REJECTED (expected REJECTED)
+    c1515 hop-1d-complex-duplicate-offset: python REJECTED, rust REJECTED (expected REJECTED)
+    c1516 hop-d0-onsite: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1517 hop-d0-onsite-re-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1518 hop-d0-onsite-probability-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1519 hop-d0-onsite-amplitude-wide: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1520 hop-d0-onsite-format-0.1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1521 hop-d0-onsite-domain-open: python REJECTED, rust REJECTED (expected REJECTED)
+    c1522 hop-d0-onsite-digits-0: python REJECTED, rust REJECTED (expected REJECTED)
+    c1523 hop-d0-onsite-degree-negative: python REJECTED, rust REJECTED (expected REJECTED)
+    c1524 hop-d0-onsite-degree-257: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1525 hop-d0-onsite-wrong-commitment: python REJECTED, rust REJECTED (expected REJECTED)
+    c1526 hop-d0-onsite-duplicate-offset: python REJECTED, rust REJECTED (expected REJECTED)
+    c1527 hop-no-hops: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1528 hop-no-hops-re-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1529 hop-no-hops-probability-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1530 hop-no-hops-amplitude-wide: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1531 hop-no-hops-format-0.1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1532 hop-no-hops-domain-open: python REJECTED, rust REJECTED (expected REJECTED)
+    c1533 hop-no-hops-digits-0: python REJECTED, rust REJECTED (expected REJECTED)
+    c1534 hop-no-hops-degree-negative: python REJECTED, rust REJECTED (expected REJECTED)
+    c1535 hop-no-hops-degree-257: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1536 hop-no-hops-wrong-commitment: python REJECTED, rust REJECTED (expected REJECTED)
+    c1537 hop-2d-triangular: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1538 hop-2d-triangular-re-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1539 hop-2d-triangular-probability-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1540 hop-2d-triangular-amplitude-wide: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1541 hop-2d-triangular-format-0.1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1542 hop-2d-triangular-domain-open: python REJECTED, rust REJECTED (expected REJECTED)
+    c1543 hop-2d-triangular-digits-0: python REJECTED, rust REJECTED (expected REJECTED)
+    c1544 hop-2d-triangular-degree-negative: python REJECTED, rust REJECTED (expected REJECTED)
+    c1545 hop-2d-triangular-degree-257: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1546 hop-2d-triangular-wrong-commitment: python REJECTED, rust REJECTED (expected REJECTED)
+    c1547 hop-2d-triangular-not-hermitian: python REJECTED, rust REJECTED (expected REJECTED)
+    c1548 hop-2d-triangular-duplicate-offset: python REJECTED, rust REJECTED (expected REJECTED)
+    c1549 hop-t-zero: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1550 hop-t-zero-re-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1551 hop-t-zero-probability-disjoint: python REJECTED, rust REJECTED (expected REJECTED)
+    c1552 hop-t-zero-amplitude-wide: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1553 hop-t-zero-format-0.1: python REJECTED, rust REJECTED (expected REJECTED)
+    c1554 hop-t-zero-domain-open: python REJECTED, rust REJECTED (expected REJECTED)
+    c1555 hop-t-zero-digits-0: python REJECTED, rust REJECTED (expected REJECTED)
+    c1556 hop-t-zero-degree-negative: python REJECTED, rust REJECTED (expected REJECTED)
+    c1557 hop-t-zero-degree-257: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+    c1558 hop-t-zero-wrong-commitment: python REJECTED, rust REJECTED (expected REJECTED)
+    c1559 hop-t-zero-not-hermitian: python REJECTED, rust REJECTED (expected REJECTED)
+    c1560 hop-t-zero-duplicate-offset: python REJECTED, rust REJECTED (expected REJECTED)
+    c1561 hop-d5: python UNRESOLVED, rust UNRESOLVED (expected UNRESOLVED)
+command-line cases: 34
+    statement list: bare-array: expected exit 3; python ok; rust ok
+    statement list: empty-object: expected exit 3; python ok; rust ok
+    statement list: no-statements-key: expected exit 3; python ok; rust ok
+    statement list: wrong-format: expected exit 3; python ok; rust ok
+    statement list: duplicate-label: expected exit 3; python ok; rust ok
+    statement list: entry-without-commitment: expected exit 3; python ok; rust ok
+    statement list: entry-with-empty-name: expected exit 3; python ok; rust ok
+    statement list: not-json: expected exit 3; python ok; rust ok
+    statement list: duplicate-key: expected exit 3; python ok; rust ok
+    statement list: not UTF-8: expected exit 3; python ok; rust ok
+    statement list: lone surrogate: expected exit 3; python ok; rust ok
+    statement list: statements-empty-string: expected exit 3; python ok; rust ok
+    statement list: statements-object: expected exit 3; python ok; rust ok
+    statement list: number-1e400: expected exit 3; python ok; rust ok
+    statement list: number-fraction: expected exit 3; python ok; rust ok
+    statement list: integer-400-digits: expected exit 3; python ok; rust ok
+    statement list: an integer of 300 digits: expected exit 0; python ok; rust ok
+    statement list: exactly 8 MiB: expected exit 0; python ok; rust ok
+    statement list: 8 MiB + 1 byte: expected exit 3; python ok; rust ok
+    certificate: 1 MiB + 1 byte (file): expected exit 3; python ok; rust ok
+    pin: match: expected exit 0; python ok; rust ok
+    pin: match, upper case: expected exit 0; python ok; rust ok
+    pin: mismatch: expected exit 3; python ok; rust ok
+    no subcommand: expected exit 3; python ok; rust ok
+    check without --statements: expected exit 3; python ok; rust ok
+    missing certificate file: expected exit 3; python ok; rust ok
+    missing statement list: expected exit 3; python ok; rust ok
+    make: unknown kind: expected exit 3; python ok; rust ok
+    make: hypothesis fails: expected exit 3; python ok; rust ok
+    make: hypothesis undecided: expected exit 3; python ok; rust ok
+    make: beyond the range: expected exit 3; python ok; rust ok
+    make: outside the statement: expected exit 3; python ok; rust ok
+    certificate: 1 MiB + 1 byte (standard input): expected exit 3; python ok; rust ok
+    certificate: exactly 1 MiB (standard input): expected exit 0; python ok; rust ok
+command-line cases not as specified: 0
+    made by python, checked by rust, lattice-envelope: CERTIFIED
+    made by rust, checked by python, lattice-envelope: CERTIFIED
+    made by python, checked by rust, lattice-population: CERTIFIED
+    made by rust, checked by python, lattice-population: CERTIFIED
+    made by python, checked by rust, bessel-j: CERTIFIED
+    made by rust, checked by python, bessel-j: CERTIFIED
+    made by python, checked by rust, vdc-hypothesis: CERTIFIED
+    made by rust, checked by python, vdc-hypothesis: CERTIFIED
+cross make/check not CERTIFIED: 0
+    hop-entry 1d-complex: made by python, checked by rust (rule 5): UNRESOLVED
+    hop-entry 1d-complex: made by python, checked by rust (gate): UNRESOLVED
+    hop-entry 1d-complex: made by rust, checked by python (rule 5): UNRESOLVED
+    hop-entry 1d-complex: made by rust, checked by python (gate): UNRESOLVED
+    hop-entry d0-onsite: made by python, checked by rust (rule 5): UNRESOLVED
+    hop-entry d0-onsite: made by python, checked by rust (gate): UNRESOLVED
+    hop-entry d0-onsite: made by rust, checked by python (rule 5): UNRESOLVED
+    hop-entry d0-onsite: made by rust, checked by python (gate): UNRESOLVED
+    hop-entry no-hops: made by python, checked by rust (rule 5): UNRESOLVED
+    hop-entry no-hops: made by python, checked by rust (gate): UNRESOLVED
+    hop-entry no-hops: made by rust, checked by python (rule 5): UNRESOLVED
+    hop-entry no-hops: made by rust, checked by python (gate): UNRESOLVED
+    hop-entry 2d-triangular: made by python, checked by rust (rule 5): UNRESOLVED
+    hop-entry 2d-triangular: made by python, checked by rust (gate): UNRESOLVED
+    hop-entry 2d-triangular: made by rust, checked by python (rule 5): UNRESOLVED
+    hop-entry 2d-triangular: made by rust, checked by python (gate): UNRESOLVED
+    hop-entry t-zero: made by python, checked by rust (rule 5): UNRESOLVED
+    hop-entry t-zero: made by python, checked by rust (gate): UNRESOLVED
+    hop-entry t-zero: made by rust, checked by python (rule 5): UNRESOLVED
+    hop-entry t-zero: made by rust, checked by python (gate): UNRESOLVED
+hop-entry cross cases not as specified: 0

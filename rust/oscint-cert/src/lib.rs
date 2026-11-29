@@ -24,6 +24,7 @@
 pub mod api;
 mod bessel;
 mod check;
+mod hop;
 mod json;
 mod num;
 mod quant;
@@ -31,7 +32,7 @@ pub mod sha256;
 mod trig;
 
 pub use api::{
-    kinds, make, verify_bytes, verify_reader, CheckResult, PinnedRegistry, TransportError,
+    kinds, make, verify_bytes, verify_reader, CheckResult, PinnedRegistry, TransportError, HOP_ENTRY_GATE,
     MAX_CERTIFICATE_BYTES, MAX_STATEMENTS_BYTES,
 };
 pub use check::{StatementEntry, StatementList, StatementsError, Status};

@@ -53,6 +53,9 @@ def main(argv=None):
             except R.Unresolved as e:
                 raise C.CertError(f"no certificate: beyond the supported range or budget: {e}") from None
             print(json.dumps(cert, indent=1, sort_keys=True))
+            if a.kind in C.GATED:
+                print(f"oscint_cert: note: certificate written, but `check` answers UNRESOLVED for it: "
+                      f"{C.GATED[a.kind]}", file=sys.stderr)
             return 0
         want = a.expect_statements_sha256
         if want is not None and want.lower() != sha:

@@ -37,6 +37,9 @@ EXAMPLES = [
     ("vdc-hypothesis", {"phase": [{"amp": "1", "freq": 1, "fn": "sin"}, {"amp": "1/10", "freq": 2, "fn": "cos"}],
                         "order": 3, "a": "-0.25", "b": "0.25", "mu": "1/2", "t": "7"}),
 ]
+# 0.4.0: the gated kind (contract 0.2, section 8): its honest certificates are UNRESOLVED, never CERTIFIED
+HOP_EXAMPLE = ("hop-entry", {"d": 1, "hops": [{"z": [1], "re": "1/2", "im": "1/3"}, {"z": [-1], "re": "1/2", "im": "-1/3"}],
+                   "t": "1/2", "degree": 6, "source": [0], "target": [1], "domain": {"type": "infinite"}, "digits": 12})
 
 
 def cli(argv, stdin=None):
@@ -79,6 +82,14 @@ def corpus():
         m["assumptions"] = ["x"]
         out.append(json.dumps(m).encode())                                  # REJECTED (structure)
         del box
+    h = C.make(*HOP_EXAMPLE, STATEMENTS, 20)
+    out.append(json.dumps(h).encode())                                      # UNRESOLVED (rule 5 and the gate)
+    m = copy.deepcopy(h)
+    m["claim"]["re"] = {"lo": "1000", "hi": "1001"}
+    out.append(json.dumps(m).encode())                                      # REJECTED (disjoint)
+    m = copy.deepcopy(h)
+    m["format"] = "oscint-certificate/0.1"
+    out.append(json.dumps(m).encode())                                      # REJECTED (format 0.2 required)
     m = C.make(*EXAMPLES[6], STATEMENTS, 20)
     m["inputs"]["mu"] = "9/10"
     out.append(json.dumps(m).encode())                                      # hypothesis FAIL
@@ -129,6 +140,14 @@ class ApiAgreesWithCommandLine(unittest.TestCase):
                 self.assertIsInstance(made, bytes)
                 self.assertEqual(made, out.encode("utf-8"))
                 self.assertEqual(api.verify_bytes(made, reg, digits=digits).status, "CERTIFIED")
+        for digits in (30, 15):  # the gated kind: same bytes from both producers, never CERTIFIED
+            rc, out, err = cli(["make", HOP_EXAMPLE[0], "--inputs", json.dumps(HOP_EXAMPLE[1]), "--statements",
+                                STATEMENTS_PATH, "--digits", str(digits)])
+            self.assertEqual(rc, 0)
+            self.assertIn("gated", err)
+            made = api.make_certificate(*HOP_EXAMPLE, reg, digits=digits)
+            self.assertEqual(made, out.encode("utf-8"))
+            self.assertEqual(api.verify_bytes(made, reg, digits=digits).status, "UNRESOLVED")
 
     def test_kinds(self):
         rc, out, err = cli(["kinds"])
@@ -223,9 +242,9 @@ class ApiTypes(unittest.TestCase):
         for mod in (oscint_cert, api, C):
             self.assertFalse(hasattr(mod, "certify"))
         self.assertTrue(os.path.exists(os.path.join(os.path.dirname(api.__file__), "py.typed")))
-        self.assertEqual(oscint_cert.__version__, "0.3.0")
-        self.assertEqual(C.PRODUCER, "oscint-cert 0.3.0")
-        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.3.0")
+        self.assertEqual(oscint_cert.__version__, "0.4.0")
+        self.assertEqual(C.PRODUCER, "oscint-cert 0.4.0")
+        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.4.0")
 
 
 if __name__ == "__main__":

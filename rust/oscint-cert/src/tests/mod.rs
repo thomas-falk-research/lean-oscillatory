@@ -12,3 +12,4 @@
 mod adversarial;
 mod audit;
 mod contract_v02;
+mod hop_entry;

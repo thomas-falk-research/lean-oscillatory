@@ -30,7 +30,7 @@ import hashlib
 import json
 import re
 
-from . import CERT_FORMAT, CERT_FORMATS, VERDICT_FORMAT, __version__, kernels, phase
+from . import CERT_FORMAT, CERT_FORMATS, VERDICT_FORMAT, __version__, hop, kernels, phase
 from . import rational as R
 
 PRODUCER = f"oscint-cert {__version__}"
@@ -42,6 +42,11 @@ ASSUMPTIONS = {
     "single-site-datum": "the initial datum is the unit vector at site 0 of the infinite lattice Z",
     "unit-l1-datum": "the bound is for a datum of l^1 norm 1 on the infinite lattice Z^d; a device is finite",
     "amplitude-one": "the bound is for the amplitude 1 on [a, b] (ampNorm = 1) and the phase t*omega(k) + xi*k, any xi",
+    "single-site-datum-zd": "the initial datum is the unit vector at `source` on the infinite lattice Z^d; a device "
+                            "is finite (a modelling assumption)",
+    "sign-convention": "the equation is u' = iHu with (Hg)(x) = sum_z h(z) g(x - z); a physical Hamiltonian "
+                       "i psi' = H_phys psi corresponds to h = -h_phys, and time is in the units of the coefficients "
+                       "(a modelling assumption)",
 }
 
 # kind -> (statement label or None, assumption keys)
@@ -50,7 +55,11 @@ KINDS = {
     "lattice-population": ("LS-K", ["bessel-identification", "single-site-datum"]),
     "lattice-envelope": ("LS-D", ["unit-l1-datum"]),
     "vdc-hypothesis": ("S1.k", ["amplitude-one"]),
+    # contract 0.2, section 8 (draft of revision 2): experimental and GATED, never CERTIFIED (hop.GATE)
+    "hop-entry": ("HOP-E", ["single-site-datum-zd", "sign-convention"]),
 }
+GATED = {"hop-entry": hop.GATE}  # a constant, not an option: where rules 1 to 5 give CERTIFIED, UNRESOLVED instead
+FORMAT_REQUIRED = {"hop-entry": "oscint-certificate/0.2"}
 TOP_KEYS = {"format", "kind", "statement", "inputs", "claim", "assumptions", "producer"}
 
 
@@ -337,7 +346,118 @@ _INPUT_KEYS = {
     "lattice-population": ("n", "t"),
     "lattice-envelope": ("d", "t"),
     "vdc-hypothesis": ("phase", "order", "a", "b", "mu", "t"),
+    "hop-entry": ("d", "hops", "t", "degree", "source", "target", "domain", "digits"),
 }
+HOP_CLAIM_KEYS = ("re", "im", "amplitude", "probability")
+
+
+def _numeral_negation(s):
+    return s[1:] if s.startswith("-") else "-" + s
+
+
+def _numerals_equal(s, t):
+    """True or False as the two well-formed numerals have equal values, decided like a condition of contract 0.2
+    section 2 (exactly when both have at most 4000 characters, else from the text: signs, then the digits of
+    integers and decimals); None when undecided (a fraction is involved and one is longer than 4000 characters:
+    the length limit then gives UNRESOLVED in phase 2)."""
+    a, b = R.numeral_sign(s), R.numeral_sign(t)
+    if a != b:
+        return False
+    if a == 0:
+        return True
+    if len(s) <= R.MAX_NUMERAL and len(t) <= R.MAX_NUMERAL:
+        return R.parse_rational(s) == R.parse_rational(t)
+    if "/" in s or "/" in t:
+        return None
+    return R._magnitude_key(s.lstrip("-")) == R._magnitude_key(t.lstrip("-"))
+
+
+def _site_finding(v, name, d):
+    if not isinstance(v, list):
+        return f"{name}: an array of {d} JSON integers is required"
+    if len(v) != d:
+        return f"{name}: wrong length (an array of d = {d} integers is required)"
+    for j, x in enumerate(v):
+        f = _int_finding(x, f"{name}[{j}]")
+        if f:
+            return f
+    return None
+
+
+def _hop_inputs_finding(inputs):
+    """Contract 0.2 section 8, the REJECTED column of the inputs table (after the key set was checked)."""
+    f = _int_finding(inputs["d"], "d", 0) or _int_finding(inputs["degree"], "degree", 0) or \
+        _int_finding(inputs["digits"], "digits", 1) or _num_finding(inputs["t"], "t")
+    if f:
+        return f
+    if inputs["digits"] > hop.MAX_DIGITS:
+        return f"digits: must be between 1 and {hop.MAX_DIGITS}"
+    dom = inputs["domain"]
+    if not (isinstance(dom, dict) and set(dom) == {"type"} and isinstance(dom["type"], str) and
+            dom["type"] == "infinite"):
+        return 'domain: exactly {"type": "infinite"} (open and periodic boxes are not defined in this revision)'
+    d = inputs["d"]
+    f = _site_finding(inputs["source"], "source", d) or _site_finding(inputs["target"], "target", d)
+    if f:
+        return f
+    hops = inputs["hops"]
+    if not isinstance(hops, list):
+        return "hops: an array of objects with exactly z, re, im is required"
+    table = {}
+    for i, e in enumerate(hops):
+        if not isinstance(e, dict) or set(e) != {"z", "re", "im"}:
+            return f"hops[{i}]: an object with exactly z, re, im is required"
+        f = _site_finding(e["z"], f"hops[{i}].z", d) or _num_finding(e["re"], f"hops[{i}].re") or \
+            _num_finding(e["im"], f"hops[{i}].im")
+        if f:
+            return f
+        z = tuple(e["z"])
+        if z in table:
+            return f"hops: two entries with the offset {R.show(list(z))}"
+        table[z] = (e["re"], e["im"])
+    for z, (re, im) in table.items():  # Hermitian: h(-z) = conj h(z) for every z; im = 0 at z = 0
+        mz = tuple(-x for x in z)
+        if mz not in table:
+            return f"hops: not Hermitian (no entry with the offset {R.show(list(mz))}, the negative of " \
+                   f"{R.show(list(z))})"
+        re2, im2 = table[mz]
+        if _numerals_equal(re2, re) is False or _numerals_equal(im2, _numeral_negation(im)) is False:
+            return f"hops: not Hermitian (h(-z) is not the conjugate of h(z) at z = {R.show(list(z))})"
+    return None
+
+
+def _hop_claim_finding(claim):
+    if not isinstance(claim, dict) or set(claim) != set(HOP_CLAIM_KEYS):
+        return "hop-entry claim: exactly re, im, amplitude, probability"
+    for k in HOP_CLAIM_KEYS:
+        f = _enclosure_finding(claim[k], f"claim.{k}")
+        if f:
+            return f
+    return None
+
+
+def _hop_inputs_range(inputs):
+    """Contract 0.2 section 8, the UNRESOLVED column, and the numeral limit of rev 3 section 2 for the inputs."""
+    _soft(inputs["d"], "d", hop.MAX_D)
+    if len(inputs["hops"]) > hop.MAX_HOPS:
+        raise R.Unresolved(f"hops: more than {hop.MAX_HOPS} entries")
+    for e in inputs["hops"]:
+        for x in e["z"]:
+            _soft(x, "a coordinate of z", hop.MAX_OFFSET)
+    _soft(inputs["degree"], "degree", hop.MAX_DEGREE)
+    for name in ("source", "target"):
+        for x in inputs[name]:
+            _soft(x, f"a coordinate of {name}", hop.MAX_SITE)
+    _length(inputs["t"], "t", INPUT_LEN)
+    for i, e in enumerate(inputs["hops"]):
+        _length(e["re"], f"hops[{i}].re", INPUT_LEN)
+        _length(e["im"], f"hops[{i}].im", INPUT_LEN)
+
+
+def _hop_values(inputs):
+    return {"d": inputs["d"], "t": R.parse_rational(inputs["t"]), "degree": inputs["degree"],
+            "digits": inputs["digits"], "source": tuple(inputs["source"]), "target": tuple(inputs["target"]),
+            "hops": [(tuple(e["z"]), R.parse_rational(e["re"]), R.parse_rational(e["im"])) for e in inputs["hops"]]}
 
 
 def _inputs_finding(kind, inputs):
@@ -349,6 +469,8 @@ def _inputs_finding(kind, inputs):
         return f"{kind} inputs: exactly {', '.join(keys)}"
     if kind in ("bessel-j", "lattice-population"):
         return _int_finding(inputs["n"], "n") or _num_finding(inputs[keys[1]], keys[1])
+    if kind == "hop-entry":
+        return _hop_inputs_finding(inputs)
     if kind == "lattice-envelope":
         f = _num_finding(inputs["t"], "t") or _int_finding(inputs["d"], "d", 0)
         if f:
@@ -375,6 +497,8 @@ def _claim_box(kind, claim):
 
 
 def _claim_finding(kind, claim):
+    if kind == "hop-entry":
+        return _hop_claim_finding(claim)
     if kind == "vdc-hypothesis":
         if not isinstance(claim, dict) or set(claim) != {"holds", "bound"} or claim["holds"] is not True:
             return "vdc-hypothesis claim: exactly holds (true) and bound"
@@ -416,6 +540,9 @@ def _structure(cert, statements):
         note(f"unknown kind {R.show(kind)}")
         return found
     label, assumptions = KINDS[kind]
+    if kind in FORMAT_REQUIRED and "format" in cert and cert["format"] in CERT_FORMATS and \
+            cert["format"] != FORMAT_REQUIRED[kind]:
+        note(f"{kind} requires format {FORMAT_REQUIRED[kind]!r}")
     if "assumptions" in cert and cert["assumptions"] != assumptions:
         note(f"assumptions must be exactly {assumptions}")
     if "statement" in cert:
@@ -442,7 +569,9 @@ def _length(v, name, max_len):
 def _inputs_range(kind, inputs):
     """Contract section 4, the UNRESOLVED column, as far as it is decided before any computation (|x| > 400 and
     |freq| times an end of the interval above 64 are decided at the start of the computation)."""
-    if kind in ("bessel-j", "lattice-population"):
+    if kind == "hop-entry":
+        _hop_inputs_range(inputs)
+    elif kind in ("bessel-j", "lattice-population"):
         _soft(inputs["n"], "n", kernels.MAX_ORDER)
         k = _INPUT_KEYS[kind][1]
         _length(inputs[k], k, INPUT_LEN)
@@ -457,6 +586,11 @@ def _inputs_range(kind, inputs):
 
 
 def _claim_range(kind, claim):
+    if kind == "hop-entry":
+        for k in HOP_CLAIM_KEYS:
+            _length(claim[k]["lo"], f"claim.{k}.lo", R.MAX_NUMERAL)
+            _length(claim[k]["hi"], f"claim.{k}.hi", R.MAX_NUMERAL)
+        return
     box, name = _claim_box(kind, claim)
     _length(box["lo"], name + ".lo", R.MAX_NUMERAL)
     _length(box["hi"], name + ".hi", R.MAX_NUMERAL)
@@ -466,6 +600,8 @@ def _claim_range(kind, claim):
 
 def _values(kind, inputs):
     """The inputs as exact numbers (Fraction; integers stay int)."""
+    if kind == "hop-entry":
+        return _hop_values(inputs)
     if kind == "vdc-hypothesis":
         v = {k: R.parse_rational(inputs[k]) for k in ("a", "b", "mu", "t")}
         v["order"] = inputs["order"]
@@ -511,6 +647,10 @@ def make(kind, inputs, statements, digits=30):
         if s is None:
             raise CertError(f"statement {label} is not in the statement list")
         stmt = {"label": label, "name": s["name"], "commitment": s["commitment"]}
+    if kind == "hop-entry":
+        claim = _hop_claim(_values(kind, inputs))
+        return {"format": FORMAT_REQUIRED[kind], "kind": kind, "statement": stmt, "inputs": copy.deepcopy(inputs),
+                "claim": claim, "assumptions": list(assumptions), "producer": PRODUCER}
     res = _compute(kind, _values(kind, inputs), digits)
     claim = dict(_enc(res["enclosure"], digits))
     if kind == "vdc-hypothesis":
@@ -521,6 +661,66 @@ def make(kind, inputs, statements, digits=30):
             "assumptions": list(assumptions), "producer": PRODUCER}
 
 
+def _hop_claim(v):
+    """The producer's claim for hop-entry (contract 0.2, section 8, revision 2, item 5): the checker's own four
+    enclosures at the certificate's `digits`, each rounded outward to `digits` decimal places and written as the
+    shortest finite decimal (an integer when it is one). A zero-width claim results only when the enclosure is that
+    point. R.Unresolved when the computation is beyond the budget, or (outside the envelope only) when an end needs
+    a numeral longer than 4000 characters."""
+    dg = v["digits"]
+    pr, pi, r = hop.centre_and_radius(v)
+    enc = hop.enclosures(pr, pi, r, dg)
+    claim = {}
+    for k in HOP_CLAIM_KEYS:
+        lo, hi = hop.round_outward(enc[k], dg)
+        claim[k] = {"lo": hop.decimal_numeral(lo, dg), "hi": hop.decimal_numeral(hi, dg)}
+        for end in ("lo", "hi"):
+            if len(claim[k][end]) > R.MAX_NUMERAL:
+                raise R.Unresolved(f"hop-entry: the {k} enclosure needs a numeral longer than "
+                                   f"{R.MAX_NUMERAL} characters")
+    return claim
+
+
+def _check_hop(cert, extra, unproved):
+    """Rules 2 to 6 for hop-entry (contract 0.2, section 8), for a certificate that passed rule 1. The gate is
+    applied last: where rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with the gate's reason."""
+    try:
+        _hop_inputs_range(cert["inputs"])
+        _claim_range("hop-entry", cert["claim"])
+        claimed = {k: (R.parse_rational(cert["claim"][k]["lo"]), R.parse_rational(cert["claim"][k]["hi"]))
+                   for k in HOP_CLAIM_KEYS}
+        v = _hop_values(cert["inputs"])
+    except R.Unresolved as e:
+        return _verdict("UNRESOLVED", cert, [str(e)], extra)
+    except Exception as e:  # noqa: BLE001 -- well-formed: a limit of the checker (contract 0.2, section 4)
+        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+    digits = v["digits"]
+    try:
+        pr, pi, r = hop.centre_and_radius(v)
+    except R.Unresolved as e:
+        return _verdict("UNRESOLVED", cert, [str(e)], extra)
+    except Exception as e:  # noqa: BLE001
+        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+    for dg in (digits, hop.recompute_digits(digits)):
+        try:
+            enc = hop.enclosures(pr, pi, r, dg)
+            extra["recomputed"] = {k: _enc(enc[k]) for k in HOP_CLAIM_KEYS}
+        except R.Unresolved as e:
+            return _verdict("UNRESOLVED", cert, [str(e)], extra)
+        except Exception as e:  # noqa: BLE001
+            return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+        disjoint = [k for k in HOP_CLAIM_KEYS if R.disjoint(claimed[k], enc[k])]
+        if disjoint:
+            return _verdict("REJECTED", cert, [f"the claimed {k} enclosure is disjoint from the recomputed one"
+                                               for k in disjoint], extra)
+        if all(R.contains(claimed[k], enc[k]) for k in HOP_CLAIM_KEYS):
+            # rule 5 before the gate (revision 2, item 2): an unproved statement is the reason; else the gate's
+            return _verdict("UNRESOLVED", cert, [unproved] if unproved else [GATED["hop-entry"]], extra)
+    narrow = [k for k in HOP_CLAIM_KEYS if not R.contains(claimed[k], enc[k])]
+    return _verdict("UNRESOLVED", cert, [f"the claimed {k} enclosure neither contains nor is disjoint from the "
+                                         "recomputed one" for k in narrow], extra)
+
+
 def _known_kind(cert):
     """The certificate's kind if it is a kind of contract section 4, else None (contract 0.2, section 3)."""
     kind = cert.get("kind") if isinstance(cert, dict) else None
@@ -528,6 +728,9 @@ def _known_kind(cert):
 
 
 def _verdict(status, cert, reasons, extra=None):
+    kind = _known_kind(cert)
+    if status == "CERTIFIED" and kind in GATED:  # second guard of the gate (the first is in _check_hop)
+        status, reasons = "UNRESOLVED", list(reasons) + [GATED[kind]]
     v = {"format": VERDICT_FORMAT, "status": status, "kind": _known_kind(cert),
          "reasons": cap_reasons(reasons), "checker": PRODUCER, "statements_sha256": None, "statement": None,
          "numeric_rung": None, "assumptions": None, "recomputed": None, "hypothesis": None,
@@ -589,6 +792,8 @@ def _check_object(cert, statements, statements_sha256, digits):
                                       "expert)" if proved else "stated, not proved"}
         if not proved:
             unproved = f"statement {label} has no machine-checked proof in this statement list"
+    if kind == "hop-entry":
+        return _check_hop(cert, extra, unproved)
     # phase 2: supported range. Nothing is compared, nothing is computed.
     try:
         _inputs_range(kind, cert["inputs"])

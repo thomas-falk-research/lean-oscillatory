@@ -26,7 +26,7 @@
 
 #![forbid(unsafe_code)]
 
-use oscint_cert::{make, verify_reader, PinnedRegistry};
+use oscint_cert::{make, verify_reader, PinnedRegistry, HOP_ENTRY_GATE};
 use std::io::Write;
 use std::process::ExitCode;
 
@@ -169,7 +169,14 @@ fn main() -> ExitCode {
             let made = std::panic::catch_unwind(|| make(&positional[0], inputs, &stmts, claim_bits));
             match made {
                 Ok(Ok(cert)) => match print_json(&cert) {
-                    Ok(()) => ExitCode::SUCCESS,
+                    Ok(()) => {
+                        if positional[0] == "hop-entry" {
+                            eprintln!(
+                                "oscint-cert: certificate written; check never answers CERTIFIED for hop-entry: UNRESOLVED by rule 5 while HOP-E has no proof in the list, and otherwise by the gate ({HOP_ENTRY_GATE})"
+                            );
+                        }
+                        ExitCode::SUCCESS
+                    }
                     Err(e) => input_error(&format!("cannot write the certificate: {e}")),
                 },
                 Ok(Err(e)) => input_error(&format!("no certificate made: {e}")),

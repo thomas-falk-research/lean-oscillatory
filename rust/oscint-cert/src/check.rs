@@ -28,6 +28,7 @@
 //!  6. otherwise CERTIFIED.
 
 use crate::bessel::{bessel_j, N_MAX, X_MAX};
+use crate::hop::{self, Hop, HopInputs};
 use crate::json::{self, J};
 use crate::num::{
     cmp_ratio_fl, compare_numerals, fmt_ratio, read_numeral, CalcError, Iv, Numeral, Res,
@@ -39,7 +40,7 @@ use crate::quant::{
 use crate::sha256::sha256_hex;
 use num_bigint::BigInt;
 use num_rational::BigRational;
-use num_traits::{Signed, ToPrimitive};
+use num_traits::{Signed, ToPrimitive, Zero};
 use serde_json::{json, Value};
 use std::cmp::Ordering;
 
@@ -342,7 +343,7 @@ pub(crate) struct KindSpec {
     pub(crate) input_keys: &'static [&'static str],
 }
 
-pub(crate) const KINDS: [KindSpec; 4] = [
+pub(crate) const KINDS: [KindSpec; 5] = [
     KindSpec {
         name: "bessel-j",
         label: None,
@@ -367,7 +368,25 @@ pub(crate) const KINDS: [KindSpec; 4] = [
         assumptions: &["amplitude-one"],
         input_keys: &["phase", "order", "a", "b", "mu", "t"],
     },
+    // contract 0.2, section 8 (a draft of revision 2, gated: never CERTIFIED)
+    KindSpec {
+        name: "hop-entry",
+        label: Some("HOP-E"),
+        assumptions: &["single-site-datum-zd", "sign-convention"],
+        input_keys: &["d", "hops", "t", "degree", "source", "target", "domain", "digits"],
+    },
 ];
+
+
+/// The one format a `hop-entry` certificate may have (contract 0.2, section 8).
+pub(crate) const HOP_ENTRY_FORMAT: &str = "oscint-certificate/0.2";
+
+/// The reason of the gate of `hop-entry` (contract 0.2, section 8): where
+/// rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with this
+/// reason. A constant, not an option: lifting the gate is a later revision
+/// of the contract and a change of this code.
+pub(crate) const HOP_ENTRY_GATE: &str =
+    "hop-entry is gated: statement HOP-E has not passed the acceptance protocol";
 
 pub(crate) fn kind_spec(name: &str) -> Option<&'static KindSpec> {
     KINDS.iter().find(|k| k.name == name)
@@ -390,6 +409,14 @@ fn assumption_text(key: &str) -> (&'static str, &'static str) {
         ),
         "amplitude-one" => (
             "the bound is for the amplitude 1 on [a, b] and the phase t*omega(k) + xi*k, for every real xi",
+            "a modelling assumption",
+        ),
+        "single-site-datum-zd" => (
+            "the initial datum is the unit vector at source on the infinite lattice Z^d; a device is finite",
+            "a modelling assumption",
+        ),
+        "sign-convention" => (
+            "the equation is u' = iHu with (Hg)(x) = sum over z of h(z) g(x - z); a physical Hamiltonian i psi' = H_phys psi corresponds to h = -h_phys, and time is in the units of the coefficients",
             "a modelling assumption",
         ),
         _ => ("unknown assumption", "none"),
@@ -420,6 +447,7 @@ pub(crate) enum Inputs {
         mu: BigRational,
         t: BigRational,
     },
+    Hop(HopInputs),
 }
 
 /// Collects the reasons found while reading a certificate.
@@ -505,34 +533,249 @@ fn certainly_greater(a: &Numeral, b: &Numeral) -> bool {
 }
 
 fn get_integer(obj: &J, key: &str, what: &str, f: &mut Findings) -> Option<BigInt> {
-    match obj.get(key) {
-        None => None,
-        Some(v) => match v.as_integer() {
-            Some(i) => {
-                let digits = match v {
-                    J::Num(raw) => raw.strip_prefix('-').unwrap_or(raw).len(),
-                    _ => 0,
-                };
-                if digits > MAX_INTEGER_DIGITS {
-                    f.rejected.push(format!(
-                        "{what}.{key}: an integer of {digits} digits is malformed (at most {MAX_INTEGER_DIGITS})"
-                    ));
-                    return None;
-                }
-                Some(i)
+    obj.get(key).and_then(|v| integer_of(v, &format!("{what}.{key}"), f))
+}
+
+/// A JSON integer of at most [`MAX_INTEGER_DIGITS`] digits (rule 1).
+fn integer_of(v: &J, what: &str, f: &mut Findings) -> Option<BigInt> {
+    match v.as_integer() {
+        Some(i) => {
+            let digits = match v {
+                J::Num(raw) => raw.strip_prefix('-').unwrap_or(raw).len(),
+                _ => 0,
+            };
+            if digits > MAX_INTEGER_DIGITS {
+                f.rejected.push(format!(
+                    "{what}: an integer of {digits} digits is malformed (at most {MAX_INTEGER_DIGITS})"
+                ));
+                return None;
             }
-            None => {
-                let shape = if matches!(v, J::Num(_)) {
-                    "a JSON number with a fraction or an exponent"
-                } else {
-                    v.type_name()
-                };
-                f.rejected
-                    .push(format!("{what}.{key} must be a JSON integer, not {shape}"));
-                None
-            }
-        },
+            Some(i)
+        }
+        None => {
+            let shape = if matches!(v, J::Num(_)) {
+                "a JSON number with a fraction or an exponent"
+            } else {
+                v.type_name()
+            };
+            f.rejected.push(format!("{what} must be a JSON integer, not {shape}"));
+            None
+        }
     }
+}
+
+/// An array of `d` JSON integers (`hop-entry`: an offset, the source, the
+/// target). A wrong length is rule 1; the length is compared with `d` only
+/// when `d` was read and is not negative.
+fn integer_array(v: Option<&J>, what: &str, d: Option<&BigInt>, f: &mut Findings) -> Option<Vec<BigInt>> {
+    let items = match v {
+        None => return None, // reported as a missing key
+        Some(J::Arr(items)) => items,
+        Some(other) => {
+            f.rejected
+                .push(format!("{what} must be an array of JSON integers, not {}", other.type_name()));
+            return None;
+        }
+    };
+    let mut ok = true;
+    if let Some(d) = d.filter(|d| !d.is_negative()) {
+        if BigInt::from(items.len()) != *d {
+            f.rejected.push(format!(
+                "{what} has {} coordinates, not d = {d}",
+                items.len()
+            ));
+            ok = false;
+        }
+    }
+    let mut out = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        match integer_of(item, &format!("{what}[{i}]"), f) {
+            Some(x) => out.push(x),
+            None => ok = false,
+        }
+    }
+    ok.then_some(out)
+}
+
+/// `-n` for a well-formed numeral (its text, and so its length and digits,
+/// are those of `n` with the sign changed).
+fn negated(n: &Numeral) -> Numeral {
+    Numeral {
+        len: n.len,
+        sign: -n.sign,
+        value: n.value.as_ref().map(|v| -v),
+        digits: n.digits.clone(),
+    }
+}
+
+/// The inputs of `hop-entry` (contract 0.2, section 8). Rule 1 (REJECTED):
+/// d < 0; a `z`, `source` or `target` of the wrong length; two entries with
+/// one `z`; a hop list that is not Hermitian; N < 0; a domain other than
+/// `{"type": "infinite"}`; digits outside 1..=100; and every malformed
+/// field. Rule 2 (UNRESOLVED): d > 4; more than 64 entries; a coordinate of
+/// a `z` above 1000 or of the source or target above 10^6 in modulus;
+/// N > 256; a numeral (`re`, `im`, `t`) of more than 100 characters.
+fn read_hop_inputs(inputs: &J, f: &mut Findings) -> Option<Inputs> {
+    let w = "inputs";
+    let (rejected_before, unresolved_before) = (f.rejected.len(), f.unresolved.len());
+    let d = get_integer(inputs, "d", w, f);
+    if let Some(d) = &d {
+        if d.is_negative() {
+            f.rejected.push("inputs.d: a negative d is not a dimension".into());
+        } else if *d > int_from(4) {
+            f.unresolved
+                .push("inputs.d: d > 4 is outside the supported range".into());
+        }
+    }
+    // the hop list
+    let mut hops: Vec<(Vec<BigInt>, Numeral, Numeral)> = Vec::new();
+    let mut hops_ok = true;
+    match inputs.get("hops") {
+        None => hops_ok = false,
+        Some(J::Arr(items)) => {
+            if items.len() > 64 {
+                f.unresolved.push(
+                    "inputs.hops: more than 64 entries is outside the supported range".into(),
+                );
+            }
+            let mut far = false;
+            for (i, item) in items.iter().enumerate() {
+                let what = format!("inputs.hops[{i}]");
+                if !exact_keys(item, &["z", "re", "im"], &what, f) {
+                    hops_ok = false;
+                    continue;
+                }
+                let z = integer_array(item.get("z"), &format!("{what}.z"), d.as_ref(), f);
+                let re = get_numeral(item, "re", &what, MAX_INPUT_NUMERAL_LEN, f);
+                let im = get_numeral(item, "im", &what, MAX_INPUT_NUMERAL_LEN, f);
+                if let Some(z) = &z {
+                    far |= z.iter().any(|c| c.abs() > int_from(1000));
+                }
+                match (z, re, im) {
+                    (Some(z), Some(re), Some(im)) => hops.push((z, re, im)),
+                    _ => hops_ok = false,
+                }
+            }
+            if far {
+                f.unresolved.push(
+                    "inputs.hops: a coordinate of an offset above 1000 in modulus is outside the supported range"
+                        .into(),
+                );
+            }
+        }
+        Some(other) => {
+            f.rejected.push(format!(
+                "inputs.hops must be an array of entries {{\"z\", \"re\", \"im\"}}, not {}",
+                other.type_name()
+            ));
+            hops_ok = false;
+        }
+    }
+    if hops_ok {
+        // two entries with one offset
+        let mut index: std::collections::BTreeMap<&Vec<BigInt>, usize> = std::collections::BTreeMap::new();
+        let mut duplicate = false;
+        for (i, (z, _, _)) in hops.iter().enumerate() {
+            if let Some(j) = index.insert(z, i) {
+                f.rejected.push(format!(
+                    "inputs.hops: entries {j} and {i} have the same offset z"
+                ));
+                duplicate = true;
+            }
+        }
+        // Hermitian: for every z an entry -z with the conjugate coefficient
+        // (an entry with z = 0 is its own partner: im = 0); decided exactly,
+        // or from the text as two-numeral conditions (section 2); a
+        // condition the text cannot decide is left to the length limit
+        if !duplicate {
+            for (i, (z, re, im)) in hops.iter().enumerate() {
+                let minus: Vec<BigInt> = z.iter().map(|c| -c).collect();
+                let Some(&j) = index.get(&minus) else {
+                    f.rejected.push(format!(
+                        "inputs.hops: the hop list is not Hermitian: entry {i} has no partner with offset -z"
+                    ));
+                    continue;
+                };
+                let (re_j, im_j) = (&hops[j].1, &hops[j].2);
+                let differs = |a: &Numeral, b: &Numeral| {
+                    compare_numerals(a, b).is_some_and(|o| o != Ordering::Equal)
+                };
+                if z.iter().all(|c| c.is_zero()) {
+                    if im.sign != 0 {
+                        f.rejected.push(format!(
+                            "inputs.hops: the hop list is not Hermitian: entry {i} has z = 0 and im != 0"
+                        ));
+                    }
+                } else if i < j && (differs(re, re_j) || differs(&negated(im), im_j)) {
+                    f.rejected.push(format!(
+                        "inputs.hops: the hop list is not Hermitian: h(-z) of entry {j} is not the conjugate of h(z) of entry {i}"
+                    ));
+                }
+            }
+        }
+    }
+    let t = get_numeral(inputs, "t", w, MAX_INPUT_NUMERAL_LEN, f);
+    let degree = get_integer(inputs, "degree", w, f);
+    if let Some(n) = &degree {
+        if n.is_negative() {
+            f.rejected.push("inputs.degree: N < 0 is not an order".into());
+        } else if *n > int_from(256) {
+            f.unresolved
+                .push("inputs.degree: N > 256 is outside the supported range".into());
+        }
+    }
+    let mut ends = Vec::new();
+    for key in ["source", "target"] {
+        let site = integer_array(inputs.get(key), &format!("inputs.{key}"), d.as_ref(), f);
+        if site
+            .as_ref()
+            .is_some_and(|s| s.iter().any(|c| c.abs() > int_from(1_000_000)))
+        {
+            f.unresolved.push(format!(
+                "inputs.{key}: a coordinate above 10^6 in modulus is outside the supported range"
+            ));
+        }
+        ends.push(site);
+    }
+    match inputs.get("domain") {
+        None => {}
+        Some(J::Obj(m)) if m.len() == 1 && m[0].0 == "type" && m[0].1 == J::Str("infinite".into()) => {}
+        Some(_) => f.rejected.push(
+            "inputs.domain must be {\"type\": \"infinite\"} (open and periodic boxes are not defined)".into(),
+        ),
+    }
+    let digits = get_integer(inputs, "digits", w, f);
+    if digits
+        .as_ref()
+        .is_some_and(|g| *g < int_from(1) || *g > int_from(100))
+    {
+        f.rejected
+            .push("inputs.digits must be an integer from 1 to 100".into());
+    }
+    if f.rejected.len() != rejected_before || f.unresolved.len() != unresolved_before || !hops_ok {
+        return None;
+    }
+    // everything was read and is within range: the conversions cannot fail
+    let to_site = |v: &Vec<BigInt>| -> Option<hop::Site> { v.iter().map(|c| c.to_i64()).collect() };
+    let hops = hops
+        .iter()
+        .map(|(z, re, im)| {
+            Some(Hop {
+                z: to_site(z)?,
+                re: re.value.clone()?,
+                im: im.value.clone()?,
+            })
+        })
+        .collect::<Option<Vec<Hop>>>()?;
+    let [source, target] = [ends[0].as_ref()?, ends[1].as_ref()?];
+    Some(Inputs::Hop(HopInputs {
+        hops,
+        t: t?.value?,
+        degree: degree?.to_u32()?,
+        source: to_site(source)?,
+        target: to_site(target)?,
+        digits: digits?.to_u32()?,
+    }))
 }
 
 /// An enclosure object {"lo", "hi"} with lo <= hi.
@@ -673,6 +916,7 @@ pub(crate) fn read_inputs(spec: &KindSpec, inputs: &J, f: &mut Findings) -> Opti
                 t: t?.value?,
             })
         }
+        "hop-entry" => read_hop_inputs(inputs, f),
         _ => None,
     }
 }
@@ -738,14 +982,34 @@ fn read_phase(v: Option<&J>, f: &mut Findings) -> Option<Vec<PhaseTerm>> {
 }
 
 /// The claim of a certificate, typed.
-pub(crate) struct Claim {
-    pub(crate) lo: BigRational,
-    pub(crate) hi: BigRational,
+pub(crate) enum Claim {
+    /// one enclosure (the four kinds of rev 3)
+    Interval { lo: BigRational, hi: BigRational },
+    /// `hop-entry`: the enclosures of `re`, `im`, `amplitude`, `probability`
+    Hop(Vec<(BigRational, BigRational)>),
 }
 
-/// The claim: an enclosure object for the three numeric kinds, and
-/// {"holds": true, "bound": enclosure} for `vdc-hypothesis`.
+/// The keys of a `hop-entry` claim, in the order of the checker's enclosures.
+pub(crate) const HOP_CLAIM_KEYS: [&str; 4] = ["re", "im", "amplitude", "probability"];
+
+/// The claim: an enclosure object for the three numeric kinds,
+/// {"holds": true, "bound": enclosure} for `vdc-hypothesis`, and an object
+/// of four enclosures for `hop-entry`.
 fn read_claim(spec: &KindSpec, claim: &J, f: &mut Findings) -> Option<Claim> {
+    if spec.name == "hop-entry" {
+        if !exact_keys(claim, &HOP_CLAIM_KEYS, "claim", f) {
+            return None;
+        }
+        let ends: Vec<Option<(BigRational, BigRational)>> = HOP_CLAIM_KEYS
+            .iter()
+            .map(|k| {
+                claim
+                    .get(k)
+                    .and_then(|e| get_enclosure(e, &format!("claim.{k}"), f))
+            })
+            .collect();
+        return ends.into_iter().collect::<Option<Vec<_>>>().map(Claim::Hop);
+    }
     if spec.name == "vdc-hypothesis" {
         if !exact_keys(claim, &["holds", "bound"], "claim", f) {
             return None;
@@ -770,11 +1034,11 @@ fn read_claim(spec: &KindSpec, claim: &J, f: &mut Findings) -> Option<Claim> {
             .get("bound")
             .and_then(|b| get_enclosure(b, "claim.bound", f));
         match (holds, bound) {
-            (true, Some((lo, hi))) => Some(Claim { lo, hi }),
+            (true, Some((lo, hi))) => Some(Claim::Interval { lo, hi }),
             _ => None,
         }
     } else {
-        get_enclosure(claim, "claim", f).map(|(lo, hi)| Claim { lo, hi })
+        get_enclosure(claim, "claim", f).map(|(lo, hi)| Claim::Interval { lo, hi })
     }
 }
 
@@ -797,6 +1061,9 @@ pub(crate) fn compute(inputs: &Inputs, bits: u64) -> Res<Iv> {
                 .ok_or_else(|| CalcError::Internal("order outside the range checked earlier".into()))?;
             vdc_bound(k, t, mu, bits)
         }
+        Inputs::Hop(_) => Err(CalcError::Internal(
+            "hop-entry has four enclosures of its own (hop::enclosures)".into(),
+        )),
     }
 }
 
@@ -911,6 +1178,9 @@ pub(crate) enum Stage {
     Claim,
     /// rule 5: the statement has no machine-checked proof in the list
     Proof,
+    /// the gate of `hop-entry` (contract 0.2, section 8): where rules 1 to
+    /// 5 would give CERTIFIED
+    Gate,
     /// rule 6
     Certified,
     /// a failure inside the checker (UNRESOLVED, never CERTIFIED)
@@ -1214,6 +1484,16 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
             .push(format!("kind must be a string, not {}", other.type_name())),
         None => {}
     }
+    // contract 0.2, section 8: a hop-entry certificate has format 0.2 only
+    if v.spec.is_some_and(|s| s.name == "hop-entry") {
+        if let Some(J::Str(s)) = doc.get("format") {
+            if s != HOP_ENTRY_FORMAT {
+                f.rejected.push(format!(
+                    "format must be {HOP_ENTRY_FORMAT:?} for kind \"hop-entry\""
+                ));
+            }
+        }
+    }
     let mut inputs: Option<Inputs> = None;
     let mut claim: Option<Claim> = None;
     if let Some(spec) = v.spec {
@@ -1283,6 +1563,22 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
     }
 
     // ---- rule 4: the claimed enclosure against the checker's own ----
+    // ---- rule 4 for hop-entry: four enclosures (section 8) ----
+    if let Inputs::Hop(h) = &inputs {
+        let Claim::Hop(claimed) = &claim else {
+            return v.internal_failure("a hop-entry certificate without its four enclosures");
+        };
+        if let Some(decided) = hop_rule_4(&mut v, h, claimed) {
+            return decided;
+        }
+    } else {
+    let Claim::Interval {
+        lo: claim_lo,
+        hi: claim_hi,
+    } = &claim
+    else {
+        return v.internal_failure("a claim of another kind");
+    };
     let mut contained = false;
     for bits in [FIRST_PRECISION_BITS, 2 * FIRST_PRECISION_BITS] {
         let own = match computed(|| enclose(&inputs, bits)) {
@@ -1299,11 +1595,11 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
         }
         // a claim of zero width is contained only in an enclosure that is
         // that very point: an exact value
-        if own.within(&claim.lo, &claim.hi) {
+        if own.within(claim_lo, claim_hi) {
             contained = true;
             break;
         }
-        if own.disjoint(&claim.lo, &claim.hi) {
+        if own.disjoint(claim_lo, claim_hi) {
             return v.finish(
                 Status::Rejected,
                 Stage::Claim,
@@ -1324,6 +1620,7 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
             )],
         );
     }
+    }
 
     // ---- rule 5: the statement must have a machine-checked proof ----
     if let Some(label) = spec.label {
@@ -1338,8 +1635,91 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
             }
         }
     }
+    // ---- the gate of hop-entry (section 8): never CERTIFIED ----
+    if spec.name == "hop-entry" {
+        return v.finish(Status::Unresolved, Stage::Gate, vec![HOP_ENTRY_GATE.to_string()]);
+    }
     // ---- rule 6 ----
     v.finish(Status::Certified, Stage::Certified, Vec::new())
+}
+
+/// The four enclosures as a verdict's `recomputed`: each end point printed
+/// exactly, and an enclosure with an end point of more than
+/// [`MAX_NUMERAL_LEN`] characters printed as `null` (the comparison of rule
+/// 4 is made with the exact values; contract 0.2, section 5).
+fn hop_recomputed(own: &[(BigRational, BigRational); 4]) -> Value {
+    let mut out = serde_json::Map::new();
+    for (key, (lo, hi)) in HOP_CLAIM_KEYS.iter().zip(own) {
+        let (lo, hi) = (fmt_ratio(lo), fmt_ratio(hi));
+        let value = if lo.len() > MAX_NUMERAL_LEN || hi.len() > MAX_NUMERAL_LEN {
+            Value::Null
+        } else {
+            json!({"lo": lo, "hi": hi})
+        };
+        out.insert((*key).to_string(), value);
+    }
+    Value::Object(out)
+}
+
+/// Rule 4 for `hop-entry` (contract 0.2, section 8): each claimed enclosure
+/// against the checker's, at `digits` and then once at `2·digits + 10`
+/// (capped at 210). One disjoint: REJECTED. All containing the checker's:
+/// `None` (go on to rule 5). Otherwise, after the second comparison:
+/// UNRESOLVED. A failure of the computation is UNRESOLVED (section 4).
+fn hop_rule_4(
+    v: &mut Verdict<'_>,
+    h: &HopInputs,
+    claimed: &[(BigRational, BigRational)],
+) -> Option<(Status, Value, Stage)> {
+    let centre = match computed(|| hop::centre(h)) {
+        Some(Ok(c)) => c,
+        Some(Err(e)) => return Some(v.failed(&e)),
+        None => return Some(v.internal("the checker panicked while computing its enclosure")),
+    };
+    let passes = [h.digits, hop::second_digits(h.digits)];
+    for g in passes {
+        let own = match computed(|| hop::enclosures(&centre, g)) {
+            Some(own) => own,
+            None => return Some(v.internal("the checker panicked while computing its enclosure")),
+        };
+        if own.iter().any(|(lo, hi)| lo > hi) {
+            return Some(v.internal("an empty enclosure"));
+        }
+        v.recomputed = hop_recomputed(&own);
+        let disjoint: Vec<&str> = HOP_CLAIM_KEYS
+            .iter()
+            .zip(own.iter().zip(claimed))
+            .filter(|(_, ((lo, hi), (c_lo, c_hi)))| c_hi < lo || hi < c_lo)
+            .map(|(k, _)| *k)
+            .collect();
+        if !disjoint.is_empty() {
+            return Some(v.finish(
+                Status::Rejected,
+                Stage::Claim,
+                vec![format!(
+                    "the claimed enclosure of {} is disjoint from the checker's (modulus at {g} digits)",
+                    disjoint.join(", ")
+                )],
+            ));
+        }
+        // a claim of zero width contains the checker's enclosure only when
+        // that enclosure is the same point
+        let contained = own
+            .iter()
+            .zip(claimed)
+            .all(|((lo, hi), (c_lo, c_hi))| c_lo <= lo && hi <= c_hi);
+        if contained {
+            return None;
+        }
+    }
+    Some(v.finish(
+        Status::Unresolved,
+        Stage::Claim,
+        vec![format!(
+            "a claimed enclosure neither contains nor is disjoint from the checker's, with the modulus at {} and at {} digits",
+            passes[0], passes[1]
+        )],
+    ))
 }
 
 /// Runs a computation of rules 3 and 4; a panic inside it is `None`, which
@@ -1372,7 +1752,8 @@ pub(crate) fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Valu
 /// names the point) or is undecided, or when the statement is not in the
 /// list. The certificate is checked before it is returned: `make` returns
 /// only what [`check`] certifies against the same list, the one exception
-/// being a statement without a proof in that list (UNRESOLVED by rule 5).
+/// being a statement without a proof in that list (UNRESOLVED by rule 5),
+/// and `hop-entry`, which the checker answers UNRESOLVED by its gate.
 pub(crate) fn make(
     kind: &str,
     inputs_text: &str,
@@ -1398,15 +1779,42 @@ pub(crate) fn make(
             json!({"label": e.label, "name": e.name, "commitment": e.commitment})
         }
     };
-    let iv = compute(&inputs, FIRST_PRECISION_BITS)
-        .map_err(|e| e.message())?
-        .round(claim_bits.max(8));
-    let claimed = Enclosure::Interval(iv).printed().map_err(|e| e.message())?;
-    let enclosure = enclosure_value(&claimed.0, &claimed.1);
-    let claim = if spec.name == "vdc-hypothesis" {
-        json!({"holds": true, "bound": enclosure})
+    let claim = if let Inputs::Hop(h) = &inputs {
+        // hop-entry (revision 2 of section 8, item 5): the checker's own
+        // four enclosures at the certificate's digits, each lower end
+        // rounded down and each upper end rounded up to a multiple of
+        // 10^(-digits) (claim_bits does not apply)
+        let centre = hop::centre(h).map_err(|e| e.message())?;
+        let own = hop::enclosures(&centre, h.digits);
+        let mut claim = serde_json::Map::new();
+        for (key, (lo, hi)) in HOP_CLAIM_KEYS.iter().zip(&own) {
+            let (lo, hi) = (
+                hop::decimal_outward(lo, h.digits, false),
+                hop::decimal_outward(hi, h.digits, true),
+            );
+            for end in [&lo, &hi] {
+                if end.len() > MAX_NUMERAL_LEN {
+                    // only outside the conformance envelope
+                    return Err(format!(
+                        "the claim of {key} would have an end point of {} characters; a certificate carries at most {MAX_NUMERAL_LEN}",
+                        end.len()
+                    ));
+                }
+            }
+            claim.insert((*key).to_string(), json!({"lo": lo, "hi": hi}));
+        }
+        Value::Object(claim)
     } else {
-        enclosure
+        let iv = compute(&inputs, FIRST_PRECISION_BITS)
+            .map_err(|e| e.message())?
+            .round(claim_bits.max(8));
+        let claimed = Enclosure::Interval(iv).printed().map_err(|e| e.message())?;
+        let enclosure = enclosure_value(&claimed.0, &claimed.1);
+        if spec.name == "vdc-hypothesis" {
+            json!({"holds": true, "bound": enclosure})
+        } else {
+            enclosure
+        }
     };
     let cert = json!({
         "format": CERT_FORMAT,
@@ -1421,7 +1829,9 @@ pub(crate) fn make(
     // of a `vdc-hypothesis` certificate is decided here, once.
     let (status, verdict, stage) = check_staged(cert.to_string().as_bytes(), stmts);
     match (status, stage) {
-        (Status::Certified, _) | (Status::Unresolved, Stage::Proof) => Ok(cert),
+        // hop-entry is gated: its certificates are UNRESOLVED by the gate
+        // (or by rule 5 while HOP-E has no proof in the list)
+        (Status::Certified, _) | (Status::Unresolved, Stage::Proof | Stage::Gate) => Ok(cert),
         (Status::Rejected, Stage::Hypothesis) => {
             let detail = &verdict["hypothesis"]["detail"];
             Err(format!(

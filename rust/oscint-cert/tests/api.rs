@@ -302,7 +302,9 @@ fn the_api_verdict_is_the_command_line_verdict() {
         );
     }
     // every kind with every status
-    for kind in kinds() {
+    // hop-entry (contract 0.2, section 8, added in 0.4.0) is gated and never
+    // CERTIFIED; its API and command line are compared in tests/hop_entry.rs
+    for kind in kinds().iter().filter(|k| **k != "hop-entry") {
         for st in ["CERTIFIED", "REJECTED", "UNRESOLVED"] {
             assert!(
                 seen.contains(&(Some(kind.to_string()), st)),

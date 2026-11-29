@@ -3,13 +3,14 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.3.0; not published)
+# oscint_cert (experimental, version 0.4.0; not released, not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
 *certificate*; its `check` command is the one program that may call a certificate CERTIFIED. The contract, with every
 definition, is `docs/contract/certificate-v0.md` (version 0.1, revision 3) with the amendments of
-`docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implements. Standard library only;
+`docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implemented; version 0.4.0
+adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below). Standard library only;
 Python 3.11 or later.
 
 ```bash
@@ -18,7 +19,8 @@ python3 -m oscint_cert kinds
 python3 -m oscint_cert make lattice-envelope --inputs '{"d": 1, "t": "2"}' --statements ../stamps/statements.json > cert.json
 python3 -m oscint_cert check cert.json --statements ../stamps/statements.json \
   --expect-statements-sha256 "$(sha256sum ../stamps/statements.json | cut -d' ' -f1)"
-python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2
+python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2 \
+  tests.test_hop_entry
 # (the Arb tests in tests.test_cert need python-flint)
 ```
 
@@ -143,6 +145,61 @@ with the same point under `hypothesis`.
 | `lattice-population` | `J_n(2t)²` | the probability at site n at time t, one excitation started at site 0 of an infinite chain, time in units of ħ/(hopping amplitude) |
 | `lattice-envelope` | `min{1, (C*/2π)^d (2\|t\|)^{−d/3}}` | a bound for the **amplitude** at every site of ℤ^d for a datum of ℓ¹ norm 1; the probability is bounded by its square |
 | `vdc-hypothesis` | `(5·2^{k−1} − 2)(t·mu)^{−1/k}` | a bound for `\|∫_a^b e^{i(tω(k) + ξk)} dk\|` once `\|ω^{(k)}\| ≥ mu` on [a, b] has been certified |
+| `hop-entry` (gated, never CERTIFIED) | `u(t, x)` for `u′ = iHu` on ℤ^d, `u(0) = δ_y` | enclosures of the real part, imaginary part, amplitude and probability at the site x, for a Hermitian finite-range hopping with rational coefficients; see below |
+
+## The gated kind `hop-entry` (new in 0.4.0)
+
+Contract 0.2, section 8, in force from its revision 2 (decided 2026-11-29; the contract page is updated later), and
+statement HOP-E
+(`OscInt.Statements.HopEntryStatement`). **HOP-E is frozen but not proved**: its `proved_by` in the statement list is
+`null`, and nothing here claims otherwise. **The kind is gated**: where rules 1 to 5 would give CERTIFIED, `check`
+answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated: statement HOP-E has not passed the acceptance
+protocol`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a verdict
+is built), not an option; lifting it needs a later revision of the contract and a new version of this package. The
+gate applies after rule 5: with the genuine statement list, where HOP-E has no proof, rule 5 already gives
+UNRESOLVED and its reason (no machine-checked proof) is the one reported; the gate's reason is reported when rules 1
+to 5 would otherwise certify. Every other
+outcome is as specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not
+exactly Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100,
+a statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four
+keys; UNRESOLVED for the UNRESOLVED column of section 8 and beyond the checker's budget.
+
+```bash
+python3 -m oscint_cert make hop-entry --statements ../stamps/statements.json --inputs '{"d": 1,
+  "hops": [{"z": [1], "re": "1/2", "im": "1/3"}, {"z": [-1], "re": "1/2", "im": "-1/3"}],
+  "t": "-3/4", "degree": 12, "source": [0], "target": [1], "domain": {"type": "infinite"}, "digits": 20}' > hop.json
+python3 -m oscint_cert check hop.json --statements ../stamps/statements.json    # UNRESOLVED, exit code 2
+```
+
+`make` writes the certificate (exit code 0) and says on standard error that `check` will answer UNRESOLVED. Its
+claim is the checker's own enclosure rounded outward to `digits` decimal places (each lower end down, each upper end
+up, to a multiple of 10^−digits, written as the shortest finite decimal, or as an integer when it is one); it has
+zero width only where the enclosure is that point. The enclosure: `re`, `im` within `r` of the real and imaginary
+parts of `P = A_N(x)/((bD)^N N!)`, the Taylor polynomial of order N (statement PROP-R's Gaussian-integer recurrence),
+exact and independent of `digits`; `amplitude` and `probability` from an outward integer-square-root enclosure of
+`|P|` at `digits` decimal digits; `r = (|t| M′)^{N+1}/(N+1)!`, `M′ = Σ (|re| + |im|)`; D the least common multiple
+of the reduced denominators. The `--digits` option does not apply to this kind: its precision is the certificate's
+`digits` (the checker recomputes once at `2·digits + 10`, at most 210).
+
+**The conformance envelope** (revision 2, item 4′): at most 16 entries, N ≤ 32, at most 2000 sites in `R_N(y)`, and D
+(the least common multiple of the reduced coefficient denominators), the reduced time's numerator and denominator,
+and every reduced coefficient numerator at most 10⁶ in modulus. Every input in it is decided, by exact arithmetic
+only (there is no approximate evaluation path), and its claims stay far below the 4000-character numeral limit
+(the radius has at most about 410 digits). Its corners take well under a second each on one machine (4 virtual
+cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶, about 0.3 s for
+`make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6 below 0.03 s.
+Beyond the envelope the checker may answer UNRESOLVED by its budget: more than 4·10⁶ site-hop products, each
+weighted by the size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
+
+**What a CERTIFIED verdict would mean once the gate is lifted, and no more:** that HOP-E is machine-checked as stated
+and accepted, and that the four claimed enclosures contain the checker's own enclosures of `Re u(t, x)`, `Im u(t, x)`,
+`|u(t, x)|` and `|u(t, x)|²` for the solution of `u′ = iHu`, `(Hg)(x) = Σ h(z) g(x − z)`, on the **infinite** lattice
+ℤ^d started at the unit vector at `source` (assumptions `single-site-datum-zd` and `sign-convention`: a physical
+Hamiltonian `i ψ′ = H_phys ψ` corresponds to `h = −h_phys`, and time is in the units of the coefficients). **What it
+never means:** anything about a finite device, an open or periodic box, a measured system, matrix-valued
+(multi-band) hopping, a different initial datum, or the time at which the amplitude is largest; and it is not a proof
+of this code, which is tested (against an independent oracle written from the Lean definitions, hand-computed values
+and mutants of the recurrence), not proved: ASSUMED(L4, a proof of the checkers' arithmetic is not planned, lead).
 
 Exit codes: `check` 0 CERTIFIED, 1 REJECTED, 2 UNRESOLVED, each with a verdict on standard output; 3 for anything
 that is not a verdict (command line, a transport error: an unreadable file, a certificate of more than 1 MiB or a

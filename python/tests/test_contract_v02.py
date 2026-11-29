@@ -44,10 +44,14 @@ def base_cert(kind="bessel-j", fmt="oscint-certificate/0.2", **inputs):
     inp = {"bessel-j": {"n": 0, "x": "0"}, "lattice-population": {"n": 0, "t": "1"},
            "lattice-envelope": {"d": 1, "t": "2"},
            "vdc-hypothesis": {"phase": [dict(TERM)], "order": 2, "a": "-1/2", "b": "1/2", "mu": "4/5",
-                              "t": "100"}}[kind]
+                              "t": "100"},
+           "hop-entry": {"d": 0, "hops": [], "t": "1", "degree": 0, "source": [], "target": [],
+                         "domain": {"type": "infinite"}, "digits": 10}}[kind]
     inp.update(inputs)
     box = {"lo": "-1000000", "hi": "1000000"}
     claim = {"holds": True, "bound": box} if kind == "vdc-hypothesis" else box
+    if kind == "hop-entry":
+        claim = {k: dict(box) for k in ("re", "im", "amplitude", "probability")}
     return {"format": fmt, "kind": kind, "statement": stmt, "inputs": inp, "claim": claim,
             "assumptions": list(asm), "producer": "test"}
 
@@ -603,7 +607,7 @@ class Reasons(unittest.TestCase):
 
 class Formats(unittest.TestCase):
     def test_both_certificate_formats_are_accepted_identically(self):
-        for kind in C.KINDS:
+        for kind in ("bessel-j", "lattice-population", "lattice-envelope", "vdc-hypothesis"):  # the kinds of rev 3
             v1 = verdict(base_cert(kind, fmt="oscint-certificate/0.1"))
             v2 = verdict(base_cert(kind, fmt="oscint-certificate/0.2"))
             self.assertEqual(v1, v2)
@@ -626,7 +630,7 @@ class Formats(unittest.TestCase):
         old = json.loads(made)
         old["format"] = "oscint-certificate/0.1"
         self.assertEqual(api.verify_bytes(json.dumps(old).encode(), reg).status, "CERTIFIED")
-        self.assertEqual(oscint_cert.__version__, "0.3.0")
+        self.assertEqual(oscint_cert.__version__, "0.4.0")
 
 
 # ---- finding E-6: a registry with contents that differ from its hashed bytes ----
