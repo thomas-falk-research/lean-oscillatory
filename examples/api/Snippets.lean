@@ -433,18 +433,18 @@ example : TorusLocalizationC2Statement := OscInt.API.torusLocalizationC2
 
 /-! ### FRG-E: Every datum `f ∈ ℓ²(ℤ^d)` has exactly one solution of `u′ = i H u` with `u(0) = f`, for every finite offset set `S` and every hopping `h` (no Hermitian hypothesis). -/
 
-example (h : FiniteRangeExistsUniqueStatement) (f : LatticeL2 1) : ∃ u, IsFiniteRangeSolution 1 ∅ (fun _ => 0) f u := (h 1 ∅ (fun _ => 0) f).exists
+example : FiniteRangeExistsUniqueStatement := OscInt.API.finiteRangeExistsUnique
 
 /-! ### FRG-N: For a Hermitian hopping, every solution keeps its `ℓ²` norm: `‖u(t)‖ = ‖f‖` for every real `t`. -/
 
-example (h : FiniteRangeNormStatement) : FiniteRangeNormStatement := h
+example : FiniteRangeNormStatement := OscInt.API.finiteRangeNorm
 
 /-! ### FRG-T: Taylor bound at every site, for a Hermitian hopping: for every solution, real `t`, `N ∈ ℕ` and site `x`, `|u(t, x) − Σ_{k ≤ N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖`, `M = Σ_{z ∈ S} |h(z)|`. -/
 
-example (h : FiniteRangeTaylorStatement) : FiniteRangeTaylorStatement := h
+example : FiniteRangeTaylorStatement := OscInt.API.finiteRangeTaylor
 
 /-! ### FRG-K: For a Hermitian hopping, every solution is the kernel convolution of its datum: for every real `t` and site `x`, the series `Σ_y G(t, x − y) f(y)` converges absolutely and equals `u(t, x)`. -/
 
-example (h : FiniteRangeKernelStatement) : FiniteRangeKernelStatement := h
+example : FiniteRangeKernelStatement := OscInt.API.finiteRangeKernel
 
 end OscIntSnippets

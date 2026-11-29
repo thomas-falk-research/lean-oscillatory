@@ -2611,7 +2611,7 @@
   {
    "label": "FRG-E",
    "name": "OscInt.Statements.FiniteRangeExistsUniqueStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeExistsUnique",
    "summary": "Every datum `f ∈ ℓ²(ℤ^d)` has exactly one solution of `u′ = i H u` with `u(0) = f`, for every finite offset set `S` and every hopping `h` (no Hermitian hypothesis).",
    "file": "OscInt/Statements/FiniteRange.lean",
    "commitment": "00558e860c9de9ecf833dbaa6d0e4b56699e8221983c637dc65b412398d98a80",
@@ -2630,13 +2630,13 @@
     "FRG-N",
     "FRG-K"
    ],
-   "snippet": "example (h : FiniteRangeExistsUniqueStatement) (f : LatticeL2 1) : ∃ u, IsFiniteRangeSolution 1 ∅ (fun _ => 0) f u := (h 1 ∅ (fun _ => 0) f).exists",
+   "snippet": "example : FiniteRangeExistsUniqueStatement := OscInt.API.finiteRangeExistsUnique",
    "status": "see docs/STATUS.md (row FRG-E)"
   },
   {
    "label": "FRG-N",
    "name": "OscInt.Statements.FiniteRangeNormStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeNorm",
    "summary": "For a Hermitian hopping, every solution keeps its `ℓ²` norm: `‖u(t)‖ = ‖f‖` for every real `t`.",
    "file": "OscInt/Statements/FiniteRange.lean",
    "commitment": "66a26512318b0ab76d4a7ac6ece166e6366b83267e0558862555eb94565e0bb7",
@@ -2655,13 +2655,13 @@
     "FRG-E",
     "FRG-T"
    ],
-   "snippet": "example (h : FiniteRangeNormStatement) : FiniteRangeNormStatement := h",
+   "snippet": "example : FiniteRangeNormStatement := OscInt.API.finiteRangeNorm",
    "status": "see docs/STATUS.md (row FRG-N)"
   },
   {
    "label": "FRG-T",
    "name": "OscInt.Statements.FiniteRangeTaylorStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeTaylor",
    "summary": "Taylor bound at every site, for a Hermitian hopping: for every solution, real `t`, `N ∈ ℕ` and site `x`, `|u(t, x) − Σ_{k ≤ N} (it)^k/k! (H^k f)(x)| ≤ (|t| M)^{N+1}/(N+1)! · ‖f‖`, `M = Σ_{z ∈ S} |h(z)|`.",
    "file": "OscInt/Statements/FiniteRange.lean",
    "commitment": "a0a9972321b6466828a68f4aaac610bc0b3907a602467b24c9643e582e71de75",
@@ -2681,13 +2681,13 @@
     "FRG-N",
     "FRG-K"
    ],
-   "snippet": "example (h : FiniteRangeTaylorStatement) : FiniteRangeTaylorStatement := h",
+   "snippet": "example : FiniteRangeTaylorStatement := OscInt.API.finiteRangeTaylor",
    "status": "see docs/STATUS.md (row FRG-T)"
   },
   {
    "label": "FRG-K",
    "name": "OscInt.Statements.FiniteRangeKernelStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.finiteRangeKernel",
    "summary": "For a Hermitian hopping, every solution is the kernel convolution of its datum: for every real `t` and site `x`, the series `Σ_y G(t, x − y) f(y)` converges absolutely and equals `u(t, x)`.",
    "file": "OscInt/Statements/FiniteRange.lean",
    "commitment": "ac9a312758850d1e694963b6e6a9ccbb714d4db0a4ac10304dd4a158eaea08b2",
@@ -2708,7 +2708,7 @@
     "A5U",
     "FRG-T"
    ],
-   "snippet": "example (h : FiniteRangeKernelStatement) : FiniteRangeKernelStatement := h",
+   "snippet": "example : FiniteRangeKernelStatement := OscInt.API.finiteRangeKernel",
    "status": "see docs/STATUS.md (row FRG-K)"
   }
  ]

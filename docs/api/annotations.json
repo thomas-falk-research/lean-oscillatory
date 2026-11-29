@@ -1733,7 +1733,7 @@
     "FRG-K"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : FiniteRangeExistsUniqueStatement) (f : LatticeL2 1) : ∃ u, IsFiniteRangeSolution 1 ∅ (fun _ => 0) f u := (h 1 ∅ (fun _ => 0) f).exists"
+   "snippet": "example : FiniteRangeExistsUniqueStatement := OscInt.API.finiteRangeExistsUnique"
   },
   "FRG-N": {
    "hypotheses": [
@@ -1750,7 +1750,7 @@
     "FRG-T"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : FiniteRangeNormStatement) : FiniteRangeNormStatement := h"
+   "snippet": "example : FiniteRangeNormStatement := OscInt.API.finiteRangeNorm"
   },
   "FRG-T": {
    "hypotheses": [
@@ -1768,7 +1768,7 @@
     "FRG-K"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : FiniteRangeTaylorStatement) : FiniteRangeTaylorStatement := h"
+   "snippet": "example : FiniteRangeTaylorStatement := OscInt.API.finiteRangeTaylor"
   },
   "FRG-K": {
    "hypotheses": [
@@ -1787,7 +1787,7 @@
     "FRG-T"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : FiniteRangeKernelStatement) : FiniteRangeKernelStatement := h"
+   "snippet": "example : FiniteRangeKernelStatement := OscInt.API.finiteRangeKernel"
   }
  },
  "helpers": [

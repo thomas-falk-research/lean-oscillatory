@@ -387,3 +387,32 @@ import Mathlib
 #check @convexOn_of_hasDerivWithinAt2_nonneg
 #check @ConvexOn.le_max_of_mem_Icc
 #check @intervalIntegral.integral_finsetSum
+
+-- Batch FRG: the names the parts use (docs/proof-FRG.md, revision after the route referee; 2026-11-29, session 18).
+#check @lp.coeFn_sum
+#check @lp.coeFn_smul
+#check @lp.coeFn_sub
+#check @lp.norm_apply_le_norm
+#check @lp.inner_eq_tsum
+#check @LinearMap.mkContinuous_norm_le
+#check @Finset.sum_nbij'
+#check @Equiv.tsum_eq
+#check @sum_inner
+#check @inner_sum
+#check @inner_smul_left
+#check @inner_smul_right
+#check @HasDerivAt.inner
+#check @is_const_of_deriv_eq_zero
+#check @inner_self_eq_norm_sq_to_K
+#check @image_norm_le_of_norm_deriv_right_le_deriv_boundary
+#check @HasDerivAt.scomp
+#check @Even.neg_pow
+#check @Odd.neg_pow
+#check @mul_apply_eq_comp
+#check @MeasureTheory.integral_finsetSum
+#check @MeasureTheory.integral_const_mul
+#check @MeasureTheory.hasSum_integral_of_dominated_convergence
+#check @NormedSpace.expSeries_div_hasSum_exp
+#check @Summable.tsum_comm
+#check @Summable.tsum_finsetSum
+#check @Real.summable_pow_div_factorial

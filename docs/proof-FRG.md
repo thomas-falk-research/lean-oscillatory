@@ -37,3 +37,21 @@ are short but need the `lp` inner-product bookkeeping (medium). F-taylor is the 
 comparison theorem's right-derivative form is the known friction point). F-conv is the longest (the LS Fourier parts
 generalised from the cosine symbol to a finite exponential sum; high effort, low mathematical risk). The batch can be
 accepted in two steps: FRG-E, FRG-N and FRG-T need neither F-conv nor any Fourier analysis.
+
+## Revision after the route referee (2026-11-29; `review/2026-11-29-FRG-route-answers.md`)
+
+- Correction of the opening sentence: two names in the table, `tsum_sum` and `tsum_comm'`, do not exist at the pin
+  (finding m5); the parts use `Summable.tsum_finsetSum` and `Summable.tsum_comm`. The names actually used by the
+  parts are in `MathlibNames.lean` (section "Batch FRG"), compiled by `make lean`.
+- F-op comes first; the shared lemma "a solution's derivative is `(I • A)(u t)`" is
+  `OscInt.FiniteRangeAux.solution_hasDerivAt` (`OscInt/Front/FiniteRangeDeriv.lean`); F-taylor has its own copy
+  `TaylorAux.sol_deriv` (m1).
+- F-sym as built: `A g = Σ_{z∈S} h(z) • shift(−z) g`, `⟨shift(−z) g, g'⟩ = ⟨g, shift(z) g'⟩` by `lp.inner_eq_tsum` and
+  `Equiv.addRight`, then the finite sum reindexed by `z ↦ −z` (`Finset.sum_nbij'`); no exchange of infinite sums.
+- F-taylor as built: induction on N from `T_0 = 0` for t ≥ 0 with the unprimed comparison theorem on `[0, t]`; for
+  t < 0 the reflected curve `s ↦ u(−s)`, whose derivative is `(I • (−A))` of it and whose norm is `‖f‖` by u's
+  conservation; the Taylor sums agree term by term (`Even.neg_pow`, `Odd.neg_pow`) (m2).
+- F-conv as built: the stencil `c_k = (hopApply)^[k] δ₀`, `‖c_k‖₁ ≤ M^k`, `A^k f = c_k * f`; the Fourier formula by the
+  eigenvalue recursion `hopApply (character · k) = P(k) · character` and batch LS's `coefficient_zero` (m3); the
+  kernel series by dominated convergence with the bound `(|t|M)^n/n!`; the convolution as LS's `kernelConv_of` with
+  `4d` replaced by M, reusing LS's generic lemmas.
