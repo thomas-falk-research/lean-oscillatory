@@ -122,48 +122,91 @@ pub fn load_statements(bytes: &[u8]) -> Result<StatementList, String> {
     load_statements_expecting(bytes, None)
 }
 
+/// Why a statement list cannot be used (contract, section 5: exit code 3
+/// of `check`, not a verdict).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StatementsError {
+    /// The expected SHA-256 given is not 64 hexadecimal digits.
+    BadExpectedDigest,
+    /// The list's SHA-256 is not the expected one (both lower case).
+    DigestMismatch { actual: String, expected: String },
+    /// The list is unusable: not strict JSON, not UTF-8, another format, no
+    /// array `statements`, an entry without a non-empty string `label`,
+    /// `name` or `commitment`, or two entries with one label.
+    Unusable(String),
+}
+
+impl std::fmt::Display for StatementsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            StatementsError::BadExpectedDigest => {
+                f.write_str("the expected SHA-256 of the statement list must be 64 hexadecimal digits")
+            }
+            StatementsError::DigestMismatch { actual, expected } => write!(
+                f,
+                "the statement list has SHA-256 {actual}, not the expected {expected}"
+            ),
+            StatementsError::Unusable(m) => f.write_str(m),
+        }
+    }
+}
+
+impl std::error::Error for StatementsError {}
+
 /// Like [`load_statements`]; with `expected`, the list must have that
 /// SHA-256 (64 hexadecimal digits, compared without regard to letter case)
 /// and is then marked as pinned. The digest is compared before the list is
 /// read.
 pub fn load_statements_expecting(bytes: &[u8], expected: Option<&str>) -> Result<StatementList, String> {
+    load_statements_typed(bytes, expected).map_err(|e| e.to_string())
+}
+
+/// Like [`load_statements_expecting`], with a typed error. The SHA-256 is
+/// computed once, over `bytes` as given.
+pub fn load_statements_typed(bytes: &[u8], expected: Option<&str>) -> Result<StatementList, StatementsError> {
     let sha256 = sha256_hex(bytes);
     if let Some(expected) = expected {
         if expected.len() != 64 || !expected.bytes().all(|c| c.is_ascii_hexdigit()) {
-            return Err("the expected SHA-256 of the statement list must be 64 hexadecimal digits".into());
+            return Err(StatementsError::BadExpectedDigest);
         }
         if !expected.eq_ignore_ascii_case(&sha256) {
-            return Err(format!(
-                "the statement list has SHA-256 {sha256}, not the expected {}",
-                expected.to_ascii_lowercase()
-            ));
+            return Err(StatementsError::DigestMismatch {
+                actual: sha256,
+                expected: expected.to_ascii_lowercase(),
+            });
         }
     }
-    let text = std::str::from_utf8(bytes).map_err(|_| "the statement list is not UTF-8".to_string())?;
-    let j = json::parse(text).map_err(|e| format!("the statement list: {e}"))?;
+    let unusable = StatementsError::Unusable;
+    let text =
+        std::str::from_utf8(bytes).map_err(|_| unusable("the statement list is not UTF-8".to_string()))?;
+    let j = json::parse(text).map_err(|e| unusable(format!("the statement list: {e}")))?;
     match j.get("format") {
         Some(J::Str(s)) if s == STATEMENTS_FORMAT => {}
         _ => {
-            return Err(format!(
+            return Err(unusable(format!(
                 "the statement list does not have format {STATEMENTS_FORMAT:?}"
-            ))
+            )))
         }
     }
     let items = match j.get("statements") {
         Some(J::Arr(items)) => items,
-        _ => return Err("the statement list has no array \"statements\"".into()),
+        _ => return Err(unusable("the statement list has no array \"statements\"".into())),
     };
     let mut entries: Vec<StatementEntry> = Vec::new();
     for (i, item) in items.iter().enumerate() {
-        let field = |key: &str| -> Result<String, String> {
+        let field = |key: &str| -> Result<String, StatementsError> {
             match item.get(key) {
                 Some(J::Str(s)) if !s.is_empty() => Ok(s.clone()),
-                _ => Err(format!("statement {i} of the list has no string {key:?}")),
+                _ => Err(unusable(format!(
+                    "statement {i} of the list has no string {key:?}"
+                ))),
             }
         };
         let label = field("label")?;
         if entries.iter().any(|e| e.label == label) {
-            return Err(format!("the statement list has the label {label:?} twice"));
+            return Err(unusable(format!(
+                "the statement list has the label {label:?} twice"
+            )));
         }
         // `proved_by` is set only if it is a non-empty string; absent, null
         // or anything else counts as "no machine-checked proof".

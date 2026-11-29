@@ -14,6 +14,7 @@
 
 use num_bigint::BigInt;
 use serde_json::Value;
+use std::collections::BTreeSet;
 
 /// A JSON value with numbers kept as written.
 #[derive(Debug, Clone, PartialEq)]
@@ -128,6 +129,9 @@ impl<'a> Reader<'a> {
             Some(b'{') => {
                 self.i += 1;
                 let mut members: Vec<(String, J)> = Vec::new();
+                // the keys seen so far: a set, so that an object with very
+                // many keys is read in time n log n, not n^2
+                let mut seen: BTreeSet<String> = BTreeSet::new();
                 self.ws();
                 if self.b.get(self.i) == Some(&b'}') {
                     self.i += 1;
@@ -139,7 +143,7 @@ impl<'a> Reader<'a> {
                     self.ws();
                     self.expect(b':')?;
                     let v = self.value(depth + 1)?;
-                    if members.iter().any(|(k, _)| *k == key) {
+                    if !seen.insert(key.clone()) {
                         return Err(format!("duplicate object key {key:?}"));
                     }
                     members.push((key, v));
