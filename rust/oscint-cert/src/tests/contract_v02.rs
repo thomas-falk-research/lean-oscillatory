@@ -355,7 +355,6 @@ fn kind_is_null_unless_the_text_is_a_json_value_l2() {
         ("duplicate key", cert.replacen('{', r#"{"kind": "bessel-j", "#, 1).into_bytes()),
         ("trailing comma", cert.replacen('}', ",}", 1).into_bytes()),
         ("text after the value", format!("{cert} x").into_bytes()),
-        ("a float token out of f64 range", cert.replacen('{', r#"{"x": 1e999, "#, 1).into_bytes()),
     ];
     let mut bad_utf8 = cert.clone().into_bytes();
     let at = cert.find("oscint-cert-rs").expect("producer");
@@ -367,10 +366,13 @@ fn kind_is_null_unless_the_text_is_a_json_value_l2() {
         assert_eq!(st, Status::Rejected, "{name}");
         assert_eq!(v["kind"], Value::Null, "{name}");
     }
-    // depth 32 with a known kind and an extra key: a JSON value, the kind echoed
+    // depth 32 with a known kind and an extra key: a JSON value, the kind
+    // echoed; so is a number of any size (until the round-2 erratum
+    // clarification, `1e999` in an extra key was in the list above)
     for (name, text) in [
         ("depth 32 in producer", with_producer(&nested(31))),
         ("depth 32 in an extra key", cert.replacen('{', &format!("{{\"x\": {}, ", nested(31)), 1)),
+        ("a float token out of f64 range", cert.replacen('{', r#"{"x": 1e999, "#, 1)),
     ] {
         let (st, v) = check(text.as_bytes(), &stmts());
         assert_eq!(st, Status::Rejected, "{name}");
@@ -445,5 +447,58 @@ fn printed_numerals_are_bounded_l8() {
             let n = v["recomputed"][end].as_str().expect("numeral");
             assert!(n.len() <= 4000, "{kind}: {}", n.len());
         }
+    }
+}
+
+/// Contract 0.2, section 3 (erratum, round 3): a number of any size or form
+/// is JSON, so a certificate with a known kind and a number out of the
+/// range of an f64 (or with a fraction, or of 5000 digits) where an
+/// integer or a string is required has its kind echoed; the number stays a
+/// structural error: REJECTED.
+#[test]
+fn numbers_of_any_size_keep_the_kind_echoed() {
+    let long = "9".repeat(5000);
+    let tokens = ["1e400", "-1e-400", "1.0", "1e999", "-0.0", long.as_str(), &format!("-{long}")];
+    let slots: [(&str, &[&str]); 4] = [
+        ("bessel-j", &["/inputs/n", "/inputs/x", "/claim/lo", "/producer", "/extra"]),
+        ("lattice-population", &["/inputs/n", "/inputs/t"]),
+        ("lattice-envelope", &["/inputs/d", "/claim/hi"]),
+        ("vdc-hypothesis", &["/inputs/order", "/inputs/phase/0/freq", "/inputs/phase/1/amp", "/claim/bound/lo"]),
+    ];
+    let registry = registry();
+    for (kind, pointers) in slots {
+        let cert = good(kind);
+        for pointer in pointers {
+            for token in tokens {
+                let mut c = cert.clone();
+                if *pointer == "/extra" {
+                    c["extra"] = json!("@@T@@");
+                } else {
+                    *c.pointer_mut(pointer).expect("pointer") = json!("@@T@@");
+                }
+                let text = c.to_string().replace("\"@@T@@\"", token);
+                let (st, v) = check(text.as_bytes(), &stmts());
+                assert_eq!(st, Status::Rejected, "{kind} {pointer} = {token:.12}: {}", v["reasons"]);
+                assert_eq!(v["kind"], json!(kind), "{kind} {pointer} = {token:.12}");
+                let reasons = v["reasons"].to_string();
+                assert!(!reasons.contains("not valid JSON"), "{kind} {pointer} = {token:.12}: {reasons}");
+                let r = verify_bytes(text.as_bytes(), &registry).expect("within the limit");
+                assert_eq!((r.status(), r.verdict()["kind"].clone()), (Status::Rejected, json!(kind)));
+            }
+        }
+    }
+    // in an integer field the reason is the field's, read from the literal token
+    let cert = good("bessel-j").to_string();
+    for (token, reason) in [
+        ("1e400", "fraction or an exponent"),
+        ("-1e-400", "fraction or an exponent"),
+        ("1.0", "fraction or an exponent"),
+        (long.as_str(), "an integer of 5000 digits is malformed"),
+    ] {
+        let text = cert.replacen("\"n\":3", &format!("\"n\":{token}"), 1);
+        assert_ne!(text, cert);
+        let (st, v) = check(text.as_bytes(), &stmts());
+        assert_eq!(st, Status::Rejected);
+        assert!(v["reasons"].to_string().contains(reason), "{token:.12}: {}", v["reasons"]);
     }
 }

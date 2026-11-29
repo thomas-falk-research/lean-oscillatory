@@ -36,7 +36,7 @@ Report minimal reproducible discrepancies through [support](../../SUPPORT.md) or
 
 ## What 0.3.0 changes (contract 0.2, sections 1 to 6)
 
-- **Strings** must be Unicode scalar values. The crate's own JSON reader (`src/json.rs`) refuses a lone or reversed surrogate escape anywhere, also in `producer` and in keys. It is tested on its own, without serde_json. A certificate containing one is REJECTED; a statement list containing one is unusable (exit code 3). `serde_json` reads the text a second time only after this reader has accepted it, and can only refuse more (for example `1e999`).
+- **Strings** must be Unicode scalar values. The crate's own JSON reader (`src/json.rs`) refuses a lone or reversed surrogate escape anywhere, also in `producer` and in keys. A certificate containing one is REJECTED; a statement list containing one is unusable (exit code 3). This reader alone decides whether a text is JSON: serde_json is no longer consulted on reading (it is compared with the reader in a test). A number of any size or form allowed by the grammar, such as `1e400` or an integer of 5000 digits, is part of a JSON value, so the verdict echoes the kind and the field decides. In a certificate such a number where an integer or string is required is REJECTED; in a statement list it fails the integer rule below. In round 2 of 0.3.0, serde_json's refusal of numbers beyond the range of an `f64` made such a certificate "not JSON", with `kind` null.
 - **`a ≤ b` and `lo ≤ hi`:**
   - When both numerals have at most 4000 characters, the condition is decided exactly.
   - Otherwise it is decided from the text: by the signs, then by the digits when both are integers or decimals (leading zeros of the integer part and trailing zeros of the fractional part do not count).
@@ -49,7 +49,7 @@ Report minimal reproducible discrepancies through [support](../../SUPPORT.md) or
   - At most limit + 1 bytes are read from a file, standard input or a pipe, so `/dev/zero` or an endless pipe ends at once. Bytes in memory are measured before anything is parsed or hashed.
   - Nesting deeper than 32 is refused by the reader when it meets the 33rd opening bracket, before building anything for it.
   - A verdict lists at most 64 reasons (63 and one that counts the rest), each of at most 512 Unicode scalar values (511 and `…`).
-  - **Statement lists** (erratum L-1): a list is unusable (exit code 3) unless `statements` is an array of objects and every JSON number anywhere in it is an integer of at most 300 digits written without a fraction or an exponent. The crate's own rule decides this on the literal token, before serde_json reads the text, so `1e400` or a 400-digit integer is refused by the rule, not by the range of an `f64`. `"statements": ""`, `{}` and `[1]` are refused, while `[]` and `[0, -0]` in an extra field are accepted.
+  - **Statement lists** (erratum L-1): a list is unusable (exit code 3) unless `statements` is an array of objects and every JSON number anywhere in it is an integer of at most 300 digits written without a fraction or an exponent. The crate's own rule decides this on the literal token, so `1e400` or a 400-digit integer is refused by the rule, not by the range of an `f64`. `"statements": ""`, `{}` and `[1]` are refused, while `[]` and `[0, -0]` in an extra field are accepted.
   - **The size of a verdict** (erratum L-8) is bounded by construction:
     - `recomputed` holds two numerals of at most 4000 characters each. End points are rounded outward to multiples of 2^-12000 (a denominator of at most 3613 digits), and an end point that would still need more than 4000 characters is a printing limit, so the verdict is UNRESOLVED rather than printed.
     - In `hypothesis.detail`, the failing `point` comes from at most 4096 bisections of [a, b], with a and b of at most 100 characters, so it has fewer than 3000 characters. `mu` has at most about 200. The informative `value` is `null` if it would need more than 4000 characters per end point.
@@ -61,14 +61,14 @@ Measured peak memory (resident set size, one `check` run each on 1 MiB inputs, r
 | Input | Peak RSS |
 |---|---|
 | A valid certificate with a producer filling the MiB | 13 MiB |
-| An array of empty arrays, objects or strings | 27 MiB |
-| An object of 111,847 distinct keys | 35 MiB |
-| A certificate with as many extra keys (each a reason) | 35 MiB |
-| An array of about 524,000 zeros | 54 MiB |
-| Repeated nesting at depth 32 (the worst found) | 145 MiB |
+| An array of empty arrays, objects or strings | 17 MiB |
+| An object of 111,847 distinct keys | 30 MiB |
+| A certificate with as many extra keys (each a reason) | 30 MiB |
+| An array of about 524,000 zeros | 36 MiB |
+| Repeated nesting at depth 32 (the worst found) | 75 MiB |
 | 64 phase terms with 4000-digit amplitudes | 13 MiB, 16 s, UNRESOLVED |
 
-Most of the memory is the two readings of the text: this crate's own and serde_json's.
+Most of the memory is the reader's tree of the text. Before serde_json was taken off the reading path, the same inputs needed up to 145 MiB.
 
 ## Library (experimental, 0.3.0)
 

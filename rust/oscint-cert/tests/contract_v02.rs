@@ -574,3 +574,20 @@ fn s5_statement_list_entries_and_numbers() {
         assert_eq!(out.code, 0, "{}", String::from_utf8_lossy(&out.stderr));
     }
 }
+
+/// Section 3 (erratum, round 3), on the command line: a number out of the
+/// range of an f64 in an integer field is REJECTED with the kind echoed.
+#[test]
+fn s3_numbers_of_any_size_keep_the_kind_echoed() {
+    let cert = make("bessel-j", BESSEL).to_string();
+    let long = rep('9', 5000);
+    for token in ["1e400", "-1e-400", "1.0", long.as_str()] {
+        let text = cert.replacen("\"n\":3", &format!("\"n\":{token}"), 1);
+        assert_ne!(text, cert);
+        let out = check_text(text.as_bytes());
+        assert_eq!(out.code, 1, "{token:.12}");
+        let v = out.verdict();
+        assert_eq!(v["status"], "REJECTED", "{token:.12}");
+        assert_eq!(v["kind"], "bessel-j", "{token:.12}");
+    }
+}

@@ -22,13 +22,19 @@
 //! - numbers keep their literal spelling, so that `1`, `1.0` and `1e0` are
 //!   told apart without any floating point.
 //!
-//! Only after this reader has accepted the text (so the nesting is at most
-//! [`MAX_DEPTH`]) is the text also given to `serde_json`, and the two
-//! readings must agree. That second reading can only refuse more (it
-//! refuses, for example, a number token beyond the range of an `f64` such
-//! as `1e999`); it is never what accepts a text.
+//! This reader alone decides whether a text is a JSON value under the
+//! contract. A number of any size or form allowed by the grammar (`1e400`,
+//! an integer of 5000 digits) is part of a JSON value: what a field
+//! accepts is decided afterwards, on the literal token (a certificate:
+//! rule 1; a statement list: [`integers_only`]). Up to the first round of
+//! 0.3.0 the text was also read by `serde_json`, which refuses numbers
+//! beyond the range of an `f64`, and that refusal made such a certificate
+//! "not JSON", with `kind` null (contract 0.2, section 3, erratum). The
+//! comparison with `serde_json` is now a test (`agrees_with_serde_json`),
+//! not part of the decision.
 
 use num_bigint::BigInt;
+#[cfg(test)]
 use serde_json::Value;
 use std::collections::BTreeSet;
 
@@ -364,7 +370,9 @@ fn read_own(text: &str) -> Result<J, String> {
     Ok(j)
 }
 
-/// Both readings must describe the same value.
+/// Both readings describe the same value (a test of this reader against
+/// serde_json, on texts serde_json accepts).
+#[cfg(test)]
 fn agree(j: &J, v: &Value) -> bool {
     match (j, v) {
         (J::Null, Value::Null) => true,
@@ -393,9 +401,7 @@ pub(crate) fn read_own_for_tests(text: &str) -> Result<J, String> {
     read_own(text)
 }
 
-/// Reads one JSON document, strictly: this module's reader first, then
-/// `serde_json` on a text the first reader accepted, and both readings
-/// must agree.
+/// Reads one JSON document, strictly, with this module's reader.
 pub(crate) fn parse(text: &str) -> Result<J, String> {
     parse_then(text, |_| Ok(()))
 }
@@ -442,9 +448,9 @@ fn short(s: &str) -> String {
 }
 
 /// A statement list's JSON (contract 0.2, sections 1 and 5): as [`parse`],
-/// and [`integers_only`] is applied to this module's reading before
-/// `serde_json` reads the text, so a number such as `1e400` makes the list
-/// unusable by the contract's rule, not by the range of an `f64`.
+/// and [`integers_only`] is applied to this module's reading, so a number
+/// such as `1e400` makes the list unusable by the contract's rule, not by
+/// the range of an `f64`.
 pub(crate) fn parse_statement_list(text: &str) -> Result<J, String> {
     parse_then(text, integers_only)
 }
@@ -452,10 +458,6 @@ pub(crate) fn parse_statement_list(text: &str) -> Result<J, String> {
 fn parse_then(text: &str, rule: impl Fn(&J) -> Result<(), String>) -> Result<J, String> {
     let j = read_own(text).map_err(|e| format!("not valid JSON: {e}"))?;
     rule(&j)?;
-    let v: Value = serde_json::from_str(text).map_err(|e| format!("not valid JSON: {e}"))?;
-    if !agree(&j, &v) {
-        return Err("the two JSON readers disagree".into());
-    }
     Ok(j)
 }
 
@@ -500,7 +502,6 @@ mod tests {
             "{'a': 1}",
             "{\"a\": 1} x",
             "\"\\ud800\"",
-            "{\"a\": 1e999}",
             "[1 2]",
             "nul",
             "{\"a\" 1}",
@@ -508,6 +509,36 @@ mod tests {
         ] {
             assert!(parse(text).is_err(), "{text:?} must be refused");
         }
+        // a number of any size is JSON (contract 0.2, section 3, erratum);
+        // up to round 2 of 0.3.0 `{"a": 1e999}` was in the list above,
+        // refused by serde_json's range of an f64
+        for text in ["{\"a\": 1e999}", "1e400", "-1e-400", "[1.0, 2E+5]", &"9".repeat(5000)] {
+            assert!(parse(text).is_ok(), "{text:.20}");
+        }
+    }
+
+    /// The reader against serde_json: on every text serde_json accepts, the
+    /// two readings agree; where serde_json refuses a text this reader
+    /// accepts, the difference is a number beyond the range of an f64.
+    #[test]
+    fn agrees_with_serde_json() {
+        let accepted = [
+            r#"{"a": [1, -2, 3.5, 1e5, "x\u00e9\ud83d\ude00", true, false, null, {}], "b": {"c": -0}}"#,
+            r#"[123456789012345678901234567890, 0.1, -7e-3]"#,
+            r#""\n\t\"\\\/\b\f\r""#,
+            r#"{"format": "oscint-statements 1", "statements": [{"label": "A", "name": "n", "commitment": "c"}]}"#,
+        ];
+        for text in accepted {
+            let v: Value = serde_json::from_str(text).expect("serde_json reads it");
+            assert!(agree(&parse(text).expect("this reader reads it"), &v), "{text}");
+        }
+        for text in ["1e400", "-1e400", r#"{"n": 1e999}"#] {
+            assert!(serde_json::from_str::<Value>(text).is_err(), "{text}");
+            assert!(parse(text).is_ok(), "{text}");
+        }
+        let long = "9".repeat(5000);
+        assert!(serde_json::from_str::<Value>(&long).is_err());
+        assert!(parse(&long).is_ok());
     }
 
     #[test]
