@@ -6,8 +6,9 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Design: acceptance provenance, so that `proved_by` alone is never read as acceptance (2026-11-29, for the owner)
 
-Written by the lead after the owner's decision of 2026-11-29 (item 3: "a populated `proved_by` field alone cannot be
-mistaken for complete replay acceptance"). Status: design; nothing below changes a checker, the statement list's
+Written by the lead after the owner's decision of 2026-11-29 (item 3 of that decision asks for a design under which a
+statement's proving theorem alone is never taken for a completed acceptance; paraphrased here, finding m7 of the PRP
+claims review). Status: design; nothing below changes a checker, the statement list's
 format or a trust rule until the owner decides. What is already in force is listed in section 4.
 
 ## 1. The gap
@@ -68,10 +69,11 @@ the source of the hash (as for the statement list, contract section 1).
 
 ## 4. In force now, without an owner decision
 
-- The new kind `hop-entry` is gated in the checkers' code: until its statement HOP-E has passed the whole acceptance
-  protocol (post-proof and claims reviews answered and stamped, an isolated replay record) and the owner has decided
-  this design, a checker never answers CERTIFIED for it, whatever `proved_by` says (docs/contract, the hop-entry
-  section, when added).
+- The new kind `hop-entry` is gated in the checkers' code (from version 0.4.0, commit 9cbe4e4; when this section was
+  first written the gate was only specified): until its statement HOP-E has passed the whole acceptance protocol
+  (post-proof and claims reviews answered and stamped, an isolated replay record) and the owner has decided this
+  design, a checker never answers CERTIFIED for it, whatever `proved_by` says (`docs/contract/certificate-v0.2.md`,
+  section 8). The case is already real: the proofs commit of batch PRP set `proved_by` for HOP-E before its replay.
 - `make docs-check` gains a control that the README's statement counts and its proved-versus-replayed wording agree
   with `stamps/statements.json` and `docs/STATUS.md`.
 - `docs/STATUS.md` remains the place where a statement's acceptance is stated, derived from evidence files.

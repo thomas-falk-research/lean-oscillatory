@@ -1,0 +1,92 @@
+import OscInt.Front.FiniteRangePropagationSanity
+import OscInt.Front.FiniteRangePropagationFinal
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `hopTaylor`: sign of the imaginary unit (it)^k ↦ (−it)^k (in hopTaylor). -/
+noncomputable def P_hopTaylor (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ) (t : ℝ)
+    (N : ℕ) (x : Fin d → ℤ) : ℂ :=
+  ∑ k ∈ Finset.range (N + 1), (-Complex.I * t) ^ k / (k.factorial : ℂ) * (hopApply d S h)^[k] g x
+
+/-- PLANTED copy of `FiniteRangeEnclosureStatement`: sign of the imaginary unit (it)^k ↦ (−it)^k (in hopTaylor). -/
+def P_FiniteRangeEnclosureStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        |(u t x).re - (P_hopTaylor d S h (fun y => f y) t N x).re| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        |(u t x).im - (P_hopTaylor d S h (fun y => f y) t N x).im| ≤ hopRadius (hopMass d S h) t N * ‖f‖ ∧
+        ‖P_hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖ ≤ ‖u t x‖ ∧
+        ‖u t x‖ ≤ min ‖f‖ (‖P_hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖) ∧
+        (max 0 (‖P_hopTaylor d S h (fun y => f y) t N x‖ - hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2 ≤
+          ‖u t x‖ ^ 2 ∧
+        ‖u t x‖ ^ 2 ≤
+          (min ‖f‖ (‖P_hopTaylor d S h (fun y => f y) t N x‖ + hopRadius (hopMass d S h) t N * ‖f‖)) ^ 2
+
+/-- PLANTED copy of `FiniteRangeSupportStatement`: sign of the imaginary unit (it)^k ↦ (−it)^k (in hopTaylor). -/
+def P_FiniteRangeSupportStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+      ∀ (t : ℝ) (N : ℕ),
+        (∀ x, x ∉ hopReach d S y N → P_hopTaylor d S h (siteDelta d y) t N x = 0) ∧
+        ∀ m : ℝ, (∀ x ∈ hopReach d S y N, ‖P_hopTaylor d S h (siteDelta d y) t N x‖ ≤ m) →
+          ∀ x, ‖u t x‖ ≤ min 1 (m + hopRadius (hopMass d S h) t N)
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: sign of the imaginary unit (it)^k ↦ (−it)^k (in hopTaylor). -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      P_hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+
+/-- `d = 0`, `S = {0}`, `h = c`: `H^k g = c^k g`. -/
+theorem w_iter0 (c : ℂ) (g : (Fin 0 → ℤ) → ℂ) (k : ℕ) (x : Fin 0 → ℤ) :
+    (hopApply 0 {0} (fun _ => c))^[k] g x = c ^ k * g x := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    simp only [Function.iterate_succ_apply', hopApply_dim0, ih, pow_succ]
+    ring
+
+/-- The planted `p_1` at `d = 0`, `h = 1`, datum `δ₀`: `1 − i t`. -/
+theorem w_Oc_p1 (t : ℝ) : P_hopTaylor 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (siteDelta 0 0) t 1 0 = 1 - Complex.I * t := by
+  simp only [P_hopTaylor, w_iter0, siteDelta_self, Finset.sum_range_succ, Finset.sum_range_zero]
+  simp
+  ring
+
+/-- Witness for PROP-P, with the PROVED PROP-P: `d = 0`, `h = 1`, `f = δ₀`, `u(t) = e^{it} δ₀`, `t = 1`, `N = 1`,
+`r = 1/2`: the plant gives `|Im u(1, 0) + 1| ≤ 1/2`, the proved PROP-P gives `|Im u(1, 0) − 1| ≤ 1/2`. -/
+theorem witness_O_c_P : ¬ P_FiniteRangeEnclosureStatement := by
+  intro hP
+  have h1 := (hP 0 {0} _ (isHermitian_dim0 1) (lp.single 2 0 1) _ (expSol_solution _ _) 1 1 0).2.1
+  have h2 := (OscInt.API.finiteRangeEnclosure 0 {0} _ (isHermitian_dim0 1) (lp.single 2 0 1) _
+    (expSol_solution _ _) 1 1 0).2.1
+  have hr : hopRadius (hopMass 0 {0} (fun _ => ((1 : ℝ) : ℂ))) 1 1 = 1 / 2 := by
+    simp [hopRadius, hopMass, Nat.factorial]
+  rw [← siteDelta_eq_single, w_Oc_p1, hr, norm_single_one] at h1
+  rw [← siteDelta_eq_single, hopTaylor_dim0_one, siteDelta_self, hr, norm_single_one] at h2
+  simp only [Complex.sub_im, Complex.add_im, Complex.one_im, Complex.I_im, Complex.ofReal_one, mul_one] at h1 h2
+  rw [abs_le] at h1 h2
+  norm_num at h1 h2
+  linarith [h1.1, h1.2, h2.1, h2.2]
+
+/-- Witness for PROP-R: `d = 0`, `h = c = D = a = b = 1`, `N = 1`: planted `p'_1 = 1 − i`, `A_1 = 1 + i`. -/
+theorem witness_O_c_R : ¬ P_FiniteRangeRecurrenceStatement := by
+  intro hR
+  have h := hR 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (fun _ => 1) 1 one_pos (by simp) 1 1 one_pos 0 1 0
+  rw [w_Oc_p1, show gaussTaylorNum 0 {0} (fun _ => 1) 1 1 1 0 1 0 = ⟨1, 1⟩ by decide] at h
+  have := congrArg Complex.im h
+  norm_num [GaussianInt.toComplex_def', Nat.factorial] at this
+
+#print axioms w_iter0
+
+#print axioms w_Oc_p1
+
+#print axioms witness_O_c_P
+
+#print axioms witness_O_c_R
+
+end OscInt.API.FiniteRangePropagationSanity

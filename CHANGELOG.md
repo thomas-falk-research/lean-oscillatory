@@ -100,13 +100,33 @@ No existing statement's text, commitment or stamp changes. The mathematics is cl
 remainders, Fourier series on the torus); nothing is claimed as new. These are scalar results: no matrix phase
 classification and no finite-device scattering claim follows from them.
 
+Batch PRP (`OscInt/Statements/FiniteRangePropagation.lean`, stamp `stamps/20261129T112906Z-0ccafd7f37d8`; pre-proof
+answers stamped `stamps/20261129T131153Z-865ea680ab04`): five new entries, proved in Lean on 2026-11-29, post-proof and claims reviews answered (`review/2026-11-29-PRP-post-proof-answers.md`), replay pending,
+on the frozen definitions of batch FRG:
+- PROP-P `FiniteRangeEnclosureStatement` (`proved_by` `OscInt.API.finiteRangeEnclosure`): for Hermitian h, the real
+  part, imaginary part, modulus and squared modulus of `u(t, x)` lie within the Taylor radius of FRG-T of those of
+  the Taylor polynomial (with the cap ‖f‖);
+- PROP-S `FiniteRangeSupportStatement` (`proved_by` `OscInt.API.finiteRangeSupportBound`): the Taylor polynomial of
+  `δ_y` vanishes outside the reachable set, and a bound m on it there gives `|u(t, x)| ≤ min(1, m + r_N)` at every
+  site;
+- PROP-U `FiniteRangePerturbationStatement` (`proved_by` `OscInt.API.finiteRangePerturbation`):
+  `‖u(t) − v(s)‖ ≤ min(2, |t − s| M_h + |s| M_{h−g}, |t − s| M_g + |t| M_{h−g}) ‖f‖` for two Hermitian hoppings;
+- PROP-R `FiniteRangeRecurrenceStatement` (`proved_by` `OscInt.API.finiteRangeRecurrence`): the exact
+  Gaussian-integer recurrence `A_N/((bD)^N N!)` equals the Taylor polynomial of `δ_y` at `t = a/b`, `h = c/D`;
+- HOP-E `HopEntryStatement` (`proved_by` `OscInt.API.hopEntry`): the single composite statement of the certificate
+  kind `hop-entry` (unique solution from `δ_y`, the four enclosures with the recurrence's centre and the rational mass
+  M').
+
+No existing statement's text, commitment or stamp changes. Classical mathematics; nothing is claimed as new. Scalar
+hopping on the infinite lattice only: no matrix-valued hopping, no finite device, no phase classification.
+
 ### Process and tooling (session 18)
 
 - Fail-closed inventories: `tools/src/bin/replay.rs` and `tools/src/bin/guard.rs` fail on a missing directory, a
   listing or entry error, a non-UTF-8 name, a duplicate or an empty module list; `tools/oscint_check.py` fails on a
   listing error, a missing `OscInt` tree and a nonzero `lake env lean` exit even after `OSCINT-` lines. Controls:
   `tools/test_oscint_check_failclosed.py` (5 of 7 fail on the old checker, 0 on the new), run by CI's push-gate step.
-- Certificate checkers (contract v0.1 rev3 unchanged): Python `oscint_cert` 0.2.2 fixes the parser defects INT-01 to
+- Certificate checkers (first part of the session; contract v0.1 rev3 unchanged at that point): Python `oscint_cert` 0.2.2 fixes the parser defects INT-01 to
   INT-04 and INT-07 of the session-18 packet (reproduced on 0.2.1: a malformed field anywhere is now REJECTED, as in
   Rust); Rust `oscint-cert` 0.2.1 replaces a quadratic duplicate-key check; each gains a library API, and the two stay
   independent implementations (neither calls the other). `python/tests/differential.py` exits nonzero on any disagreement or defect; two
@@ -115,6 +135,30 @@ classification and no finite-device scattering claim follows from them.
 - `ci.yml`: the checker step runs the Rust tests and release build, both Python suites and the differential, and fails
   on a nonzero differential exit; the push-gate step runs the fail-closed controls.
 - Researcher quickstart `docs/researcher-quickstart.md` and the README navigation table (hygiene overlay, reconciled).
+
+### Process and tooling (session 18, second part)
+
+- Certificate contract 0.2 (`docs/contract/certificate-v0.2.md`): revision 1 from the owner's five approved
+  decisions (Unicode scalar values, two-numeral conditions from the text, `kind` null for unknown kinds, computation
+  failures UNRESOLVED, transport limits of 1 MiB and 8 MiB read as at most limit + 1 bytes, depth 32, at most 64
+  reasons of 512 characters), with errata after the engineering review; revision 2 adds the kind `hop-entry`
+  (section 8), gated: never CERTIFIED until HOP-E has passed the acceptance protocol and the owner has decided the
+  acceptance-provenance design.
+- Python `oscint_cert` and Rust `oscint-cert`: 0.3.0 (contract 0.2 revision 1) and 0.4.0 (the gated kind
+  `hop-entry`, producer and checker), written by two separate implementers from the contract alone; Python: no
+  public function takes a statement map with a caller-supplied hash or pin, `PinnedRegistry` and `CheckResult` are
+  made only from hashed bytes (E-6, M-1, M-2); Rust: the checking machinery is private, no public item can forge a pin
+  or a hash (five forgeries of 0.2.1 closed). The trust boundary is stated in each README: no protection against
+  malicious code in the same process.
+- `python/tests/differential.py`: expected statuses (and kinds) independent of agreement; the two rev-3 disagreement
+  classes as permanent cases; transport limits; hop-entry cases and cross make/check pairs.
+- Fail-closed trust-chain tools: `commit`, `challenge`, `stamp`, `statements`, `guard`, `audit`, `replay`,
+  `verify_all`, `oscint_check.py`, Makefile `stamp-verify`; controls E-3, E-5 and `tools/test_makefile_failclosed.py`.
+- `make docs-check` gains the check "readme" (the README's counts against the statement list and STATUS).
+- REP-B: a bounded worker pool for the per-module replay step (`OSCINT_REPLAY_JOBS`, Makefile `JOBS`; default 1),
+  qualified on the real workload for equivalence, fault injection and isolation, not for memory
+  (`docs/replay/2026-11-29-REP-B-equivalence.txt`); sequential remains the default.
+- Design for the owner: `docs/design/2026-11-29-acceptance-provenance.md`.
 
 ### Process and tooling (session 17)
 

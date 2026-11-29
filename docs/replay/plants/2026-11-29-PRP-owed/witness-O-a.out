@@ -1,0 +1,8 @@
+exit code 0
+'OscInt.API.FiniteRangePropagationSanity.w_norm_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_Oa_p4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_Oa_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.w_Oa_rad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_O_a_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_O_a_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_O_a_H' depends on axioms: [propext, Classical.choice, Quot.sound]

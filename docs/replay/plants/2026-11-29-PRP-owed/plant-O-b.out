@@ -1,0 +1,23 @@
+exit code 1
+plant-O-b.lean:45:0: error: Not a definitional equality: the left-hand side
+  P_hopTaylor d S h (fun y => ↑f y) t N x
+is not definitionally equal to the right-hand side
+  ∑ k ∈ Finset.range (N + 1), (Complex.I * ↑t) ^ k / ↑k.factorial * (hopApply d S h)^[k] (fun y => ↑f y) x
+plant-O-b.lean:48:89: error: Type mismatch
+  rfl
+has type
+  ?m.36 = ?m.36
+but is expected to have type
+  P_hopTaylor d S h (fun y => ↑f y) t N x =
+    ∑ k ∈ Finset.range (N + 1), (Complex.I * ↑t) ^ k / ↑k.factorial * (hopApply d S h)^[k] (fun y => ↑f y) x
+plant-O-b.lean:64:92: error: unsolved goals
+d : ℕ
+S : Finset (Fin d → ℤ)
+h g : (Fin d → ℤ) → ℂ
+t : ℝ
+N : ℕ
+x : Fin d → ℤ
+⊢ ∑ x_1 ∈ Finset.range (N + 1), (Complex.I * ↑t) ^ x_1 / ↑(x_1 + 1).factorial * (hopApply d S h)^[x_1] g x +
+      (Complex.I * ↑t) ^ (N + 1) / ↑(N + 1 + 1).factorial * (hopApply d S h)^[N + 1] g x =
+    ∑ k ∈ Finset.range (N + 1), (Complex.I * ↑t) ^ k / ↑(k + 1).factorial * (hopApply d S h)^[k] g x +
+      (Complex.I * ↑t) ^ (N + 1) / ↑(N + 1).factorial * (hopApply d S h)^[N + 1] g x

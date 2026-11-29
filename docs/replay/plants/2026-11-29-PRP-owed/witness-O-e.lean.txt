@@ -1,0 +1,96 @@
+import OscInt.Front.FiniteRangePropagationSanity
+import OscInt.Front.FiniteRangePropagationFinal
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `gaussMass`: rational mass |Re c| + |Im c| ↦ |Re c| (in gaussMass). -/
+noncomputable def P_gaussMass (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ) : ℝ :=
+  (∑ z ∈ S, ((|(c z).re| : ℤ) : ℝ)) / (D : ℝ)
+
+/-- PLANTED copy of `HopEntryStatement`: rational mass |Re c| + |Im c| ↦ |Re c| (in gaussMass). -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := hopRadius (P_gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (max 0 (‖P‖ - r)) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- The purely imaginary nearest-neighbour hop on `ℤ`: `h(e) = i`, `h(−e) = −i` (Hermitian). -/
+noncomputable def w_imH (z : Fin 1 → ℤ) : ℂ := if z = latticeUnit 1 0 then Complex.I else -Complex.I
+
+/-- Its numerators, `D = 1`: `c(e) = i`, `c(−e) = −i`. -/
+def w_imC (z : Fin 1 → ℤ) : GaussianInt := if z = latticeUnit 1 0 then ⟨0, 1⟩ else ⟨0, -1⟩
+
+/-- `h = c/1` on `S = {e, −e}`. -/
+theorem w_imH_eq : ∀ z ∈ pmS, w_imH z = GaussianInt.toComplex (w_imC z) / ((1 : ℕ) : ℂ) := by
+  intro z _
+  unfold w_imH w_imC
+  split_ifs <;> simp [GaussianInt.toComplex_def']
+
+/-- `IsHermitianHopping` holds: `h(−e) = −i = conj i`. -/
+theorem w_isHermitian_im : IsHermitianHopping 1 pmS w_imH := by
+  intro z hz
+  simp only [pmS, Finset.mem_insert, Finset.mem_singleton] at hz
+  rcases hz with rfl | rfl
+  · exact ⟨by simp [pmS], by simp [w_imH, e1_ne_neg.symm]⟩
+  · exact ⟨by simp [pmS], by simp [w_imH, e1_ne_neg.symm]⟩
+
+/-- The draft mass `M' = 2`. -/
+theorem w_Oe_mass : gaussMass 1 pmS w_imC 1 = 2 := by
+  rw [gaussMass, pmS, Finset.sum_pair e1_ne_neg]
+  simp [w_imC, e1_ne_neg.symm]
+  norm_num
+
+/-- The planted mass is `0`: the hop is purely imaginary. -/
+theorem w_Oe_pmass : P_gaussMass 1 pmS w_imC 1 = 0 := by
+  rw [P_gaussMass, pmS, Finset.sum_pair e1_ne_neg]
+  simp [w_imC, e1_ne_neg.symm]
+
+/-- Witness for HOP-E, with the PROVED HOP-E: `d = 1`, `S = {e, −e}`, `h(±e) = ±i`, `a/b = 1/4`, `y = 0`, `x = e`, the
+solution `u` of the proved HOP-E. The plant at `N = 0` has `P = A_0(e) = 0`, `r = 0`, so `Re u(1/4, e) = 0`; the proved
+HOP-E at `N = 1` has `P = A_1(e)/4 = −1/4`, `r = (2/4)²/2 = 1/8`, so `Re u(1/4, e) ≤ −1/8`. -/
+theorem witness_O_e : ¬ P_HopEntryStatement := by
+  intro hH
+  obtain ⟨u, hu, -⟩ := (OscInt.API.hopEntry 1 pmS w_imH w_imC 1 one_pos w_imH_eq w_isHermitian_im 1 4
+    (by norm_num) 0 1 (latticeUnit 1 0)).1
+  have h0 := (hH 1 pmS w_imH w_imC 1 one_pos w_imH_eq w_isHermitian_im 1 4 (by norm_num) 0 0
+    (latticeUnit 1 0)).2 u hu
+  have h1 := (OscInt.API.hopEntry 1 pmS w_imH w_imC 1 one_pos w_imH_eq w_isHermitian_im 1 4 (by norm_num) 0 1
+    (latticeUnit 1 0)).2 u hu
+  dsimp only at h0 h1
+  rw [w_Oe_pmass, hopRadius_mass_zero,
+    show gaussTaylorNum 1 pmS w_imC 1 1 4 0 0 (latticeUnit 1 0) = 0 by decide] at h0
+  rw [w_Oe_mass, show gaussTaylorNum 1 pmS w_imC 1 1 4 0 1 (latticeUnit 1 0) = ⟨-1, 0⟩ by decide] at h1
+  have hr : hopRadius 2 (((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ)) 1 = 1 / 8 := by
+    unfold hopRadius
+    rw [abs_of_pos (by norm_num : (0 : ℝ) < ((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ))]
+    norm_num [Nat.factorial]
+  have hre : (GaussianInt.toComplex ⟨-1, 0⟩ / (((4 * 1 : ℕ) : ℂ) ^ 1 * ((1 : ℕ).factorial : ℂ))).re = -1 / 4 := by
+    simp [GaussianInt.toComplex_def']
+  rw [hr, hre] at h1
+  have a0 := h0.1
+  simp only [map_zero, zero_div, Complex.zero_re, sub_zero] at a0
+  have a1 := (abs_le.mp h1.1).2
+  have a2 := abs_nonneg (u (((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ)) (latticeUnit 1 0)).re
+  have a3 : (u (((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ)) (latticeUnit 1 0)).re = 0 := abs_nonpos_iff.mp a0
+  linarith
+
+#print axioms w_imH_eq
+
+#print axioms w_isHermitian_im
+
+#print axioms w_Oe_mass
+
+#print axioms w_Oe_pmass
+
+#print axioms witness_O_e
+
+end OscInt.API.FiniteRangePropagationSanity
