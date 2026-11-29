@@ -1,0 +1,29 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: denominator (bD)^N ↦ (bD)^{N+1}. -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ (N + 1) * (N.factorial : ℂ))
+
+/-- **PROP-R** at the one-directional complex hop (`c = 1 + 2i`, `D = 3`, `t = 1/2`, `N = 2`): the recurrence gives
+`p_2(2e) = (3 − 4i)/72` and `p_2(e) = (−2 + i)/6`. -/
+theorem P_recurrence_one (hR : P_FiniteRangeRecurrenceStatement) :
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+      hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6 := by
+  have ht : ((1 : ℤ) : ℝ) / ((2 : ℕ) : ℝ) = 1 / 2 := by norm_num
+  have h1 := hR 1 oneS oneH oneC 3 (by norm_num) oneH_eq 1 2 (by norm_num) 0 2 ![2]
+  have h2 := hR 1 oneS oneH oneC 3 (by norm_num) oneH_eq 1 2 (by norm_num) 0 2 (latticeUnit 1 0)
+  rw [ht, gaussTaylorNum_one_two.2] at h1
+  rw [ht, gaussTaylorNum_one_two.1] at h2
+  rw [h1, h2]
+  constructor <;> simp [GaussianInt.toComplex_def', Nat.factorial] <;> ring
+
+end OscInt.API.FiniteRangePropagationSanity

@@ -1,0 +1,15 @@
+exit code 1
+plant-H-a.lean:28:78: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ℤ
+of sort `Type` in the application
+  hH 1 hermS1 hermH1 herm1C 15 ?m.98 herm1_eq_c isHermitian_herm1
+plant-H-a.lean:28:98: error: numerals are data in Lean, but the expected type is a proposition
+  0 < 1 : Prop
+plant-H-a.lean:28:101: error: unsolved goals
+hH : P_HopEntryStatement
+⊢ Fin 1 → ℤ
+plant-H-a.lean:28:9: error: Tactic `rcases` failed: `x✝ : ?m.108` is not an inductive datatype

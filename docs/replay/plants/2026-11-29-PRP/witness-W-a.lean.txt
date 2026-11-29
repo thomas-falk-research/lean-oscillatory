@@ -1,0 +1,80 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `gaussWalk`: walk orientation x − z ↦ x + z (in gaussWalk). -/
+def P_gaussWalk (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt) (y : Fin d → ℤ) :
+    ℕ → (Fin d → ℤ) → GaussianInt
+  | 0 => fun x => if x = y then 1 else 0
+  | k + 1 => fun x => ∑ z ∈ S, c z * P_gaussWalk d S c y k (x + z)
+
+/-- PLANTED copy of `gaussTaylorNum`: walk orientation x − z ↦ x + z (in gaussWalk). -/
+def P_gaussTaylorNum (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ) (a : ℤ) (b : ℕ)
+    (y : Fin d → ℤ) : ℕ → (Fin d → ℤ) → GaussianInt
+  | 0 => fun x => if x = y then 1 else 0
+  | k + 1 => fun x =>
+      ((b * D * (k + 1) : ℕ) : GaussianInt) * P_gaussTaylorNum d S c D a b y k x +
+        (⟨0, a⟩ : GaussianInt) ^ (k + 1) * P_gaussWalk d S c y (k + 1) x
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: walk orientation x − z ↦ x + z (in gaussWalk). -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (P_gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+
+/-- PLANTED copy of `HopEntryStatement`: walk orientation x − z ↦ x + z (in gaussWalk). -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (P_gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (max 0 (‖P‖ - r)) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- Witness for PROP-R: the one-directional hop `S = {e}`, `c = 1 + 2i`, `D = 3`, `t = 1/2`, `N = 1`, `x = e`:
+`p_1(e) = (−2 + i)/6`, but the planted `A_1(e) = 0`. -/
+theorem witness_W_a_R : ¬ P_FiniteRangeRecurrenceStatement := by
+  intro hR
+  have h := hR 1 oneS oneH oneC 3 (by norm_num) oneH_eq 1 2 (by norm_num) 0 1 (latticeUnit 1 0)
+  rw [taylor_one_e_val, show P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (latticeUnit 1 0) = 0 by decide] at h
+  have := congrArg Complex.re h
+  simp at this
+
+/-- Witness for HOP-E, through the proved FRG-E and FRG-T: at the `d = 1` Hermitian data (`c/15`, `t = 1/4`, `N = 1`,
+`x = e`) the planted centre is `(10 + 5i)/60`, so the plant gives `Re u(1/4, e) ≥ 1/6 − 121/800 > 0`; FRG-T gives
+`Re u(1/4, e) ≤ −1/6 + 1/10 < 0`. -/
+theorem witness_W_a_H : ¬ P_HopEntryStatement := by
+  intro hH
+  obtain ⟨u, hu, hb⟩ := taylor_one_e OscInt.API.finiteRangeExistsUnique OscInt.API.finiteRangeTaylor
+  have hw := (hH 1 hermS1 hermH1 herm1C 15 (by norm_num) herm1_eq_c isHermitian_herm1 1 4 (by norm_num) 0 1
+    (latticeUnit 1 0)).2 u hu
+  dsimp only at hw
+  rw [show P_gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0) = ⟨10, 5⟩ by decide,
+    hopEntry_radius_herm1] at hw
+  have ht : ((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ) = 1 / 4 := by norm_num
+  rw [ht] at hw
+  have h1 := (abs_le.mp hw.1).1
+  have hre : (GaussianInt.toComplex ⟨10, 5⟩ / (((4 * 15 : ℕ) : ℂ) ^ 1 * ((1 : ℕ).factorial : ℂ))).re = 1 / 6 := by
+    simp [GaussianInt.toComplex_def']
+    norm_num
+  rw [hre] at h1
+  have h3 := Complex.abs_re_le_norm (u (1 / 4) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3))
+  rw [Complex.sub_re, herm1_centre.1] at h3
+  have h4 := (abs_le.mp (h3.trans hb)).2
+  linarith [taylor_bounds_nontrivial.2]
+
+#print axioms witness_W_a_R
+
+#print axioms witness_W_a_H
+
+end OscInt.API.FiniteRangePropagationSanity

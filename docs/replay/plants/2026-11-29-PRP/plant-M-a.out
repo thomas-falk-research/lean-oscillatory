@@ -1,0 +1,22 @@
+exit code 1
+plant-M-a.lean:8:96: warning: Variable name `D` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _D
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+plant-M-a.lean:29:28: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (∑ i ∈ ?s, ?f i) / ?a
+in the target expression
+  ∑ z ∈ S, ‖h z‖ ≤ ∑ z ∈ S, ↑(|(c z).re| + |(c z).im|)
+
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hc : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+⊢ ∑ z ∈ S, ‖h z‖ ≤ ∑ z ∈ S, ↑(|(c z).re| + |(c z).im|)
+plant-M-a.lean:39:71: error: unsolved goals
+h : ∑ z ∈ hermS1, (|(herm1C z).re| + |(herm1C z).im|) = 33
+⊢ False

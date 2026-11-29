@@ -1,0 +1,17 @@
+exit code 1
+plant-R-f.lean:26:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  hopTaylor 1 oneS oneH (siteDelta 1 0) (-(1 / 2)) 2 ![2]
+in the target expression
+  hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6
+
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+h1 :
+  hopTaylor 1 oneS oneH (siteDelta 1 0) (-(1 / 2)) 2 ![2] =
+    GaussianInt.toComplex { re := 3, im := -4 } / (↑(2 * 3) ^ 2 * ↑(Nat.factorial 2))
+h2 :
+  hopTaylor 1 oneS oneH (siteDelta 1 0) (-(1 / 2)) 2 (latticeUnit 1 0) =
+    GaussianInt.toComplex { re := -24, im := 12 } / (↑(2 * 3) ^ 2 * ↑(Nat.factorial 2))
+⊢ hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6

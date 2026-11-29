@@ -1,0 +1,23 @@
+exit code 1
+plant-S-e.lean:21:22: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  Fin 1 → ℤ
+of sort `Type` in the application
+  hS 1 pmS pmH isHermitian_pm
+plant-S-e.lean:30:26: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  Fin 1 → ℤ
+of sort `Type` in the application
+  hS 1 pmS pmH isHermitian_pm
+plant-S-e.lean:27:50: error: unsolved goals
+hS : P_FiniteRangeSupportStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+x : Fin 1 → ℤ
+⊢ ‖↑(u (1 / 2)) x‖ ≤ 11 / 12

@@ -1,0 +1,5 @@
+exit code 0
+'OscInt.API.FiniteRangePropagationSanity.w_reach_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_S_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_S_a_conv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_S_a_differs' depends on axioms: [propext, Classical.choice, Quot.sound]

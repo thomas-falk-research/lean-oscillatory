@@ -1,0 +1,23 @@
+exit code 1
+plant-P-g.lean:47:4: error: linarith failed to find a contradiction
+case refine_3
+hP : P_FiniteRangeEnclosureStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h1 : |(↑(u (1 / 4)) (latticeUnit 1 0)).re - -1 / 6| ≤ hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+h2 : |(↑(u (1 / 4)) (latticeUnit 1 0)).im - 1 / 12| ≤ hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+h4 : ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ≤ min 1 (√5 / 12 + hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1)
+h5 : (√5 / 12 - hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1) ^ 2 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2
+hre : (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re = -1 / 6
+him : (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).im = 1 / 12
+hn : ‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ = √5 / 12
+r0 : 0 ≤ hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+r1 : hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1 < 1 / 10
+s1 : 11 / 5 < √5
+s2 : √5 < 9 / 4
+hw0 : 0 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖
+hm : 1 / 12 ≤ max 0 (√5 / 12 - hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1)
+this : (1 / 12) ^ 2 ≤ max 0 (√5 / 12 - hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1) ^ 2
+a✝ : ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 < 1 / 200
+⊢ False
+failed

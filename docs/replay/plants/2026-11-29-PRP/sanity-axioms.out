@@ -1,0 +1,103 @@
+'OscInt.API.FiniteRangePropagationSanity.siteDelta_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.siteDelta_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.siteDelta_eq_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.siteDelta_zero_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.norm_single_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_eq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_order_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_time_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_order_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopApply_dim0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_dim0_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopRadius_time_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopRadius_mass_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopRadius_order_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopRadius_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.mem_hopReach_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopReach_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.fin1_ext' depends on axioms: [propext, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.mem_hopReach_pmS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopApply_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopApply_iterate_shift' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopTaylor_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.mem_hopReach_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.oneH_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussWalk_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussWalk_one_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussWalk_one_values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussTaylorNum_one_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussTaylorNum_one_values' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussTaylorNum_one_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopMass_le_gaussMass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.herm1_eq_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussMass_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopMass_lt_gaussMass_herm1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussMass_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.expSol_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.expSol_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.delta0_dim0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.sin_one_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.cos_one_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.exp_I_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.exp_I_im' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.norm_exp_I' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.norm_expSol_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.norm_exp_I_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.single_apply_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.single_apply_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.gaussMass_dim0_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.taylor_one_e_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_hermitian_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_hermitian_lipschitz' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_solution_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_solution_datum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.bite_numerators' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.taylor_herm1_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.herm1_centre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.radius_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.sqrt5_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.enclosure_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.isHermitian_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopMass_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopApply_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.siteDelta_one_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.taylor_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.taylor_pm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.support_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.allsite_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.isHermitian_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopMass_sub_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.perturbation_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.lipschitz_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.recurrence_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopEntry_centre_herm1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopEntry_radius_herm1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.hopEntry_herm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed 4.210008778 s rc=0

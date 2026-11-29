@@ -1,0 +1,3 @@
+exit code 0
+'OscInt.API.FiniteRangePropagationSanity.witness_G_a_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.FiniteRangePropagationSanity.witness_G_a_H' depends on axioms: [propext, Classical.choice, Quot.sound]

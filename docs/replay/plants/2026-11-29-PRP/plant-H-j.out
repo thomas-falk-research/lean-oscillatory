@@ -1,0 +1,18 @@
+exit code 1
+plant-H-j.lean:28:67: error: Application type mismatch: The argument
+  herm1_eq_c
+has type
+  ∀ z ∈ hermS1, hermH1 z = GaussianInt.toComplex (herm1C z) / ↑15
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hH 1 hermS1 hermH1 herm1C 15 ?m.98 herm1_eq_c
+plant-H-j.lean:28:98: error: numerals are data in Lean, but the expected type is a proposition
+  0 < 1 : Prop
+plant-H-j.lean:28:54: error: unsolved goals
+hH : P_HopEntryStatement
+⊢ ∀ z ∈ hermS1, hermH1 z = GaussianInt.toComplex (herm1C z) / 15
+plant-H-j.lean:28:101: error: unsolved goals
+hH : P_HopEntryStatement
+⊢ Fin 1 → ℤ
+plant-H-j.lean:28:9: error: Tactic `rcases` failed: `x✝ : ?m.108` is not an inductive datatype

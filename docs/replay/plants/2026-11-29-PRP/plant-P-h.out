@@ -1,0 +1,36 @@
+exit code 1
+plant-P-h.lean:31:22: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ‖delta0 ?d‖
+in the target expression
+  |(↑(u (1 / 4)) (latticeUnit 1 0)).re - (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re| ≤
+    hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+
+hP : P_FiniteRangeEnclosureStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h1 :
+  |(↑(u (1 / 4)) (latticeUnit 1 0)).re - (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re| ≤
+    hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+h2 :
+  |(↑(u (1 / 4)) (latticeUnit 1 0)).im - (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).im| ≤
+    hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1
+h4 :
+  ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ≤
+    min ‖delta0 1‖ (‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ + hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1)
+h5 :
+  max 0 (‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ - hopRadius (hopMass 1 hermS1 hermH1) (1 / 4) 1) ^ 2 ≤
+    ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2
+⊢ |(↑(u (1 / 4)) (latticeUnit 1 0)).re + 1 / 6| ≤ 1 / 10 ∧
+    |(↑(u (1 / 4)) (latticeUnit 1 0)).im - 1 / 12| ≤ 1 / 10 ∧
+      1 / 200 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ∧ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 10
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((i : Fin 1 → ℤ) → (fun x => ℂ) i) → Prop
+  in the application
+    @Subtype.val ((i : Fin 1 → ℤ) → (fun x => ℂ) i) fun x => x ∈ lp (fun x => ℂ) 2

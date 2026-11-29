@@ -1,0 +1,32 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangePerturbationStatement`: first bound 2‖f‖ ↦ ‖f‖. -/
+def P_FiniteRangePerturbationStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h g : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    IsHermitianHopping d S g →
+    ∀ (f : LatticeL2 d) (u v : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      IsFiniteRangeSolution d S g f v → ∀ t s : ℝ,
+        ‖u t - v s‖ ≤ ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S h + |s| * hopMass d S (h - g)) * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S g + |t| * hopMass d S (h - g)) * ‖f‖
+
+/-- Witness: `d = 0`, `h = g = 1`, `t = π/2`, `s = −π/2`: `u(t) − v(s) = (i − (−i)) δ₀` has norm `2` (so `2‖f‖` is
+attained); the plant claims `2 ≤ 1`. -/
+theorem witness_U_d : ¬ P_FiniteRangePerturbationStatement := by
+  intro hU
+  have h := (hU 0 {0} _ _ (isHermitian_dim0 1) (isHermitian_dim0 1) (delta0 0) _ _ (expSol_solution _ _)
+    (expSol_solution _ _) (Real.pi / 2) (-(Real.pi / 2))).1
+  rw [norm_expSol_sub, norm_delta0] at h
+  have hi := Complex.abs_im_le_norm (Complex.exp (Complex.I * ((1 : ℝ) : ℂ) * ((Real.pi / 2 : ℝ) : ℂ)) -
+    Complex.exp (Complex.I * ((1 : ℝ) : ℂ) * ((-(Real.pi / 2) : ℝ) : ℂ)))
+  rw [Complex.sub_im, exp_I_im, exp_I_im, one_mul, one_mul, Real.sin_neg, Real.sin_pi_div_two,
+    show |(1 : ℝ) - -1| = 2 by norm_num] at hi
+  linarith
+
+#print axioms witness_U_d
+
+end OscInt.API.FiniteRangePropagationSanity

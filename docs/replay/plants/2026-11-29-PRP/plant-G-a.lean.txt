@@ -1,0 +1,132 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `gaussTaylorNum`: sign of the imaginary unit (ia)^k ↦ (−ia)^k (in gaussTaylorNum). -/
+def P_gaussTaylorNum (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ) (a : ℤ) (b : ℕ)
+    (y : Fin d → ℤ) : ℕ → (Fin d → ℤ) → GaussianInt
+  | 0 => fun x => if x = y then 1 else 0
+  | k + 1 => fun x =>
+      ((b * D * (k + 1) : ℕ) : GaussianInt) * P_gaussTaylorNum d S c D a b y k x +
+        (⟨0, -a⟩ : GaussianInt) ^ (k + 1) * gaussWalk d S c y (k + 1) x
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: sign of the imaginary unit (ia)^k ↦ (−ia)^k (in gaussTaylorNum).
+-/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (P_gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+
+/-- PLANTED copy of `HopEntryStatement`: sign of the imaginary unit (ia)^k ↦ (−ia)^k (in gaussTaylorNum). -/
+def P_HopEntryStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →
+    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+        let P : ℂ := GaussianInt.toComplex (P_gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+        let r : ℝ := hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N
+        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x
+        |w.re - P.re| ≤ r ∧ |w.im - P.im| ≤ r ∧ ‖P‖ - r ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + r) ∧
+          (max 0 (‖P‖ - r)) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + r)) ^ 2
+
+/-- `A_0 = δ_0` (`D = 3`, `a = 1`, `b = 2`). -/
+theorem P_gaussTaylorNum_one_zero (x : Fin 1 → ℤ) :
+    P_gaussTaylorNum 1 oneS oneC 3 1 2 0 0 x = if x = 0 then 1 else 0 := rfl
+
+/-- `A_1 = 6 δ_0 + i W_1`: `A_1(0) = 6`, `A_1(e) = −2 + i`, `A_1(−e) = 0`. -/
+theorem P_gaussTaylorNum_one_values :
+    P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 0 = 6 ∧
+      P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (latticeUnit 1 0) = ⟨-2, 1⟩ ∧
+      P_gaussTaylorNum 1 oneS oneC 3 1 2 0 1 (-latticeUnit 1 0) = 0 := by
+  refine ⟨?_, ?_, ?_⟩ <;> decide
+
+/-- `A_2(e) = −24 + 12i`, `A_2(2e) = 3 − 4i`. -/
+theorem P_gaussTaylorNum_one_two :
+    P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 (latticeUnit 1 0) = ⟨-24, 12⟩ ∧
+      P_gaussTaylorNum 1 oneS oneC 3 1 2 0 2 ![2] = ⟨3, -4⟩ := by
+  constructor <;> decide
+
+/-- **Bite of `0 < D` and `0 < b`** (PROP-R): if `b D = 0` the recurrence's denominator `(b D)^1 1!` vanishes, and at
+`S = ∅` (where `h = c/D` on `S` holds vacuously) `p_1(0) = 1 ≠ 0 = A_1(0)/0`. -/
+theorem P_bite_denominator (h : (Fin 0 → ℤ) → ℂ) (c : (Fin 0 → ℤ) → GaussianInt) (D b : ℕ) (hbD : b * D = 0)
+    (a : ℤ) : hopTaylor 0 ∅ h (siteDelta 0 0) ((a : ℝ) / (b : ℝ)) 1 0 ≠
+      GaussianInt.toComplex (P_gaussTaylorNum 0 ∅ c D a b 0 1 0) /
+        (((b * D : ℕ) : ℂ) ^ 1 * ((1 : ℕ).factorial : ℂ)) := by
+  rw [hopTaylor_empty, siteDelta_self, hbD]
+  simp
+
+/-- **Bite of `h = c/D` on `S`** (PROP-R): `d = 0`, `S = {0}`, `h = 1`, `c = 0`, `D = 1`, `t = 1/1`: the hypothesis
+fails, and `p_1(0) = 1 + i ≠ 1 = A_1(0)/(1·1!)`. -/
+theorem P_bite_numerators :
+    ¬ (∀ z ∈ ({0} : Finset (Fin 0 → ℤ)),
+        (fun _ => (1 : ℂ)) z = GaussianInt.toComplex ((fun _ => (0 : GaussianInt)) z) / ((1 : ℕ) : ℂ)) ∧
+      hopTaylor 0 {0} (fun _ => 1) (siteDelta 0 0) (((1 : ℤ) : ℝ) / ((1 : ℕ) : ℝ)) 1 0 ≠
+        GaussianInt.toComplex (P_gaussTaylorNum 0 {0} (fun _ => 0) 1 1 1 0 1 0) /
+          (((1 * 1 : ℕ) : ℂ) ^ 1 * ((1 : ℕ).factorial : ℂ)) := by
+  refine ⟨fun h => ?_, fun h => ?_⟩
+  · have := h 0 (Finset.mem_singleton_self _)
+    simp at this
+  · rw [show P_gaussTaylorNum 0 {0} (fun _ => 0) 1 1 1 0 1 0 = 1 by decide, hopTaylor_dim0_one, siteDelta_self] at h
+    have := congrArg Complex.im h
+    simp at this
+
+/-- **PROP-R** at the one-directional complex hop (`c = 1 + 2i`, `D = 3`, `t = 1/2`, `N = 2`): the recurrence gives
+`p_2(2e) = (3 − 4i)/72` and `p_2(e) = (−2 + i)/6`. -/
+theorem P_recurrence_one (hR : P_FiniteRangeRecurrenceStatement) :
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+      hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6 := by
+  have ht : ((1 : ℤ) : ℝ) / ((2 : ℕ) : ℝ) = 1 / 2 := by norm_num
+  have h1 := hR 1 oneS oneH oneC 3 (by norm_num) oneH_eq 1 2 (by norm_num) 0 2 ![2]
+  have h2 := hR 1 oneS oneH oneC 3 (by norm_num) oneH_eq 1 2 (by norm_num) 0 2 (latticeUnit 1 0)
+  rw [ht, P_gaussTaylorNum_one_two.2] at h1
+  rw [ht, P_gaussTaylorNum_one_two.1] at h2
+  rw [h1, h2]
+  constructor <;> simp [GaussianInt.toComplex_def', Nat.factorial] <;> ring
+
+/-- The HOP-E centre at the `d = 1` Hermitian data (`D = 15`, `t = 1/4`, `N = 1`, `x = e`):
+`A_1(e) = −10 + 5i`, `P = A_1(e)/60 = (i/4)(1 + 2i)/3`. -/
+theorem P_hopEntry_centre_herm1 :
+    GaussianInt.toComplex (P_gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+      (((4 * 15 : ℕ) : ℂ) ^ 1 * ((1 : ℕ).factorial : ℂ)) = Complex.I / 4 * ((1 + 2 * Complex.I) / 3) := by
+  rw [show P_gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0) = ⟨-10, 5⟩ by decide]
+  simp [GaussianInt.toComplex_def']
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+/-- **HOP-E** at the `d = 1` Hermitian data (`c/15`, `t = 1/4`, `N = 1`, `x = e`): the datum `δ₀` has exactly one
+solution, and for it `Re u(1/4, e) ≤ −1/6 + 121/800 < 0`, `u(1/4, e) ≠ 0` and `|u(1/4, e)|² ≤ 3/25`. -/
+theorem P_hopEntry_herm1 (hH : P_HopEntryStatement) :
+    (∃! u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u) ∧
+      ∀ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u →
+        (u (1 / 4) (latticeUnit 1 0)).re < 0 ∧ u (1 / 4) (latticeUnit 1 0) ≠ 0 ∧
+          ‖u (1 / 4) (latticeUnit 1 0)‖ ^ 2 ≤ 3 / 25 := by
+  obtain ⟨hex, hall⟩ := hH 1 hermS1 hermH1 herm1C 15 (by norm_num) herm1_eq_c isHermitian_herm1 1 4 (by norm_num) 0
+    1 (latticeUnit 1 0)
+  refine ⟨hex, fun u hu => ?_⟩
+  have hw := hall u hu
+  dsimp only at hw
+  rw [P_hopEntry_centre_herm1, hopEntry_radius_herm1] at hw
+  have ht : ((1 : ℤ) : ℝ) / ((4 : ℕ) : ℝ) = 1 / 4 := by norm_num
+  rw [ht] at hw
+  obtain ⟨h1, -, h3, h4, -, -⟩ := hw
+  obtain ⟨hre, -, hn⟩ := herm1_centre
+  rw [hre] at h1
+  rw [hn] at h3 h4
+  obtain ⟨s1, s2⟩ := sqrt5_bounds
+  have hw0 := norm_nonneg (u (1 / 4) (latticeUnit 1 0))
+  refine ⟨by linarith [(abs_le.mp h1).2], fun h0 => ?_, ?_⟩
+  · rw [h0, norm_zero] at h3
+    linarith
+  · have hb := h4.trans (min_le_right _ _)
+    have := pow_le_pow_left₀ hw0 hb 2
+    nlinarith
+
+end OscInt.API.FiniteRangePropagationSanity

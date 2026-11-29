@@ -1,0 +1,28 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangePerturbationStatement`: Hermitian hypothesis on h dropped. -/
+def P_FiniteRangePerturbationStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h g : (Fin d → ℤ) → ℂ),
+    IsHermitianHopping d S g →
+    ∀ (f : LatticeL2 d) (u v : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →
+      IsFiniteRangeSolution d S g f v → ∀ t s : ℝ,
+        ‖u t - v s‖ ≤ 2 * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S h + |s| * hopMass d S (h - g)) * ‖f‖ ∧
+        ‖u t - v s‖ ≤ (|t - s| * hopMass d S g + |t| * hopMass d S (h - g)) * ‖f‖
+
+/-- Witness: `d = 0`, `h(0) = −i`, `g = 0`, `u(t) = e^t δ₀`, `v = δ₀`, `t = 2`, `s = 0`: the plant claims
+`e² − 1 ≤ 2`. -/
+theorem witness_U_e : ¬ P_FiniteRangePerturbationStatement := by
+  intro hU
+  obtain ⟨-, -, hu, -⟩ := bite_hermitian_cap
+  have h := (hU 0 {0} _ _ (isHermitian_dim0 0) (delta0 0) _ _ hu
+    (const_solution 0 {0} _ (fun _ _ => Complex.ofReal_zero) _) 2 0).1
+  exact bite_hermitian_lipschitz.2 h
+
+#print axioms witness_U_e
+
+end OscInt.API.FiniteRangePropagationSanity

@@ -1,0 +1,22 @@
+import OscInt.Front.FiniteRangePropagationSanity
+
+namespace OscInt.API.FiniteRangePropagationSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+
+/-- PLANTED copy of `FiniteRangeRecurrenceStatement`: hypothesis 0 < b dropped. -/
+def P_FiniteRangeRecurrenceStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →
+    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →
+    ∀ (a : ℤ) (b : ℕ), ∀ (y : Fin d → ℤ) (N : ℕ) (x : Fin d → ℤ),
+      hopTaylor d S h (siteDelta d y) ((a : ℝ) / (b : ℝ)) N x =
+        GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /
+          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ))
+
+/-- Witness: `bite_denominator` at `b = 0`, `S = ∅`. -/
+theorem witness_R_d : ¬ P_FiniteRangeRecurrenceStatement := fun hR =>
+  bite_denominator _ _ 1 0 (by norm_num) 1 (hR 0 ∅ (fun _ => 0) (fun _ => 0) 1 one_pos (by simp) 1 0 0 1 0)
+
+#print axioms witness_R_d
+
+end OscInt.API.FiniteRangePropagationSanity

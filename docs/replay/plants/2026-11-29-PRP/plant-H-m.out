@@ -1,0 +1,10 @@
+exit code 1
+plant-H-m.lean:32:20: error: Application type mismatch: The argument
+  hu
+has type
+  IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+but is expected to have type
+  ∀ (t : ℝ),
+    ∃ w, HasDerivAt u w t ∧ ∀ (x : Fin 1 → ℤ), ↑w x = Complex.I * hopApply 1 hermS1 hermH1 (fun y => ↑(u t) y) x
+in the application
+  hall u hu

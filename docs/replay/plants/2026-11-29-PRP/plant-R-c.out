@@ -1,0 +1,24 @@
+exit code 1
+plant-R-c.lean:22:49: error: Application type mismatch: The argument
+  oneH_eq
+has type
+  ∀ z ∈ oneS, oneH z = GaussianInt.toComplex (oneC z) / ↑3
+of sort `Prop` but is expected to have type
+  ℤ
+of sort `Type` in the application
+  hR 1 oneS oneH oneC 3 ?m.102 oneH_eq
+plant-R-c.lean:22:59: error: numerals are data in Lean, but the expected type is a proposition
+  0 < 1 : Prop
+plant-R-c.lean:22:36: error: unsolved goals
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+⊢ ∀ z ∈ oneS, oneH z = GaussianInt.toComplex (oneC z) / 3
+plant-R-c.lean:22:62: error: unsolved goals
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+⊢ Fin 1 → ℤ
+plant-R-c.lean:20:98: error: unsolved goals
+hR : P_FiniteRangeRecurrenceStatement
+ht : ↑1 / ↑2 = 1 / 2
+⊢ hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 ![2] = (3 - 4 * Complex.I) / 72 ∧
+    hopTaylor 1 oneS oneH (siteDelta 1 0) (1 / 2) 2 (latticeUnit 1 0) = (-2 + Complex.I) / 6
