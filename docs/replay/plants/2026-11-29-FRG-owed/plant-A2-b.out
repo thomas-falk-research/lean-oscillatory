@@ -1,0 +1,122 @@
+exit code 1
+plant-A2-b.lean:23:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (0 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (1 / 4)) 0 -
+        ∑ k ∈ Finset.range (0 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (0 + 1) / ↑(0 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (1 / 4)) 0 -
+        ∑ k ∈ Finset.range (0 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (0 + 1) / ↑(0 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (1 / 4)) 0 - 1‖ ≤ (2 * √5 / 3 + 1 / 5) / 4
+plant-A2-b.lean:35:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (0 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (-1 / 4)) 0 -
+        ∑ k ∈ Finset.range (0 + 1),
+          (-Complex.I * ↑(-1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|-1 / 4| * hopMass 1 hermS1 hermH1) ^ (0 + 1) / ↑(0 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (-1 / 4)) 0 -
+        ∑ k ∈ Finset.range (0 + 1),
+          (-Complex.I * ↑(-1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|-1 / 4| * hopMass 1 hermS1 hermH1) ^ (0 + 1) / ↑(0 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (-1 / 4)) 0 - 1‖ ≤ (2 * √5 / 3 + 1 / 5) / 4
+plant-A2-b.lean:48:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (1 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (latticeUnit 1 0)‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (latticeUnit 1 0)‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (1 / 4)) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-A2-b.lean:63:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (1 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (-1 / 4)) (latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(-1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (latticeUnit 1 0)‖ ≤
+    (|-1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (-1 / 4)) (latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(-1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (latticeUnit 1 0)‖ ≤
+    (|-1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (-1 / 4)) (latticeUnit 1 0) + Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-A2-b.lean:80:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (1 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (1 / 4)) (-latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (-latticeUnit 1 0)‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+hm : -latticeUnit 1 0 ∈ hermS1
+h :
+  ‖↑(u (1 / 4)) (-latticeUnit 1 0) -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial *
+            (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) (-latticeUnit 1 0)‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (1 / 4)) (-latticeUnit 1 0) - Complex.I / 4 * ((1 - 2 * Complex.I) / 3)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2
+plant-A2-b.lean:94:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ k ∈ Finset.range (1 + 1),
+    (Complex.I * ↑?t) ^ k / ↑k.factorial * (hopApply ?d ?S ?h)^[k] (fun y => ↑(delta0 ?d) y) ?x
+in the target expression
+  ‖↑(u (1 / 4)) 0 -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+
+hE : FiniteRangeExistsUniqueStatement
+hT : P_FiniteRangeTaylorStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h :
+  ‖↑(u (1 / 4)) 0 -
+        ∑ k ∈ Finset.range (1 + 1),
+          (-Complex.I * ↑(1 / 4)) ^ k / ↑k.factorial * (hopApply 1 hermS1 hermH1)^[k] (fun y => ↑(delta0 1) y) 0‖ ≤
+    (|1 / 4| * hopMass 1 hermS1 hermH1) ^ (1 + 1) / ↑(1 + 1).factorial * ‖delta0 1‖
+⊢ ‖↑(u (1 / 4)) 0 - (1 + Complex.I / 20)‖ ≤ ((2 * √5 / 3 + 1 / 5) / 4) ^ 2 / 2

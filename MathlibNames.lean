@@ -416,3 +416,8 @@ import Mathlib
 #check @Summable.tsum_comm
 #check @Summable.tsum_finsetSum
 #check @Real.summable_pow_div_factorial
+-- Batch FRG, further names the parts use (post-proof claims review, 2026-11-29, finding C-8).
+#check @hasDerivAt_neg
+#check @ContinuousLinearMap.le_opNorm
+#check @norm_tsum_le_tsum_norm
+#check @Summable.of_nonneg_of_le

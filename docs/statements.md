@@ -2247,3 +2247,9 @@ finding B-2). `IsHermitianHopping` asks `−z ∈ S` for every `z ∈ S`, also w
 self-adjoint but listed on a non-symmetric S (for example `S = {±e₁, 2e₁}` with `h(2e₁) = 0`) does not satisfy it;
 adding the missing offsets with the value 0 (so `h(−z) = conj h(z) = 0`) changes neither `hopApply` nor `hopMass`, and
 then FRG-N, FRG-T and FRG-K apply. Findings A2 and A3 (owed plants) are answered in the same file.
+
+Clarification FRG-b (2026-11-29, after the route and post-proof reviews, `review/2026-11-29-FRG-route-answers.md`
+finding n4 and `review/2026-11-29-FRG-post-proof-answers.md`). Item 2 above says FRG-K assumes the Hermitian hypothesis
+"because the route goes through unitarity". That reason is wrong: the proof as built (F-conv) goes through the
+exponential series and the Fourier formula of the stencil and does not use the hypothesis. FRG-K is unchanged (a
+frozen statement); its Hermitian hypothesis is unused, as plant K-b already showed.

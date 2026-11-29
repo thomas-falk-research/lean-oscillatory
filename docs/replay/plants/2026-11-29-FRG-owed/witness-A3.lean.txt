@@ -1,0 +1,139 @@
+import OscInt.Front.FiniteRangeSanity
+import OscInt.Front.FiniteRangeFinal
+
+namespace OscInt.API.FiniteRangeSanity
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.HypercubicSanity
+
+/-- PLANTED copy of `hopApply`: hopApply g(x − z) ↦ g(x + z). -/
+def P_hopApply (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ) : ℂ :=
+  ∑ z ∈ S, h z * g (x + z)
+
+/-- PLANTED copy of `IsFiniteRangeSolution`: hopApply g(x − z) ↦ g(x + z). -/
+def P_IsFiniteRangeSolution (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d)
+    (u : ℝ → LatticeL2 d) : Prop :=
+  u 0 = f ∧ ∀ t : ℝ, ∃ w : LatticeL2 d, HasDerivAt u w t ∧
+    ∀ x : Fin d → ℤ, w x = Complex.I * P_hopApply d S h (fun y => u t y) x
+
+/-- PLANTED copy of `FiniteRangeExistsUniqueStatement`: hopApply g(x − z) ↦ g(x + z). -/
+def P_FiniteRangeExistsUniqueStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (f : LatticeL2 d),
+    ∃! u : ℝ → LatticeL2 d, P_IsFiniteRangeSolution d S h f u
+
+/-- PLANTED copy of `FiniteRangeNormStatement`: hopApply g(x − z) ↦ g(x + z). -/
+def P_FiniteRangeNormStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ t : ℝ, ‖u t‖ = ‖f‖
+
+/-- PLANTED copy of `FiniteRangeTaylorStatement`: hopApply g(x − z) ↦ g(x + z). -/
+def P_FiniteRangeTaylorStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (N : ℕ) (x : Fin d → ℤ),
+        ‖u t x - ∑ k ∈ Finset.range (N + 1),
+            (Complex.I * t) ^ k / (k.factorial : ℂ) * (P_hopApply d S h)^[k] (fun y => f y) x‖ ≤
+          (|t| * hopMass d S h) ^ (N + 1) / ((N + 1).factorial : ℝ) * ‖f‖
+
+/-- PLANTED copy of `FiniteRangeKernelStatement`: hopApply g(x − z) ↦ g(x + z). -/
+def P_FiniteRangeKernelStatement : Prop :=
+  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →
+    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), P_IsFiniteRangeSolution d S h f u →
+      ∀ (t : ℝ) (x : Fin d → ℤ),
+        Summable (fun y : Fin d → ℤ => ‖hopKernel d S h t (x - y) * f y‖) ∧
+          u t x = ∑' y : Fin d → ℤ, hopKernel d S h t (x - y) * f y
+
+/-- Relabelling: for `S = −S`, `Σ_{z ∈ S} h(z) g(x + z) = Σ_{z ∈ S} h(−z) g(x − z)`. -/
+theorem w_relHop (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hS : ∀ z ∈ S, -z ∈ S)
+    (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ) : P_hopApply d S h g x = hopApply d S (fun z => h (-z)) g x := by
+  unfold P_hopApply hopApply
+  refine Finset.sum_nbij' (fun z => -z) (fun z => -z) (fun z hz => hS z hz) (fun z hz => hS z hz)
+    (fun z _ => neg_neg z) (fun z _ => neg_neg z) (fun z _ => ?_)
+  simp only [neg_neg, sub_neg_eq_add]
+
+/-- For `S = −S`, a planted solution for `h` is exactly a draft solution for `z ↦ h(−z)`. -/
+theorem w_relSol (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hS : ∀ z ∈ S, -z ∈ S)
+    (f : LatticeL2 d) (u : ℝ → LatticeL2 d) :
+    P_IsFiniteRangeSolution d S h f u ↔ IsFiniteRangeSolution d S (fun z => h (-z)) f u := by
+  simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_relHop d S h hS]
+
+/-- `z ↦ h(−z)` is Hermitian when `h` is. -/
+theorem w_relHerm (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (hH : IsHermitianHopping d S h) :
+    IsHermitianHopping d S (fun z => h (-z)) := fun z hz => ⟨(hH z hz).1, (hH (-z) (hH z hz).1).2⟩
+
+/-- Witness (uses the PROVED FRG-E and FRG-K): `d = 1`, the complex Hermitian data `hermS1`, `hermH1`
+(`h(±e) = (1 ± 2i)/3`, so `P(−k) ≠ P(k)`), datum `δ₀`. The draft solution `u` for `z ↦ h(−z)` is a planted solution
+for `h`; the draft solution `v` for `h` has the same kernel representation (proved FRG-K), so the plant forces
+`u = v`; then their derivatives at `t = 0` agree at the site `e`: `i h(−e) = i h(e)`, false. -/
+theorem witness_A3 : ¬ P_FiniteRangeKernelStatement := by
+  intro hP
+  have hS : ∀ z ∈ hermS1, -z ∈ hermS1 := fun z hz => (isHermitian_herm1 z hz).1
+  obtain ⟨u, hu, -⟩ := OscInt.API.finiteRangeExistsUnique 1 hermS1 (fun z => hermH1 (-z)) (delta0 1)
+  have hu' : P_IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u := (w_relSol 1 hermS1 hermH1 hS _ u).2 hu
+  obtain ⟨v, hv, -⟩ := OscInt.API.finiteRangeExistsUnique 1 hermS1 hermH1 (delta0 1)
+  have huv : u = v := by
+    funext t
+    refine lp.ext (funext fun x => ?_)
+    exact (hP 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) u hu' t x).2.trans
+      (OscInt.API.finiteRangeKernel 1 hermS1 hermH1 isHermitian_herm1 (delta0 1) v hv t x).2.symm
+  subst huv
+  obtain ⟨w1, hw1, hx1⟩ := hu.2 0
+  obtain ⟨w2, hw2, hx2⟩ := hv.2 0
+  have hw : w1 = w2 := hw1.unique hw2
+  have e1 := hx1 (latticeUnit 1 0)
+  have e2 := hx2 (latticeUnit 1 0)
+  rw [hu.1, hopApply_delta0, ite_eq_left e1_mem_hermS1, hw] at e1
+  rw [hv.1, hopApply_delta0, ite_eq_left e1_mem_hermS1, hermH1_e, e1, hermH1_neg_e] at e2
+  have h2 := congrArg Complex.re e2
+  simp at h2
+  norm_num at h2
+
+/-- Relabelling (compiled): with the planted `hopApply`, the planted solution notion is TRUE-equivalent to the
+draft one for `z ↦ h(−z)` when `S = −S`, so the planted FRG-N is TRUE, from the proved FRG-N. -/
+theorem witness_A3_N_true : P_FiniteRangeNormStatement :=
+  fun d S h hH f u hu => OscInt.API.finiteRangeNorm d S (fun z => h (-z)) (w_relHerm d S h hH) f u
+    ((w_relSol d S h (fun z hz => (hH z hz).1) f u).1 hu)
+
+/-- Relabelling (compiled): the planted FRG-T is TRUE, from the proved FRG-T for `z ↦ h(−z)` (same operator,
+same mass). -/
+theorem witness_A3_T_true : P_FiniteRangeTaylorStatement := fun d S h hH f u hu t N x => by
+  have hS : ∀ z ∈ S, -z ∈ S := fun z hz => (hH z hz).1
+  have hf : P_hopApply d S h = hopApply d S (fun z => h (-z)) :=
+    funext fun g => funext fun y => w_relHop d S h hS g y
+  have hm : hopMass d S (fun z => h (-z)) = hopMass d S h := by
+    unfold hopMass
+    exact Finset.sum_nbij' (fun z => -z) (fun z => -z) (fun z hz => hS z hz) (fun z hz => hS z hz)
+      (fun z _ => neg_neg z) (fun z _ => neg_neg z) (fun z _ => rfl)
+  rw [hf, ← hm]
+  exact OscInt.API.finiteRangeTaylor d S (fun z => h (-z)) (w_relHerm d S h hH) f u
+    ((w_relSol d S h hS f u).1 hu) t N x
+
+/-- Relabelling without symmetry: `Σ_{z ∈ S} h(z) g(x + z) = Σ_{w ∈ −S} h(−w) g(x − w)`. -/
+theorem w_relHopE (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (g : (Fin d → ℤ) → ℂ)
+    (x : Fin d → ℤ) : P_hopApply d S h g x = hopApply d (S.image fun z => -z) (fun z => h (-z)) g x := by
+  unfold P_hopApply hopApply
+  rw [Finset.sum_image (fun a _ b _ hab => neg_injective hab)]
+  simp only [neg_neg, sub_neg_eq_add]
+
+/-- Relabelling (compiled): the planted FRG-E is TRUE, from the proved FRG-E for `−S` and `z ↦ h(−z)`. -/
+theorem witness_A3_E_true : P_FiniteRangeExistsUniqueStatement := fun d S h f =>
+  (existsUnique_congr fun u => by simp only [P_IsFiniteRangeSolution, IsFiniteRangeSolution, w_relHopE]).2
+    (OscInt.API.finiteRangeExistsUnique d (S.image fun z => -z) (fun z => h (-z)) f)
+
+#print axioms w_relHop
+
+#print axioms w_relSol
+
+#print axioms w_relHerm
+
+#print axioms witness_A3
+
+#print axioms witness_A3_N_true
+
+#print axioms witness_A3_T_true
+
+#print axioms w_relHopE
+
+#print axioms witness_A3_E_true
+
+end OscInt.API.FiniteRangeSanity
