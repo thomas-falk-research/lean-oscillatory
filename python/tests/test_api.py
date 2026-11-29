@@ -195,7 +195,7 @@ class ApiTypes(unittest.TestCase):
             api.verify_bytes(b"{}", self.reg, digits=201)
         with self.assertRaises(api.UsageError):
             api.verify_bytes(b"{}", STATEMENTS)
-        with self.assertRaises(api.UsageError):
+        with self.assertRaises(api.TransportError):  # contract 0.2, section 5: a failed read is a transport error
             api.verify_file("/nonexistent/cert.json", self.reg)
         with self.assertRaises(TypeError):
             api.verify_bytes(b"{}", self.reg, 30)  # digits is keyword-only
@@ -223,9 +223,9 @@ class ApiTypes(unittest.TestCase):
         for mod in (oscint_cert, api, C):
             self.assertFalse(hasattr(mod, "certify"))
         self.assertTrue(os.path.exists(os.path.join(os.path.dirname(api.__file__), "py.typed")))
-        self.assertEqual(oscint_cert.__version__, "0.2.2")
-        self.assertEqual(C.PRODUCER, "oscint-cert 0.2.2")
-        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.2.2")
+        self.assertEqual(oscint_cert.__version__, "0.3.0")
+        self.assertEqual(C.PRODUCER, "oscint-cert 0.3.0")
+        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.3.0")
 
 
 if __name__ == "__main__":

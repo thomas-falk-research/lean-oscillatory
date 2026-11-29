@@ -628,8 +628,9 @@ class StructureBeforeRange(unittest.TestCase):
         self.assertLess(len(json.dumps(v)), 4000)
 
 
-class _ComputeCalled(Exception):
-    """Raised by a sentinel; check() does not catch it, so a call cannot go unnoticed."""
+class _ComputeCalled(BaseException):
+    """Raised by a sentinel; check() does not catch it, so a call cannot go unnoticed. A BaseException since 0.3.0:
+    check() now turns every Exception in the computation into UNRESOLVED (contract 0.2, section 4)."""
 
 
 class NoComputationForMalformedCertificates(unittest.TestCase):
@@ -763,12 +764,12 @@ class CrashClass(unittest.TestCase):
         self.assertEqual((v["status"], v["hypothesis"]["status"]), ("CERTIFIED", "PASS"))
         self.assertGreaterEqual(F(v["hypothesis"]["detail"]["lipschitz"]), 1 + sum(F(1, d) for d in dens))
 
-    def test_lone_surrogate_in_producer_is_certified_unspecified(self):
-        """Documents 0.2.1 behaviour, unchanged in 0.2.2: an escaped lone surrogate is valid JSON text, and the
-        producer's content is ignored. The contract does not say; the owner has not decided (2026-11-29)."""
+    def test_lone_surrogate_in_producer_is_rejected(self):
+        """0.2.1 and 0.2.2 said CERTIFIED here (rev 3 did not say); contract 0.2, section 1 (owner decision of
+        2026-11-29): every string, also `producer`, must be a sequence of Unicode scalar values: REJECTED."""
         good = json.dumps(base_cert()).encode()
         rc, v, _ = self.cli(good.replace(b'"producer": "test"', b'"producer": "\\ud800"'))
-        self.assertEqual((rc, v["status"]), (0, "CERTIFIED"))
+        self.assertEqual((rc, v["status"]), (1, "REJECTED"))
         rc, v, _ = self.cli(good.replace(b'"x": "0"', b'"x": "\\ud800"'))
         self.assertEqual((rc, v["status"]), (1, "REJECTED"))
 

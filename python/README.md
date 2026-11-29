@@ -3,12 +3,14 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.2.2; not published)
+# oscint_cert (experimental, version 0.3.0; not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
 *certificate*; its `check` command is the one program that may call a certificate CERTIFIED. The contract, with every
-definition, is `docs/contract/certificate-v0.md`. Standard library only; Python 3.11 or later.
+definition, is `docs/contract/certificate-v0.md` (version 0.1, revision 3) with the amendments of
+`docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implements. Standard library only;
+Python 3.11 or later.
 
 ```bash
 cd python
@@ -16,7 +18,7 @@ python3 -m oscint_cert kinds
 python3 -m oscint_cert make lattice-envelope --inputs '{"d": 1, "t": "2"}' --statements ../stamps/statements.json > cert.json
 python3 -m oscint_cert check cert.json --statements ../stamps/statements.json \
   --expect-statements-sha256 "$(sha256sum ../stamps/statements.json | cut -d' ' -f1)"
-python3 -m unittest -v tests.test_cert      # differential tests need python-flint
+python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02   # Arb tests need python-flint
 ```
 
 A verdict is only as good as the statement list given to `check`. The line above pins the list to the copy in this
@@ -29,7 +31,30 @@ ends are fractions such as `"16849268938195967658308169841/500000000000000000000
 rational arithmetic (Python: `fractions.Fraction(text)`). `--digits` (10 to 200, default 30) sets the working
 precision of `make` and `check`; use the same value for both.
 
-## From Python (experimental, 0.2.2)
+## Contract 0.2 (new in 0.3.0)
+
+- **Formats.** `check` accepts certificates of format `oscint-certificate/0.1` and `oscint-certificate/0.2` (for the
+  four kinds the two have the same schema and the same verdicts); `make` writes `oscint-certificate/0.2`; verdicts
+  have format `oscint-verdict/0.2`, with the same keys as before.
+- **Limits.** A certificate may have at most 1 MiB (1048576 bytes), a statement list at most 8 MiB (8388608 bytes).
+  The checker reads at most one byte more than the limit from a file, a pipe, a device or standard input and then
+  stops, so a source that never ends cannot hang it or exhaust its memory. More is a *transport error*: exit code 3,
+  a message on standard error, nothing on standard output (no verdict, no hash), for `check` and `make` alike. A
+  file that cannot be read is a transport error too. Nesting deeper than 32 (the top-level value has depth 1) is
+  refused on the text, before the JSON parser builds anything: a REJECTED verdict for a certificate, exit code 3 for
+  a statement list. A verdict holds at most 64 reasons (beyond that, the first 63 and one that counts the rest) of at
+  most 512 characters each (a longer one is cut to 511 and `…`).
+- **Strings.** Every string and key, also `producer`, must be a sequence of Unicode scalar values: a lone surrogate
+  escape such as `"\ud800"` (or a reversed pair) makes a certificate REJECTED and a statement list unusable (exit
+  code 3). A proper pair such as `"\ud83d\ude00"` is fine.
+- **Two numerals.** `a ≤ b` and `lo ≤ hi` are decided exactly when both numerals have at most 4000 characters;
+  otherwise from the text (signs, then the digits of integers and decimals); a long fraction with the same nonzero
+  sign as the other end is undecided and the length limit gives UNRESOLVED.
+- **Unknown kind.** REJECTED, and the verdict's `kind` is `null` (it was the string before).
+- **A computation the checker cannot complete** after the certificate passed rule 1 (a limit of the checker, an
+  exhausted budget, any internal failure) is UNRESOLVED with a reason that says so; never REJECTED.
+
+## From Python (experimental, 0.3.0)
 
 `oscint_cert.api` (also exported from `oscint_cert`) is a typed veneer over the same checking function as `check`:
 a `CheckResult` holds exactly the verdict the command line prints for the same bytes, list, pin and precision.
@@ -46,6 +71,26 @@ res.status, res.exit_code, res.statements_pinned   # ("CERTIFIED", 0, True); res
 hash raises `RegistryError` (the command line's exit code 3); a certificate with bad content is a REJECTED result,
 not an exception. `make_certificate` refuses Python floats (`FloatInputError`). Installed as a package, the command
 line is also available as `oscint-cert`, with the same arguments and exit codes as `python3 -m oscint_cert`.
+
+A transport error is an exception of its own type, `TransportError`, never a verdict: `verify_bytes` measures the
+bytes (also a `bytearray` or `memoryview`) before anything is parsed or hashed and raises it above 1 MiB;
+`verify_file` reads at most 1 MiB + 1 bytes and raises it for a longer or unreadable file (in 0.2.2 an unreadable
+file raised `UsageError`). For a statement list it is a `RegistryTransportError`, which is both a `TransportError`
+and a `RegistryError`. All of these are `OscIntError`s, the command line's exit code 3.
+
+**What a `PinnedRegistry` guarantees, and what it does not.** A registry is made only by `PinnedRegistry.from_bytes`
+or `.from_file`, which validate and hash the bytes they are given. It holds nothing but those bytes and the expected
+hash; its entries and `sha256` are derived from the bytes it holds, which are hashed again, and checked against the
+pin, every time it is used. Calling the class (`PinnedRegistry(sha256=..., _statements=...)`, the way finding E-6 of
+the earlier review obtained a pinned CERTIFIED over an altered list in 0.2.2) raises TypeError, and so do
+`dataclasses.replace`, `copy.replace` and subclassing; assigning or deleting an attribute raises
+`dataclasses.FrozenInstanceError`; `copy.copy` and `copy.deepcopy` return the same immutable object; unpickling
+validates and hashes the pickled bytes again, so an edited pickle gives a `RegistryError` when it was pinned and
+otherwise a registry whose hash is that of the edited bytes; entries are read-only at every depth. That is a guard
+against accidental and ordinary misuse, not a security boundary: Python has no access control, and code running in
+the same process can rebind the module's functions, edit its private cache of parsed lists or replace the checker
+altogether (a test shows one such edit succeeding). A verdict is worth what the process that computed it is worth;
+for a verdict others rely on, run the command line in a process you control, with `--expect-statements-sha256`.
 
 ## A worked example: your own phase
 
@@ -76,7 +121,9 @@ with the same point under `hypothesis`.
 | `vdc-hypothesis` | `(5·2^{k−1} − 2)(t·mu)^{−1/k}` | a bound for `\|∫_a^b e^{i(tω(k) + ξk)} dk\|` once `\|ω^{(k)}\| ≥ mu` on [a, b] has been certified |
 
 Exit codes: `check` 0 CERTIFIED, 1 REJECTED, 2 UNRESOLVED, each with a verdict on standard output; 3 for anything
-that is not a verdict (command line, unreadable file, unusable or unexpected statement list). `make`: 0 with a
-certificate, otherwise 3 with a message. UNRESOLVED means the checker could not decide within its limits (contract,
+that is not a verdict (command line, a transport error: an unreadable file, a certificate of more than 1 MiB or a
+statement list of more than 8 MiB; an unusable or unexpected statement list), with a message on standard error and
+nothing on standard output. `make`: 0 with a certificate, otherwise 3 with a message (also for a statement list of
+more than 8 MiB). UNRESOLVED means the checker could not decide within its limits (contract,
 section 4); it is never a rounded answer. The slowest inputs the limits allow (a Bessel argument near 400 written with
 100 digits) took 32 s to 76 s in the lead's test; ordinary inputs take well under a second.

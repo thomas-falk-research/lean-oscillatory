@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 #
 # SPDX-License-Identifier: Apache-2.0
-"""Make and check certificates (contract: docs/contract/certificate-v0.md).
+"""Make and check certificates (contract: docs/contract/certificate-v0.md, revision 3, as amended by
+docs/contract/certificate-v0.2.md, version 0.2 revision 1).
 
 Trust boundary: `check` is the only function whose verdict may be CERTIFIED. It trusts nothing in the certificate: it
 recomputes every number with exact rational arithmetic, looks the statement up in the statement list it is given, and
@@ -12,13 +13,20 @@ derives the list of assumptions itself. A producer, a wrapper or a display layer
      integer is built), and every defect is collected; if there is one, the verdict is REJECTED and nothing is
      computed;
   2. supported range: the length limits and the ranges of the UNRESOLVED column of contract section 4;
-  3. only then the numerals are converted and the quantity is recomputed (`_compute`).
+  3. only then the numerals are converted and the quantity is recomputed (`_compute`); a computation that cannot be
+     completed for any reason of the checker's own is UNRESOLVED (contract 0.2, section 4).
+
+Before any of this, the bytes are bounded (contract 0.2, section 5): a certificate of more than 1 MiB or a statement
+list of more than 8 MiB is a `TransportError`, which is not a verdict; the nesting depth (at most 32) is checked on
+the text before the JSON parser builds any value; every string and key must be a sequence of Unicode scalar values
+(contract 0.2, section 1).
 """
 import copy
 import hashlib
 import json
+import re
 
-from . import CERT_FORMAT, VERDICT_FORMAT, __version__, kernels, phase
+from . import CERT_FORMAT, CERT_FORMATS, VERDICT_FORMAT, __version__, kernels, phase
 from . import rational as R
 
 PRODUCER = f"oscint-cert {__version__}"
@@ -50,6 +58,116 @@ def kinds_table():
 
 class CertError(ValueError):
     pass
+
+
+class TransportError(Exception):
+    """The input was not read completely, or it is longer than its limit (contract 0.2, section 5). Not a verdict:
+    the checker did not examine the input. The command line reports it with exit code 3."""
+
+
+# ---- transport limits (contract 0.2, section 5) ----
+
+CERT_LIMIT = 1048576          # bytes of a certificate (1 MiB)
+STATEMENTS_LIMIT = 8388608    # bytes of a statement list (8 MiB)
+MAX_DEPTH = 32                # nesting depth of a certificate or a statement list
+MAX_REASONS = 64              # reasons in a verdict
+MAX_REASON_LEN = 512          # Unicode scalar values per reason
+
+
+def read_limited(stream, limit, what="input"):
+    """At most limit + 1 bytes from the binary stream `stream`, never more: the bytes if there are at most `limit`,
+    else TransportError (the stream is not read further, so a source that never ends is safe). A read that fails
+    is a TransportError as well."""
+    chunks, n = [], 0
+    try:
+        while n <= limit:
+            b = stream.read(limit + 1 - n)
+            if b is None:  # a non-blocking source with nothing to read now: not read completely
+                raise TransportError(f"the {what} could not be read completely (non-blocking source)")
+            if not b:
+                break
+            chunks.append(b)
+            n += len(b)
+    except OSError as e:
+        raise TransportError(f"cannot read the {what}: {e}") from None
+    if n > limit:
+        raise TransportError(f"the {what} is longer than {limit} bytes (transport limit); it was not examined")
+    return b"".join(chunks)
+
+
+def read_file_limited(path, limit, what="input"):
+    """`read_limited` on the file at `path` (also a pipe or a device). Any failure is a TransportError."""
+    try:
+        with open(path, "rb") as f:
+            return read_limited(f, limit, what)
+    except OSError as e:
+        raise TransportError(f"cannot read the {what}: {e}") from None
+
+
+def check_size(raw, limit, what):
+    """Bytes in memory are measured before any parsing (contract 0.2, section 5)."""
+    if len(raw) > limit:
+        raise TransportError(f"the {what} is longer than {limit} bytes (transport limit); it was not examined")
+
+
+# a JSON string (terminated, or unterminated: then the parser stops there), or a bracket
+_DEPTH_TOKENS = re.compile(r'"(?:[^"\\]++|\\.)*+"|"|[\[\]{}]', re.DOTALL)
+
+
+def depth_error(text, limit=MAX_DEPTH):
+    """None, or a reason if the JSON text opens a bracket at depth limit + 1 (the top-level value has depth 1).
+    Purely lexical, on the text, so that no value is built for a deep bracket (contract 0.2, section 5). For a valid
+    JSON text the scan is exact; for an invalid one the parser fails anyway, never deeper than the scan allowed."""
+    d = 0
+    for m in _DEPTH_TOKENS.finditer(text):
+        c = m.group()
+        if c[0] == '"':
+            if len(c) == 1:  # an unterminated string: the parser cannot get past it
+                break
+            continue
+        if c in "[{":
+            d += 1
+            if d > limit:
+                return f"JSON nested deeper than {limit} levels"
+        elif d > 0:
+            d -= 1
+    return None
+
+
+_SURROGATE = re.compile("[\ud800-\udfff]")
+
+
+def text_defect(obj, limit=MAX_DEPTH):
+    """None, or the first defect of a parsed JSON value (or a Python object handed to `check`): an array or object
+    at depth limit + 1, or a string or key that is not a sequence of Unicode scalar values (a lone surrogate
+    escape, contract 0.2, section 1). Iterative, and it terminates on cyclic Python objects (through the depth)."""
+    stack = [(obj, 1)]
+    while stack:
+        v, d = stack.pop()
+        if isinstance(v, str):
+            if not v.isascii() and _SURROGATE.search(v):
+                return "a string is not a sequence of Unicode scalar values (a lone surrogate escape)"
+        elif isinstance(v, (dict, list, tuple)):
+            if d > limit:
+                return f"nested deeper than {limit} levels"
+            if isinstance(v, dict):
+                for k, x in v.items():
+                    if isinstance(k, str) and not k.isascii() and _SURROGATE.search(k):
+                        return "a key is not a sequence of Unicode scalar values (a lone surrogate escape)"
+                    stack.append((x, d + 1))
+            else:
+                stack.extend((x, d + 1) for x in v)
+    return None
+
+
+def cap_reasons(reasons):
+    """At most 64 reasons of at most 512 characters each (contract 0.2, section 5): beyond 64, the first 63 and one
+    reason that says how many were omitted; a longer reason is cut to 511 characters and '…'."""
+    out = [r if len(r) <= MAX_REASON_LEN else r[:MAX_REASON_LEN - 1] + "\u2026" for r in reasons]
+    if len(out) > MAX_REASONS:
+        more = len(out) - (MAX_REASONS - 1)
+        out = out[:MAX_REASONS - 1] + [f"{more} further reasons omitted"]
+    return out
 
 
 class _Lexeme:
@@ -95,22 +213,40 @@ def _no_constants(name):
     raise CertError(f"{name} is not allowed")
 
 
+def _bounded_text(text):
+    err = depth_error(text)
+    if err is not None:
+        raise CertError(err)
+    return text
+
+
+def _scalar_values(v):
+    err = text_defect(v)
+    if err is not None:
+        raise CertError(err)
+    return v
+
+
 def loads_strict(text):
-    """JSON with duplicate keys, NaN and Infinity refused (contract section 3). Used for the statement list."""
-    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants)
+    """JSON with duplicate keys, NaN and Infinity refused (contract section 3), nesting at most 32 (checked on the
+    text first) and Unicode scalar values only (contract 0.2, sections 1 and 5). Used for the statement list."""
+    return _scalar_values(json.loads(_bounded_text(text), object_pairs_hook=_no_duplicates,
+                                     parse_constant=_no_constants))
 
 
 def loads_certificate(text):
     """`loads_strict`, and in addition: a JSON float becomes a `JsonFloat` and an integer of more than 300 digits an
     `OversizeInt`, both refused by the checks in their context; no number token is converted unless it is an
-    integer of at most 300 digits (so the interpreter's limit on integer-string conversion never decides)."""
-    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constants,
+    integer of at most 300 digits (so the interpreter's limit on integer-string conversion never decides). Lone
+    surrogates are left to `check` (a structural finding, so that the verdict can still echo a known kind)."""
+    return json.loads(_bounded_text(text), object_pairs_hook=_no_duplicates, parse_constant=_no_constants,
                       parse_int=_parse_int, parse_float=JsonFloat)
 
 
 def parse_statements(raw):
-    """The statement list from its bytes, as {label: entry}, and the SHA-256 of the bytes. Any defect is a
-    CertError."""
+    """The statement list from its bytes, as {label: entry}, and the SHA-256 of the bytes. More than 8 MiB is a
+    TransportError (measured before anything is parsed); any other defect is a CertError."""
+    check_size(raw, STATEMENTS_LIMIT, "statement list")
     try:
         data = loads_strict(raw.decode("utf-8"))
         if not isinstance(data, dict) or data.get("format") != "oscint-statements 1":
@@ -130,11 +266,9 @@ def parse_statements(raw):
 
 
 def load_statements(path):
-    """The statement list as {label: entry} and the SHA-256 of the file's bytes. Any defect is a CertError; an
-    unreadable file is an OSError."""
-    with open(path, "rb") as f:
-        raw = f.read()
-    return parse_statements(raw)
+    """The statement list as {label: entry} and the SHA-256 of the file's bytes. At most 8 MiB + 1 bytes are read;
+    more, or a read that fails, is a TransportError; any other defect is a CertError."""
+    return parse_statements(read_file_limited(path, STATEMENTS_LIMIT, "statement list"))
 
 
 INPUT_LEN = 100  # input numerals longer than this are beyond the computation budget (UNRESOLVED)
@@ -244,8 +378,8 @@ def _structure(cert, statements):
 
     if set(cert) != TOP_KEYS:
         note(f"top-level keys must be exactly {sorted(TOP_KEYS)}")
-    if "format" in cert and cert["format"] != CERT_FORMAT:
-        note(f"format must be {CERT_FORMAT!r}")
+    if "format" in cert and not (isinstance(cert["format"], str) and cert["format"] in CERT_FORMATS):
+        note(f"format must be one of {', '.join(repr(f) for f in CERT_FORMATS)}")
     if "producer" in cert and not isinstance(cert["producer"], str):
         note("producer must be a string")
     kind = cert.get("kind")
@@ -338,7 +472,7 @@ def make(kind, inputs, statements, digits=30):
     if not isinstance(kind, str) or kind not in KINDS:
         raise CertError(f"unknown kind {R.show(kind)}")
     label, assumptions = KINDS[kind]
-    f = _inputs_finding(kind, inputs)
+    f = text_defect(inputs) or _inputs_finding(kind, inputs)
     if f:
         raise CertError(f)
     _inputs_range(kind, inputs)
@@ -358,14 +492,24 @@ def make(kind, inputs, statements, digits=30):
             "assumptions": list(assumptions), "producer": PRODUCER}
 
 
-def _verdict(status, cert, reasons, extra=None):
+def _known_kind(cert):
+    """The certificate's kind if it is a kind of contract section 4, else None (contract 0.2, section 3)."""
     kind = cert.get("kind") if isinstance(cert, dict) else None
-    v = {"format": VERDICT_FORMAT, "status": status, "kind": kind if isinstance(kind, str) else None,
-         "reasons": reasons, "checker": PRODUCER, "statements_sha256": None, "statement": None,
+    return kind if isinstance(kind, str) and kind in KINDS else None
+
+
+def _verdict(status, cert, reasons, extra=None):
+    v = {"format": VERDICT_FORMAT, "status": status, "kind": _known_kind(cert),
+         "reasons": cap_reasons(reasons), "checker": PRODUCER, "statements_sha256": None, "statement": None,
          "numeric_rung": None, "assumptions": None, "recomputed": None, "hypothesis": None,
          "certificate_sha256": None, "statements_pinned": False}
     v.update(extra or {})
     return v
+
+
+def _failed(e):
+    return (f"the computation could not be completed (a limit of the checker, not a defect of the certificate): "
+            f"{type(e).__name__}: {e}")
 
 
 def check(cert, statements, statements_sha256, digits=30):
@@ -373,6 +517,9 @@ def check(cert, statements, statements_sha256, digits=30):
     if not isinstance(cert, dict):
         return _verdict("REJECTED", {}, ["certificate is not an object"], {"statements_sha256": statements_sha256})
     # phase 1: structure. Nothing below runs unless the whole certificate is well-formed.
+    text = text_defect(cert)  # depth and Unicode scalar values (contract 0.2, sections 1 and 5)
+    if text is not None:
+        return _verdict("REJECTED", cert, [f"malformed certificate: {text}"], {"statements_sha256": statements_sha256})
     try:
         found = _structure(cert, statements)
     except (CertError, ValueError, KeyError, TypeError, RecursionError) as e:  # defensive: never CERTIFIED
@@ -406,20 +553,25 @@ def check(cert, statements, statements_sha256, digits=30):
         values = _values(kind, cert["inputs"])
     except R.Unresolved as e:
         return _verdict("UNRESOLVED", cert, [str(e)], extra)
+    except Exception as e:  # noqa: BLE001 -- well-formed (rule 1 passed): a limit of the checker (contract 0.2, s. 4)
+        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
     # phase 3: recompute, then the rules 3 to 6 of contract section 5.
     last = None
     for dg in (digits, 2 * digits):
         try:
             res = _compute(kind, values, dg)
             recomputed = _enc(res["enclosure"])
+            if kind == "vdc-hypothesis":
+                hyp = {"status": res["hypothesis"], "detail": res["detail"]}
+                json.dumps(hyp, allow_nan=False)  # a detail that cannot be printed is a limit of the checker
         except R.Unresolved as e:
             return _verdict("UNRESOLVED", cert, [str(e)], extra)
         except RecursionError:
             return _verdict("UNRESOLVED", cert, ["computation budget exceeded"], extra)
-        except (ValueError, ArithmeticError) as e:  # the certificate is well-formed: a limit of the checker, not of it
-            return _verdict("UNRESOLVED", cert, [f"the computation failed (a limit of the checker): {e}"], extra)
+        except Exception as e:  # noqa: BLE001 -- the certificate is well-formed: a limit of the checker, not of it
+            return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
         if kind == "vdc-hypothesis":
-            extra["hypothesis"] = {"status": res["hypothesis"], "detail": res["detail"]}
+            extra["hypothesis"] = hyp
             if res["hypothesis"] == "FAIL":
                 return _verdict("REJECTED", cert, ["the hypothesis fails at an exhibited point"], extra)
             if res["hypothesis"] != "PASS":
@@ -439,13 +591,15 @@ def check(cert, statements, statements_sha256, digits=30):
 
 def check_bytes(raw, statements, statements_sha256, digits=30, pinned=False):
     """The checker on the bytes of a certificate: the one function behind both `python -m oscint_cert check` and
-    `oscint_cert.api.verify_bytes`. Bytes that are not strict JSON in UTF-8 give REJECTED; `pinned` is recorded as
+    `oscint_cert.api.verify_bytes`. More than 1 MiB is a TransportError, raised before anything is parsed or hashed
+    (no verdict). Bytes that are not strict JSON in UTF-8 give REJECTED; `pinned` is recorded as
     `statements_pinned`, and `certificate_sha256` is the SHA-256 of `raw`."""
+    check_size(raw, CERT_LIMIT, "certificate")
     try:
         cert = loads_certificate(raw.decode("utf-8"))
     except ValueError as e:  # JSONDecodeError, UnicodeDecodeError and CertError are ValueErrors
         v = _verdict("REJECTED", {}, [f"not strict JSON in UTF-8: {e}"], {"statements_sha256": statements_sha256})
-    except RecursionError:  # a certificate is nested 4 deep at most
+    except RecursionError:  # defensive: the depth is checked on the text first
         v = _verdict("REJECTED", {}, ["JSON nested too deeply to be a certificate"],
                      {"statements_sha256": statements_sha256})
     else:

@@ -38,8 +38,11 @@ well formed (rev 3 section 2):
    character); then, when both numerals are integers or finite decimals (rev 3 forms `-?D+` and `-?D+.D+`), by exact
    comparison of their magnitudes from the digits (leading zeros of the integer part and trailing zeros of the
    fractional part do not count).
-3. Otherwise (a fraction longer than 4000 characters is involved and the signs are equal and nonzero) the condition
-   is undecided, and the certificate goes on to rule 2, where the length limit gives UNRESOLVED.
+3. Otherwise (at least one of the two numerals is a fraction, at least one is longer than 4000 characters, and the
+   signs are equal and nonzero) the condition is undecided, and the certificate goes on to rule 2, where the length
+   limit gives UNRESOLVED. Erratum of 2026-11-29 (before any implementation was integrated): revision 1 first said
+   "a fraction longer than 4000 characters is involved", which left out a long integer or decimal against a short
+   fraction; the Python implementer reported the gap, and the case is undecided as stated here.
 
 A condition found false by step 1 or 2 is REJECTED. A condition on one numeral (`mu > 0`, `t > 0`, `t ≠ 0`, the sign
 or zero test of rev 3 section 4) is always decided from the text, whatever its length (rev 3, unchanged).
