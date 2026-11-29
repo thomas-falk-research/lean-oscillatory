@@ -88,7 +88,12 @@ def main():
         pkg = t / "pkg"
         (pkg / "stamps").mkdir(parents=True)
         shutil.copy(ROOT / "stamps" / "statements.json", pkg / "stamps")
-        shutil.copytree(ROOT / "OscInt" / "Statements", pkg / "OscInt" / "Statements")
+        # only the stamped statement files: an unstamped draft in the working tree (a batch before its freeze)
+        # must not change the fixture (independent review of bc05e5a, finding 2)
+        import json
+        (pkg / "OscInt" / "Statements").mkdir(parents=True)
+        for f in json.loads((ROOT / "stamps" / "statements.json").read_text(encoding="utf-8"))["statement_files"]:
+            shutil.copy(ROOT / f["file"], pkg / f["file"])
         proj = t / "proj"
         proj.mkdir()
         shutil.copy(ROOT / "lean-toolchain", proj)

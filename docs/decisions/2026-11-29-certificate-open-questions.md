@@ -12,8 +12,8 @@ recommendation, and what changes if it is adopted. Until a decision, both checke
 and the session-18 paragraph of section 6 of the contract.
 
 1. **Lone surrogate escapes** (`"producer": "\ud800"`). Python 0.2.2: CERTIFIED (the content of `producer` is
-   ignored). Rust 0.2.1: REJECTED ("not valid JSON"). The contract does not say. This is the one known status
-   disagreement between the two. *Recommendation:* revision 4 states that every JSON string must decode to Unicode
+   ignored). Rust 0.2.1: REJECTED ("not valid JSON"). The contract does not say. One of two known status disagreements
+   between the two (the other is item 3). *Recommendation:* revision 4 states that every JSON string must decode to Unicode
    scalar values (RFC 8259 section 8.2, I-JSON RFC 7493 section 2.1), so a lone surrogate is malformed: REJECTED.
    Python then changes; Rust does not.
 2. **Raw size, nesting depth, verdict size.** Neither checker bounds the bytes it reads; Rust needs about 47 times
@@ -22,10 +22,16 @@ and the session-18 paragraph of section 6 of the contract.
    certificate and 8 MiB per statement list, enforced before parsing as an exit-3 transport error (no verdict), depth
    32, and at most 64 reasons per verdict. A new limit is a new contract version, since it turns some REJECTED
    verdicts into exit code 3.
-3. **Comparisons of two over-long numerals** (`a > b`, `lo > hi`, both longer than 4000 characters, same sign).
-   Both checkers decide these from the signs and leave the rest UNRESOLVED; section 5's sentence "rule 1 decides" speaks
-   of one numeral. *Recommendation:* revision 4 says so explicitly (the two-numeral conditions are hypotheses decided
-   within the budget, UNRESOLVED otherwise); no code change.
+3. **Comparisons of two over-long numerals** (`a > b`, `lo > hi`, both longer than 4000 characters). Corrected
+   after the independent review of the session-18 commits (finding 1), which reproduced a second status
+   disagreement: Python 0.2.2 decides the comparison of two integer or decimal numerals by magnitude, from their
+   text (REJECTED when `a > b`), and leaves only fractions to the length limit; Rust 0.2.1, like Python 0.2.1, decides
+   from the signs only and otherwise answers UNRESOLVED. Examples: `vdc-hypothesis` with `a = "2" + "0"·4500`,
+   `b = "1"`; `bessel-j` with `lo = "2" + "0"·4500`, `hi = "1"`: Python REJECTED, Rust UNRESOLVED. Neither is a false
+   CERTIFIED. Section 5's sentence "rule 1 decides" speaks of one numeral. *Recommendation:* revision 4 says that a
+   two-numeral condition of the REJECTED column is decided whenever it can be decided from the text (signs; integer
+   and decimal magnitudes) and is UNRESOLVED otherwise; Rust then adopts Python's lexical comparison. Until the
+   decision the differential corpus does not contain these cases, and this item records the disagreement.
 4. **Echo of an unknown kind.** Both echo any string as `kind`, of any length. *Recommendation:* echo only a kind of
    section 4, otherwise `null`.
 5. **Well-formed certificates the checker cannot compute.** Python 0.2.2 now answers UNRESOLVED ("a limit of the

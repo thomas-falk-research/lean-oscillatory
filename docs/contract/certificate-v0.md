@@ -290,10 +290,11 @@ answered as specified. No case had a false CERTIFIED. The contract text is uncha
   command-line cases and 8 cross make/check pairs as specified; against Python 0.2.1 the same corpus gives 9
   disagreements, all on the new cases (`python/tests/differential-2026-11-29-session18.txt`). The script's exit code
   is now its verdict, and CI runs it.
-- **Open, for an owner decision** (`docs/decisions/2026-11-29-certificate-open-questions.md`): a lone surrogate
-  escape (`"\ud800"`) is CERTIFIED by Python and REJECTED by Rust; raw-byte, depth and verdict-size limits are not
-  specified; comparisons of two numerals longer than 4000 characters (`a > b`, `lo > hi`) are decided from the signs
-  only, and the precedence sentence of section 5 speaks of one numeral.
+- **Open, for an owner decision** (`docs/decisions/2026-11-29-certificate-open-questions.md`): two known status
+  disagreements, neither a false CERTIFIED: a lone surrogate escape (`"\ud800"`) is CERTIFIED by Python and REJECTED
+  by Rust; and `a > b` or `lo > hi` between two integer or decimal numerals longer than 4000 characters is REJECTED by
+  Python 0.2.2 (decided from the text) and UNRESOLVED by Rust 0.2.1 (signs only), found by the independent review of
+  the session-18 commits. Raw-byte, depth and verdict-size limits are not specified.
 
 ## 7. The strongest case against relying on a verdict
 
