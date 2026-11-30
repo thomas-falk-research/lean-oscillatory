@@ -381,6 +381,7 @@ version DOI:
 
 | Version | DOI |
 |---|---|
+| v0.7.0 | [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) |
 | v0.6.0 | [10.5281/zenodo.24263138](https://doi.org/10.5281/zenodo.24263138) |
 | v0.5.0 | [10.5281/zenodo.24205167](https://doi.org/10.5281/zenodo.24205167) |
 | v0.4.0 | [10.5281/zenodo.24088811](https://doi.org/10.5281/zenodo.24088811) |

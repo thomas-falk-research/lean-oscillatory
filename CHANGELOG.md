@@ -170,6 +170,8 @@ No existing statement's text, commitment or stamp changes. Everything is classic
 
 ### Process and tooling (session 20)
 
+- The v0.7.0 version DOI `10.5281/zenodo.24396533` (read from the Zenodo API on 2026-11-30 at 23:57Z: version 0.7.0, published
+  2026-11-20, concept DOI `10.5281/zenodo.24021328`) was never recorded; it is now in `CITATION.cff` and the README.
 - `make lean-replay JOBS=N` (and `make verify-all JOBS=N`): only a `JOBS` given on the make command line sets the
   replay's worker count; a `JOBS` in the environment is ignored; the value reaches the replay as an exported variable,
   never as shell text (a quote in it no longer breaks the command), and `JOBS=` is passed empty, which the replay
