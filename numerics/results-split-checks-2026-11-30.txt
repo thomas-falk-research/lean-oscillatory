@@ -1,0 +1,12 @@
+# numerics/review/split_checks.py (SHA-256 9e758a2269ca2255860c546bae8f09b7b37a801a42c83e79f5f9b874ed015d16), registered in 71d8c5c (pushed 13:07:53Z in bdf9a24), run detached from a byte-identical scratch copy with python3 -I from the repository root
+start 2026-11-30T13:08:11Z
+PASS  T     1980 identities exact
+PASS  G     1980 identities exact
+PASS  M     180 cases; max |p_K - p|/rho = 0.999644 (diagnostic)
+FAIL (as required)  NC-H  nonherm: p=1, q=1, x=(2,), y=(2,)
+FAIL (as required)  NC-J  d1-complex: p=1, q=0, x=(1,), y=(2,)
+FAIL (as required)  NC-R  d1-complex: p=1, q=0, x=(1,), y=(2,)
+FAIL (as required)  NC-2  d0-onsite: t=1/5, N=0, M=0: |p_K - p|^2 = 2.0149e-03 > 5.0625e-04
+OVERALL PASS
+end 2026-11-30T13:08:13Z
+exit code 0
