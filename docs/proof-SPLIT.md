@@ -49,9 +49,10 @@ datum `A f`: `A` is continuous linear, so `A ∘ u` has derivative `A w`, and th
 R_{N−1}[A f, A ∘ u](t)` (linearity; `A` commutes with its powers). Then `R_N′(t) = i A R_{N−1}[f, u](t)` (and
 `R_0′(t) = i A u(t)`, with `‖A u(t)‖ = ‖A f‖` by the norm hypothesis applied to `A ∘ u`), so
 `‖R_N′(t)‖ ≤ t^N/N! ‖A^N (A f)‖`, and `image_norm_le_of_norm_deriv_right_le_deriv_boundary` with the boundary
-`B(t) = t^{N+1}/(N+1)! ‖A^{N+1} f‖`, `R_N(0) = 0`, gives the claim. Negative `t` exactly as F-taylor does (its parts
-m1, m2: the reflected curve and the term-by-term agreement of the Taylor sums by `Even.neg_pow`, `Odd.neg_pow`), which
-is why the norm hypothesis is stated for every solution. The constant is `1/(N+1)!` with no loss (referee C, finding
+`B(t) = t^{N+1}/(N+1)! ‖A^{N+1} f‖`, `R_N(0) = 0`, gives the claim. Negative `t` (revised after the route referee,
+finding SP-1): not by reflecting the solution, whose reflection solves the equation for `−h`, but by a comparison
+lemma for real-variable functions that reflects `s ↦ G(−s)` once; the norm hypothesis, stated for every solution and
+used at every real time through the induction over `(A f, A ∘ u)`, is then all that is needed (no mass bound). The constant is `1/(N+1)!` with no loss (referee C, finding
 C1: RES-M has no slack, so neither may this).
 
 **S3 (the pairing bound).** Fix the Hermitian `h`, `A`, `y`, the solution `u` with datum `δ_y`, `N`, `M`, `x`, and
@@ -62,7 +63,8 @@ write `R_j = R_j[δ_y, u]`, `C = ‖A^{N+1} δ_y‖ ‖A^{M+1} δ_x‖`. For `0 
   (the derivative of `R_{N+m}` as in S2; `inner_smul_right`; F-sym once);
 - `|G_0(s)| ≤ ‖A^{M+1} δ_x‖ ‖R_N(s)‖ ≤ |s|^{N+1}/(N+1)! · C` (`norm_inner_le_norm`, then S2 with `f = δ_y`, whose
   norm hypothesis is F-norm, `normFacts`, from F-sym).
-Induction on `m` with the same mean-value lemma (for `s ≥ 0`; negative `s` by reflection as in S2) gives
+Induction on `m` with the same comparison lemma (a scalar reflection suffices, since the induction bounds `G_{m−1}`
+at every real time; finding SP-2) gives
 `|G_m(s)| ≤ |s|^{N+m+1}/(N+m+1)! · C`. At `m = M + 1`, `G_{M+1}(t) = ⟪δ_x, R_{N+M+1}(t)⟫ = R_{N+M+1}(t)(x)` by
 `lp.inner_single_left`, and its coordinates are `u(t, x) − hopTaylor d S h (siteDelta d y) t (N + M + 1) x` by F-pow and
 P-delta. The constant is exact: no factor is lost anywhere (finding C1).
@@ -79,9 +81,6 @@ F-op, S3 (given S2), and S4 at `(y, N + 1)` and `(x, M + 1)`.
 
 ## 3. Risks
 
-- S2's negative times: F-taylor's reflection relies on the norm hypothesis for every solution; S2 states the same
-  hypothesis, and S3 discharges it with F-norm for the Hermitian `h`. If the reflection in F-taylor turns out to need
-  more (for example the mass bound `‖A‖ ≤ M` of F-taylor's hypotheses), S2's proof agent reports it rather than
-  weakening the part; the lead then adds the hypothesis to the part and to the assembly (F-op provides it).
+- S2's negative times: settled by the comparison lemma above (route referee, SP-1); no mass bound is needed.
 - Differentiability of `G_m`: `HasDerivAt.inner` or the derivative of a continuous linear functional applied to the
   curve (`innerSL`); the agent checks the names at the pin before using them.

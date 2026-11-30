@@ -57,9 +57,10 @@ for odd `j` (`I^j` by `Even.neg_pow`/`pow_mul`; `a` real), and the other factors
 `e^{iy} − Σ_{n≤N} c_n T_n(x) = (e^{iy} − Σ_{j≤M} (iy)^j/j!) + Σ_{N<n≤M} c_n T_n(x)` (if `N ≥ M` the second sum is
 empty and `c_n = 0` for `M < n ≤ N`, since `Icc n M` is empty). The first term is at most `|y|^{M+1}/(M+1)! ≤
 |a|^{M+1}/(M+1)!` with the SHARP constant: take FRG-T (`OscInt.API.finiteRangeTaylor`) at `d = 0`, `S = {0}`,
-`h(0) = 1`, datum `lp.single 2 0 1`, time `y`, whose solution is `t ↦ e^{it} δ_0` (it exists by FRG-E; its coordinate
-at `0` is `e^{it}` by uniqueness and the explicit solution `expSol` of the FRG sanity layer, or by direct
-differentiation), so FRG-T gives `|e^{iy} − Σ_{j≤M} (iy)^j/j!| ≤ |y|^{M+1}/(M+1)!` (mass 1); `|y| ≤ |a|` from
+`h(0) = 1`, datum `lp.single 2 0 1`, time `y`, applied to the curve `t ↦ e^{it} • δ_0`, proved a solution directly
+in the part (revised after the route referee, finding CH-4: FRG-T holds for every solution, so neither FRG-E nor the
+explicit solution `expSol`, which is in the PRP sanity layer `OscInt/Front/FiniteRangePropagationSanity.lean`, not the
+FRG one as this sentence first said, is needed), so FRG-T gives `|e^{iy} − Σ_{j≤M} (iy)^j/j!| ≤ |y|^{M+1}/(M+1)!` (mass 1); `|y| ≤ |a|` from
 `|x| ≤ 1`. Mathlib's `Complex.exp_bound` loses the constant and may not be used. The second term: `|T_n(x)| ≤ 1`
 (`abs_eval_T_real_le_one`) and `‖c_n‖ ≤ |Re c_n| + |Im c_n|` (`Complex.norm_le_abs_re_add_abs_im`).
 
@@ -87,7 +88,9 @@ pin; the Pell route is elementary and preferred.
 **E1.** For a Hermitian `h` and a solution `u` with datum `f`: `h(0)` is real when `0 ∈ S`, so
 `hopApply d S h g = c₀ g + hopApply d S' h g`, and `v(t) = e^{−itc₀} u(t)` is a solution for `S'` with datum `f`
 (product rule for `HasDerivAt`; the derivative of `e^{−itc₀}`). FRG-T for `S'` (`taylorFacts` with the operator `A'`
-of N1, F-norm `normFacts` for the Hermitian `h` on `S'`) gives `‖v(t) − Σ_{j≤M} (it)^j/j! A'^j f‖ ≤ (|t| ·
+of F-op for `S'`, whose norm is at most `hopMass d S' h`, and F-norm `normFacts` for the Hermitian `h` on `S'`; revised
+after the route referee, finding CH-1: N1 exports only some `B`, so E1 proves `A' = (R : ℂ) • B` from the coordinates,
+with `h = 0` on `S'` when `R = 0`) gives `‖v(t) − Σ_{j≤M} (it)^j/j! A'^j f‖ ≤ (|t| ·
 hopMass d S' h)^{M+1}/(M+1)! ‖f‖ ≤ |tR|^{M+1}/(M+1)! ‖f‖`. With `A' = R 𝒮` (both sides are `0` when `R = 0`),
 `Σ_{j≤M} (it)^j/j! A'^j = aeval 𝒮 (Σ_{j≤M} C((itR)^j/j!) X^j) = Σ_{n≤M} c_n(tR, M) T_n(𝒮)` by C1 at `a = tR`.
 Split `Σ_{n≤M} = Σ_{n≤N} + Σ_{N<n≤M}` (`c_n = 0` beyond `M`); the tail has norm at most
@@ -98,7 +101,8 @@ sign `e^{+itc₀}` is the right one (referees A and B refuted the opposite sign 
 
 **R1.** `T_{2m} = 2T_m² − 1` and `T_{2m+1} = 2T_m T_{m+1} − X` (`T_mul_T` with `k = m` and `k = m + 1`, `T_zero`,
 `T_neg`, `T_one`). For `𝒮` of N1 and `δ_y = lp.single 2 y 1`: `(T_{2m}(𝒮) δ_y)(x) = 2⟪δ_x, T_m(𝒮) T_m(𝒮) δ_y⟫ −
-δ_y(x) = 2⟪T_m(𝒮) δ_x, T_m(𝒮) δ_y⟫ − δ_y(x)` (`lp.inner_single_left`; `T_m(𝒮)` symmetric as in N3) `= 2 Σ'_s
+δ_y(x) = 2⟪T_m(𝒮) δ_x, T_m(𝒮) δ_y⟫ − δ_y(x)` (`lp.inner_single_left`; `T_m(𝒮)` symmetric, proved inside R1 as N3 proves it internally, since no proposition
+supplies it: route referee, finding CH-2) `= 2 Σ'_s
 conj((T_m δ_x)(s)) (T_m δ_y)(s) − δ_y(x)` (`lp.inner_eq_tsum`), and the support of `chebApply m δ_x` lies in
 `hopReach d S' x m` (induction on `m` with the three cases of `chebApply`, as P-supp; a new lemma of this part), so the
 sum is the finite one (`tsum_eq_sum`). The odd case alike, with `chebStep d S h δ_y x` for `(X δ_y)(x)`. Coordinates
@@ -127,5 +131,5 @@ CHEB-X (when `R' > 0`) `chebApply n δ_y x = B_n(x)/R'^n`, so `|w(x)| = |P|`. Wh
   the agent reports which it used.
 - E1's gauge: the decomposition `hopApply d S h = c₀ + hopApply d S' h` needs `h(0)` real, which `IsHermitianHopping`
   gives only when `0 ∈ S`; when `0 ∉ S`, `c₀ = 0` and the decomposition is trivial.
-- P1's use of FRG-T at `d = 0`: the type `Fin 0 → ℤ` has one element; the agent checks that the sanity layer's
-  `expSol` (or a direct proof) provides the solution with the right coordinates.
+- P1's use of FRG-T at `d = 0`: the type `Fin 0 → ℤ` has one element; the solution is proved directly in the part
+  (finding CH-4).
