@@ -417,3 +417,26 @@ Not in those sections: a kernel for the two-sided integral, the folding of the t
 the supremum. Limits of this reading: it is the report, which catalogue records give as the source of the Dover
 book, not the printed book; the text layer garbles formulas, and only two pages were read as images. Still
 unread in the original: Olver (1974) and Erdélyi's article of 1955 (J. SIAM 3, 17–27).
+
+## Batch SPLX: the maximiser of the SPL kernel and the best constant (targeted search, 2026-11-30, session 20)
+
+Before the freeze of batch SPLX the lead ran two targeted queries of the alphaXiv index (arXiv only; full text of
+arXiv papers; no zbMATH Open, MathSciNet, Crossref or library catalogue in this pass):
+1. "Explicit or sharp constants in the error bound of the stationary phase approximation for a quadratic phase
+   (one-dimensional, third derivative of the amplitude), including where the remainder kernel attains its maximum";
+   keywords stationary phase, remainder, sharp constant, Fresnel.
+2. "Optimal or best constant in an explicit error bound for the leading term of stationary phase ... bounded by a
+   constant times the L1 norm of g‴ times λ^{−3/2}"; keywords Erdélyi, stationary phase, error bound, explicit
+   constant.
+
+Results: thirteen hits, none on this remainder or this kernel. The closest, M. Greenblatt, "A method for bounding
+oscillatory integrals in terms of non-oscillatory integrals" (arXiv:2210.09093v3), was read in its theorem
+statements and proofs (pages 1 to 24 as served): its one-dimensional bounds (Theorems 1.1, 1.2) carry unspecified
+constants `B_{A,k}`, `B` in terms of `‖φ‖_∞ + ‖φ′‖₁` and a sublevel-set integral; no remainder kernel, no explicit
+or best constant for the quadratic-phase leading term. The other hits (Airy turning-point error bounds, Jacobi and
+Hartman–Watson expansions, exponential sums, piecewise polynomial approximation, cubic-phase operators) concern other
+problems. Together with the sixteen queries of session 13 (`numerics/results-spl-prior-art-search-2026-11-19.txt`) and
+the reading of Erdélyi's report recorded above, no source was found that locates the maximiser of `|κ|` or states the
+best constant of SPL-K beyond SPL-N's bracket. This is a negative result of a narrow search, not evidence of novelty;
+Olver (1974) and Erdélyi (1955) remain unread in the original, and the human specialist review that the owner's policy
+requires before any novelty claim (`docs/policy.md`) has not happened.
