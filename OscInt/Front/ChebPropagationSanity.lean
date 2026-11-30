@@ -53,8 +53,9 @@ identity on the imaginary stencil; CHEB-X on the one-directional data and integr
 What this layer cannot see (plant record): the radius's `|Re c_n| + |Im c_n|` equals `‖c_n‖` given CHEB-C (plant
 D-c); the sign of `i` in the coefficients and the orientation of the numerators are invisible to CHEB-M on real or
 bipartite stencils, where they map the centre `P` to `conj P` (seen only on the non-bipartite complex data, plants
-K-e and G-b); the factor `1/2` on CHEB-M's radius is invisible on one-pair stencils, where the leading site error is
-exactly `e/2` (seen with three pairs, plant M-b); the Taylor term `|a|^M/M!` for `|a|^{M+1}/(M+1)!` is not refuted
+K-e and G-b); the factor `1/2` on CHEB-M's radius is not refuted by this layer's data (plant M-b refutes it with three
+pairs; this header first said it was invisible on one-pair stencils, which is false: pre-proof referee A refuted it on
+one, `review/2026-11-30-CHEB-SPLIT-preproof-answers.md`, A1); the Taylor term `|a|^M/M!` for `|a|^{M+1}/(M+1)!` is not refuted
 through CHEB-M (plant D-b).
 -/
 

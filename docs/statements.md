@@ -2518,6 +2518,25 @@ chosen because they are exact rationals for rational data. The packet's `SOURCES
 own search is recorded in `docs/prior_art.md` before the freeze. Nothing is claimed as new, and the human specialist
 review that the owner's policy requires before any such claim has not happened.
 
+Clarification CS-a (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-CHEB-SPLIT-preproof-answers.md`,
+findings A1, A3 to A7 and B3). No statement changes. (1) Item 6's "about a factor 2 of slack at a single site" on
+one-pair stencils is an approximation, not a bound: on `S = {±e}`, `h(±e) = (1 ± i)/4`, `y = 0`, `x = −e`, `t = 1/8`,
+`N = 2`, `M = 16`, the site error is `(|u| − |P|)/e = 0.5220681…` of CHEB-M's radius (referee A, exact; reproduced by
+the lead), so a halved radius fails on a one-pair stencil as well; the sanity layer's header said such a halving was
+"invisible" there (corrected) and the plant record's paragraph on M-b said the same (a dated correction is appended to
+it). (2) The module docstring's "for `R = 0` the radius is 0 and the centre is `δ_y(x)`" describes CHEB-M at `R' = 0`
+(unit datum, no gauge factor); CHEB-E's centre at `R = 0` is `e^{itc₀} f` (item 3). (3) The labels' letters do not carry
+their meaning in batches FRG and PRP: CHEB-R is the half-depth identity and CHEB-X the recurrence (PROP-R is PRP's
+recurrence), CHEB-E is an error bound (FRG-E is existence, HOP-E the entry kind), CHEB-N a contraction (FRG-N is norm
+conservation); RES-M belongs to batch SPLIT. (4) CHEB-N and CHEB-R assume `IsHermitianHopping` on `S`, which also makes
+`h(0)` real although `𝒮` ignores `h(0)`; applied to `S \ {0}` they give the same scale, step, recurrence and reach, so
+the condition on `h(0)` costs nothing (read from the definitions, not compiled). (5) Item 3's failure of CHEB-X at
+`R' = 0` "for every even `n ≥ 2`" is at `x = y`; at `x ≠ y` both sides are `0`. (6) Sign convention: the batch states
+`u′ = iHu` with the hopping operator `H` of batch FRG, so `u(t) = e^{itH} f` and the gauge factor is `e^{+itc₀}`; the
+Chebyshev propagator in the cited literature is written `e^{−iHt}` with the physical Hamiltonian, the opposite sign.
+(7) `2 * ∑ s ∈ X, A * B - C` (CHEB-R, `gaussCheb`) elaborates as `(2 · Σ A · B) − C` (checked by the lead at the pin
+with `pp.notation false`; referee B finding B3).
+
 ## Batch SPLIT: half-depth walks and the moment radius for the finite-range lattice group (session 20, 2026-11-30)
 
 Order. As batch CHEB, with which it is frozen and reviewed: the statements in `OscInt/Statements/SplitTaylor.lean`,
@@ -2570,3 +2589,11 @@ What the statements say and do not say.
 Prior art. The identity `⟨δ_x, H^{p+q} δ_y⟩ = ⟨H^p δ_x, H^q δ_y⟩` is the definition of self-adjointness applied `p`
 times; the moment bound is the integral form of Taylor's remainder with the Cauchy–Schwarz inequality. Both are
 classical; nothing is claimed as new.
+
+Clarification CS-b (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-CHEB-SPLIT-preproof-answers.md`,
+findings A2, C1 to C3). No statement changes. (1) In "Why" above, `M` in `(|t| M)^{K+1}` and in `M^n` is the hopping
+mass of FRG-T (`hopMass`), while in RES-M `M` is a depth (`K = N + M + 1`): read the mass as `M_h`. (2) The `star` of
+SPLIT-G on `GaussianInt` is Mathlib's conjugation `Zsqrtd.instStar` (`star ⟨1, 2⟩ = ⟨1, −2⟩` by `decide`, checked by the
+lead at the pin); SPLIT-G would also hold for a trivial `star` with the hypothesis read accordingly, so this is a
+fidelity point, not one a proof or numerics could catch. (3) RES-M has no slack: the ratio of error to radius tends to
+1 as `t → 0` at `x = y`, `N = M` (referee C, `1 − 1.6·10⁻²¹`); a kind that uses it must round its radius up.
