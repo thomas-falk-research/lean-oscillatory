@@ -47,9 +47,15 @@ lean: tools
 
 # `make lean-replay JOBS=N` runs up to N (1 to 16) `leanchecker` processes at a time in replay step 1, by setting
 # OSCINT_REPLAY_JOBS for this run over any value inherited from the environment; without JOBS the inherited value, and
-# without either 1 (sequential). An invalid value stops the replay before it starts (tools/src/bin/replay.rs).
+# without either 1 (sequential). An invalid value stops the replay before it starts (tools/src/bin/replay.rs). Only a
+# JOBS on the make command line counts (a JOBS in the environment is a generic name and is ignored); its raw text
+# (`$(value JOBS)`, not expanded) reaches the replay as an exported variable, never as shell text, and `JOBS=` is
+# passed empty, which the replay rejects (session 20, findings L3 and N2 of the hop-entry/REP-B review).
+ifeq ($(origin JOBS),command line)
+lean-replay: export OSCINT_REPLAY_JOBS := $(value JOBS)
+endif
 lean-replay: $(B)/lean.ok tools
-	$(if $(JOBS),OSCINT_REPLAY_JOBS='$(JOBS)' )$(T)/replay . $(B)/audited.txt $(B)/replay
+	$(T)/replay . $(B)/audited.txt $(B)/replay
 
 commit: $(B)/lean.ok tools
 	$(UNSKIP); $(LAKE) build oscint-commit-env && { $(T)/commit $(B)/commit || { [ $$? -eq 3 ] && $(SKIP); }; }

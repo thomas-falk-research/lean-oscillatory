@@ -121,6 +121,17 @@ replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-all.txt`), on th
 No existing statement's text, commitment or stamp changes. Classical mathematics; nothing is claimed as new. Scalar
 hopping on the infinite lattice only: no matrix-valued hopping, no finite device, no phase classification.
 
+### Process and tooling (session 20)
+
+- `make lean-replay JOBS=N` (and `make verify-all JOBS=N`): only a `JOBS` given on the make command line sets the
+  replay's worker count; a `JOBS` in the environment is ignored; the value reaches the replay as an exported variable,
+  never as shell text (a quote in it no longer breaks the command), and `JOBS=` is passed empty, which the replay
+  rejects (findings L3, N2 of `review/2026-11-29-hop-entry-repb-review-answers.md`). Controls: four new cases in
+  `tools/test_makefile_failclosed.py`, each failing on the old Makefile.
+- README landing section and the consumer guide `docs/consumer/README.md` (session-20 overlay, reconciled; the body
+  of the README is unchanged but for one stale phrase). Both checker READMEs now say that the byte limits bound
+  bytes, not time: a stalled pipe or a FIFO with no writer blocks either checker (reproduced; no behaviour change).
+
 ### Process and tooling (session 18)
 
 - Fail-closed inventories: `tools/src/bin/replay.rs` and `tools/src/bin/guard.rs` fail on a missing directory, a
