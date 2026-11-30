@@ -125,6 +125,8 @@ path = [
   "python/tests/differential-2026-11-29-contract-v02-round2.txt",
   "python/tests/differential-2026-11-29-hop-entry.txt",
   "python/tests/differential-2026-11-30-hop-entry.txt",
+  "python/tests/differential-2026-11-30-contract-v03.txt",
+  "python/tests/differential-2026-11-30-legacy-050.txt",
 ]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
