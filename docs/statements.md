@@ -2333,3 +2333,58 @@ S₂ are covered by taking S = S₁ ∪ S₂ (symmetric when both are) with the 
 changes neither `hopApply` nor `hopMass` of either. The phrase "no commutation assumed" in item 1 and in the PROP-U
 docstring says only that the route does not use commutation: on ℤ^d two scalar finite-range hoppings always commute
 (both act by convolution), so the remark adds nothing; it would matter for matrix-valued hopping, which is not stated.
+
+## Batch SPLX: where the kernel of the quadratic-phase remainder is largest, and the best constant to 10⁻¹⁴ (session 20, 2026-11-30)
+
+Order. As batch SPL-N: the statements in `OscInt/Statements/StationaryLeadingExtremum.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/StationaryLeadingExtremum.lean`) and a comparator
+(`comparator-SPLX.json`), frozen and stamped before the blind pre-proof reviews. What differs from "statement first",
+said plainly: a proof route on paper and an exact rational certificate predate the freeze, in the external research
+packet of 2026-11-30 (`review/2026-11-30-session20-packet-answers.md`); the lead re-ran the packet's certificate and
+three verifiers, and checked in exact arithmetic, before writing the statements, that every inequality the route needs
+holds with the 32 series terms of batch SPL-N (section 4 of that record). No Lean proof of these statements is in the
+repository history before the stamp of the answers to the blind reviews. The batch is the next proof tranche of the
+packet's schedule, which the owner's directive of 2026-11-30 asks this session to implement.
+
+Why. SPL-N puts the best constant of SPL-K, which is `sup_τ |κ(τ)|`, in `(0.72197399, 0.721974]`, and says nothing
+about where the supremum is or whether it is attained. SPLX says that it is attained, at exactly two points `±x*`,
+locates `x*` to within `10⁻¹²`, and narrows the value to an interval of width `10⁻¹⁴`, a factor 10⁶ narrower than SPL-N.
+
+Notation as in batch SPL: `κ = splKernel` (odd), `R(g, λ) = splRemainder g λ`, amplitudes `SplAmplitude`. Constants:
+`a = 446566817477/2³⁸ ≈ 1.6246006179317192`, `b = 1116417043693/(5·2³⁷) ≈ 1.6246006179324468`, `b − a = 1/1374389534720`;
+`L = 72197399899801/10¹⁴ = 0.72197399899801`, `U = 36098699949901/(5·10¹³) = 0.72197399899802`.
+
+**SPLX-M (the maximisers).** There is `x*` with `a < x* < b` such that for every real `x`, `|κ(x)| ≤ |κ(x*)|`, and
+`|κ(x)| = |κ(x*)|` holds if and only if `x = x*` or `x = −x*`.
+
+**SPLX-V (the maximum value).** There is `x*` with `a < x* < b`, `|κ(x)| ≤ |κ(x*)|` for every real `x`, and
+`L < |κ(x*)| ≤ U`.
+
+**SPLX-K (sharp remainder, constant U).** For every amplitude `(g, g₁, g₂, g₃)` of class `SplAmplitude` and every
+`λ > 0`, `|R(g, λ)| ≤ U ‖g₃‖₁ λ^{−3/2}`.
+
+**SPLX-B (the best constant).** There is `x*` with `a < x* < b` and `|κ(x)| ≤ |κ(x*)|` for every real `x`, such that
+`|κ(x*)|` is the least element of the set of real `c` for which `|R(g, λ)| ≤ c ‖g₃‖₁ λ^{−3/2}` holds for every
+amplitude of class `SplAmplitude` and every `λ > 0`.
+
+What the statements say and do not say (modelling choices and omissions, for the reviewer).
+1. **Attainment and uniqueness.** SPLX-M says the supremum of `|κ|` over the real line is a maximum, attained at
+   exactly two points, symmetric because κ is odd. In particular `x*` is the only positive maximiser and `0` is not a
+   maximiser. Nothing is said about other critical points or local maxima of `|κ|`.
+2. **Three existentials.** SPLX-V and SPLX-B each name a maximiser in `(a, b)`; by SPLX-M it is the same point, but
+   neither statement depends on SPLX-M. SPLX-V's lower bound is strict.
+3. **SPLX-B** is about the amplitude class `SplAmplitude` exactly as in SPL-K (same hypotheses, same norm, same power
+   of λ). `IsLeast` says both that the bound holds with `c = |κ(x*)|` and that no smaller `c` gives a true bound. It
+   does not say that some amplitude attains the constant (SPL-A gives only approximate extremisers), and it says
+   nothing about other variants of stationary phase. With SPLX-V it puts the best constant in `(L, U]`.
+4. **SPLX-K** has exactly the shape of SPL-K and SPL-NK; only the constant differs. Neither earlier statement is edited.
+5. **Rational endpoints.** The bracket endpoints have power-of-two denominators because they come from a bisection;
+   their width `1/1374389534720` is below `10⁻¹²`. The value bounds are decimals with 14 digits.
+6. **Not stated:** the digits of `x*` or of the constant beyond these brackets; any closed form; any bound for the
+   remainder in terms of other norms; any statement about an algorithm or the certificate.
+
+Prior art. The identity behind SPL (Erdélyi) and error bounds for stationary-phase approximations (Olver 1974,
+`docs/prior_art.md`) are classical. The packet reports a targeted, non-exhaustive search that found no published
+location of the maximiser of this kernel or value of this constant to this precision; the session's own search is
+recorded in `docs/prior_art.md` when it is run. A negative search result is not a claim of novelty, and the human
+specialist review that the owner's policy requires before any such claim has not happened.

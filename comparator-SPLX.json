@@ -1,0 +1,4 @@
+{"challenge_module": "Challenge", "solution_module": "OscInt",
+ "theorem_names": ["OscInt.API.splKernelArgmax", "OscInt.API.splKernelMaxValue", "OscInt.API.stationaryLeadingTight", "OscInt.API.stationaryLeadingBestConstant"],
+ "definition_names": [],
+ "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}

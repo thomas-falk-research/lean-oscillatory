@@ -1,0 +1,47 @@
+# numerics/review/splx_exact_checks.py, SHA-256 3b0dffca37913f0ad3077a69606e846a3a66c3a993babd194225245f81603898, run 2026-11-30T00:36:49Z from a byte-identical scratch copy, python3 -I -B (Python 3.13.18), then with -O; exit codes below
+## mode: python3 -I -B 
+PASS constants
+PASS left cells
+PASS right cells
+PASS branches below q
+PASS value cell [a,b] <= U
+PASS strict lower at c
+PASS G'(a) > 0
+PASS G'(b) < 0
+PASS G'' < 0 on [A,B]
+PASS E series ratio
+DETECTED left cells at q = 7218/10^4 (below |k(8/5)|) fail
+DETECTED right cells at q = 7218/10^4 (below |k(33/20)|) fail
+DETECTED value cell at U - 1e-14 fails
+DETECTED lower at L + 1e-14 fails
+DETECTED G'(a) sign reversed bracket fails
+DETECTED gap in left chain detected
+DETECTED G'' cell with h = 1 fails
+DETECTED bracket shifted right by its width: G'(b) > 0 fails
+G'(a) in [4.0662570013010575e-13, 4.1088468345245475e-13]  G'(b) in [-2.977375423192052e-14, -2.5514770909569554e-14]
+G'' upper on [A,B]: -0.3483816490941304
+RESULT PASS
+exit code: 0
+## mode: python3 -I -B -O
+PASS constants
+PASS left cells
+PASS right cells
+PASS branches below q
+PASS value cell [a,b] <= U
+PASS strict lower at c
+PASS G'(a) > 0
+PASS G'(b) < 0
+PASS G'' < 0 on [A,B]
+PASS E series ratio
+DETECTED left cells at q = 7218/10^4 (below |k(8/5)|) fail
+DETECTED right cells at q = 7218/10^4 (below |k(33/20)|) fail
+DETECTED value cell at U - 1e-14 fails
+DETECTED lower at L + 1e-14 fails
+DETECTED G'(a) sign reversed bracket fails
+DETECTED gap in left chain detected
+DETECTED G'' cell with h = 1 fails
+DETECTED bracket shifted right by its width: G'(b) > 0 fails
+G'(a) in [4.0662570013010575e-13, 4.1088468345245475e-13]  G'(b) in [-2.977375423192052e-14, -2.5514770909569554e-14]
+G'' upper on [A,B]: -0.3483816490941304
+RESULT PASS
+exit code: 0
