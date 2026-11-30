@@ -613,7 +613,7 @@ class Formats(unittest.TestCase):
             self.assertEqual(v1, v2)
             self.assertEqual(v1["status"], "CERTIFIED")
             self.assertEqual(v1["format"], "oscint-verdict/0.2")
-        for fmt in ["oscint-certificate/0.3", "oscint-certificate/0.10", "oscint-certificate/0", "", None,
+        for fmt in ["oscint-certificate/0.4", "oscint-certificate/0.10", "oscint-certificate/0", "", None,
                     ["oscint-certificate/0.2"], 0.2]:
             self.assertEqual(verdict(base_cert(fmt=fmt))["status"], "REJECTED", fmt)
 
@@ -630,7 +630,7 @@ class Formats(unittest.TestCase):
         old = json.loads(made)
         old["format"] = "oscint-certificate/0.1"
         self.assertEqual(api.verify_bytes(json.dumps(old).encode(), reg).status, "CERTIFIED")
-        self.assertEqual(oscint_cert.__version__, "0.4.1")
+        self.assertEqual(oscint_cert.__version__, "0.5.0")
 
 
 # ---- finding E-6: a registry with contents that differ from its hashed bytes ----

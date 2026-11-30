@@ -3,15 +3,17 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.4.1; not released, not published)
+# oscint_cert (experimental, version 0.5.0; not released, not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
 *certificate*; its `check` command is the one program that may call a certificate CERTIFIED. The contract, with every
 definition, is `docs/contract/certificate-v0.md` (version 0.1, revision 3) with the amendments of
 `docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implemented; version 0.4.0
-adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below). Standard library only;
-Python 3.11 or later.
+adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below); version 0.5.0 adds the
+opt-in strict format `oscint-certificate/0.3` of `docs/contract/certificate-v0.3.md` (version 0.3, revision 1: a
+pinned statement list and a pinned acceptance manifest; last section below). Standard library only; Python 3.11 or
+later.
 
 ```bash
 cd python
@@ -20,7 +22,7 @@ python3 -m oscint_cert make lattice-envelope --inputs '{"d": 1, "t": "2"}' --sta
 python3 -m oscint_cert check cert.json --statements ../stamps/statements.json \
   --expect-statements-sha256 "$(sha256sum ../stamps/statements.json | cut -d' ' -f1)"
 python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2 \
-  tests.test_hop_entry
+  tests.test_hop_entry tests.test_contract_v03   # or isolated: python3 -I -m unittest (also -O)
 # (the Arb tests in tests.test_cert need python-flint)
 ```
 
@@ -221,3 +223,58 @@ nothing on standard output. `make`: 0 with a certificate, otherwise 3 with a mes
 more than 8 MiB). UNRESOLVED means the checker could not decide within its limits (contract,
 section 4); it is never a rounded answer. The slowest inputs the limits allow (a Bessel argument near 400 written with
 100 digits) took 32 s to 76 s in the lead's test; ordinary inputs take well under a second.
+
+## Contract 0.3 (new in 0.5.0)
+
+`docs/contract/certificate-v0.3.md`, revision 1 (frozen at 5494117), with its fixtures and expected-status matrix
+(`docs/contract/fixtures-v0.3/`, `docs/contract/certificate-v0.3-fixtures.tsv`). Opt-in: certificates of formats
+`oscint-certificate/0.1` and `/0.2`, checked without the new options, get exactly the verdicts, exit codes and verdict
+keys of 0.4.1 (only `checker` names the new version).
+
+- **Verdict format, from the certificate alone.** A 0.3 verdict (`oscint-verdict/0.3`) if and only if the bytes parse
+  (strict JSON: UTF-8 without byte-order mark, Unicode scalar values, no duplicate member name after unescaping,
+  depth at most 32, numbers of any size) to an object whose `format` is the string `oscint-certificate/0.3` after
+  unescaping; a 0.2 verdict otherwise (an unknown format such as `/0.4` is REJECTED, never read as another version).
+  There is no option that selects it. `hop-entry` takes formats 0.2 and 0.3 (0.1 is REJECTED).
+- **Rules for format 0.3.** Rules 1 to 5 as in 0.2 (the 0.2 gate of `hop-entry` excepted), then: 6, the statement
+  list must be pinned (`--expect-statements-sha256`), for every kind; 7, for a kind that cites a statement (all but
+  `bessel-j`), a pinned acceptance manifest must list the cited statement with its exact (label, name, commitment,
+  `proved_by`); 8, `hop-entry` only in a build whose activation constant is true. Each failing rule is UNRESOLVED.
+- **The 0.3 verdict** has the keys of the 0.2 verdict and `accepted` (true, false, or null without a manifest, for
+  `bessel-j`, when rule 1 decided, or after an internal failure), `acceptance_sha256` (the manifest's SHA-256 in lower
+  case, or null), `acceptance_pinned` and `acceptance_subject` (the manifest's `subject_commit`, or null). `false`
+  means only "not listed in the pinned manifest".
+- **Trust inputs** (`check`): `--acceptance MANIFEST --expect-acceptance-sha256 HEX` (both or neither, and only with a
+  pinned statement list) and `--require-format 0.3`. They are checked before the certificate is read, in the order of
+  section 2: the list; the pair; the pin; the manifest read with the bound 8 MiB + 1; its SHA-256 (64 hexadecimal
+  characters, either case); its schema (`oscint-acceptance/1`, section 3, strict: any defect anywhere, also in an
+  entry no certificate cites); its `registry_sha256`; every entry against the list. With a manifest or
+  `--require-format 0.3`, a certificate that does not parse to format 0.3 gives no verdict: so a certificate edited
+  from 0.3 to 0.2 cannot obtain a legacy CERTIFIED from a consumer who pins acceptance. Every failure is exit code 3,
+  nothing on standard output. The checker does not examine the manifest's evidence: that is the producer's
+  `tools/acceptance.py check`, and the expected SHA-256 vouches for it; take it from a source you trust.
+- **Command-line grammar.** Options in full (abbreviations are refused: `allow_abbrev=False`), as `--name value` or
+  `--name=value`, each at most once (a repeated option is refused); an empty value counts as given; `-` is standard
+  input only for the certificate of `check` (`--acceptance -` and `--statements -` name a file called `-`).
+- **`make --contract 0.3`** (exactly `0.2`, the default, or `0.3`) writes the same certificate with format
+  `oscint-certificate/0.3`; `check` certifies it only with a pinned list and, for a kind that cites a statement, a
+  pinned manifest that lists it (and, for `hop-entry`, an activated build, which this version is not).
+- **API.** `PinnedAcceptance.from_bytes(raw, expected_sha256, registry)` is the only way a manifest enters: it runs
+  the checks above against a pinned `PinnedRegistry` (`UsageError` for `expected_sha256=None`, a registry that is not
+  pinned, or arguments of the wrong type; `AcceptanceError`, a `TransportError`, for every other failure), holds the
+  manifest's bytes and the registry's SHA-256 (`sha256`, `registry_sha256`), validates them again at every use, cannot
+  be constructed otherwise, changed, subclassed or pickled. `verify_bytes` and `verify_file` take
+  `acceptance=` and `require_format="0.3"` (a registry other than the one the acceptance was checked against, or an
+  unpinned one, is a `UsageError`; a certificate that does not parse to format 0.3 with either is an
+  `AcceptanceError`); `make_certificate` takes `contract_version="0.2"` or `"0.3"`. New constants:
+  `CERT_FORMAT_03`, `VERDICT_FORMAT_03`, `api.ACCEPTANCE_LIMIT`.
+- **Activation of `hop-entry` under 0.3** is the constant `HOP_ENTRY_ACTIVATED = False` in `oscint_cert/cert.py`; no
+  option, API parameter, environment variable, certificate or manifest sets it, and turning it on is a separate change
+  of both checkers on the owner's decision. The matrix rows that need it on run only through a private module of the
+  tests (`tests/_activation.py`), which passes the value to the internal `cert._check_bytes`; their verdicts have
+  `checker` ending in `+activation-test`. No activated package is built.
+
+Tests: `tests/test_contract_v03.py` runs every row of the matrix through the API and through `python3 -I -m
+oscint_cert check` (the two must agree), checks every fixture's SHA-256 (deriving the five large ones of
+`DERIVED.txt` in a temporary directory), and holds the API-only and command-line-only cases of the page's section 9
+and its mutation controls (copies of the package with one deliberate defect each, every one caught by its rows).
