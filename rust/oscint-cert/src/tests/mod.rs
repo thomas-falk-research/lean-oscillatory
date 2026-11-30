@@ -10,12 +10,14 @@
 //! need it; `contract_v03` holds those of contract 0.3 (the fixture matrix
 //! through the API, with the test-only activation path). `hop_split` tests
 //! the half-depth backend of `hop-entry`, which the verdict path does not
-//! use; `hop_split_bench` is its benchmark (ignored tests).
+//! use; `hop_split_bench` is its benchmark (ignored tests); `hop_cone` tests the
+//! target-cone recurrence of the ADOPT-R22 proposal (outside the envelope).
 
 mod adversarial;
 mod audit;
 mod contract_v02;
 mod contract_v03;
+mod hop_cone;
 mod hop_entry;
 mod hop_split;
 mod hop_split_bench;

@@ -56,20 +56,23 @@ pub(crate) struct HopInputs {
 /// most 2000 sites in `R_N(y)`, and with `D` (the lcm of the reduced
 /// coefficient denominators), the reduced time's numerator and denominator
 /// and every reduced coefficient numerator at most 10^6 in modulus, is
-/// decided by exact arithmetic: no budget of this checker but the site
-/// budget (which the envelope satisfies) applies to it. Beyond the envelope
-/// the budgets below may answer UNRESOLVED (rule 2).
+/// decided by exact arithmetic: no budget of this checker applies to it
+/// (the site budget is evaluated only outside it). Beyond the envelope the
+/// budgets below may answer UNRESOLVED (rule 2).
 pub(crate) const ENVELOPE_ENTRIES: usize = 16;
 pub(crate) const ENVELOPE_DEGREE: u32 = 32;
 pub(crate) const ENVELOPE_SITES: usize = 2000;
 pub(crate) const ENVELOPE_BOUND: i64 = 1_000_000;
 
-/// The work budget of the recurrence (contract 0.2, section 8: "the number
-/// of sites times hops times N"): `|R_N(y)| · max(1, |S|) · max(1, N)`. The
-/// conformance envelope of item 4' (at most 2000 reachable sites, N ≤ 32, at
-/// most 16 entries: at most 1 024 000) is within it, so it applies to every
-/// input. (The value was set for the withdrawn first envelope, 10^4 sites,
-/// N ≤ 64 and 64 hops, and is unchanged.)
+/// The site budget (contract 0.2, section 8: "the number of sites times
+/// hops times N"), evaluated outside the conformance envelope only, before
+/// anything else is built: `ρ_{⌊N/2⌋} · max(1, |S|) · max(1, N)`, with
+/// `ρ_j` the number of sites within `j` live hops of the target, the largest
+/// set the target-cone recurrence holds (ADOPT-R22; 0.5.0 before it used
+/// `|R_k(y)|` of the direct recurrence for every input). Every input of the
+/// envelope of item 4' would be within it (at most 2000 · 16 · 32 =
+/// 1 024 000). (The value was set for the withdrawn first envelope, 10^4
+/// sites, N ≤ 64 and 64 hops, and is unchanged; Python's is 2 · 10^7.)
 pub(crate) const SITE_WORK_BUDGET: u64 = 10_000 * 64 * 64;
 
 /// A budget of this checker on the size of the numbers, outside the
@@ -166,7 +169,10 @@ pub(crate) fn reach_within_budget(offsets: &[Site], y: &Site, n: u32) -> Res<usi
 }
 
 /// The sizes `|R_0(y)|, …, |R_N(y)|` (the last repeated once the set stops
-/// growing), within [`SITE_WORK_BUDGET`] as [`reach_within_budget`].
+/// growing), within [`SITE_WORK_BUDGET`] as [`reach_within_budget`]. Since
+/// the ADOPT-R22 proposal the admission uses [`reach_capped`] (the
+/// envelope) and [`cone_distances`] (the budget) instead.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn reach_sizes(offsets: &[Site], y: &Site, n: u32) -> Res<Vec<usize>> {
     let factor = (offsets.len().max(1) as u64) * u64::from(n.max(1));
     let mut reach: HashSet<Site> = HashSet::new();
@@ -199,6 +205,167 @@ pub(crate) fn reach_sizes(offsets: &[Site], y: &Site, n: u32) -> Res<Vec<usize>>
         frontier = next;
     }
     Ok(sizes)
+}
+
+/// `min(|R_N(y)|, cap + 1)` (`hopReach` of every offset, also of those with
+/// coefficient 0), by a frontier search that stops as soon as it holds more
+/// than `cap` sites: the envelope's condition `|R_N(y)| ≤ 2000` with
+/// `cap = 2000` costs at most `2001 · |S|` site additions.
+pub(crate) fn reach_capped(offsets: &[Site], y: &Site, n: u32, cap: usize) -> usize {
+    let mut reach: HashSet<Site> = HashSet::new();
+    reach.insert(y.clone());
+    if reach.len() > cap {
+        return cap + 1;
+    }
+    let mut frontier: Vec<Site> = vec![y.clone()];
+    for _ in 0..n {
+        let mut next = Vec::new();
+        for s in &frontier {
+            for z in offsets {
+                let t = add_site(s, z);
+                if !reach.contains(&t) {
+                    reach.insert(t.clone());
+                    if reach.len() > cap {
+                        return cap + 1;
+                    }
+                    next.push(t);
+                }
+            }
+        }
+        if next.is_empty() {
+            break;
+        }
+        frontier = next;
+    }
+    reach.len()
+}
+
+/// The target cone (ADOPT-R22 proposal, outside the conformance envelope
+/// only). With `S*` the offsets of the entries with `c(z) ≠ 0`, `R*_j` their
+/// `hopReach` and `T_k = x − R*_{N−k}(0)` (the sites from which the target
+/// is reachable in `N − k` live hops), by induction on `k`: for `t ∈ T_k`
+/// and `z ∈ S*`, `t − z ∈ T_{k−1}` (`x − t + z ∈ R*_{N−k}(0) + S* ⊆
+/// R*_{N−k+1}(0)`), so `W_k` on `T_k` is formed exactly, by the same sums,
+/// from `W_{k−1}` on `T_{k−1}`; and `x ∈ T_k` for every `k`, so the values
+/// `W_k(x)` are those of the full walk. No property of `H` is used (not the
+/// Hermitian condition, not an adjoint identity).
+///
+/// Returns `{t: j}` for the sites `t = x − (a sum of j live offsets)`,
+/// `j ≤ depth` the least such, and the sizes `ρ_0, …, ρ_depth`
+/// (`ρ_j = |R*_j(0)|`, the same from `x` or `y`); `None` as soon as more than
+/// `cap` sites are held.
+pub(crate) fn cone_distances(
+    c: &[(Site, G)],
+    x: &Site,
+    depth: u32,
+    cap: usize,
+) -> Option<(HashMap<Site, u32>, Vec<usize>)> {
+    let mut neg: Vec<Site> = Vec::new();
+    for (z, cz) in c {
+        if !cz.is_zero() {
+            let m: Site = z.iter().map(|v| -v).collect();
+            if !neg.contains(&m) {
+                neg.push(m);
+            }
+        }
+    }
+    let mut dist: HashMap<Site, u32> = HashMap::new();
+    dist.insert(x.clone(), 0);
+    if dist.len() > cap {
+        return None;
+    }
+    let mut sizes = vec![1usize];
+    let mut frontier: Vec<Site> = vec![x.clone()];
+    for j in 1..=depth {
+        let mut next = Vec::new();
+        for s in &frontier {
+            for z in &neg {
+                let t = add_site(s, z);
+                if !dist.contains_key(&t) {
+                    dist.insert(t.clone(), j);
+                    if dist.len() > cap {
+                        return None;
+                    }
+                    next.push(t);
+                }
+            }
+        }
+        sizes.push(dist.len());
+        if next.is_empty() {
+            sizes.resize(depth as usize + 1, dist.len());
+            break;
+        }
+        frontier = next;
+    }
+    Some((dist, sizes))
+}
+
+/// `A_N(x)` by the target-cone recurrence: the same Gaussian integer as
+/// [`taylor_numerator`]. Steps with `N − k > ⌊N/2⌋` are those of
+/// [`taylor_numerator`]; at a step with `N − k ≤ ⌊N/2⌋` the walk is kept
+/// only on `T_k = {t : dist(t) ≤ N − k}` (`dist` from [`cone_distances`]
+/// with depth `⌊N/2⌋`). Every map held has at most `ρ_{⌊N/2⌋}` keys: for
+/// `k < N − ⌊N/2⌋` the keys are in `R*_k(y)`, `k ≤ ⌊N/2⌋`; afterwards in
+/// `T_k`, of size `ρ_{N−k} ≤ ρ_{⌊N/2⌋}`. The limb products are counted as in
+/// [`taylor_numerator`] and refused beyond `limb_budget`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn taylor_numerator_cone(
+    c: &[(Site, G)],
+    d_den: &BigInt,
+    a: &BigInt,
+    b: &BigInt,
+    y: &Site,
+    x: &Site,
+    n: u32,
+    dist: &HashMap<Site, u32>,
+    limb_budget: u64,
+) -> Res<G> {
+    let mut w: HashMap<Site, G> = HashMap::new();
+    w.insert(y.clone(), G::one());
+    let mut big_a = if x == y { G::one() } else { G::zero() };
+    let ia = G {
+        re: BigInt::zero(),
+        im: a.clone(),
+    };
+    let mut ia_k = G::one();
+    let c_limbs = c.iter().map(|(_, g)| g.limbs()).max().unwrap_or(1);
+    let mut work: u64 = 0;
+    let bd = b * d_den;
+    let h1 = n / 2;
+    for k in 1..=n {
+        let w_limbs = w.values().map(G::limbs).max().unwrap_or(1);
+        work = work.saturating_add((w.len() as u64) * (c.len() as u64) * w_limbs * c_limbs);
+        if work > limb_budget {
+            return Err(CalcError::Budget(format!(
+                "the arithmetic of the recurrence exceeds {limb_budget} limb products at step {k}"
+            )));
+        }
+        let need = n - k;
+        let mut next: HashMap<Site, G> = HashMap::new();
+        for (s, ws) in &w {
+            for (z, cz) in c {
+                if cz.is_zero() {
+                    continue;
+                }
+                let t = add_site(s, z);
+                if need <= h1 {
+                    match dist.get(&t) {
+                        Some(&j) if j <= need => {}
+                        _ => continue,
+                    }
+                }
+                next.entry(t).or_insert_with(G::zero).add_assign(&cz.mul(ws));
+            }
+        }
+        next.retain(|_, g| !g.is_zero());
+        w = next;
+        ia_k = ia_k.mul(&ia);
+        let wk_x = w.get(x).cloned().unwrap_or_else(G::zero);
+        let mut a_k = big_a.scale(&(&bd * BigInt::from(k)));
+        a_k.add_assign(&ia_k.mul(&wk_x));
+        big_a = a_k;
+    }
+    Ok(big_a)
 }
 
 /// `gaussWalk` and `gaussTaylorNum` at the target: returns `A_N(x)`. The
@@ -443,13 +610,23 @@ pub(crate) fn in_envelope(inp: &HopInputs, reach: usize, d_den: &BigInt) -> bool
 }
 
 /// The centre and radius for validated inputs. Inside the conformance
-/// envelope no budget but the site budget (which the envelope satisfies)
-/// applies; outside it, the size and limb budgets as well.
+/// envelope no budget applies (the direct recurrence); outside it, the site
+/// budget on the target cone and the size and limb budgets (the cone
+/// recurrence).
 pub(crate) fn centre(inp: &HopInputs) -> Res<Centre> {
     let adm = admit(inp)?;
     let n = inp.degree;
-    let limb_budget = (!adm.envelope).then_some(LIMB_WORK_BUDGET);
-    let numerator = taylor_numerator(&adm.c, &adm.d_den, &adm.a, &adm.b, &inp.source, &inp.target, n, limb_budget)?;
+    let numerator = match (adm.envelope, &adm.cone) {
+        // inside the envelope: the direct recurrence with no budget, as before
+        (true, _) => taylor_numerator(&adm.c, &adm.d_den, &adm.a, &adm.b, &inp.source, &inp.target, n, None)?,
+        // outside it (ADOPT-R22 proposal): the target-cone recurrence, the same number
+        (false, Some(dist)) => taylor_numerator_cone(
+            &adm.c, &adm.d_den, &adm.a, &adm.b, &inp.source, &inp.target, n, dist, LIMB_WORK_BUDGET,
+        )?,
+        (false, None) => {
+            return Err(CalcError::Internal("hop-entry: no target cone for an input outside the envelope".into()))
+        }
+    };
     let denominator = num_traits::pow(&adm.b * &adm.d_den, n as usize) * factorial(n);
     let radius = num_traits::pow(adm.base, (n + 1) as usize) / BigRational::from_integer(factorial(n + 1));
     Ok(Centre {
@@ -463,6 +640,8 @@ pub(crate) fn centre(inp: &HopInputs) -> Res<Centre> {
 /// whether the inputs are in the conformance envelope.
 pub(crate) struct Admission {
     pub(crate) envelope: bool,
+    /// outside the envelope: the target cone's distance map (ADOPT-R22)
+    pub(crate) cone: Option<HashMap<Site, u32>>,
     pub(crate) d_den: BigInt,
     pub(crate) c: Vec<(Site, G)>,
     pub(crate) a: BigInt,
@@ -471,15 +650,40 @@ pub(crate) struct Admission {
     pub(crate) base: BigRational,
 }
 
-/// Every budget decision made before the arithmetic: the site budget (for
-/// every input), and outside the conformance envelope the size estimates
-/// and the estimated limb work. A budget error is UNRESOLVED (rule 2).
+/// Every budget decision made before the arithmetic, all outside the
+/// conformance envelope: the site budget on the target cone, the size
+/// estimates and the estimated limb work. A budget error is UNRESOLVED
+/// (rule 2).
 pub(crate) fn admit(inp: &HopInputs) -> Res<Admission> {
     let n = inp.degree;
     let offsets: Vec<Site> = inp.hops.iter().map(|h| h.z.clone()).collect();
-    let sizes = reach_sizes(&offsets, &inp.source, n)?;
+    // the envelope's `|R_N(y)| ≤ 2000` by a capped search (inside it the site
+    // budget, at most 2000 · 16 · 32 = 1 024 000, never applied)
+    let reach = reach_capped(&offsets, &inp.source, n, ENVELOPE_SITES);
     let (d_den, c) = gaussian_numerators(&inp.hops);
-    let envelope = in_envelope(inp, sizes.last().copied().unwrap_or(1), &d_den);
+    let envelope = in_envelope(inp, reach, &d_den);
+    // outside the envelope (ADOPT-R22 proposal): the site budget on the
+    // largest set the cone recurrence holds, `ρ_{⌊N/2⌋} · max(1, |S|) ·
+    // max(1, N) ≤ SITE_WORK_BUDGET`, before anything else is built
+    let mut cone = None;
+    let mut rho: Vec<usize> = Vec::new();
+    if !envelope {
+        let factor = (offsets.len().max(1) as u64) * u64::from(n.max(1));
+        let cap = (SITE_WORK_BUDGET / factor) as usize;
+        match cone_distances(&c, &inp.target, n / 2, cap) {
+            Some((dist, sizes)) => {
+                cone = Some(dist);
+                rho = sizes;
+            }
+            None => {
+                return Err(CalcError::Budget(format!(
+                    "more than {cap} sites in the target cone R*_{}(x) for {} hops and N = {n} (the budget of sites times hops times N is {SITE_WORK_BUDGET})",
+                    n / 2,
+                    offsets.len()
+                )))
+            }
+        }
+    }
     let a = inp.t.numer().clone();
     let b = inp.t.denom().clone();
     // M' = Σ (|re| + |im|), and the base |t| M' of the radius
@@ -509,12 +713,13 @@ pub(crate) fn admit(inp: &HopInputs) -> Res<Admission> {
                 )));
             }
         }
-        // the limb work: step k multiplies at most |R_{k-1}| · |S| numbers
-        // of at most (k-1)(c + hops) bits by numbers of c bits
+        // the limb work: step k of the cone recurrence multiplies at most
+        // ρ_{min(k-1, N-k+1)} · |S| numbers of at most (k-1)(c + hops) bits
+        // by numbers of c bits
         let c_limbs = c_bits / 64 + 1;
         let estimate = (1..=u64::from(n)).fold(0u64, |acc, k| {
             let w_limbs = (k - 1) * (c_bits + hop_bits) / 64 + 1;
-            let sites = sizes[(k - 1) as usize] as u64;
+            let sites = rho[(k - 1).min(u64::from(n) - k + 1) as usize] as u64;
             acc.saturating_add(sites * c.len() as u64 * w_limbs * c_limbs)
         });
         if estimate > LIMB_WORK_BUDGET {
@@ -525,6 +730,7 @@ pub(crate) fn admit(inp: &HopInputs) -> Res<Admission> {
     }
     Ok(Admission {
         envelope,
+        cone,
         d_den,
         c,
         a,

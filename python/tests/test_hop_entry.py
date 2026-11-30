@@ -1137,30 +1137,34 @@ class EnvelopeBoundary(unittest.TestCase):
 
 
 class OutsideAdmission(unittest.TestCase):
-    """Item 2b: outside the envelope, |R_N(y)| * max(1, |S|) * max(1, N) above OUTSIDE_SITE_WORK is UNRESOLVED
-    before any step of the recurrence (no dictionary of it is built)."""
+    """Item 2b: outside the envelope, the site-work product above OUTSIDE_SITE_WORK is UNRESOLVED before any step of
+    the recurrence (no dictionary of it is built). 0.4.1: |R_N(y)| * max(1, |S|) * max(1, N); the ADOPT-R22 proposal:
+    rho_{floor(N/2)} * max(1, |S|) * max(1, N), rho the live reach from the target (tests/test_hop_cone.py)."""
 
     def test_the_budget_constant(self):
         self.assertEqual(hop.OUTSIDE_SITE_WORK, 5 * hop.OUTSIDE_WORK)
         self.assertGreaterEqual(hop.OUTSIDE_SITE_WORK, hop.ENVELOPE_SITES * hop.ENVELOPE_ENTRIES * hop.ENVELOPE_DEGREE)
 
     def test_exactly_at_the_budget(self):
-        """1D, live +-1, coefficient 0 at +-50, N = 33 (outside by N): |R_33(0)| = 2101, |S| = 4."""
+        """1D, live +-1, coefficient 0 at +-50, N = 33 (outside by N): |R_33(0)| = 2101, |S| = 4. 0.4.1 refused it
+        below 2101 * 4 * 33; the proposal counts the live reach of depth floor(33/2) = 16 from the target, 33 sites:
+        decided at 33 * 4 * 33 = 4356 (and at 0.4.1's last refused budget), UNRESOLVED at 4355."""
         inp = hop_inputs(1, herm_1d([1], [50]), N=33, target=[2])
         v = v_of(inp)
         self.assertEqual(len(naive_reach([z for z, _, _ in v["hops"]], (0,), 33)), 2101)
-        work = 2101 * 4 * 33
+        self.assertEqual(len(naive_reach([(1,), (-1,)], (2,), 16)), 33)
+        work = 33 * 4 * 33
         c = cert_for(inp)
-        for budget, decided in ((work, True), (work - 1, False)):
+        for budget, decided in ((2101 * 4 * 33 - 1, True), (work, True), (work - 1, False)):
             with mock.patch.object(hop, "OUTSIDE_SITE_WORK", budget), \
-                    mock.patch.object(hop, "taylor_numerator", wraps=hop.taylor_numerator) as tn:
+                    mock.patch.object(hop, "taylor_numerator_cone", wraps=hop.taylor_numerator_cone) as tn:
                 verdict = C._check(c, PROVED, PROVED_SHA)
             if decided:
                 self.assertEqual((verdict["reasons"], tn.call_count), ([GATE], 1))
             else:
                 self.assertEqual((verdict["status"], tn.call_count), ("UNRESOLVED", 0))
                 self.assertIn(f"site-work budget of {budget}", verdict["reasons"][0])
-                self.assertIn("more than 2100 sites in R_N(y)", verdict["reasons"][0])
+                self.assertIn("more than 32 sites in R*_16(x)", verdict["reasons"][0])
                 self.assertLessEqual(len(verdict["reasons"][0]), 511)  # not cut (contract 0.2, section 5)
 
     def test_a_dense_4d_stencil_at_large_N_is_unresolved_at_once(self):
@@ -1171,11 +1175,12 @@ class OutsideAdmission(unittest.TestCase):
         c = mutate(cert_for(dict(inp, degree=1)), ("inputs", "degree"), 256)
         bad = mutate(c, ("claim", "probability"), {"lo": "2", "hi": "3"})  # a false claim: still not REJECTED
         for cert in (c, bad):
-            with mock.patch.object(hop, "taylor_numerator", wraps=hop.taylor_numerator) as tn:
+            with mock.patch.object(hop, "taylor_numerator", wraps=hop.taylor_numerator) as tn, \
+                    mock.patch.object(hop, "taylor_numerator_cone", wraps=hop.taylor_numerator_cone) as tc:
                 t0 = time.time()
                 v = C._check(cert, PROVED, PROVED_SHA)
                 elapsed = time.time() - t0
-            self.assertEqual((v["status"], tn.call_count), ("UNRESOLVED", 0))
+            self.assertEqual((v["status"], tn.call_count, tc.call_count), ("UNRESOLVED", 0, 0))
             self.assertIn("site-work budget", v["reasons"][0])
             self.assertLess(elapsed, 3.0)
         t0 = time.time()

@@ -606,16 +606,26 @@ fn distinct_denominators_beyond_the_envelope_meet_the_budget() {
     for h in &hops {
         assert!(h["re"].as_str().expect("re").len() <= 20 && h["im"].as_str().expect("im").len() <= 20);
     }
-    let i = json!({"d": 1, "t": "-12345678901/9876543", "degree": 12, "source": [0], "target": [0],
-                   "domain": {"type": "infinite"}, "digits": 30, "hops": hops});
+    // ADOPT-R22 proposal: the limb estimate counts the target cone's sets
+    // (rho_{min(k-1, N-k+1)} sites at step k), so at N = 12 (about 2.2e9 limb
+    // products; 5.1e9 with the full reach of 0.5.0) the input is now decided,
+    // and the budget is exercised at N = 16 (about 5.2e9; 1.25e10 before)
     let wide = json!({"re": {"lo": "-2", "hi": "2"}, "im": {"lo": "-2", "hi": "2"},
                       "amplitude": {"lo": "0", "hi": "1"}, "probability": {"lo": "0", "hi": "1"}});
     let base = cert_for(&inputs(), &reg);
-    let c = set(&set(&base, "/inputs", i), "/claim", wide);
-    let start = std::time::Instant::now();
-    let (st, v) = verdict(&c, &reg);
-    assert_eq!(st, Status::Unresolved, "{v}");
-    let reason = v["reasons"][0].as_str().expect("reason");
-    assert!(reason.contains("limb products") && reason.contains("outside the conformance envelope"), "{reason}");
-    assert!(start.elapsed() < std::time::Duration::from_secs(2), "{:?}", start.elapsed());
+    for (degree, decided) in [(12, true), (16, false)] {
+        let i = json!({"d": 1, "t": "-12345678901/9876543", "degree": degree, "source": [0], "target": [0],
+                       "domain": {"type": "infinite"}, "digits": 30, "hops": hops});
+        let c = set(&set(&base, "/inputs", i), "/claim", wide.clone());
+        let start = std::time::Instant::now();
+        let (st, v) = verdict(&c, &reg);
+        assert_eq!(st, Status::Unresolved, "{v}");
+        let reason = v["reasons"][0].as_str().expect("reason");
+        if decided {
+            assert_eq!(reason, HOP_ENTRY_GATE, "{degree}");
+        } else {
+            assert!(reason.contains("limb products") && reason.contains("outside the conformance envelope"), "{reason}");
+            assert!(start.elapsed() < std::time::Duration::from_secs(2), "{:?}", start.elapsed());
+        }
+    }
 }

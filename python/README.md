@@ -201,10 +201,12 @@ numeral limit (the radius has at most about 410 digits). Its corners take well u
 (4 virtual cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶,
 about 0.3 s for `make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6
 below 0.03 s.
-Beyond the envelope the checker may answer UNRESOLVED by its budget: before the recurrence, when
-`|R_N(y)| · max(1, |S|) · max(1, N)` exceeds 2·10⁷ (new in 0.4.1; a dense 4D stencil at N = 256 is refused in
-milliseconds, without starting the recurrence); during it, more than 4·10⁶ site-hop products, each weighted by the
-size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
+Beyond the envelope the checker uses the target-cone recurrence (the walks in full for the first `⌈N/2⌉` steps, then
+only on the sites from which the target is reachable in the remaining steps; the same exact numbers) and may answer
+UNRESOLVED by its budget: before the recurrence, when `ρ_⌊N/2⌋ · max(1, |S|) · max(1, N)` exceeds 2·10⁷, `ρ_j` the
+number of sites within `j` live hops of the target (0.4.1 used `|R_N(y)|` here; the search that counts it makes at most
+`(cap + 1)` times the number of live entries site additions, `cap` the budget divided by `|S| · N`); during it, more than 4·10⁶ site-hop products, each
+weighted by the size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
 
 **What a CERTIFIED verdict would mean once the gate is lifted, and no more:** that HOP-E is machine-checked as stated
 and accepted, and that the four claimed enclosures contain the checker's own enclosures of `Re u(t, x)`, `Im u(t, x)`,

@@ -171,6 +171,28 @@ constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as 
   same certificates with the other language's checker. Correction to the consumer guide, step 4: the two checkers'
   recomputed enclosures differ in their end points by design (each computes its own); what must agree is the status,
   the certificate digest and the statement, and the enclosures must intersect.
+- Certificate checkers 0.5.0 (Python `oscint_cert`, Rust `oscint-cert`; development versions, not published):
+  certificate contract 0.3 revision 1 (`docs/contract/certificate-v0.3.md`, frozen at 5494117), opt-in. The verdict
+  format follows the certificate's `format` alone; `--acceptance`, `--expect-acceptance-sha256` and `--require-format
+  0.3` bind a pinned acceptance manifest to the pinned registry (rules 6 to 8: pinned registry, acceptance for
+  theorem-bearing kinds, the activation gate); `hop-entry`'s activation is a source constant, false in both. The two
+  implementations were written independently from the frozen page and its 136-row fixture matrix
+  (`docs/contract/certificate-v0.3-fixtures.tsv`, fixtures by a deterministic generator): the 126 rows that both
+  command lines take agree with the matrix and with each other (`python/tests/differential_v03.py`, PASS). Contracts
+  0.1 and 0.2 behave as in 0.4.1 apart from the version (legacy differential: 1562 certificates, 0 disagreements).
+- The half-depth backend `taylor_numerator_split` in both checkers (identical numbers to the direct recurrence on
+  every test; used by no verdict, which waits for batch SPLIT to be proved and accepted), and
+  `python/oscint_cert/worker.py`: `check_in_worker` runs the checker in a child process with a deadline and an
+  address-space limit outside the core (kinds of outcome: verdict, transport, timeout, memory, crash).
+- Target-cone recurrence for `hop-entry` outside the conformance envelope, both checkers (study ADOPT-R22, reviewed by
+  a fresh context, ADOPT-R22R: 0 BLOCKER, 0 MAJOR). The Gaussian-integer walks are formed in full for the first
+  `⌈N/2⌉` steps and then only on the sites from which the target is reachable in the remaining steps; this gives the
+  same numerator `A_N(x)` by the defining recurrence alone (no Hermitian condition, no SPLIT identity). The site
+  budget is now `ρ_⌊N/2⌋ · max(1, |S|) · max(1, N)` with `ρ_j` the number of sites within `j` live hops of the
+  target, checked before anything is built, outside the envelope only; the constants are unchanged (Python 2·10^7,
+  Rust 4.096·10^7). Every input decided before is decided with the same numbers; the 22 outside-envelope inputs that
+  0.4.1 left UNRESOLVED are decided again; on the 218-input sweep of session 20 Python decides 130 (was 77) and Rust
+  141 (was 87). The envelope path is unchanged; both differentials are unchanged.
 - `tools/acceptance.py` (producer side only; no manifest committed and nothing in force; `docs/acceptance/README.md`).
 - Bitcoin anchors (`docs/lessons.md` rule 21): the 23 stamps from 2026-11-19 to 2026-11-30 had no upgraded
   OpenTimestamps proofs; `make anchors` anchored all of them (`anchors/ots/`; 108 of 108 proofs checked at two

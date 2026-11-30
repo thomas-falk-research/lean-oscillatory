@@ -33,9 +33,11 @@ RECOMPUTE_CAP = 210
 # 0, and z = 0 when present (`reach` below); it is computed from the offsets before the recurrence, never from the
 # live support of W_k. Every input in the envelope is decided by exact arithmetic, with no budget at all.
 # Outside the envelope three budgets apply (contract 0.2, section 4: UNRESOLVED, never REJECTED): before any step,
-# |R_N(y)| * max(1, |S|) * max(1, N) above OUTSIDE_SITE_WORK; during the recurrence, work counted in site-hop
-# products, each weighted by the size of its two factors in units of 2048 bits, above OUTSIDE_WORK; and numbers
-# holding more than OUTSIDE_BITS bits. There is no approximate evaluation path (revision 2, item 4').
+# rho_{floor(N/2)} * max(1, |S|) * max(1, N) above OUTSIDE_SITE_WORK, rho_{floor(N/2)} the size of the largest set
+# the target-cone recurrence holds (ADOPT-R22 proposal, `admit_cone`; 0.4.1 used |R_N(y)| here and the full
+# recurrence); during the recurrence, work counted in site-hop products, each weighted by the size of its two
+# factors in units of 2048 bits, above OUTSIDE_WORK; and numbers holding more than OUTSIDE_BITS bits. There is no
+# approximate evaluation path (revision 2, item 4').
 #
 # Facts the envelope and the first budget rely on (the recurrence of `taylor_numerator`, by induction on k):
 # supp W_0 = {y} = R_0(y); every key inserted into the dictionary for W_{k+1} is s + z with s a key of W_k (its
@@ -49,16 +51,15 @@ ENVELOPE_MAGNITUDE = 10**6
 WEIGHT_UNIT = 2048
 OUTSIDE_WORK = 4 * 10**6
 OUTSIDE_BITS = 4 * 10**8
-# The site-work budget, |R_N(y)| * max(1, |S|) * max(1, N), checked before the recurrence allocates anything. It is
-# derived from OUTSIDE_WORK so that it refuses nothing the work budget would let through cheaply: the recurrence
-# spends at least sum_{k<N} |supp W_k| * |S| (unweighted) site-hop products, and when the supports fill R_k(y) (no
-# coefficient 0, no cancellation) and R_k(y) grows like a polynomial of degree d <= MAX_D in k, that sum is about
-# N * |R_N(y)| * |S| / (d + 1). An input refused here thus has an unweighted work of about OUTSIDE_SITE_WORK / 5 =
-# OUTSIDE_WORK or more, which the work budget refuses as well (after computing up to that point), unless its live
-# support is smaller than R_N(y) (entries with coefficient 0, cancellation) or R_k(y) grows faster than a polynomial
-# of degree d at small k (more than d independent offsets); for those the reason is R_N(y) itself. It also bounds
-# the search: with cap = OUTSIDE_SITE_WORK // (|S| N), `reach` makes at most (cap + 1) |S| <= OUTSIDE_SITE_WORK / N
-# + |S| site additions. Every envelope input is within it (2000 * 16 * 32 = 1024000), although it never applies there.
+# The site-work budget, rho_{floor(N/2)} * max(1, |S|) * max(1, N), with rho_j the number of sites of R*_j(x), the
+# sites within j live hops (entries with a nonzero coefficient) of the target, the largest set the target-cone
+# recurrence holds (`admit_cone`, `taylor_numerator_cone`). It is checked before the recurrence allocates anything,
+# only outside the envelope (inside it `taylor_numerator` runs with no budget). Its value is 0.4.1's, unchanged; 0.4.1
+# derived it from OUTSIDE_WORK for the direct recurrence, whose dictionaries |R_N(y)| bounds (it refused nothing the
+# work budget would let through cheaply). With the cone the bound on every dictionary is rho_{floor(N/2)} <= |R_N(y)|,
+# so it admits everything 0.4.1 admitted, and near its boundary the work budget, not this one, now decides
+# (review ADOPT-R22R, M3). It also bounds the search: with cap = OUTSIDE_SITE_WORK // (|S| N), `cone_distances` makes
+# at most (cap + 1) |S*| site additions.
 OUTSIDE_SITE_WORK = (MAX_D + 1) * OUTSIDE_WORK
 
 
@@ -130,6 +131,116 @@ def admit_outside(offsets, y, N):
         raise _over_budget(f"site-work budget of {OUTSIDE_SITE_WORK} sites of R_N(y) times entries times N: more "
                            f"than {cap} sites in R_N(y) for {len(offsets)} entries and N = {N}")
     return n
+
+
+# ---- ADOPT-R22 (proposal, not in force): the target-cone recurrence and its admission, outside the envelope only ----
+#
+# A_N(x) needs W_k(x) for k = 0..N only, and by the recurrence W_k(t) is the sum of c(z) W_{k-1}(t - z) over the live
+# offsets S* (those of entries with c(z) != 0). Let R*_j be hopReach of S* and T_k = x - R*_{N-k}(0), the sites t
+# with x reachable from t in N - k live steps. Then, by induction on k:
+#   (i)   for t in T_k and z in S*, t - z is in T_{k-1}: x - (t - z) = (x - t) + z is in R*_{N-k}(0) + S*, which is
+#         inside R*_{N-k+1}(0);
+#   (ii)  hence W_k on T_k is formed exactly, by the same sums, from W_{k-1} on T_{k-1} (every term c(z) W_{k-1}(s)
+#         with s + z = t in T_k has s in T_{k-1});
+#   (iii) x is in every T_k (0 is in R*_j(0)), so the W_k(x) it yields are those of the full recurrence, and A_N(x)
+#         is the Gaussian integer of taylor_numerator.
+# `taylor_numerator_cone` forms W_k in full for k < h2 = N - floor(N/2), as taylor_numerator does, and only on T_k
+# for k >= h2, where N - k <= h1 = floor(N/2): there T_k is read from `cone_distances`, a frontier search from x over
+# the negated live offsets to depth h1. No property of H is used (not the Hermitian condition, not an adjoint
+# identity): only the definition of gaussWalk. The half-depth identity of the split backend below is not used.
+# Sizes, with rho_j = |R*_j(0)| (the same size from x or from y): the search holds rho_{h1} sites; W_k for k < h2 has
+# at most rho_k <= rho_{h1} keys (k <= h2 - 1 <= h1), and so has the dictionary that forms it; for k >= h2 every key
+# is in T_k, at most rho_{N-k} <= rho_{h1}. So every dictionary and the search hold at most rho_{h1} keys, and the
+# recurrence makes at most N * rho_{h1} * |S*| site-hop products. `admit_cone` refuses before any dictionary of the
+# recurrence exists when rho_{h1} * max(1, |S|) * max(1, N) > OUTSIDE_SITE_WORK: the rule of 0.4.1 with |R_N(y)|
+# replaced by the largest set the cone recurrence holds. Since rho_{h1} <= |R*_N(y)| <= |R_N(y)|, it admits every
+# input 0.4.1 admits, and the two bounds 0.4.1 gives hold for the sets actually built: at most
+# cap = OUTSIDE_SITE_WORK // (max(1, |S|) max(1, N)) keys in each, at most OUTSIDE_SITE_WORK site-hop products; the
+# search makes at most (cap + 1) |S*| site additions. The work and bit budgets apply during the recurrence unchanged.
+
+def cone_distances(c, x, depth, cap):
+    """{t: j} for every site t = x - (a sum of j live offsets), j <= depth the least such (a frontier search from x
+    over the negated live offsets; each offset once). None as soon as more than `cap` sites are held."""
+    neg = list(dict.fromkeys(tuple(-e for e in z) for z, cz in c if cz != (0, 0)))
+    x = tuple(x)
+    dist = {x: 0}
+    if len(dist) > cap:
+        return None
+    frontier = [x]
+    for j in range(1, depth + 1):
+        found = []
+        for s in frontier:
+            for z in neg:
+                t = _shift(s, z)
+                if t not in dist:
+                    dist[t] = j
+                    if len(dist) > cap:
+                        return None
+                    found.append(t)
+        if not found:
+            break
+        frontier = found
+    return dist
+
+
+def admit_cone(c, x, N):
+    """The site-work budget of the cone recurrence, outside the envelope, before the recurrence allocates anything:
+    R.Unresolved if rho_{floor(N/2)} * max(1, |S|) * max(1, N) > OUTSIDE_SITE_WORK (|S| the number of entries), else
+    the distance map for `taylor_numerator_cone`."""
+    m = max(1, len(c)) * max(1, N)
+    cap = OUTSIDE_SITE_WORK // m
+    dist = cone_distances(c, x, N // 2, cap)
+    if dist is None:
+        raise _over_budget(f"site-work budget of {OUTSIDE_SITE_WORK} sites of the target cone times entries times N: "
+                           f"more than {cap} sites in R*_{N // 2}(x) of the live offsets for {len(c)} entries and "
+                           f"N = {N}")
+    return dist
+
+
+def taylor_numerator_cone(c, D, a, b, y, x, N, dist):
+    """A_N(x) of gaussTaylorNum, the same Gaussian integer as taylor_numerator, by the target-cone recurrence (see
+    above), with the work and bit budgets of taylor_numerator (outside the envelope; never used inside it). `dist` is
+    the map of `admit_cone(c, x, N)`."""
+    y, x = tuple(y), tuple(x)
+    W = {y: (1, 0)}                                # W_0 = delta_y
+    A = (1, 0) if x == y else (0, 0)               # A_0(x) = delta_y(x)
+    ia = _time_unit(a)
+    p = (1, 0)
+    work = 0
+    live = [(z, cz) for z, cz in c if cz != (0, 0)]
+    live3 = [(z, cz[0], cz[0] + cz[1], cz[1] - cz[0]) for z, cz in live]
+    wc = _weight(max((_bits(cz) for _, cz in live), default=0))
+    wbits = 1
+    h1 = N // 2
+    for k in range(1, N + 1):
+        work += len(W) * len(c) * _weight(wbits) * wc
+        if work > OUTSIDE_WORK:
+            raise _over_budget(f"{OUTSIDE_WORK} weighted site-hop products")
+        need = N - k                               # W_k is needed on T_k = {t : x - t in R*_need(0)}
+        nxt = {}
+        for s, (wr, wi) in W.items():
+            ws = wr + wi
+            for z, cr, cpi, cmr in live3:
+                t = _shift(s, z)
+                if need <= h1:
+                    j = dist.get(t)
+                    if j is None or j > need:      # t is not in T_k: W_k(t) is never used
+                        continue
+                k1 = cr * ws
+                pr, pi = k1 - (cpi * wi), k1 + (cmr * wr)
+                q = nxt.get(t)
+                nxt[t] = (pr, pi) if q is None else (q[0] + pr, q[1] + pi)
+        W = {s: w for s, w in nxt.items() if w != (0, 0)}
+        if W:
+            wbits = max(_bits(w) for w in W.values())
+            if len(W) * wbits > OUTSIDE_BITS:
+                raise _over_budget(f"{OUTSIDE_BITS} bits held")
+        wk = W.get(x, (0, 0))
+        f = b * D * k
+        p = gmul(ia, p)
+        term = gmul(p, wk)
+        A = (f * A[0] + term[0], f * A[1] + term[1])
+    return A
 
 
 def _over_budget(what):
@@ -342,17 +453,20 @@ def radius(v):
 
 def centre_and_radius(v, envelope=None):
     """(Re P, Im P, r) exactly, for validated values `v` (d, hops as (z, re, im), t, degree, source, target), by the
-    exact recurrence. `envelope` defaults to `in_envelope(v)`; outside it, R.Unresolved beyond a budget, the
-    site-work budget being checked before the recurrence allocates anything."""
+    exact recurrence. `envelope` defaults to `in_envelope(v)`; inside it, `taylor_numerator` with no budget (as in
+    0.4.1); outside it (ADOPT-R22 proposal), the target-cone recurrence, the same Gaussian integer, with its
+    site-work budget checked before the recurrence allocates anything and the work and bit budgets during it."""
     hops, t, N = v["hops"], v["t"], v["degree"]
     if envelope is None:
         envelope = in_envelope(v)
-    if not envelope:
-        admit_outside([z for z, _, _ in hops], v["source"], N)
     D = common_denominator(hops)
     c = numerators(hops, D)
     a, b = t.numerator, t.denominator              # lowest terms, b > 0 (Fraction)
-    A = taylor_numerator(c, D, a, b, v["source"], v["target"], N, envelope)
+    if envelope:
+        A = taylor_numerator(c, D, a, b, v["source"], v["target"], N, True)
+    else:
+        dist = admit_cone(c, v["target"], N)
+        A = taylor_numerator_cone(c, D, a, b, v["source"], v["target"], N, dist)
     den = (b * D) ** N * factorial(N)
     return F(A[0], den), F(A[1], den), radius(v)
 
