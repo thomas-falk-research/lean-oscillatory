@@ -1,0 +1,47 @@
+plant-T-c.lean:882:8: error: typeclass instance problem is stuck
+  DecidableEq ?m.30
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `DecidableEq` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+plant-T-c.lean:881:51: warning: This simp argument is unused:
+  mul_ite
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Function.iterate_zero, id, siteDelta, mul_one, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-T-c.lean:881:60: warning: This simp argument is unused:
+  mul_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Function.iterate_zero, id, siteDelta, mul_ite, mul_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-T-c.lean:881:69: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Function.iterate_zero, id, siteDelta, mul_ite, mul_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-T-c.lean:905:40: error: Type mismatch
+  Complex.conj_mul' ?m.48
+has type
+  (starRingEnd ℂ) ?m.48 * ?m.48 = ↑‖?m.48‖ ^ 2
+but is expected to have type
+  (hopApply d S h)^[k] (siteDelta d y) s * (starRingEnd ℂ) ((hopApply d S h)^[k] (siteDelta d y) s) =
+    ↑‖(hopApply d S h)^[k] (siteDelta d y) s‖ ^ 2
+plant-T-c.lean:924:2: error: Type mismatch
+  walk_instance_one_two.right
+has type
+  ∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) 1,
+      (starRingEnd ℂ) ((hopApply 1 hermS1 hermH1)^[1] (siteDelta 1 (latticeUnit 1 0)) s) *
+        (hopApply 1 hermS1 hermH1)^[2] (siteDelta 1 (-latticeUnit 1 0)) s =
+    (-3 + 4 * Complex.I) / 15
+but is expected to have type
+  ∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) 1,
+      (hopApply 1 hermS1 hermH1)^[1] (siteDelta 1 (latticeUnit 1 0)) s *
+        (starRingEnd ℂ) ((hopApply 1 hermS1 hermH1)^[2] (siteDelta 1 (-latticeUnit 1 0)) s) =
+    (-3 + 4 * Complex.I) / 15
+exit code 1

@@ -2531,7 +2531,7 @@ backend of verdicts waits for this batch.
 Why. HOP-E's centre needs walks of depth `N` from the source; SPLIT-T and SPLIT-G say that walks of depth about `N/2`
 from the source and the target give the same numbers exactly, which is what the checkers' half-depth backend computes.
 RES-M is a remainder bound that uses those half-depth walks: it replaces FRG-T's `(|t| M)^{K+1}/(K+1)!` by
-`|t|^{K+1}/(K+1)!` times two `ℓ²` norms of walks, never larger, since `‖H^n δ‖ ≤ M^n`.
+`|t|^{K+1}/(K+1)!` times two `ℓ²` norms of walks, never larger at the same order `K = N + M + 1`, since `‖H^n δ‖ ≤ M^n`; at a single site (`d = 0`) the two radii are equal, so the gain needs more than one offset.
 
 Notation (batches FRG and PRP, unchanged). `H^k` is the `k`-fold application of `hopApply`, `δ_y` the unit datum,
 `R_m(x)` (`hopReach`) the sites reachable from `x` in at most `m` hops of `S`, `p_K` the Taylor polynomial
@@ -2555,7 +2555,15 @@ What the statements say and do not say.
    halves `⌊k/2⌋`, `⌈k/2⌉` an algorithm uses.
 3. **RES-M** is for unit data at sites (the certificate case); it implies nothing for other data, and it is not a
    certificate statement: a kind using it is later work, with its own composite statement and contract.
-4. **Not stated:** the packet's identity that the dual correction of a Taylor centre equals a longer Taylor
+4. **Sanity findings** (the sanity agent, before the freeze; `OscInt/Front/SplitTaylorSanity.lean` and
+   `docs/replay/plants/2026-11-30-SPLIT/`): at `p = 0` SPLIT-T and SPLIT-G are tautologies, so their content is at
+   `p ≥ 1`; summing over any set that contains `R_p(x)` gives an equivalent statement (for a Hermitian hopping
+   `H^p δ_x` vanishes outside `R_p(x)`), so only a set that is too small or centred wrongly is visible; RES-M's Taylor
+   order `N + M + 1` is at least 1 (there is no order 0, unlike FRG-T) and is tied to the depths of the two norms;
+   exchanging `N` and `M` between the two norms gives the same statement; `(N + M + 1)!` in place of `(N + M + 2)!` is
+   a true weakening; the constant 1 is sharp (attained to within 1% at one site), and at `x = y`, `N = M` the radius,
+   given SPLIT-T, equals the size of the next Taylor term.
+5. **Not stated:** the packet's identity that the dual correction of a Taylor centre equals a longer Taylor
    polynomial (WP-SPLIT item 2), which needs integrals of polynomials and is deferred; finite devices; anything about a
    program.
 

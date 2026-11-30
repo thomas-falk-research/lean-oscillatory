@@ -1,0 +1,53 @@
+plant-T-a.lean:878:21: error: Application type mismatch: The argument
+  hH
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hT d S h hH
+plant-T-a.lean:877:102: error: unsolved goals
+hT : P_SplitWalkStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hH : IsHermitianHopping d S h
+x y : Fin d → ℤ
+p : ℕ
+⊢ (hopApply d S h)^[p] (siteDelta d y) x =
+    if y ∈ hopReach d S x p then (starRingEnd ℂ) ((hopApply d S h)^[p] (siteDelta d x) y) else 0
+plant-T-a.lean:903:15: error: Application type mismatch: The argument
+  hH
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hT d S h hH
+plant-T-a.lean:902:90: error: unsolved goals
+hT : P_SplitWalkStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hH : IsHermitianHopping d S h
+y : Fin d → ℤ
+k : ℕ
+⊢ (hopApply d S h)^[k + k] (siteDelta d y) y = ↑(∑ s ∈ hopReach d S y k, ‖(hopApply d S h)^[k] (siteDelta d y) s‖ ^ 2)
+plant-T-a.lean:923:25: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  Fin 1 → ℤ
+of sort `Type` in the application
+  hT 1 hermS1 hermH1 isHermitian_herm1
+plant-T-a.lean:923:62: error: Type mismatch
+  -latticeUnit 1 0
+has type
+  Fin 1 → ℤ
+but is expected to have type
+  ℕ
+plant-T-a.lean:922:35: error: unsolved goals
+hT : P_SplitWalkStatement
+⊢ (hopApply 1 hermS1 hermH1)^[1 + 2] (siteDelta 1 (-latticeUnit 1 0)) (latticeUnit 1 0) = (-3 + 4 * Complex.I) / 15
+exit code 1

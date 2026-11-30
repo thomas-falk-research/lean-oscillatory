@@ -1,0 +1,40 @@
+plant-T-f.lean:880:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (hopApply d S h)^[p + 1] (siteDelta d y) x
+in the target expression
+  (hopApply d S h)^[p] (siteDelta d y) x =
+    if y ∈ hopReach d S x p then (starRingEnd ℂ) ((hopApply d S h)^[p] (siteDelta d x) y) else 0
+
+hT : P_SplitWalkStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hH : IsHermitianHopping d S h
+x y : Fin d → ℤ
+p : ℕ
+e :
+  (hopApply d S h)^[p + 1] (siteDelta d y) x =
+    ∑ s ∈ hopReach d S x p,
+      (starRingEnd ℂ) ((hopApply d S h)^[p] (siteDelta d x) s) * (hopApply d S h)^[0] (siteDelta d y) s
+⊢ (hopApply d S h)^[p] (siteDelta d y) x =
+    if y ∈ hopReach d S x p then (starRingEnd ℂ) ((hopApply d S h)^[p] (siteDelta d x) y) else 0
+plant-T-f.lean:903:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (hopApply d S h)^[k + k + 1] (siteDelta d y) y
+in the target expression
+  (hopApply d S h)^[k + k] (siteDelta d y) y = ↑(∑ s ∈ hopReach d S y k, ‖(hopApply d S h)^[k] (siteDelta d y) s‖ ^ 2)
+
+hT : P_SplitWalkStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hH : IsHermitianHopping d S h
+y : Fin d → ℤ
+k : ℕ
+⊢ (hopApply d S h)^[k + k] (siteDelta d y) y = ↑(∑ s ∈ hopReach d S y k, ‖(hopApply d S h)^[k] (siteDelta d y) s‖ ^ 2)
+plant-T-f.lean:923:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (hopApply 1 hermS1 hermH1)^[1 + 2 + 1] (siteDelta 1 (-latticeUnit 1 0)) (latticeUnit 1 0)
+in the target expression
+  (hopApply 1 hermS1 hermH1)^[1 + 2] (siteDelta 1 (-latticeUnit 1 0)) (latticeUnit 1 0) = (-3 + 4 * Complex.I) / 15
+
+hT : P_SplitWalkStatement
+⊢ (hopApply 1 hermS1 hermH1)^[1 + 2] (siteDelta 1 (-latticeUnit 1 0)) (latticeUnit 1 0) = (-3 + 4 * Complex.I) / 15
+exit code 1

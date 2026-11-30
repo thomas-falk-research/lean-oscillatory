@@ -1,0 +1,123 @@
+plant-M-h.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+      √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+    √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2)
+in the target expression
+  ‖↑(u (1 / 4)) 0 - hopTaylor 1 hermS1 hermH1 (siteDelta 1 0) (1 / 4) (0 + 0 + 1) 0‖ ≤
+    99 / 100 * |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2)
+
+hM : P_SplitMomentStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u
+h0 :
+  ‖↑(u (1 / 4)) 0 - hopTaylor 1 hermS1 hermH1 (siteDelta 1 0) (1 / 4) (0 + 0 + 1) 0‖ ≤
+    99 / 100 * |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2)
+h1 :
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) - hopTaylor 1 hermS1 hermH1 (siteDelta 1 0) (1 / 4) (0 + 0 + 1) (latticeUnit 1 0)‖ ≤
+    99 / 100 * |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) (0 + 1),
+          ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 (latticeUnit 1 0)) s‖ ^ 2)
+⊢ ∃ u,
+    IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u ∧
+      ‖↑(u (1 / 4)) 0 - (1 + Complex.I / 20)‖ ≤ 259 / 7200 ∧
+        ‖↑(u (1 / 4)) (latticeUnit 1 0) - Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ ≤ 259 / 7200 ∧
+          (↑(u (1 / 4)) (latticeUnit 1 0)).re < 0 ∧ ↑(u (1 / 4)) (latticeUnit 1 0) ≠ 0
+plant-M-h.lean:906:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+      √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+    √(∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) (0 + 1),
+        ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 (latticeUnit 1 0)) s‖ ^ 2)
+in the target expression
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) - hopTaylor 1 hermS1 hermH1 (siteDelta 1 0) (1 / 4) (0 + 0 + 1) (latticeUnit 1 0)‖ ≤
+    99 / 100 * |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) (0 + 1),
+          ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 (latticeUnit 1 0)) s‖ ^ 2)
+
+hM : P_SplitMomentStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u
+h1 :
+  ‖↑(u (1 / 4)) (latticeUnit 1 0) - hopTaylor 1 hermS1 hermH1 (siteDelta 1 0) (1 / 4) (0 + 0 + 1) (latticeUnit 1 0)‖ ≤
+    99 / 100 * |1 / 4| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 1 hermS1 0 (0 + 1), ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) (0 + 1),
+          ‖(hopApply 1 hermS1 hermH1)^[0 + 1] (siteDelta 1 (latticeUnit 1 0)) s‖ ^ 2)
+⊢ 1 / 50 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ∧
+    ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 20 ∧
+      1 / 200 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ∧ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 10
+plant-M-h.lean:953:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  |1 / 10| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+      √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2) *
+    √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2)
+in the target expression
+  ‖↑(expSol (fun x => ↑1) (lp.single 2 0 1) (1 / 10)) 0 -
+        hopTaylor 0 {0} (fun x => ↑1) (siteDelta 0 0) (1 / 10) (0 + 0 + 1) 0‖ ≤
+    99 / 100 * |1 / 10| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2)
+
+hM : P_SplitMomentStatement
+hH : IsHermitianHopping 0 {0} fun x => ↑1
+hu : IsFiniteRangeSolution 0 {0} (fun x => ↑1) (lp.single 2 0 1) (expSol (fun x => ↑1) (lp.single 2 0 1))
+hlow :
+  99 / 100 * (1 / 200) <
+    ‖↑(expSol (fun x => ↑1) (lp.single 2 0 1) (1 / 10)) 0 -
+        hopTaylor 0 {0} (fun x => ↑1) (siteDelta 0 0) (1 / 10) (0 + 0 + 1) 0‖
+hup :
+  ‖↑(expSol (fun x => ↑1) (lp.single 2 0 1) (1 / 10)) 0 -
+        hopTaylor 0 {0} (fun x => ↑1) (siteDelta 0 0) (1 / 10) (0 + 0 + 1) 0‖ ≤
+    99 / 100 * |1 / 10| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2)
+hr :
+  |1 / 10| ^ (0 + 0 + 2) / ↑(0 + 0 + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (0 + 1), ‖(hopApply 0 {0} fun x => ↑1)^[0 + 1] (siteDelta 0 0) s‖ ^ 2) =
+    1 / 200
+⊢ 99 / 100 * (1 / 200) <
+      ‖↑(expSol (fun x => ↑1) (lp.single 2 0 1) (1 / 10)) 0 -
+          hopTaylor 0 {0} (fun x => ↑1) (siteDelta 0 0) (1 / 10) (0 + 0 + 1) 0‖ ∧
+    ‖↑(expSol (fun x => ↑1) (lp.single 2 0 1) (1 / 10)) 0 -
+          hopTaylor 0 {0} (fun x => ↑1) (siteDelta 0 0) (1 / 10) (0 + 0 + 1) 0‖ ≤
+      1 / 200
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((i : Fin 0 → ℤ) → (fun x => ℂ) i) → Prop
+  in the application
+    @Subtype.val ((i : Fin 0 → ℤ) → (fun x => ℂ) i) fun x => x ∈ lp (fun x => ℂ) 2
+plant-M-h.lean:963:2: error: Type mismatch
+  hM 0 {0} (fun x => ↑r) (isHermitian_dim0 r) 0 (expSol (fun x => ↑r) (lp.single 2 0 1))
+    (expSol_solution (fun x => ↑r) (lp.single 2 0 1)) t N M 0
+has type
+  ‖↑(expSol (fun x => ↑r) (lp.single 2 0 1) t) 0 - hopTaylor 0 {0} (fun x => ↑r) (siteDelta 0 0) t (N + M + 1) 0‖ ≤
+    99 / 100 * |t| ^ (N + M + 2) / ↑(N + M + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (N + 1), ‖(hopApply 0 {0} fun x => ↑r)^[N + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (M + 1), ‖(hopApply 0 {0} fun x => ↑r)^[M + 1] (siteDelta 0 0) s‖ ^ 2)
+but is expected to have type
+  ‖↑(expSol (fun x => ↑r) (lp.single 2 0 1) t) 0 - hopTaylor 0 {0} (fun x => ↑r) (siteDelta 0 0) t (N + M + 1) 0‖ ≤
+    |t| ^ (N + M + 2) / ↑(N + M + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (N + 1), ‖(hopApply 0 {0} fun x => ↑r)^[N + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (M + 1), ‖(hopApply 0 {0} fun x => ↑r)^[M + 1] (siteDelta 0 0) s‖ ^ 2)
+plant-M-h.lean:992:2: error: Type mismatch
+  e
+has type
+  ‖↑(u t) y - hopTaylor d S h (siteDelta d y) t (N + N + 1) y‖ ≤
+    99 / 100 * |t| ^ (N + N + 2) / ↑(N + N + 2).factorial *
+      ∑ s ∈ hopReach d S y (N + 1), ‖(hopApply d S h)^[N + 1] (siteDelta d y) s‖ ^ 2
+but is expected to have type
+  ‖↑(u t) y - hopTaylor d S h (siteDelta d y) t (N + N + 1) y‖ ≤
+    |t| ^ (N + N + 2) / ↑(N + N + 2).factorial *
+      ∑ s ∈ hopReach d S y (N + 1), ‖(hopApply d S h)^[N + 1] (siteDelta d y) s‖ ^ 2
+exit code 1

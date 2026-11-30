@@ -1,0 +1,17 @@
+plant-M-k.lean:972:49: error: Application type mismatch: The argument
+  hu
+has type
+  IsFiniteRangeSolution 1 ∅ h (lp.single 2 y 1) u
+but is expected to have type
+  IsFiniteRangeSolution 1 ∅ h (lp.single 2 0 1) u
+in the application
+  hM 1 ∅ h (isHermitian_empty 1 h) y u hu
+plant-M-k.lean:985:28: error: Application type mismatch: The argument
+  hu
+has type
+  IsFiniteRangeSolution d S h (lp.single 2 y 1) u
+but is expected to have type
+  IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+in the application
+  hM d S h hH y u hu
+exit code 1
