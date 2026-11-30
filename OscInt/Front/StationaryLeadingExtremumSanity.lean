@@ -60,7 +60,8 @@ branch, and with SPLX-M (the two existentials name one point); SPLX-K implies SP
 `c ≤ 72197399/10⁸` in `S` (with SPL-NL), the value against SPL-NL and SPL-NK, `sInf S = |κ(x*)|`, the Gaussian at
 `(1, 4)`, with SPLX-V SPLX-K's conclusion and no `c ≤ L` in `S`, and with SPLX-M (one point).
 
-Planted copies: `plants/README.md` of the scratch work directory of the sanity agent (not in the repository).
+Planted copies: `docs/replay/plants/2026-11-30-SPLX/` (its `README.md` and `SHA256SUMS`; corrected after the blind
+pre-proof reviews, finding A4: an earlier draft of this sentence named the sanity agent's scratch directory).
 -/
 
 namespace OscInt.API.StationaryLeadingExtremumSanity

@@ -2395,3 +2395,17 @@ Prior art. The identity behind SPL (Erdélyi) and error bounds for stationary-ph
 location of the maximiser of this kernel or value of this constant to this precision; the session's own search is
 recorded in `docs/prior_art.md` when it is run. A negative search result is not a claim of novelty, and the human
 specialist review that the owner's policy requires before any such claim has not happened.
+
+Clarification SPLX-a (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-SPLX-preproof-answers.md`,
+findings A1 to A3). No statement changes. (1) Dependences, with the proved SPL-S and SPL-A: SPLX-M implies SPLX-B (its
+maximiser lies in `(a, b)`), and so does SPLX-V; SPLX-V implies SPLX-K; SPLX-B's clause "`|κ(x)| ≤ |κ(x*)|` for every
+`x`" is redundant, because `IsLeast` puts `|κ(x*)|` in the set and every element of the set bounds `|κ|` (plant B-f of
+`docs/replay/plants/2026-11-30-SPLX/README.md`). Only one implication among the batch's statements is compiled:
+SPLX-B and SPLX-V together imply SPLX-K (`splx_tight_of_best_value` in
+`OscInt/Front/StationaryLeadingExtremumSanity.lean`); the others are stated here, not machine-checked. Item 4 above
+named only SPLX-V. (2) The name `StationaryLeadingTightStatement` and the heading "sharp remainder, constant U" do not
+say that `U` is the best constant: `U` is an upper bound of it, larger by about `2.65·10⁻¹⁵` (numerically, both
+referees); the best constant is the one of SPLX-B. (3) SPLX-B alone carries no number beyond `(a, b)`: the window
+`(L, U]` of width `10⁻¹⁴` for the best constant needs SPLX-B together with SPLX-V (item 3 above). (4) The session's own
+prior-art search, announced in the paragraph above, has been run and is recorded in `docs/prior_art.md` (two queries,
+no relevant source; non-exhaustive).
