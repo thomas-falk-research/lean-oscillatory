@@ -1,0 +1,46 @@
+"""Write closed-<plant>.lean.txt: the plant's witness file, unchanged except for one added import after the
+existing imports and one theorem (with #print axioms) before the closing `end`. Usage:
+python3 -I make_closed.py <plant dir> <out dir>"""
+import pathlib
+import sys
+
+FINAL = "import OscInt.Front.StationaryLeadingExtremumFinal"
+COROL = "import OscInt.Front.StationaryLeadingExtremumCorollaries"
+
+ADD = {
+    "M-b": (FINAL, """/-- Closed: the proved SPLX-M puts every maximiser at `±x₀` with `x₀ > a > 1`, so no maximiser lies in `(0, 1)`. -/
+theorem closed_now : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, h0, h1, hx⟩
+  obtain ⟨x0, ha, -, hmax⟩ := OscInt.API.splKernelArgmax
+  have heq : ‖splKernel xs‖ = ‖splKernel x0‖ := le_antisymm (hmax xs).1 (hx x0).1
+  have ha1 : (1 : ℝ) < x0 := lt_trans (by norm_num) ha
+  rcases (hmax xs).2.mp heq with h | h <;> linarith
+"""),
+    "M-c": (FINAL, """/-- Closed: the hypothesis of `witness_M_c` is the proved SPLX-M. -/
+theorem closed_now : ¬ P_SplKernelArgmaxStatement := witness_M_c OscInt.API.splKernelArgmax
+"""),
+    "V-f": (FINAL, """/-- Closed: the hypothesis of `witness_V_f` is the proved SPLX-V. -/
+theorem closed_now : ¬ P_SplKernelMaxValueStatement := witness_V_f OscInt.API.splKernelMaxValue
+"""),
+    "K-a": (FINAL, """/-- Closed: the hypothesis of `witness_K_a` is the proved SPLX-V. -/
+theorem closed_now : ¬ P_StationaryLeadingTightStatement := witness_K_a OscInt.API.splKernelMaxValue
+"""),
+    "V-d": (COROL, """/-- The planted strengthening is true: the proved SPLX-V with the non-pinned corollary `|κ| ≤ U − 10⁻¹⁵`. No proof
+can refute it. -/
+theorem proved_now : P_SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, hm, hL, -⟩ := OscInt.API.splKernelMaxValue
+  exact ⟨xs, ha, hb, hm, hL, (OscInt.SPLXAux.splx_kernel_le_U_sub xs).trans_lt (by norm_num)⟩
+"""),
+}
+
+src, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+out.mkdir(parents=True, exist_ok=False)
+for plant, (imp, thm) in ADD.items():
+    lines = (src / f"witness-{plant}.lean.txt").read_text(encoding="utf-8").split("\n")
+    last_import = max(i for i, l in enumerate(lines) if l.startswith("import "))
+    end = max(i for i, l in enumerate(lines) if l.startswith("end OscInt.API.StationaryLeadingExtremumSanity"))
+    name = "proved_now" if plant == "V-d" else "closed_now"
+    new = lines[: last_import + 1] + [imp] + lines[last_import + 1 : end] + thm.rstrip("\n").split("\n") + [
+        "", f"#print axioms {name}", ""] + lines[end:]
+    (out / f"closed-{plant}.lean.txt").write_text("\n".join(new), encoding="utf-8")
+    print(plant, "written")

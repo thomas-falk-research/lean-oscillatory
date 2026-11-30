@@ -123,7 +123,8 @@ hopping on the infinite lattice only: no matrix-valued hopping, no finite device
 
 Batch SPLX (`OscInt/Statements/StationaryLeadingExtremum.lean`, stamp `stamps/20261130T015014Z-4e8624a6180c`;
 pre-proof answers stamped `stamps/20261130T050335Z-c71b293f3409`): four new entries, proved in Lean on 2026-11-30;
-post-proof reviews answered; replay pending, so not yet machine-checked as stated:
+post-proof reviews answered; machine-checked as stated by the full replay of 9668d7d
+(`docs/replay/2026-11-30-session20-SPLX-verify-all.txt`):
 - SPLX-M `SplKernelArgmaxStatement` (`proved_by` `OscInt.API.splKernelArgmax`): `|κ|` has exactly two maximisers
   `±x*` on the real line, with `x*` in an interval of width `1/(5·2³⁸) < 10⁻¹²`;
 - SPLX-V `SplKernelMaxValueStatement` (`proved_by` `OscInt.API.splKernelMaxValue`): the maximum lies in
@@ -137,7 +138,8 @@ post-proof reviews answered; replay pending, so not yet machine-checked as state
 No existing statement's text, commitment or stamp changes. SPLX-K follows from SPLX-V with the proved SPL-S, and SPLX-B
 from SPLX-M with the proved SPL-S, SPL-A and SPL-N part N10 (clarifications SPLX-a and SPLX-b; both implications
 compiled); they are not independent evidence. Post-proof reviews answered (`review/2026-11-30-SPLX-post-proof-answers.md`:
-FAITHFUL, SOUND, no failing regime found; findings against the records only).
+FAITHFUL, SOUND, no failing regime found; findings against the records only). Planted controls composed with the proofs
+(`docs/replay/2026-11-30-SPLX-plants-closed.txt`): 20 of the 30 refuted without a hypothesis, the other 10 true.
 The route and its exact rational certificate come from the external research packet of 2026-11-30
 (`review/2026-11-30-session20-packet-answers.md`). A targeted search found no source for this maximiser or this
 constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as new.

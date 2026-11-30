@@ -1,0 +1,32 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+import OscInt.Front.StationaryLeadingExtremumCorollaries
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- PLANTED copy of `SplKernelMaxValueStatement`: the upper bound ≤ U ↦ < U. -/
+def P_SplKernelMaxValueStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖ ∧
+    ‖splKernel xs‖ < 36098699949901 / 50000000000000 - 3 / 10 ^ 15
+
+/-- Witness: the planted copy implies the draft (a strengthening); refuting it needs `|κ(x*)| = U` exactly. -/
+theorem witness_V_d (h : P_SplKernelMaxValueStatement) : SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, hm, hL, hU⟩ := h
+  exact ⟨xs, ha, hb, hm, hL, hU.le⟩
+
+#print axioms witness_V_d
+
+/-- The planted strengthening is true: the proved SPLX-V with the non-pinned corollary `|κ| ≤ U − 10⁻¹⁵`. No proof
+can refute it. -/
+theorem proved_now : P_SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, hm, hL, -⟩ := OscInt.API.splKernelMaxValue
+  exact ⟨xs, ha, hb, hm, hL, (OscInt.SPLXAux.splx_kernel_le_U_sub xs).trans_lt (by norm_num)⟩
+
+#print axioms proved_now
+
+end OscInt.API.StationaryLeadingExtremumSanity

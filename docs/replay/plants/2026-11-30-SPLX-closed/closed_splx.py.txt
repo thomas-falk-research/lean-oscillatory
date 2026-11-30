@@ -1,0 +1,39 @@
+"""Compile the plant-closing files of batch SPLX and their two negative controls, one Lean process at a time, from the
+repository root, as the plant generator plants_splx.py does: each <name>.lean.txt is copied to <work>/<name>.lean,
+compiled with `nice -n 10 lake env lean -DautoImplicit=false`, and <name>.out gets 'exit code N' followed by the
+output with the work directory's prefix removed. Usage: python3 -I closed_splx.py <repo> <dir of .lean.txt> <work>"""
+import os
+import subprocess
+import sys
+import time
+
+REPO, DIR, WORK = sys.argv[1], sys.argv[2], sys.argv[3]
+WANT = {
+    "closed-M-b": 0, "closed-M-c": 0, "closed-V-f": 0, "closed-K-a": 0, "closed-V-d": 0,
+    "control-M-b-true-bracket": 1, "control-V-d-below-max": 1,
+}
+env = dict(os.environ)
+env["PATH"] = os.path.expanduser("~/.elan/bin") + ":" + env["PATH"]
+os.makedirs(WORK, exist_ok=True)
+print("start", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), flush=True)
+ok = True
+for name, want in WANT.items():
+    src = os.path.join(WORK, name + ".lean")
+    with open(os.path.join(DIR, name + ".lean.txt"), encoding="utf-8") as f, open(src, "w", encoding="utf-8") as g:
+        g.write(f.read())
+    t0 = time.time()
+    r = subprocess.run(["nice", "-n", "10", "lake", "env", "lean", "-DautoImplicit=false", src], cwd=REPO, env=env,
+                       capture_output=True, text=True, timeout=1800)
+    out = (r.stdout + r.stderr).replace(WORK + os.sep, "")
+    with open(os.path.join(DIR, name + ".out"), "w", encoding="utf-8") as f:
+        f.write(f"exit code {r.returncode}\n" + out)
+    axioms = sum(1 for l in out.split("\n") if l.endswith("depends on axioms: [propext, Classical.choice, Quot.sound]"))
+    errs = sum(1 for l in out.split("\n") if "error" in l or "warning" in l)
+    good = (r.returncode == 0) == (want == 0)
+    ok &= good
+    print(f"{name} rc={r.returncode} want={'0' if want == 0 else 'nonzero'} axioms-lines={axioms} "
+          f"error-or-warning-lines={errs} [{time.time() - t0:.1f} s] {'as wanted' if good else 'NOT AS WANTED'}",
+          flush=True)
+print("end", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "RESULT", "every file as wanted" if ok else "FAIL",
+      flush=True)
+sys.exit(0 if ok else 1)
