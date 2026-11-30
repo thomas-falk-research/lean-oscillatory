@@ -79,7 +79,14 @@ finite one (`tsum_eq_sum`), and `‖g‖ = √(…)` by `Real.sqrt_eq_iff_mul_se
 (`GaussianInt.toComplex_inj`, `map_sum`, `map_mul`, `toComplex_star`) is SPLIT-G. `splitMoment_of`: the operator of
 F-op, S3 (given S2), and S4 at `(y, N + 1)` and `(x, M + 1)`.
 
-## 3. Risks
+## 3. As compiled (added after the post-proof reviews)
+
+S4 closes with `Real.sqrt_sq` instead of `Real.sqrt_eq_iff_mul_self_eq`; S3's induction runs over every vector `g` with
+the factor `‖A^m g‖` and is specialised to `g = δ_x`, `m = M + 1` (the route's `G_m` is its case
+`g = A^{M+1−m} δ_x`). `MathlibNames.lean` lists the names this route cites; the compiled files' names are checked by
+Lean.
+
+## 4. Risks
 
 - S2's negative times: settled by the comparison lemma above (route referee, SP-1); no mass bound is needed.
 - Differentiability of `G_m`: `HasDerivAt.inner` or the derivative of a continuous linear functional applied to the

@@ -37,7 +37,7 @@ theorem chebScalarBound : ChebScalarStatement := chebScalar_of chebScalarFacts c
 theorem chebContraction : ChebContractionStatement :=
   chebContraction_of chebStepOpFacts chebPolyOpFacts chebContractFacts
 
-/-- **CHEB-E** Chebyshev propagation with the radius `e_{N,M}(tR) ‖f‖` in `ℓ²`. -/
+/-- **CHEB-E** for a Hermitian hopping, Chebyshev propagation with the radius `e_{N,M}(tR) ‖f‖` in `ℓ²`. -/
 theorem chebPropagation : ChebPropagationStatement :=
   chebPropagation_of chebPropFacts chebPolyFacts chebStepOpFacts chebPolyOpFacts chebContractFacts
 
@@ -47,7 +47,8 @@ theorem chebHalfDepth : ChebHalfDepthStatement := chebHalfDepth_of chebHalfFacts
 /-- **CHEB-X** the exact Gaussian-integer Chebyshev recurrence. -/
 theorem chebRecurrence : ChebRecurrenceStatement := chebRecurrence_of chebIntFacts
 
-/-- **CHEB-M** the modulus and probability enclosures of the proposed kind `hop-cheb-modulus`. -/
+/-- **CHEB-M** the modulus and probability enclosures of the proposed kind `hop-cheb-modulus` (no checker
+implements it). -/
 theorem hopChebModulus : HopChebModulusStatement :=
   hopChebModulus_of chebModFacts chebPropFacts chebPolyFacts chebStepOpFacts chebPolyOpFacts chebContractFacts
     chebIntFacts

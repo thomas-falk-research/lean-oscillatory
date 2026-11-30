@@ -11,8 +11,8 @@ import Blueprint.FiniteRange
 # Blueprint of batch CHEB (route `docs/proof-CHEB.md`)
 
 One proposition per part; the lead's assembly `OscInt/Front/ChebPropagationAssembly.lean` derives the seven frozen
-statements from them and from the proved batch-FRG and batch-PRP theorems. A part that needs another part takes it as
-a hypothesis, so that the parts can be proved independently.
+statements from them (the parts, not the assembly, use the proved batch-FRG and batch-PRP theorems). A part that
+needs another part takes it as a hypothesis, so that the parts can be proved independently.
 -/
 
 namespace OscInt.Blueprint.ChebPropagation

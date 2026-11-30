@@ -2537,6 +2537,19 @@ Chebyshev propagator in the cited literature is written `e^{−iHt}` with the ph
 (7) `2 * ∑ s ∈ X, A * B - C` (CHEB-R, `gaussCheb`) elaborates as `(2 · Σ A · B) − C` (checked by the lead at the pin
 with `pp.notation false`; referee B finding B3).
 
+Clarification CS-c (2026-11-30, after the post-proof reviews, `review/2026-11-30-CHEB-SPLIT-post-proof-answers.md`,
+findings A-F1, A-F3, C-M3, C-N2). No statement changes. (1) The heading "CHEB-M (composite, kind `hop-cheb-modulus`)"
+above names a PROPOSED kind: no checker implements `hop-cheb-modulus`, and CHEB-M is the statement such a kind would
+rest on. (2) The module docstring of `OscInt/Statements/ChebPropagation.lean` says every statement reuses the frozen
+definitions of batches FRG and PRP; CHEB-C and CHEB-P use none of them (the frozen text stays). (3) Item 6's sentence on
+the conjugate centre: replacing the centre `P` by its conjugate cannot change a modulus at all; what is meant is the
+sign of `i` in the coefficients, or the orientation of the numerators (`c_n → conj c_n`), which leaves CHEB-M's
+modulus unchanged on every real stencil and every bipartite stencil and is visible only on non-bipartite complex
+stencils (referee C measured `||P| − |P′|| = 0` exactly on complex `{±e₁, ±e₂}` and `{±e₁, ±(e₁ + e₂)}` against `0.144`
+on `{±e₁, ±2e₁}`; the sanity layer's header says "real or bipartite"). (4) "Much lower polynomial degree" in "Why":
+for a target error `10⁻⁸`, referee C found walk depths `N = 17, 39, 75` against Taylor depths `25, 68, 150` at
+`|tR| = 5, 20, 50`, a factor of about 1.5 to 2; the coefficients themselves still need `M` at least the Taylor depth.
+
 ## Batch SPLIT: half-depth walks and the moment radius for the finite-range lattice group (session 20, 2026-11-30)
 
 Order. As batch CHEB, with which it is frozen and reviewed: the statements in `OscInt/Statements/SplitTaylor.lean`,

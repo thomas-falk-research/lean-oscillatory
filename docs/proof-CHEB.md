@@ -125,7 +125,16 @@ CHEB-X (when `R' > 0`) `chebApply n δ_y x = B_n(x)/R'^n`, so `|w(x)| = |P|`. Wh
 `chebScalar_of`, `chebContraction_of` (N1, N2, N3), `chebPropagation_of`, `chebHalfDepth_of`, `chebRecurrence_of`,
 `hopChebModulus_of`.
 
-## 3. Risks
+## 3. As compiled (added after the post-proof reviews)
+
+The compiled parts follow this route with these differences of technique, none of mathematics (post-proof findings
+A-F4, B-PP-2): C1 expands `(2X)^j` with `T_add_one` (the case `k = 1` of `T_mul_T`) and exchanges the sums with
+`Finset.sum_fiberwise_of_maps_to` and `Finset.sum_comm'`; N3 also uses `U_eq_X_mul_U_add_T` and `map_U`; R1 proves the
+symmetry of `T_m(𝒮)` by a two-step induction with commutation, not by N3's argument; E1 takes F-norm from
+`OscInt.API.finiteRangeNorm` on `S'`. The names the compiled files use are checked by Lean; `MathlibNames.lean` lists
+the names this route cites.
+
+## 4. Risks
 
 - N3's symmetry of `T_n(𝒮)`: if the Pell route meets an API gap, the continuous functional calculus is the fallback;
   the agent reports which it used.

@@ -61,7 +61,8 @@ theorem m1_term_eq (hX : ChebRecurrenceStatement) (d : ℕ) (S : Finset (Fin d �
     · rw [hX d S h c D hD hc hpos y n x]
     · rw [← hzero, Int.cast_zero, zero_div, mul_zero, m1_chebCoeff_zero M n hn, zero_mul, zero_mul]
 
-/-- **M1** Given CHEB-E and CHEB-X, CHEB-M: the modulus and squared-modulus enclosures of `hop-cheb-modulus`. -/
+/-- **M1** Given CHEB-E and CHEB-X, CHEB-M: the modulus and squared-modulus enclosures of the proposed kind
+`hop-cheb-modulus` (no checker implements it). -/
 theorem chebModFacts : OscInt.Blueprint.ChebPropagation.ChebModFacts := by
   intro hE hX d S h c D hD hc hH a b hb y N M x
   refine ⟨OscInt.API.finiteRangeExistsUnique d S h (lp.single 2 y 1), fun u hu => ?_⟩
