@@ -42,6 +42,7 @@ import OscInt.Statements.FiniteRange
 import OscInt.Statements.FiniteRangePropagation
 import OscInt.Statements.StationaryLeadingExtremum
 import OscInt.Statements.ChebPropagation
+import OscInt.Statements.SplitTaylor
 import OscInt.Front.StationaryLeadingSharpSanity
 import OscInt.Front.TriangularCrossoverSanity
 import OscInt.Front.TorusLocalizationC2Sanity

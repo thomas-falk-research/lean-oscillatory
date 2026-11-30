@@ -2508,3 +2508,48 @@ coefficients; the coefficients here are those of the degree-`M` Taylor polynomia
 chosen because they are exact rationals for rational data. The packet's `SOURCES.md` lists its sources; the session's
 own search is recorded in `docs/prior_art.md` before the freeze. Nothing is claimed as new, and the human specialist
 review that the owner's policy requires before any such claim has not happened.
+
+## Batch SPLIT: half-depth walks and the moment radius for the finite-range lattice group (session 20, 2026-11-30)
+
+Order. As batch CHEB, with which it is frozen and reviewed: the statements in `OscInt/Statements/SplitTaylor.lean`,
+sanity theorems with planted controls, a challenge file (`Challenge/SplitTaylor.lean`) and a comparator
+(`comparator-SPLIT.json`), a registered numeric test (`docs/prereg/2026-11-30-SPLIT.md`) before the freeze. What
+differs from "statement first", said plainly: the identities and the bound are in the external research packet of
+2026-11-30 (work packages WP-SPLIT and WP-RESIDUAL; intake amended in section 6), and two exact implementations of the
+walk identity exist in the checkers (commit 46901ac) as an identical-result backend that no verdict uses; making it a
+backend of verdicts waits for this batch.
+
+Why. HOP-E's centre needs walks of depth `N` from the source; SPLIT-T and SPLIT-G say that walks of depth about `N/2`
+from the source and the target give the same numbers exactly, which is what the checkers' half-depth backend computes.
+RES-M is a remainder bound that uses those half-depth walks: it replaces FRG-T's `(|t| M)^{K+1}/(K+1)!` by
+`|t|^{K+1}/(K+1)!` times two `ℓ²` norms of walks, never larger, since `‖H^n δ‖ ≤ M^n`.
+
+Notation (batches FRG and PRP, unchanged). `H^k` is the `k`-fold application of `hopApply`, `δ_y` the unit datum,
+`R_m(x)` (`hopReach`) the sites reachable from `x` in at most `m` hops of `S`, `p_K` the Taylor polynomial
+(`hopTaylor`), `W` the Gaussian-integer walks (`gaussWalk`).
+
+**SPLIT-T (half-depth walks).** For a Hermitian hopping, sites `x`, `y` and all `p`, `q ∈ ℕ`:
+`(H^{p+q} δ_y)(x) = Σ_{s ∈ R_p(x)} conj((H^p δ_x)(s)) · (H^q δ_y)(s)`.
+
+**SPLIT-G (integer form).** For Gaussian integers `c` on `S` with `S = −S` and `c(−z) = conj c(z)` on `S`, sites `x`,
+`y` and all `p`, `q`: `W^{(y)}_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(W^{(x)}_p(s)) · W^{(y)}_q(s)`.
+
+**RES-M (moment radius).** For a Hermitian hopping, every solution `u` with `u(0) = δ_y`, real `t`, all `N`, `M` and
+sites `x`: `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖`, the norms written as
+square roots of finite sums over `R_{N+1}(y)` and `R_{M+1}(x)`.
+
+What the statements say and do not say.
+1. **Hermitian** is needed: for a non-Hermitian hopping the first slot would need the adjoint walk (the plants test
+   this). SPLIT-G states the Hermitian condition on the numerators directly, which for `h = c/D`, `D > 0`, is
+   IsHermitianHopping of `h`.
+2. **The sums** run over `R_p(x)`, which contains the support of `H^p δ_x`; any `p`, `q` are allowed, not only the
+   halves `⌊k/2⌋`, `⌈k/2⌉` an algorithm uses.
+3. **RES-M** is for unit data at sites (the certificate case); it implies nothing for other data, and it is not a
+   certificate statement: a kind using it is later work, with its own composite statement and contract.
+4. **Not stated:** the packet's identity that the dual correction of a Taylor centre equals a longer Taylor
+   polynomial (WP-SPLIT item 2), which needs integrals of polynomials and is deferred; finite devices; anything about a
+   program.
+
+Prior art. The identity `⟨δ_x, H^{p+q} δ_y⟩ = ⟨H^p δ_x, H^q δ_y⟩` is the definition of self-adjointness applied `p`
+times; the moment bound is the integral form of Taylor's remainder with the Cauchy–Schwarz inequality. Both are
+classical; nothing is claimed as new.

@@ -28,6 +28,7 @@ import Challenge.FiniteRange
 import Challenge.FiniteRangePropagation
 import Challenge.StationaryLeadingExtremum
 import Challenge.ChebPropagation
+import Challenge.SplitTaylor
 
 /-! Root of the frozen challenge library. Never a default target, never imported. -/
 
