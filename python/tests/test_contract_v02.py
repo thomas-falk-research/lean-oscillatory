@@ -630,7 +630,7 @@ class Formats(unittest.TestCase):
         old = json.loads(made)
         old["format"] = "oscint-certificate/0.1"
         self.assertEqual(api.verify_bytes(json.dumps(old).encode(), reg).status, "CERTIFIED")
-        self.assertEqual(oscint_cert.__version__, "0.4.0")
+        self.assertEqual(oscint_cert.__version__, "0.4.1")
 
 
 # ---- finding E-6: a registry with contents that differ from its hashed bytes ----

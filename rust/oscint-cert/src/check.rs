@@ -386,7 +386,7 @@ pub(crate) const HOP_ENTRY_FORMAT: &str = "oscint-certificate/0.2";
 /// reason. A constant, not an option: lifting the gate is a later revision
 /// of the contract and a change of this code.
 pub(crate) const HOP_ENTRY_GATE: &str =
-    "hop-entry is gated: statement HOP-E has not passed the acceptance protocol";
+    "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate";
 
 pub(crate) fn kind_spec(name: &str) -> Option<&'static KindSpec> {
     KINDS.iter().find(|k| k.name == name)

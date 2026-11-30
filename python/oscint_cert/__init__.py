@@ -10,7 +10,7 @@ proved in Lean, see docs/STATUS.md). Standard
 library only. The typed API
 (`PinnedRegistry`, `verify_bytes`, `verify_file`, `make_certificate`, `kinds`) is in `oscint_cert.api`.
 """
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 CERT_FORMAT = "oscint-certificate/0.2"                              # what `make` writes (contract 0.2, section 6)
 CERT_FORMATS = ("oscint-certificate/0.1", "oscint-certificate/0.2")  # what `check` accepts
 VERDICT_FORMAT = "oscint-verdict/0.2"

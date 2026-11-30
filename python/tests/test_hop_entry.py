@@ -34,7 +34,7 @@ STATEMENTS_PATH = os.path.join(HERE, "..", "..", "stamps", "statements.json")
 with open(STATEMENTS_PATH, "rb") as _f:
     STATEMENTS_RAW = _f.read()
 STATEMENTS, SHA = C.parse_statements(STATEMENTS_RAW)
-GATE = "hop-entry is gated: statement HOP-E has not passed the acceptance protocol"
+GATE = "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate"
 
 
 def _proved_list():
@@ -312,9 +312,9 @@ class Controls(unittest.TestCase):
             self.assertNotEqual(code_P(*self.args)[0], self.truth)
 
     def test_mutant_minus_i_a_disagrees(self):
-        """A_k = (b D k) A_{k-1} + (-i a)^k W_k: the sign mutant of the time."""
-        real = hop.gpow
-        with mock.patch.object(hop, "gpow", lambda p, k: real((p[0], -p[1]), k)):
+        """A_k = (b D k) A_{k-1} + (-i a)^k W_k: the sign mutant of the time (0.4.1: the powers of i a are formed
+        incrementally from hop._time_unit, so the mutant replaces i a by -i a there)."""
+        with mock.patch.object(hop, "_time_unit", lambda a: (0, -a)):
             self.assertNotEqual(code_P(*self.args)[0], self.truth)
 
     def test_one_way_input_is_not_a_valid_certificate(self):
@@ -616,6 +616,34 @@ class Unresolved(unittest.TestCase):
 
 # ---- revision 2 of section 8 (prp/contract-rev2-changes.md) ----
 
+def herm(offsets, re, im, onsite=None):
+    """Hermitian entries: re + i im at each offset z, re - i im at -z, and an on-site entry if given."""
+    out = []
+    for z in offsets:
+        out += [hop_json(z, re, im), hop_json(tuple(-c for c in z), re, im[1:] if im.startswith("-")
+                                              else "-" + im)]
+    if onsite is not None:
+        out.append(hop_json((0,) * len(offsets[0]), onsite, "0"))
+    return out
+
+
+def envelope_corners():
+    """The corners of the conformance envelope: (d, hops, t, N, target, sites of R_N(0)). (0.4.1: moved here from
+    test_item4_the_corners_are_decided_by_exact_arithmetic, unchanged, so that the hardening tests use them too.)"""
+    P = 999983
+    axis = lambda d: [tuple(1 if i == j else 0 for i in range(d)) for j in range(d)]  # noqa: E731
+    one_d = [(k,) for k in (1, 2, 3, 4, 5, 6, 7, 31)]
+    return [
+        (1, herm(one_d, f"1000000/{P}", f"999999/{P}"), "-1000000/999999", 32, [3], 1921),
+        (1, herm(one_d, "1000000", "-1000000"), "1000000", 32, [31], 1921),
+        (2, herm(axis(2), f"1000000/{P}", f"-999999/{P}", onsite=f"-1000000/{P}"), "-1000000/999999", 31,
+         [2, 1], 1985),
+        (3, herm(axis(3), "1000000", "1000000", onsite="-1000000"), "1000000", 10, [1, 1, 0], 1561),
+        (4, herm(axis(4), f"1000000/{P}", f"1/{P}", onsite=f"7/{P}"), "-999999/1000000", 6, [1, 1, 0, 0], 1289),
+        (0, [hop_json((), "-1000000", "0")], "-1000000", 32, [], 1),
+    ]
+
+
 class Revision2(unittest.TestCase):
     def test_item1_the_kind_is_in_force_and_echoed(self):
         v = C._check(cert_for(inputs_1d()), STATEMENTS, SHA)
@@ -629,7 +657,8 @@ class Revision2(unittest.TestCase):
 
     def test_item4_the_envelope(self):
         """Item 4': at most 16 entries, N <= 32, D, the reduced time's numerator and denominator and every reduced
-        coefficient numerator at most 10^6 in modulus (the 2000 sites of R_N(y) are counted during the recurrence)."""
+        coefficient numerator at most 10^6 in modulus (0.4.1: and at most 2000 sites in R_N(y), computed from the
+        offsets by hop.reach; here R_N(0) has at most 2 * 8 * 32 + 1 = 513 sites)."""
         def v_for(n_entries=2, N=2, re="1/3", im="1/7", t="1/2"):
             hops = []
             for k in range(1, n_entries // 2 + 1):
@@ -637,7 +666,7 @@ class Revision2(unittest.TestCase):
                          ((-k,), R.parse_rational(re), -R.parse_rational(im))]
             if n_entries % 2:
                 hops.append(((0,), F(1), F(0)))
-            return {"hops": hops, "t": R.parse_rational(t), "degree": N}
+            return {"hops": hops, "t": R.parse_rational(t), "degree": N, "source": (0,)}
         P = 999983
         inside = [v_for(), v_for(n_entries=16), v_for(N=32), v_for(re=f"1/{P}", im=f"-5/{P}"), v_for(re="1000000"),
                   v_for(re="2000000/2"), v_for(im="-1000000/3"), v_for(t="1000000"), v_for(t="-1000000/999999"),
@@ -654,26 +683,7 @@ class Revision2(unittest.TestCase):
             self.assertFalse(hasattr(hop, name), name)
 
     def test_item4_the_corners_are_decided_by_exact_arithmetic(self):
-        P = 999983
-        def herm(offsets, re, im, onsite=None):
-            out = []
-            for z in offsets:
-                out += [hop_json(z, re, im), hop_json(tuple(-c for c in z), re, im[1:] if im.startswith("-")
-                                                      else "-" + im)]
-            if onsite is not None:
-                out.append(hop_json((0,) * len(offsets[0]), onsite, "0"))
-            return out
-        axis = lambda d: [tuple(1 if i == j else 0 for i in range(d)) for j in range(d)]
-        one_d = [(k,) for k in (1, 2, 3, 4, 5, 6, 7, 31)]
-        corners = [  # (d, hops, t, N, target, sites of R_N(0))
-            (1, herm(one_d, f"1000000/{P}", f"999999/{P}"), "-1000000/999999", 32, [3], 1921),
-            (1, herm(one_d, "1000000", "-1000000"), "1000000", 32, [31], 1921),
-            (2, herm(axis(2), f"1000000/{P}", f"-999999/{P}", onsite=f"-1000000/{P}"), "-1000000/999999", 31,
-             [2, 1], 1985),
-            (3, herm(axis(3), "1000000", "1000000", onsite="-1000000"), "1000000", 10, [1, 1, 0], 1561),
-            (4, herm(axis(4), f"1000000/{P}", f"1/{P}", onsite=f"7/{P}"), "-999999/1000000", 6, [1, 1, 0, 0], 1289),
-            (0, [hop_json((), "-1000000", "0")], "-1000000", 32, [], 1),
-        ]
+        corners = envelope_corners()
         for d, hops, t, N, target, sites in corners:
             inp = {"d": d, "hops": hops, "t": t, "degree": N, "source": [0] * d, "target": target,
                    "domain": {"type": "infinite"}, "digits": 100}
@@ -684,6 +694,7 @@ class Revision2(unittest.TestCase):
                 reach |= {tuple(a + b for a, b in zip(r, tuple(h["z"]))) for r in reach for h in hops}
             self.assertEqual(len(reach), sites)
             self.assertLessEqual(len(reach), hop.ENVELOPE_SITES)
+            self.assertEqual(hop.reach([tuple(h["z"]) for h in hops], (0,) * d, N, hop.ENVELOPE_SITES), sites)
             t0 = time.time()
             c = cert_for(inp)
             self.assertEqual(C._check(c, PROVED, PROVED_SHA)["reasons"], [GATE], (d, N))
@@ -691,15 +702,18 @@ class Revision2(unittest.TestCase):
             self.assertLess(max(len(x) for e in c["claim"].values() for x in e.values()), 4000)
 
     def test_item4_beyond_the_envelope_the_budget_applies(self):
-        """2D with 16 offsets of a 5 x 5 block, N = 32: R_N(0) has far more than 2000 sites, so the budget applies,
-        and the recurrence stops at it (UNRESOLVED) instead of running for minutes."""
+        """2D with 16 offsets of a 5 x 5 block, N = 32: R_N(0) has far more than 2000 sites, so the input is outside
+        the envelope (0.4.1: decided from R_N(y) itself, before the recurrence), the budget applies, and the
+        recurrence either finishes within it or stops at it (UNRESOLVED) instead of running for minutes."""
         offs = [(a, b) for a in range(-2, 3) for b in range(-2, 3) if (a, b) > (0, 0)][:8]
         hops = []
         for z in offs:
             hops += [hop_json(z, "1/3", "1/5"), hop_json(tuple(-c for c in z), "1/3", "-1/5")]
         inp = {"d": 2, "hops": hops, "t": "1/2", "degree": 32, "source": [0, 0], "target": [1, 1],
                "domain": {"type": "infinite"}, "digits": 10}
-        self.assertTrue(hop.in_envelope(v_of(inp)))  # the textual envelope holds; the sites do not
+        self.assertFalse(hop.in_envelope(v_of(inp)))  # the textual conditions hold; the sites of R_N(y) do not
+        self.assertEqual(hop.reach([tuple(h["z"]) for h in hops], (0, 0), 32, hop.ENVELOPE_SITES),
+                         hop.ENVELOPE_SITES + 1)
         t0 = time.time()
         c = mutate(cert_for(dict(inp, degree=2)), ("inputs", "degree"), 32)
         v = C._check(c, PROVED, PROVED_SHA)
@@ -788,6 +802,395 @@ class Revision2(unittest.TestCase):
             with mock.patch.object(hop, "common_denominator", lambda hops, f=factor: real(hops) * f):
                 self.assertEqual(hop.centre_and_radius(v), want)
         self.assertEqual(real([((1,), F(1, 6), F(1, 4))]), 12)  # the lcm of the reduced denominators
+
+
+
+# ---- hardening HARDEN (0.4.1): incremental powers, the formal reach before allocation, the envelope's boundary ----
+
+def old_gmul(p, q):
+    return (p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0])
+
+
+def old_gpow(p, k):
+    r = (1, 0)
+    for _ in range(k):
+        r = old_gmul(r, p)
+    return r
+
+
+def old_taylor_numerator(c, D, a, b, y, x, N):
+    """The formula of 0.4.0, kept here as the oracle of item 1: A_k(x) = (b D k) A_{k-1}(x) + gpow(i a, k) W_k(x),
+    the power formed from scratch at every step, W_k pushed on its support by plain Gaussian products; no budget."""
+    y, x = tuple(y), tuple(x)
+    W = {y: (1, 0)}
+    A = (1, 0) if x == y else (0, 0)
+    for k in range(1, N + 1):
+        nxt = {}
+        for s, w in W.items():
+            for z, cz in c:
+                t = tuple(p + q for p, q in zip(s, z))
+                pr = old_gmul(cz, w)
+                q0 = nxt.get(t, (0, 0))
+                nxt[t] = (q0[0] + pr[0], q0[1] + pr[1])
+        W = {s: w for s, w in nxt.items() if w != (0, 0)}
+        p = old_gmul(old_gpow((0, a), k), W.get(x, (0, 0)))
+        f = b * D * k
+        A = (f * A[0] + p[0], f * A[1] + p[1])
+    return A
+
+
+def numerator_args(v):
+    """(c, D, a, b, y, x, N) of hop.taylor_numerator for validated values v."""
+    D = hop.common_denominator(v["hops"])
+    return (hop.numerators(v["hops"], D), D, v["t"].numerator, v["t"].denominator, tuple(v["source"]),
+            tuple(v["target"]), v["degree"])
+
+
+def naive_reach(offsets, y, N):
+    """R_N(y) from the definition (hopReach): R_0 = {y}, R_{k+1} = R_k | (R_k + S), every offset of S."""
+    r = {tuple(y)}
+    for _ in range(N):
+        r = r | {tuple(a + b for a, b in zip(s, z)) for s in r for z in offsets}
+    return r
+
+
+def golden_inputs():
+    """Every fixed hop-entry input of these tests, of the differential corpus and of python/README.md."""
+    hp = lambda z, re, im="0": {"z": z, "re": re, "im": im}  # noqa: E731
+    base = {"domain": {"type": "infinite"}, "digits": 10}
+    out = [dict(base, d=0, hops=[hop_json((), "2", "0")], t="1/2", degree=3, source=[], target=[]),
+           dict(base, d=2, hops=[], t="7/3", degree=5, source=[0, 0], target=[0, 0]),
+           dict(base, d=2, hops=[hop_json((0, 0), "-4", "0")] + [hop_json(z, "1", "0") for z in
+                                                               [(1, 0), (-1, 0), (0, 1), (0, -1)]],
+                t="1/3", degree=2, source=[0, 0], target=[1, 0]),
+           inputs_1d(t="-3/4", N=12, target=(1,), digits=20)]                    # python/README.md
+    for t in ("-3/4", "1/2", "0"):
+        for N in (0, 1, 2):
+            for x in ((1,), (0,)):
+                out.append(inputs_1d(t=t, N=N, target=x))
+    out += [  # the five hop-entry inputs of tests/differential.py
+        {"d": 1, "hops": [hp([1], "1/2", "1/3"), hp([-1], "1/2", "-1/3"), hp([0], "-2/5")], "t": "-3/4",
+         "degree": 6, "source": [2], "target": [3], "domain": {"type": "infinite"}, "digits": 20},
+        {"d": 0, "hops": [hp([], "3/4")], "t": "5/2", "degree": 4, "source": [], "target": [],
+         "domain": {"type": "infinite"}, "digits": 12},
+        {"d": 2, "hops": [], "t": "7", "degree": 3, "source": [0, 0], "target": [0, 0],
+         "domain": {"type": "infinite"}, "digits": 10},
+        {"d": 2, "hops": [hp([1, 0], "1/2"), hp([-1, 0], "1/2"), hp([0, 1], "1/2"), hp([0, -1], "1/2"),
+                          hp([1, 1], "7/40"), hp([-1, -1], "7/40")], "t": "3/2", "degree": 10,
+         "source": [0, 0], "target": [1, -1], "domain": {"type": "infinite"}, "digits": 30},
+        {"d": 1, "hops": [hp([1], "0", "1"), hp([-1], "0", "-1")], "t": "0", "degree": 2, "source": [0],
+         "target": [0], "domain": {"type": "infinite"}, "digits": 5}]
+    for d, hops, t, N, target, _ in envelope_corners():
+        out.append(dict(base, d=d, hops=hops, t=t, degree=N, source=[0] * d, target=target))
+    nn2 = [hop_json((0, 0), "-4", "0")] + [hop_json(z, "1", "0") for z in [(1, 0), (-1, 0), (0, 1), (0, -1)]]
+    out.append(dict(base, d=2, hops=nn2, t="1/10", degree=64, source=[0, 0], target=[2, 1]))
+    return out
+
+
+class IncrementalPower(unittest.TestCase):
+    """Item 1: (i a)^k is formed as p_0 = 1, p_k = (i a) p_{k-1}: exactly the same Gaussian integers as gpow."""
+
+    def test_the_goldens_against_the_old_formula(self):
+        n = 0
+        for inp in golden_inputs():
+            v = v_of(inp)
+            args = numerator_args(v)
+            self.assertEqual(hop.taylor_numerator(*args, envelope=hop.in_envelope(v)), old_taylor_numerator(*args),
+                             inp)
+            n += 1
+        self.assertGreater(n, 30)
+        for args in [(ONE_WAY, F(5, 7), 3, (0,), (3,)), (A1, F(-3, 4), 4, (0,), (0,))]:
+            v = {"hops": args[0], "t": args[1], "degree": args[2], "source": args[3], "target": args[4]}
+            self.assertEqual(hop.taylor_numerator(*numerator_args(v)), old_taylor_numerator(*numerator_args(v)))
+
+    def test_random_small_inputs_against_the_old_formula(self):
+        rng = random.Random(20261130)
+        signs = {-1: 0, 0: 0, 1: 0}
+        for i in range(90):
+            d = rng.choice([0, 1, 1, 2])
+            hops = random_stencil(rng, d, rng.choice([1, 2]))
+            N = rng.choice([0, 1, 2, 5, 13, 64]) if d < 2 else rng.choice([0, 1, 3, 9, 16])
+            a = [-1, 0, 1][i % 3] * rng.randint(1, 10**6)
+            t = F(a, rng.randint(1, 10**6))
+            y = tuple(rng.randint(-10**6, 10**6) for _ in range(d))
+            x = tuple(c + rng.randint(-3, 3) for c in y)
+            v = {"hops": hops, "t": t, "degree": N, "source": y, "target": x}
+            args = numerator_args(v)
+            signs[(args[2] > 0) - (args[2] < 0)] += 1
+            self.assertEqual(hop.taylor_numerator(*args), old_taylor_numerator(*args), v)
+        self.assertTrue(all(n >= 25 for n in signs.values()), signs)          # a < 0, a = 0 and a > 0
+        for t in (F(-7, 3), F(0), F(10**6, 999999)):                            # k up to 64 on every target
+            for x in [(0,), (1,), (31,), (63,), (64,), (-64,), (65,)]:
+                v = {"hops": A1, "t": t, "degree": 64, "source": (0,), "target": x}
+                self.assertEqual(hop.taylor_numerator(*numerator_args(v)),
+                                 old_taylor_numerator(*numerator_args(v)), (t, x))
+
+    def test_one_multiplication_by_i_a_per_step(self):
+        """0.4.0 formed (i a)^k by k products at every step (N (N + 1) / 2 in all); 0.4.1 by one."""
+        args = numerator_args(v_of(inputs_1d(t="-3/4", N=64)))
+        with mock.patch.object(hop, "gmul", wraps=hop.gmul) as g:
+            A = hop.taylor_numerator(*args)
+        self.assertEqual(A, old_taylor_numerator(*args))
+        self.assertEqual(g.call_count, 2 * 64)  # p_k = (i a) p_{k-1} and p_k W_k(x), once per step each
+
+
+class Reach(unittest.TestCase):
+    """Item 2: hop.reach(offsets, y, N, cap) is min(|R_N(y)|, cap + 1), by a frontier search that stops as soon as
+    the set exceeds cap."""
+
+    def test_against_the_definition(self):
+        rng = random.Random(1130)
+        for _ in range(260):
+            d = rng.randint(0, 4)
+            big = rng.choice([1, 3, 1000])
+            offsets = [tuple(rng.randint(-big, big) for _ in range(d)) for _ in range(rng.randint(0, 5))]
+            if rng.random() < 0.5:
+                offsets += [tuple(-c for c in z) for z in offsets]               # symmetric, as in a certificate
+            if rng.random() < 0.2 and offsets:
+                offsets.append(offsets[0])                                       # a repeated offset adds nothing
+            if rng.random() < 0.2:
+                offsets.append((0,) * d)                                         # z = 0
+            y = tuple(rng.choice([0, rng.randint(-10**6, 10**6), 10**6, -10**6]) for _ in range(d))
+            N = rng.randint(0, 5 if d >= 3 else 12)
+            n = len(naive_reach(offsets, y, N))
+            for cap in {0, 1, n - 1, n, n + 1, rng.randint(0, 2 * n + 2), 2000}:
+                if cap >= 0:
+                    self.assertEqual(hop.reach(offsets, y, N, cap), min(n, cap + 1), (offsets, y, N, cap))
+
+    def test_degenerate_stencils(self):
+        for N in (0, 1, 32, 256):
+            self.assertEqual(hop.reach([()], (), N, 2000), 1)                   # d = 0: R_N = {y}
+            self.assertEqual(hop.reach([], (), N, 2000), 1)
+            self.assertEqual(hop.reach([], (5, -7), N, 2000), 1)                 # S empty
+            self.assertEqual(hop.reach([(0, 0, 0)], (1, 2, 3), N, 2000), 1)      # S = {0}
+            self.assertEqual(hop.reach([()], (), N, 0), 1)                      # cap 0: 1 = cap + 1
+        self.assertEqual(hop.reach([(1,), (-1,)], (0,), 0, 5), 1)               # N = 0
+        self.assertEqual(hop.reach([(1,), (-1,)], (0,), 32, 64), 65)
+        self.assertEqual(hop.reach([(1,), (-1,)], (0,), 32, 65), 65)
+        self.assertEqual(hop.reach([(1,), (-1,)], (0,), 32, 66), 65)
+
+    def test_the_cost_is_bounded_by_the_cap(self):
+        """A dense 4D stencil (64 of the nonzero offsets of {-1, 0, 1}^4) at N = 256: R_N(y) fills most of a box of
+        side 513, far beyond either cap; the search stops after cap + 1 sites, so its time follows the cap, not N or
+        |R_N|."""
+        cube = [z for z in itertools.product((-1, 0, 1), repeat=4) if z != (0, 0, 0, 0)][:64]
+        self.assertEqual(len(cube), 64)
+        # generous wall-clock limits (a slow CI runner): without the cap the search would visit about 513^4 sites
+        for cap, limit in ((2000, 10.0), (20000, 30.0)):
+            t0 = time.time()
+            self.assertEqual(hop.reach(cube, (10**6, -10**6, 0, 7), 256, cap), cap + 1)
+            self.assertLess(time.time() - t0, limit, cap)
+        t0 = time.time()
+        self.assertEqual(hop.reach([(0, 0, 0, 0)], (0, 0, 0, 0), 256, 10**9), 1)  # stops when nothing is new
+        self.assertEqual(hop.reach([(1,), (-1,)], (0,), 256, 10**9), 513)
+        self.assertLess(time.time() - t0, 5.0)
+
+    def test_every_key_of_the_recurrence_is_in_R_N(self):
+        """The facts the envelope relies on: every site the recurrence writes (s + z, s in supp W_k) is in R_N(y), so
+        |R_N(y)| bounds every dictionary of the recurrence."""
+        rng = random.Random(77)
+        for _ in range(40):
+            d = rng.choice([1, 2])
+            hops = random_stencil(rng, d, 2)
+            N = rng.randint(0, 6)
+            y = tuple(rng.randint(-3, 3) for _ in range(d))
+            v = {"hops": hops, "t": F(rng.randint(-5, 5), 3), "degree": N, "source": y, "target": y}
+            keys = []
+            real = hop._shift
+            with mock.patch.object(hop, "_shift", lambda s, z: keys.append(real(s, z)) or keys[-1]):
+                hop.centre_and_radius(v)
+            R_N = naive_reach([z for z, _, _ in hops], y, N)
+            self.assertLessEqual(set(keys), R_N)
+
+
+def hop_inputs(d, hops, t="1/2", N=32, target=None):
+    return {"d": d, "hops": hops, "t": t, "degree": N, "source": [0] * d,
+            "target": list(target) if target is not None else [0] * d, "domain": {"type": "infinite"},
+            "digits": 10}
+
+
+def herm_1d(live, zero, re="1/2", im="1/3"):
+    """Hermitian entries re +- i im at +-k for k in `live`, and coefficient 0 at +-k for k in `zero`."""
+    return herm([(k,) for k in live], re, im) + herm([(k,) for k in zero], "0", "0")
+
+
+NO_BUDGET = dict(OUTSIDE_WORK=0, OUTSIDE_BITS=0, OUTSIDE_SITE_WORK=0)  # every budget of the checker at 0
+
+
+class EnvelopeBoundary(unittest.TestCase):
+    """Item 3: the boundary of item 4' in each of its conditions. A certificate's offsets are symmetric (S = -S), so
+    R_N(y) is symmetric about y and |R_N(y)| is odd: 1999 and 2001 are the certificate cases next to 2000, and
+    exactly 2000 is tested on one-way offsets (hop.reach and hop.in_envelope do not need a Hermitian list)."""
+
+    def zero_budgets(self):
+        with contextlib.ExitStack() as stack:  # if one patch fails, the ones already applied are undone
+            for name, value in NO_BUDGET.items():
+                stack.enter_context(mock.patch.object(hop, name, value))
+            return stack.pop_all()
+
+    def assert_inside(self, inp):
+        v = v_of(inp)
+        self.assertTrue(hop.in_envelope(v), inp)
+        c = cert_for(inp)
+        with self.zero_budgets():                       # inside, no budget applies: decided (the gate)
+            self.assertEqual(C._check(c, PROVED, PROVED_SHA)["reasons"], [GATE], inp)
+            self.assertEqual(cert_for(inp), c)
+
+    def assert_outside(self, inp):
+        v = v_of(inp)
+        self.assertFalse(hop.in_envelope(v), inp)
+        c = cert_for(inp)                               # within the real budget: decided (the gate)
+        self.assertEqual(C._check(c, PROVED, PROVED_SHA)["reasons"], [GATE], inp)
+        with self.zero_budgets():                       # outside, the budget applies: UNRESOLVED, never REJECTED
+            v2 = C._check(c, PROVED, PROVED_SHA)
+            self.assertEqual(v2["status"], "UNRESOLVED", inp)
+            self.assertIn("budget", v2["reasons"][0])
+            with self.assertRaises(R.Unresolved):
+                hop.centre_and_radius(v)
+
+    def test_2001_sites_with_a_small_live_support_is_outside(self):
+        """Live hops +-1, coefficient 0 at +-50: R_32(0) = {n + 50 m : |n| + |m| <= 32} has 2001 sites while every
+        W_k lives on [-32, 32]. 0.4.0 counted the live support and called this input inside the envelope."""
+        inp = hop_inputs(1, herm_1d([1], [50]), N=32, target=[3])
+        self.assertEqual(len(naive_reach([(1,), (-1,), (50,), (-50,)], (0,), 32)), 2001)
+        self.assertEqual(len(naive_reach([(1,), (-1,)], (0,), 32)), 65)
+        self.assertEqual(hop.reach([(z,) for z in (1, -1, 50, -50)], (0,), 32, hop.ENVELOPE_SITES), 2001)
+        self.assertEqual(sorted(h["z"][0] for h in inp["hops"]), [-50, -1, 1, 50])
+        self.assert_outside(inp)
+        without = hop_inputs(1, herm_1d([1], []), N=32, target=[3])          # the zero entries change no value
+        self.assertEqual(hop.centre_and_radius(v_of(inp))[:2], hop.centre_and_radius(v_of(without))[:2])
+
+    def test_1999_sites_is_inside(self):
+        """Live hops +-1, coefficient 0 at +-2 and +-36: |R_32(0)| = 1999."""
+        inp = hop_inputs(1, herm_1d([1], [2, 36]), N=32, target=[-5])
+        self.assertEqual(len(naive_reach([(1,), (-1,), (2,), (-2,), (36,), (-36,)], (0,), 32)), 1999)
+        self.assert_inside(inp)
+
+    def test_exactly_2000_and_2001_sites_on_one_way_offsets(self):
+        for offs, sites, inside in (((1, 5, 88), 2000, True), ((1, 6, 83), 2001, False)):
+            self.assertEqual(len(naive_reach([(z,) for z in offs], (0,), 32)), sites)
+            hops = [((z,), F(1, 2), F(1, 3)) for z in offs[:1]] + [((z,), F(0), F(0)) for z in offs[1:]]
+            v = {"hops": hops, "t": F(1, 2), "degree": 32, "source": (0,), "target": (3,)}
+            self.assertEqual(hop.in_envelope(v), inside, offs)
+            want = hop.centre_and_radius(v, envelope=True)
+            with self.zero_budgets():
+                if inside:
+                    self.assertEqual(hop.centre_and_radius(v), want)
+                else:
+                    with self.assertRaises(R.Unresolved):
+                        hop.centre_and_radius(v)
+
+    def test_degree_32_and_33(self):
+        self.assert_inside(hop_inputs(1, herm_1d([1], []), N=32, target=[5]))
+        self.assert_outside(hop_inputs(1, herm_1d([1], []), N=33, target=[5]))
+
+    def test_16_and_17_entries(self):
+        sixteen = herm_1d(range(1, 9), [])
+        self.assertEqual(len(sixteen), 16)
+        self.assert_inside(hop_inputs(1, sixteen, N=4, target=[3]))
+        self.assert_outside(hop_inputs(1, sixteen + [hop_json((0,), "0", "0")], N=4, target=[3]))
+
+    def test_magnitudes_10_6_and_10_6_plus_1(self):
+        m, m1 = 10**6, 10**6 + 1
+        for inside, outside in [
+                (herm_1d([1], [], re=f"1/{m}", im="0"), herm_1d([1], [], re=f"1/{m1}", im="0")),        # D
+                (herm_1d([1], [], re=f"{m}", im="0"), herm_1d([1], [], re=f"{m1}", im="0")),            # re
+                (herm_1d([1], [], re="0", im=f"-{m}/7"), herm_1d([1], [], re="0", im=f"-{m1}/7")),      # im
+                (herm_1d([1], [], re=f"{2 * m}/2", im="0"), herm_1d([1], [], re=f"{2 * m1}/2", im="0"))]:  # reduced
+            self.assert_inside(hop_inputs(1, inside, N=3, target=[1]))
+            self.assert_outside(hop_inputs(1, outside, N=3, target=[1]))
+        for t_in, t_out in ((f"{m}", f"{m1}"), (f"-{m}", f"-{m1}"), (f"1/{m}", f"1/{m1}"), (f"-7/{m}", f"7/{m1}")):
+            self.assert_inside(hop_inputs(1, herm_1d([1], []), t=t_in, N=3, target=[1]))
+            self.assert_outside(hop_inputs(1, herm_1d([1], []), t=t_out, N=3, target=[1]))
+
+    def test_d0_empty_stencil_and_the_zero_offset(self):
+        for N, inside in ((32, True), (33, False), (256, False)):
+            for inp in (hop_inputs(0, [hop_json((), "-3", "0")], N=N), hop_inputs(0, [], N=N),
+                        hop_inputs(2, [], N=N, target=[0, 0]), hop_inputs(1, [hop_json((0,), "5/7", "0")], N=N)):
+                v = v_of(inp)
+                self.assertEqual(hop.reach([z for z, _, _ in v["hops"]], v["source"], N, hop.ENVELOPE_SITES), 1)
+                (self.assert_inside if inside else self.assert_outside)(inp)
+
+    def test_in_the_envelope_no_budget_applies(self):
+        """Every corner of the envelope (and every golden input inside it) is decided with every budget at 0."""
+        n = 0
+        with self.zero_budgets():
+            for inp in golden_inputs():
+                v = v_of(inp)
+                if hop.in_envelope(v):
+                    self.assertEqual(C._check(cert_for(inp), PROVED, PROVED_SHA)["reasons"], [GATE], inp)
+                    n += 1
+        self.assertGreater(n, 30)
+
+    def test_an_envelope_input_never_reaches_more_than_2000_sites(self):
+        """In the envelope (envelope=True) the recurrence applies no budget; a support above 2000 sites there would
+        contradict supp W_k inside R_N(y), and is reported as an internal failure, never as a budget."""
+        nn2 = [((0, 0), F(-4), F(0))] + [(z, F(1), F(0)) for z in [(1, 0), (-1, 0), (0, 1), (0, -1)]]
+        v = {"hops": nn2, "t": F(1, 3), "degree": 40, "source": (0, 0), "target": (1, 0)}  # |R_40| = 3281
+        self.assertFalse(hop.in_envelope(v))
+        with self.assertRaises(R.Unresolved) as e:
+            hop.taylor_numerator(*numerator_args(v), envelope=True)
+        self.assertIn("internal failure", str(e.exception))
+        self.assertNotIn("budget", str(e.exception))
+        self.assertEqual(hop.taylor_numerator(*numerator_args(v), envelope=False), old_taylor_numerator(
+            *numerator_args(v)))
+
+
+class OutsideAdmission(unittest.TestCase):
+    """Item 2b: outside the envelope, |R_N(y)| * max(1, |S|) * max(1, N) above OUTSIDE_SITE_WORK is UNRESOLVED
+    before any step of the recurrence (no dictionary of it is built)."""
+
+    def test_the_budget_constant(self):
+        self.assertEqual(hop.OUTSIDE_SITE_WORK, 5 * hop.OUTSIDE_WORK)
+        self.assertGreaterEqual(hop.OUTSIDE_SITE_WORK, hop.ENVELOPE_SITES * hop.ENVELOPE_ENTRIES * hop.ENVELOPE_DEGREE)
+
+    def test_exactly_at_the_budget(self):
+        """1D, live +-1, coefficient 0 at +-50, N = 33 (outside by N): |R_33(0)| = 2101, |S| = 4."""
+        inp = hop_inputs(1, herm_1d([1], [50]), N=33, target=[2])
+        v = v_of(inp)
+        self.assertEqual(len(naive_reach([z for z, _, _ in v["hops"]], (0,), 33)), 2101)
+        work = 2101 * 4 * 33
+        c = cert_for(inp)
+        for budget, decided in ((work, True), (work - 1, False)):
+            with mock.patch.object(hop, "OUTSIDE_SITE_WORK", budget), \
+                    mock.patch.object(hop, "taylor_numerator", wraps=hop.taylor_numerator) as tn:
+                verdict = C._check(c, PROVED, PROVED_SHA)
+            if decided:
+                self.assertEqual((verdict["reasons"], tn.call_count), ([GATE], 1))
+            else:
+                self.assertEqual((verdict["status"], tn.call_count), ("UNRESOLVED", 0))
+                self.assertIn(f"site-work budget of {budget}", verdict["reasons"][0])
+                self.assertIn("more than 2100 sites in R_N(y)", verdict["reasons"][0])
+                self.assertLessEqual(len(verdict["reasons"][0]), 511)  # not cut (contract 0.2, section 5)
+
+    def test_a_dense_4d_stencil_at_large_N_is_unresolved_at_once(self):
+        cube = [z for z in itertools.product((-1, 0, 1), repeat=4) if z > (0, 0, 0, 0)][:32]
+        hops = herm(cube, "1/3", "1/5")
+        self.assertEqual(len(hops), 64)
+        inp = hop_inputs(4, hops, t="1/2", N=256, target=[1, 0, 0, 0])
+        c = mutate(cert_for(dict(inp, degree=1)), ("inputs", "degree"), 256)
+        bad = mutate(c, ("claim", "probability"), {"lo": "2", "hi": "3"})  # a false claim: still not REJECTED
+        for cert in (c, bad):
+            with mock.patch.object(hop, "taylor_numerator", wraps=hop.taylor_numerator) as tn:
+                t0 = time.time()
+                v = C._check(cert, PROVED, PROVED_SHA)
+                elapsed = time.time() - t0
+            self.assertEqual((v["status"], tn.call_count), ("UNRESOLVED", 0))
+            self.assertIn("site-work budget", v["reasons"][0])
+            self.assertLess(elapsed, 3.0)
+        t0 = time.time()
+        rc, out, err = cli(["make", "hop-entry", "--inputs", json.dumps(inp), "--statements", STATEMENTS_PATH])
+        self.assertEqual((rc, out), (3, ""))
+        self.assertIn("site-work budget", err)
+        self.assertLess(time.time() - t0, 3.0)
+
+    def test_the_budget_applies_only_outside(self):
+        inp = hop_inputs(1, herm_1d(range(1, 9), []), N=32, target=[3])   # 16 entries, N = 32, 513 sites: inside
+        with mock.patch.object(hop, "OUTSIDE_SITE_WORK", 0):
+            self.assertEqual(C._check(cert_for(inp), PROVED, PROVED_SHA)["reasons"], [GATE])
+            v = v_of(inp)
+            with self.assertRaises(R.Unresolved):
+                hop.centre_and_radius(v, envelope=False)
 
 
 if __name__ == "__main__":

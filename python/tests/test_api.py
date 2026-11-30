@@ -242,9 +242,9 @@ class ApiTypes(unittest.TestCase):
         for mod in (oscint_cert, api, C):
             self.assertFalse(hasattr(mod, "certify"))
         self.assertTrue(os.path.exists(os.path.join(os.path.dirname(api.__file__), "py.typed")))
-        self.assertEqual(oscint_cert.__version__, "0.4.0")
-        self.assertEqual(C.PRODUCER, "oscint-cert 0.4.0")
-        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.4.0")
+        self.assertEqual(oscint_cert.__version__, "0.4.1")
+        self.assertEqual(C.PRODUCER, "oscint-cert 0.4.1")
+        self.assertEqual(self.res.verdict["checker"], "oscint-cert 0.4.1")
 
 
 if __name__ == "__main__":

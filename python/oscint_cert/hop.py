@@ -16,7 +16,7 @@ from math import factorial, isqrt, lcm
 
 from . import rational as R
 
-GATE = "hop-entry is gated: statement HOP-E has not passed the acceptance protocol"
+GATE = "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate"
 
 MAX_D = 4
 MAX_HOPS = 64
@@ -28,12 +28,20 @@ RECOMPUTE_CAP = 210
 
 # The conformance envelope (contract 0.2, section 8, revision 2, item 4'): at most 16 entries, N <= 32, at most 2000
 # sites in R_N(y), and D (the least common multiple of the reduced coefficient denominators), the reduced time's
-# numerator and denominator, and every reduced coefficient numerator at most 10^6 in modulus. Every input in it is
-# decided by exact arithmetic: no work limit applies while the input is in the envelope and every support of W_k has
-# at most 2000 sites (supp W_k is inside R_k(y), inside R_N(y)). Outside the envelope, work is counted in site-hop
-# products, each weighted by the size of its two factors in units of 2048 bits, and a step that would take the
-# weighted work above OUTSIDE_WORK, or numbers holding more than OUTSIDE_BITS bits, is UNRESOLVED (the budget).
-# There is no approximate evaluation path (revision 2, item 4').
+# numerator and denominator, and every reduced coefficient numerator at most 10^6 in modulus. R_N(y) is hopReach of
+# the Lean statement: R_0 = {y}, R_{k+1} = R_k | (R_k + S), S the offsets of every entry, also those with coefficient
+# 0, and z = 0 when present (`reach` below); it is computed from the offsets before the recurrence, never from the
+# live support of W_k. Every input in the envelope is decided by exact arithmetic, with no budget at all.
+# Outside the envelope three budgets apply (contract 0.2, section 4: UNRESOLVED, never REJECTED): before any step,
+# |R_N(y)| * max(1, |S|) * max(1, N) above OUTSIDE_SITE_WORK; during the recurrence, work counted in site-hop
+# products, each weighted by the size of its two factors in units of 2048 bits, above OUTSIDE_WORK; and numbers
+# holding more than OUTSIDE_BITS bits. There is no approximate evaluation path (revision 2, item 4').
+#
+# Facts the envelope and the first budget rely on (the recurrence of `taylor_numerator`, by induction on k):
+# supp W_0 = {y} = R_0(y); every key inserted into the dictionary for W_{k+1} is s + z with s a key of W_k (its
+# support) and z an offset of S, so it is in R_k(y) + S, inside R_{k+1}(y); hence supp W_{k+1} is inside R_{k+1}(y),
+# and since R_k(y) grows with k, |R_N(y)| bounds the size of every dictionary the recurrence builds (W_k and the
+# dictionary for W_{k+1}, k < N). Inside the envelope that is at most 2000 keys.
 ENVELOPE_ENTRIES = 16
 ENVELOPE_DEGREE = 32
 ENVELOPE_SITES = 2000
@@ -41,16 +49,87 @@ ENVELOPE_MAGNITUDE = 10**6
 WEIGHT_UNIT = 2048
 OUTSIDE_WORK = 4 * 10**6
 OUTSIDE_BITS = 4 * 10**8
+# The site-work budget, |R_N(y)| * max(1, |S|) * max(1, N), checked before the recurrence allocates anything. It is
+# derived from OUTSIDE_WORK so that it refuses nothing the work budget would let through cheaply: the recurrence
+# spends at least sum_{k<N} |supp W_k| * |S| (unweighted) site-hop products, and when the supports fill R_k(y) (no
+# coefficient 0, no cancellation) and R_k(y) grows like a polynomial of degree d <= MAX_D in k, that sum is about
+# N * |R_N(y)| * |S| / (d + 1). An input refused here thus has an unweighted work of about OUTSIDE_SITE_WORK / 5 =
+# OUTSIDE_WORK or more, which the work budget refuses as well (after computing up to that point), unless its live
+# support is smaller than R_N(y) (entries with coefficient 0, cancellation) or R_k(y) grows faster than a polynomial
+# of degree d at small k (more than d independent offsets); for those the reason is R_N(y) itself. It also bounds
+# the search: with cap = OUTSIDE_SITE_WORK // (|S| N), `reach` makes at most (cap + 1) |S| <= OUTSIDE_SITE_WORK / N
+# + |S| site additions. Every envelope input is within it (2000 * 16 * 32 = 1024000), although it never applies there.
+OUTSIDE_SITE_WORK = (MAX_D + 1) * OUTSIDE_WORK
+
+
+def reach(offsets, y, N, cap):
+    """min(|R_N(y)|, cap + 1) for hopReach: R_0 = {y}, R_{k+1} = R_k | (R_k + S), S = `offsets` (every offset, also
+    of an entry with coefficient 0; repeated offsets add nothing). By a frontier search: R_{k+1} minus R_k is inside
+    (R_k minus R_{k-1}) + S (a site s + z with s in R_{k-1} is already in R_k), so only the sites found at step k are
+    moved at step k + 1, each site of R_{N-1} exactly once. The search stops as soon as it holds cap + 1 sites and
+    when a step finds nothing new; every site it moves is one it holds, so it makes at most
+    min(|R_N(y)|, cap + 1) * |S| site additions.
+
+    A site x is held as one integer, sum_i (x_i + span) * base^i with span = max|y_i| + N * max|z_i| and
+    base = 2 * span + 1: every site of R_N(y) has |x_i| <= span, so its digits x_i + span lie in [0, base - 1] and the
+    code is one-to-one on R_N(y); and code(s + z) = code(s) + sum_i z_i * base^i exactly, so adding an offset is
+    one integer addition."""
+    y = tuple(y)
+    S = list(dict.fromkeys(tuple(z) for z in offsets))
+    span = max((abs(c) for c in y), default=0) + N * max((abs(c) for z in S for c in z), default=0)
+    base = 2 * span + 1
+
+    def code(x, shift):
+        n = 0
+        for c in reversed(x):
+            n = n * base + c + shift
+        return n
+
+    start = code(y, span)
+    steps = [code(z, 0) for z in S]
+    held = {start}
+    if len(held) > cap:
+        return cap + 1
+    frontier = [start]
+    for _ in range(N):
+        found = []
+        for s in frontier:
+            for dz in steps:
+                t = s + dz
+                if t not in held:
+                    held.add(t)
+                    if len(held) > cap:
+                        return cap + 1
+                    found.append(t)
+        if not found:
+            break
+        frontier = found
+    return len(held)
 
 
 def in_envelope(v):
-    """The conformance envelope of item 4', apart from the sites of R_N(y) (counted during the recurrence), for
-    validated values `v` (hops as (z, re, im) with Fraction coefficients, t, degree)."""
+    """The conformance envelope of item 4' exactly, for validated values `v` (hops as (z, re, im) with Fraction
+    coefficients, t, degree, source): the conditions on the text first, then |R_N(y)| <= 2000 by `reach` with cap
+    2000 (at most 2001 * 16 site additions)."""
     hops, t = v["hops"], v["t"]
     m = ENVELOPE_MAGNITUDE
     return (len(hops) <= ENVELOPE_ENTRIES and v["degree"] <= ENVELOPE_DEGREE and common_denominator(hops) <= m and
             abs(t.numerator) <= m and t.denominator <= m and
-            all(abs(re.numerator) <= m and abs(im.numerator) <= m for _, re, im in hops))
+            all(abs(re.numerator) <= m and abs(im.numerator) <= m for _, re, im in hops) and
+            reach([z for z, _, _ in hops], v["source"], v["degree"], ENVELOPE_SITES) <= ENVELOPE_SITES)
+
+
+def admit_outside(offsets, y, N):
+    """The site-work budget, outside the envelope, before the recurrence allocates anything: R.Unresolved if
+    |R_N(y)| * max(1, |S|) * max(1, N) > OUTSIDE_SITE_WORK, else |R_N(y)|. With m = max(1, |S|) * max(1, N) and
+    cap = OUTSIDE_SITE_WORK // m, |R_N(y)| * m exceeds the budget exactly when |R_N(y)| exceeds cap."""
+    m = max(1, len(offsets)) * max(1, N)
+    cap = OUTSIDE_SITE_WORK // m
+    n = reach(offsets, y, N, cap)
+    if n > cap:
+        raise _over_budget(f"site-work budget of {OUTSIDE_SITE_WORK} sites of R_N(y) times entries times N: more "
+                           f"than {cap} sites in R_N(y) for {len(offsets)} entries and N = {N}")
+    return n
 
 
 def _over_budget(what):
@@ -71,11 +150,9 @@ def gmul(p, q):
     return (p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0])
 
 
-def gpow(p, k):
-    r = (1, 0)
-    for _ in range(k):
-        r = gmul(r, p)
-    return r
+def _time_unit(a):
+    """i * a as a Gaussian integer: the factor whose k-th power multiplies W_k(x) in A_k(x)."""
+    return (0, a)
 
 
 def common_denominator(hops):
@@ -101,14 +178,17 @@ def _shift(x, z):
     return tuple(a + b for a, b in zip(x, z))
 
 
-def taylor_numerator(c, D, a, b, y, x, N, envelope=True):
+def taylor_numerator(c, D, a, b, y, x, N, envelope=False):
     """A_N(x) of gaussTaylorNum, by the recurrence, with W_k of gaussWalk formed on its support. With `envelope`
-    true (the input is in the envelope of item 4') no limit applies while every support has at most 2000 sites;
-    otherwise the budget does (R.Unresolved beyond it)."""
+    true (the caller has established that the input is in the envelope of item 4') no budget applies; a dictionary
+    of more than 2000 keys would then contradict the facts stated above and is an internal failure (R.Unresolved),
+    never a budget. Otherwise (the default since 0.4.1) the work and bit budgets apply (R.Unresolved beyond them);
+    the site-work budget is checked before this function is called (`centre_and_radius`)."""
     W = {tuple(y): (1, 0)}                        # W_0 = delta_y
     x = tuple(x)
     A = (1, 0) if x == tuple(y) else (0, 0)       # A_0(x) = delta_y(x)
-    ia = (0, a)
+    ia = _time_unit(a)
+    p = (1, 0)                                    # p_0 = (i a)^0
     work = 0
     live = [(z, cz) for z, cz in c if cz != (0, 0)]
     # (cr + i ci)(wr + i wi) = (k1 - (cr + ci) wi) + i (k1 + (ci - cr) wr), k1 = cr (wr + wi)
@@ -116,8 +196,6 @@ def taylor_numerator(c, D, a, b, y, x, N, envelope=True):
     wc = _weight(max((_bits(cz) for _, cz in live), default=0))
     wbits = 1
     for k in range(1, N + 1):
-        if len(W) > ENVELOPE_SITES:
-            envelope = False
         work += len(W) * len(c) * _weight(wbits) * wc
         if not envelope and work > OUTSIDE_WORK:
             raise _over_budget(f"{OUTSIDE_WORK} weighted site-hop products")
@@ -130,6 +208,9 @@ def taylor_numerator(c, D, a, b, y, x, N, envelope=True):
                 pr, pi = k1 - (cpi * wi), k1 + (cmr * wr)
                 q = nxt.get(t)
                 nxt[t] = (pr, pi) if q is None else (q[0] + pr, q[1] + pi)
+        if envelope and len(nxt) > ENVELOPE_SITES:  # impossible: the keys are in R_k(y), at most 2000 sites
+            raise R.Unresolved(f"hop-entry: internal failure: the recurrence reached more than {ENVELOPE_SITES} "
+                               "sites for an input in the conformance envelope (a defect of the checker)")
         W = {s: w for s, w in nxt.items() if w != (0, 0)}
         if W:
             wbits = max(_bits(w) for w in W.values())
@@ -137,8 +218,9 @@ def taylor_numerator(c, D, a, b, y, x, N, envelope=True):
                 raise _over_budget(f"{OUTSIDE_BITS} bits held")
         wk = W.get(x, (0, 0))
         f = b * D * k                              # A_k(x) = (b D k) A_{k-1}(x) + (i a)^k W_k(x)
-        p = gmul(gpow(ia, k), wk)
-        A = (f * A[0] + p[0], f * A[1] + p[1])
+        p = gmul(ia, p)                            # p_k = (i a) p_{k-1} = (i a)^k, the same Gaussian integer
+        term = gmul(p, wk)
+        A = (f * A[0] + term[0], f * A[1] + term[1])
     return A
 
 
@@ -150,10 +232,13 @@ def radius(v):
 
 def centre_and_radius(v, envelope=None):
     """(Re P, Im P, r) exactly, for validated values `v` (d, hops as (z, re, im), t, degree, source, target), by the
-    exact recurrence. `envelope` defaults to `in_envelope(v)`; R.Unresolved beyond the budget outside it."""
+    exact recurrence. `envelope` defaults to `in_envelope(v)`; outside it, R.Unresolved beyond a budget, the
+    site-work budget being checked before the recurrence allocates anything."""
     hops, t, N = v["hops"], v["t"], v["degree"]
     if envelope is None:
         envelope = in_envelope(v)
+    if not envelope:
+        admit_outside([z for z, _, _ in hops], v["source"], N)
     D = common_denominator(hops)
     c = numerators(hops, D)
     a, b = t.numerator, t.denominator              # lowest terms, b > 0 (Fraction)

@@ -202,7 +202,7 @@ fn the_kind_is_listed_and_its_certificate_is_written() {
 fn the_gate_never_certifies() {
     assert_eq!(
         HOP_ENTRY_GATE,
-        "hop-entry is gated: statement HOP-E has not passed the acceptance protocol"
+        "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate"
     );
     let reg = gate_registry();
     let mut seen = 0;

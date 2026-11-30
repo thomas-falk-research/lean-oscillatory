@@ -128,6 +128,16 @@ hopping on the infinite lattice only: no matrix-valued hopping, no finite device
   never as shell text (a quote in it no longer breaks the command), and `JOBS=` is passed empty, which the replay
   rejects (findings L3, N2 of `review/2026-11-29-hop-entry-repb-review-answers.md`). Controls: four new cases in
   `tools/test_makefile_failclosed.py`, each failing on the old Makefile.
+- Certificate checkers 0.4.1 (Python and Rust; contract unchanged; `hop-entry` stays gated). The gate's reason now
+  reads "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate" in both checkers: the old
+  text said HOP-E had not passed the acceptance protocol, which the project's records no longer support. Python only:
+  the conformance envelope of section 8 item 4' is decided exactly, with `|R_N(y)| <= 2000` computed from the offsets
+  (also those with coefficient 0) by a bounded frontier search before the recurrence, instead of from the live support
+  during it; outside the envelope a site-work budget `|R_N(y)| * max(1, |S|) * max(1, N) <= 2*10^7` is checked
+  before any dictionary is built, so every dictionary of the recurrence is bounded by `|R_N(y)|` in advance; powers
+  of `ia` are formed incrementally. Every input in the envelope is decided as before; 22 inputs outside it that 0.4.0
+  decided are now UNRESOLVED by the new budget (permitted by item 4'), none the other way. Differential: 1562
+  certificates, 0 disagreements, 1055 expected statuses, 0 wrong (`python/tests/differential-2026-11-30-hop-entry.txt`).
 - README landing section and the consumer guide `docs/consumer/README.md` (session-20 overlay, reconciled; the body
   of the README is unchanged but for one stale phrase). Both checker READMEs now say that the byte limits bound
   bytes, not time: a stalled pipe or a FIFO with no writer blocks either checker (reproduced; no behaviour change).

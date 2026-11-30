@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.4.0; not released, not published)
+# oscint_cert (experimental, version 0.4.1; not released, not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
@@ -160,16 +160,16 @@ stated by the replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-al
 owner's decision, open together with the design of acceptance provenance; this version does not lift it. **The kind
 is gated**: where
 rules 1 to 5 would give CERTIFIED, `check`
-answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated: statement HOP-E has not passed the acceptance
-protocol`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a verdict
-is built), not an option; lifting it needs a later revision of the contract and a new version of this package. The
-gate applies after rule 5: with a statement list in which HOP-E has no proof, rule 5 already gives UNRESOLVED and
+answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated (contract 0.2, section 8): the owner has not
+lifted the gate`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a
+verdict is built), not an option; lifting it needs a later revision of the contract and a new version of this package.
+The gate applies after rule 5: with a statement list in which HOP-E has no proof, rule 5 already gives UNRESOLVED and
 its reason (no machine-checked proof) is the one reported; with the shipped statement list, where HOP-E has a proof,
-rules 1 to 5 pass for a correct certificate and **the gate alone** keeps it from CERTIFIED. Every other
-outcome is as specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not
-exactly Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100,
-a statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four
-keys; UNRESOLVED for the UNRESOLVED column of section 8 and beyond the checker's budget.
+rules 1 to 5 pass for a correct certificate and **the gate alone** keeps it from CERTIFIED. Every other outcome is as
+specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not exactly
+Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100, a
+statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four keys;
+UNRESOLVED for the UNRESOLVED column of section 8 and beyond the checker's budget.
 
 ```bash
 python3 -m oscint_cert make hop-entry --statements ../stamps/statements.json --inputs '{"d": 1,
@@ -190,13 +190,19 @@ of the reduced denominators. The `--digits` option does not apply to this kind: 
 
 **The conformance envelope** (revision 2, item 4′): at most 16 entries, N ≤ 32, at most 2000 sites in `R_N(y)`, and D
 (the least common multiple of the reduced coefficient denominators), the reduced time's numerator and denominator,
-and every reduced coefficient numerator at most 10⁶ in modulus. Every input in it is decided, by exact arithmetic
-only (there is no approximate evaluation path), and its claims stay far below the 4000-character numeral limit
-(the radius has at most about 410 digits). Its corners take well under a second each on one machine (4 virtual
-cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶, about 0.3 s for
-`make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6 below 0.03 s.
-Beyond the envelope the checker may answer UNRESOLVED by its budget: more than 4·10⁶ site-hop products, each
-weighted by the size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
+and every reduced coefficient numerator at most 10⁶ in modulus. `R_N(y)` is the reachable set of statement HOP-E
+(`R_0 = {y}`, `R_{k+1} = R_k ∪ (R_k + S)`, S the offsets of every entry, also of those with coefficient 0); since
+0.4.1 it is computed from the offsets before the recurrence (0.4.0 counted the live support of the recurrence, which
+entries with coefficient 0 can keep far smaller). Every input in the envelope is decided, by exact arithmetic only
+(there is no approximate evaluation path) and with no budget, and its claims stay far below the 4000-character
+numeral limit (the radius has at most about 410 digits). Its corners take well under a second each on one machine
+(4 virtual cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶,
+about 0.3 s for `make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6
+below 0.03 s.
+Beyond the envelope the checker may answer UNRESOLVED by its budget: before the recurrence, when
+`|R_N(y)| · max(1, |S|) · max(1, N)` exceeds 2·10⁷ (new in 0.4.1; a dense 4D stencil at N = 256 is refused in
+milliseconds, without starting the recurrence); during it, more than 4·10⁶ site-hop products, each weighted by the
+size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
 
 **What a CERTIFIED verdict would mean once the gate is lifted, and no more:** that HOP-E is machine-checked as stated
 and accepted, and that the four claimed enclosures contain the checker's own enclosures of `Re u(t, x)`, `Im u(t, x)`,

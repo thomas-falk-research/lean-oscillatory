@@ -4,7 +4,7 @@
 
 [package]
 name = "oscint-cert"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 rust-version = "1.79"
 description = "Independent checker for OscInt certificates (contract 0.2, revision 1, with the gated kind hop-entry of section 8), exact rational interval arithmetic only"
