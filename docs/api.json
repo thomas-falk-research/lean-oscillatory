@@ -2932,6 +2932,251 @@
    ],
    "snippet": "example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant",
    "status": "see docs/STATUS.md (row SPLX-B)"
+  },
+  {
+   "label": "CHEB-C",
+   "name": "OscInt.Statements.ChebCoeffStatement",
+   "proved_by": null,
+   "summary": "The truncated exponential series is a Chebyshev sum with the coefficients `c_n(a, M)`, and `c_n` is real for even `n` and purely imaginary for odd `n`.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "1f7d8dbc0b6116bf0112ca28ea3fd93f69b60a1d5204eb0f1f06b36e2ab3cb18",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebCoeffStatement : Prop :=\n  ∀ (a x : ℝ) (M : ℕ),\n    (∑ j ∈ Finset.range (M + 1), (Complex.I * ((a * x : ℝ) : ℂ)) ^ j / (j.factorial : ℂ)) =\n        ∑ n ∈ Finset.range (M + 1), chebCoeff a M n * (((Polynomial.Chebyshev.T ℝ n).eval x : ℝ) : ℂ) ∧\n      ∀ n : ℕ, (Even n → (chebCoeff a M n).im = 0) ∧ (Odd n → (chebCoeff a M n).re = 0)",
+   "hypotheses": [
+    "none (a, x real, M ∈ ℕ)"
+   ],
+   "conclusion": "Σ_{j≤M} (iax)^j/j! = Σ_{n≤M} c_n(a, M) T_n(x) (chebCoeff, Polynomial.Chebyshev.T ℝ), with c_n real for even n and purely imaginary for odd n",
+   "rate": "— (exact identity)",
+   "uniform_over": "a, x, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-P",
+    "CHEB-E"
+   ],
+   "snippet": "example (h : ChebCoeffStatement) : ChebCoeffStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-C)"
+  },
+  {
+   "label": "CHEB-P",
+   "name": "OscInt.Statements.ChebScalarStatement",
+   "proved_by": null,
+   "summary": "Scalar Chebyshev approximation of `e^{i a x}` on `[−1, 1]` with the radius `e_{N,M}(a)`.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "a0f3cc9f1fe447653592493da6ec94b7acd1163fa8e7653488d02802c9750493",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebScalarStatement : Prop :=\n  ∀ (a x : ℝ), |x| ≤ 1 → ∀ N M : ℕ,\n    ‖Complex.exp (Complex.I * ((a * x : ℝ) : ℂ)) -\n        ∑ n ∈ Finset.range (N + 1), chebCoeff a M n * (((Polynomial.Chebyshev.T ℝ n).eval x : ℝ) : ℂ)‖ ≤\n      chebRadius a N M",
+   "hypotheses": [
+    "a, x real, |x| ≤ 1; N, M ∈ ℕ"
+   ],
+   "conclusion": "|e^{iax} − Σ_{n≤N} c_n(a, M) T_n(x)| ≤ e_{N,M}(a) (chebRadius)",
+   "rate": "e_{N,M}(a)",
+   "uniform_over": "a, |x| ≤ 1, N, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-C",
+    "CHEB-E"
+   ],
+   "snippet": "example (h : ChebScalarStatement) : ChebScalarStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-P)"
+  },
+  {
+   "label": "CHEB-N",
+   "name": "OscInt.Statements.ChebContractionStatement",
+   "proved_by": null,
+   "summary": "For a Hermitian hopping, `T_n(𝒮)` maps every `ℓ²` datum to an `ℓ²` function of no larger norm.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "1df2e24e08342741bd1df824828c0bed4505e309ba420cf020143af8043e77c2",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebContractionStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (n : ℕ), ∃ w : LatticeL2 d,\n      (∀ x, w x = chebApply d S h n (fun y => f y) x) ∧ ‖w‖ ≤ ‖f‖",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "f ∈ ℓ²(ℤ^d), n ∈ ℕ"
+   ],
+   "conclusion": "T_n(𝒮) f (chebApply: the Chebyshev recurrence in the normalised off-diagonal hopping 𝒮) is in ℓ² with norm at most ‖f‖",
+   "rate": "— (contraction)",
+   "uniform_over": "d, S, h, f, n",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-E",
+    "CHEB-R"
+   ],
+   "snippet": "example (h : ChebContractionStatement) : ChebContractionStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-N)"
+  },
+  {
+   "label": "CHEB-E",
+   "name": "OscInt.Statements.ChebPropagationStatement",
+   "proved_by": null,
+   "summary": "For a Hermitian hopping, every solution is within `e_{N,M}(t R) ‖f‖` in `ℓ²` of the gauge-restored Chebyshev sum `e^{i t c₀} Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) f`, for all real `t` and all `N`, `M`.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "b1f1f59e9772624606c271d5d8a9dcfc13d0a9840281adb0e39bd82499bcfe8d",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebPropagationStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h f u →\n      ∀ (t : ℝ) (N M : ℕ), ∃ w : LatticeL2 d,\n        (∀ x, w x = Complex.exp (Complex.I * ((t * hopOnsite d S h : ℝ) : ℂ)) *\n          chebPoly d S h t N M (fun y => f y) x) ∧\n        ‖u t - w‖ ≤ chebRadius (t * chebScale d S h) N M * ‖f‖",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "u a solution with u(0) = f ∈ ℓ² (IsFiniteRangeSolution); t real; N, M ∈ ℕ"
+   ],
+   "conclusion": "some w ∈ ℓ² with w(x) = e^{itc₀} Σ_{n≤N} c_n(tR, M) (T_n(𝒮) f)(x) (c₀ = hopOnsite, R = chebScale, chebPoly) has ‖u(t) − w‖ ≤ e_{N,M}(tR) ‖f‖",
+   "rate": "e_{N,M}(tR)",
+   "uniform_over": "d, S, h, f, u, t, N, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-P",
+    "CHEB-N",
+    "CHEB-M",
+    "FRG-E"
+   ],
+   "snippet": "example (h : ChebPropagationStatement) : ChebPropagationStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-E)"
+  },
+  {
+   "label": "CHEB-R",
+   "name": "OscInt.Statements.ChebHalfDepthStatement",
+   "proved_by": null,
+   "summary": "Half-depth identities for unit data, for a Hermitian hopping: `T_{2m}` and `T_{2m+1}` at the pair of sites `(x, y)` from `T_m` at `x` and `T_m`, `T_{m+1}` at `y`, summed over the sites reachable from `x` in at most `m` off-diagonal hops.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "68ce22247d8fd88a8920698e064a4c5e78e24c3cde2d5e137b9e81c0e0b19374",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebHalfDepthStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (x y : Fin d → ℤ) (m : ℕ),\n      chebApply d S h (2 * m) (siteDelta d y) x =\n          2 * ∑ s ∈ hopReach d (S.filter (· ≠ 0)) x m,\n              (starRingEnd ℂ) (chebApply d S h m (siteDelta d x) s) * chebApply d S h m (siteDelta d y) s -\n            siteDelta d y x ∧\n        chebApply d S h (2 * m + 1) (siteDelta d y) x =\n          2 * ∑ s ∈ hopReach d (S.filter (· ≠ 0)) x m,\n              (starRingEnd ℂ) (chebApply d S h m (siteDelta d x) s) * chebApply d S h (m + 1) (siteDelta d y) s -\n            chebStep d S h (siteDelta d y) x",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "sites x, y; m ∈ ℕ"
+   ],
+   "conclusion": "(T_{2m}(𝒮)δ_y)(x) = 2 Σ_{s∈R_m(x)} conj((T_m(𝒮)δ_x)(s)) (T_m(𝒮)δ_y)(s) − δ_y(x) and (T_{2m+1}(𝒮)δ_y)(x) = 2 Σ_{s∈R_m(x)} conj((T_m(𝒮)δ_x)(s)) (T_{m+1}(𝒮)δ_y)(s) − (𝒮δ_y)(x), R_m over the nonzero offsets of S",
+   "rate": "— (exact identities)",
+   "uniform_over": "d, S, h, x, y, m",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-X",
+    "SPLIT-T"
+   ],
+   "snippet": "example (h : ChebHalfDepthStatement) : ChebHalfDepthStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-R)"
+  },
+  {
+   "label": "CHEB-X",
+   "name": "OscInt.Statements.ChebRecurrenceStatement",
+   "proved_by": null,
+   "summary": "The exact Gaussian-integer Chebyshev recurrence: if `h(z) = c(z)/D` on `S`, `D > 0`, and the integer scale `R'` is positive, then `(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and `x`.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "1184636fa626d2dc0873fbe8751de5e2e9cf6ada38e865055f1ce5b166977cae",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def ChebRecurrenceStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → 0 < gaussChebScale d S c →\n    ∀ (y : Fin d → ℤ) (n : ℕ) (x : Fin d → ℤ),\n      chebApply d S h n (siteDelta d y) x =\n        GaussianInt.toComplex (gaussCheb d S c y n x) / ((gaussChebScale d S c : ℂ) ^ n)",
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i], D ∈ ℕ, D > 0, h(z) = c(z)/D on S (no Hermitian hypothesis)",
+    "R' = gaussChebScale > 0"
+   ],
+   "conclusion": "(T_n(𝒮)δ_y)(x) = B_n(x)/R'^n with B_n the Gaussian-integer Chebyshev recurrence (gaussCheb)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, c, D, y, n, x",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-R",
+    "CHEB-M",
+    "PROP-R"
+   ],
+   "snippet": "example (h : ChebRecurrenceStatement) : ChebRecurrenceStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-X)"
+  },
+  {
+   "label": "CHEB-M",
+   "name": "OscInt.Statements.HopChebModulusStatement",
+   "proved_by": null,
+   "summary": "The composite statement of the proposed certificate kind `hop-cheb-modulus`: under the hypotheses of CHEB-X without `R' > 0` and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the modulus and squared-modulus enclosures with centre `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n`, `α = (a/b) R'/D`, and radius `e = e_{N,M}(α)`.",
+   "file": "OscInt/Statements/ChebPropagation.lean",
+   "commitment": "5bc937ae7871961ea86d571f0f4ab9ff5de036c5bae8d023871f05a10a29102b",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def HopChebModulusStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →\n    ∀ (a : ℤ) (b : ℕ), 0 < b → ∀ (y : Fin d → ℤ) (N M : ℕ) (x : Fin d → ℤ),\n      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧\n      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n        let α : ℝ := (a : ℝ) / (b : ℝ) * ((gaussChebScale d S c : ℝ) / (D : ℝ))\n        let P : ℂ := ∑ n ∈ Finset.range (N + 1),\n          chebCoeff α M n * (GaussianInt.toComplex (gaussCheb d S c y n x) / ((gaussChebScale d S c : ℂ) ^ n))\n        let e : ℝ := chebRadius α N M\n        let w : ℂ := u ((a : ℝ) / (b : ℝ)) x\n        ‖P‖ - e ≤ ‖w‖ ∧ ‖w‖ ≤ min 1 (‖P‖ + e) ∧\n          (max 0 (‖P‖ - e)) ^ 2 ≤ ‖w‖ ^ 2 ∧ ‖w‖ ^ 2 ≤ (min 1 (‖P‖ + e)) ^ 2",
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i], D > 0, h(z) = c(z)/D on S, h Hermitian on S (IsHermitianHopping)",
+    "t = a/b, a ∈ ℤ, b ∈ ℕ, b > 0; y, x sites; N, M ∈ ℕ",
+    "α = (a/b) R'/D, P = Σ_{n≤N} c_n(α, M) B_n(x)/R'^n, e = e_{N,M}(α)"
+   ],
+   "conclusion": "δ_y has exactly one solution; every solution u satisfies at t = a/b: |P| − e ≤ |u(t, x)| ≤ min(1, |P| + e) and max(0, |P| − e)² ≤ |u(t, x)|² ≤ min(1, |P| + e)² (the statement of the proposed certificate kind hop-cheb-modulus)",
+   "rate": "e_{N,M}(α)",
+   "uniform_over": "d, S, c, D, a, b, y, N, M, x",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-E",
+    "CHEB-X",
+    "HOP-E"
+   ],
+   "snippet": "example (h : HopChebModulusStatement) : HopChebModulusStatement := h",
+   "status": "see docs/STATUS.md (row CHEB-M)"
+  },
+  {
+   "label": "SPLIT-T",
+   "name": "OscInt.Statements.SplitWalkStatement",
+   "proved_by": null,
+   "summary": "Half-depth walks for a Hermitian hopping: `(H^{p+q} δ_y)(x)` is the inner product of `H^p δ_x` and `H^q δ_y`, summed over the sites reachable from `x` in at most `p` hops.",
+   "file": "OscInt/Statements/SplitTaylor.lean",
+   "commitment": "a6f76c519c6b138589e891514e4ede24581c2e790ae668fae3eff8fd2f5eff88",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def SplitWalkStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (x y : Fin d → ℤ) (p q : ℕ),\n      (hopApply d S h)^[p + q] (siteDelta d y) x =\n        ∑ s ∈ hopReach d S x p,\n          (starRingEnd ℂ) ((hopApply d S h)^[p] (siteDelta d x) s) * (hopApply d S h)^[q] (siteDelta d y) s",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "sites x, y; p, q ∈ ℕ"
+   ],
+   "conclusion": "(H^{p+q}δ_y)(x) = Σ_{s∈R_p(x)} conj((H^pδ_x)(s)) (H^qδ_y)(s) (H = hopApply, R_p = hopReach)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, h, x, y, p, q",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-G",
+    "RES-M",
+    "CHEB-R"
+   ],
+   "snippet": "example (h : SplitWalkStatement) : SplitWalkStatement := h",
+   "status": "see docs/STATUS.md (row SPLIT-T)"
+  },
+  {
+   "label": "SPLIT-G",
+   "name": "OscInt.Statements.SplitGaussWalkStatement",
+   "proved_by": null,
+   "summary": "Half-depth walks for the Gaussian-integer numerators of PROP-R: if `S = −S` and `c(−z) = conj c(z)` on `S`, then `W_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(V_p(s)) U_q(s)`, with `V` the walk from `x` and `U` the walk from `y`.",
+   "file": "OscInt/Statements/SplitTaylor.lean",
+   "commitment": "0900e5e1fc6f6602b5a689034961de1b4018d7344c35775f75a98ca71850d180",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def SplitGaussWalkStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt), (∀ z ∈ S, -z ∈ S ∧ c (-z) = star (c z)) →\n    ∀ (x y : Fin d → ℤ) (p q : ℕ),\n      gaussWalk d S c y (p + q) x =\n        ∑ s ∈ hopReach d S x p, star (gaussWalk d S c x p s) * gaussWalk d S c y q s",
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i] with S = −S and c(−z) = conj c(z) on S",
+    "sites x, y; p, q ∈ ℕ"
+   ],
+   "conclusion": "W^{(y)}_{p+q}(x) = Σ_{s∈R_p(x)} conj(W^{(x)}_p(s)) W^{(y)}_q(s) (W = gaussWalk of PROP-R)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, c, x, y, p, q",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-T",
+    "PROP-R"
+   ],
+   "snippet": "example (h : SplitGaussWalkStatement) : SplitGaussWalkStatement := h",
+   "status": "see docs/STATUS.md (row SPLIT-G)"
+  },
+  {
+   "label": "RES-M",
+   "name": "OscInt.Statements.SplitMomentStatement",
+   "proved_by": null,
+   "summary": "The moment radius: for a Hermitian hopping and every solution `u` with `u(0) = δ_y`, `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖` for all real `t`, `N`, `M` and sites `x`.",
+   "file": "OscInt/Statements/SplitTaylor.lean",
+   "commitment": "d81366fb7c2851da81a467f8ba2e105731db80fe8791d3e337707f7309f80d38",
+   "stamp": "stamps/20261130T140411Z-2ca5fddf5271",
+   "lean_statement": "def SplitMomentStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n      ∀ (t : ℝ) (N M : ℕ) (x : Fin d → ℤ),\n        ‖u t x - hopTaylor d S h (siteDelta d y) t (N + M + 1) x‖ ≤\n          |t| ^ (N + M + 2) / ((N + M + 2).factorial : ℝ) *\n            Real.sqrt (∑ s ∈ hopReach d S y (N + 1), ‖(hopApply d S h)^[N + 1] (siteDelta d y) s‖ ^ 2) *\n            Real.sqrt (∑ s ∈ hopReach d S x (M + 1), ‖(hopApply d S h)^[M + 1] (siteDelta d x) s‖ ^ 2)",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "u a solution with u(0) = δ_y; t real; N, M ∈ ℕ; site x"
+   ],
+   "conclusion": "|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1}δ_y‖ · ‖H^{M+1}δ_x‖ (p_K = hopTaylor; norms as square roots of finite sums over R_{N+1}(y), R_{M+1}(x))",
+   "rate": "|t|^{N+M+2}/(N+M+2)!",
+   "uniform_over": "d, S, h, u, y, t, N, M, x",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-T",
+    "FRG-T",
+    "HOP-E"
+   ],
+   "snippet": "example (h : SplitMomentStatement) : SplitMomentStatement := h",
+   "status": "see docs/STATUS.md (row RES-M)"
   }
  ]
 }
