@@ -147,8 +147,10 @@ constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as 
 Batches CHEB (`OscInt/Statements/ChebPropagation.lean`) and SPLIT (`OscInt/Statements/SplitTaylor.lean`), stamp
 `stamps/20261130T140411Z-2ca5fddf5271`: ten new entries, stated, blind-reviewed (FAITHFUL ×10, TRUE ×10; answers
 stamped `stamps/20261130T161335Z-485d68e7c3d1`), route-reviewed (all parts SOUND; the parts were drafted in scratch while the route referee ran and integrated after
-its answers) and proved in Lean on 2026-11-30, post-proof reviews answered (FAITHFUL, SOUND, no failing regime); replay
-pending, so not yet machine-checked as stated:
+its answers) and proved in Lean on 2026-11-30, post-proof reviews answered (FAITHFUL, SOUND, no failing regime;
+answers stamped `stamps/20261130T191339Z-c55759b63726`), and machine-checked as stated by the full replay of f3a2d6d
+(`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`: RESULT PASS, six kernels, 129 of 129 statements; one
+watcher sample of 245 saw stub scripts named `lake` from an agent's cargo test, not Lean, as the record says):
 - CHEB-C `ChebCoeffStatement` (`proved_by` `OscInt.API.chebCoeffIdentity`): the truncated exponential series as a
   Chebyshev sum with coefficients `c_n(a, M)`;
 - CHEB-P `ChebScalarStatement` (`OscInt.API.chebScalarBound`): the scalar radius `e_{N,M}(a)` on `[−1, 1]`;

@@ -9,52 +9,50 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 20, 2026-11-30, branch `claude/nice-johnson-1vq2nh`, no pull request; read first)
+## Resume here (session 20, 2026-11-30, branch `claude/nice-johnson-1vq2nh`, pull request 29, open; read first)
 
-- **What this session did** (the owner's directive of 2026-11-30: implement the session-20 Research-to-Adoption packet;
-  intake `review/2026-11-30-session20-packet-answers.md`; session log `docs/progress/2026-11-30-session20-log.md`;
-  ledger `docs/progress/2026-11-30-session20-ledger.tsv`). Branch base: `main` at ffb623e (merge of pull request 28).
-  - **Batch SPLX, four statements** (`OscInt/Statements/StationaryLeadingExtremum.lean`, frozen at
-    `stamps/20261130T015014Z-4e8624a6180c`): SPLX-M (`|κ|` has exactly two maximisers `±x*`, `x*` in an interval of
-    width `1/(5·2³⁸)`), SPLX-V (the maximum in a window of width `10⁻¹⁴`), SPLX-K (the remainder of SPL-K with the
-    constant `U`), SPLX-B (the best constant is `|κ(x*)|`). Sanity layer (68 theorems) and 30 planted controls before
-    the freeze; blind pre-proof reviews answered and stamped (`stamps/20261130T050335Z-c71b293f3409`); route
-    `docs/proof-SPLX.md` with its referee answered; proofs by the lead (X1, X2, X3, assembly) and two proof agents
-    (X4+X5, X6); three post-proof reviews answered; route and post-proof answers stamped
-    (`stamps/20261130T063733Z-3da88a83a3d9`).
-    Machine-checked as stated by the full replay of 9668d7d
-    (`docs/replay/2026-11-30-session20-SPLX-verify-all.txt`: RESULT PASS, 3 h 47 min, isolation watcher 228 of 228
-    samples clean; attempt 1 stopped at its preflight); the planted controls composed with the proofs: 20 of 30
-    refuted without a hypothesis, the other 10 true (`docs/replay/2026-11-30-SPLX-plants-closed.txt`).
-  - **Non-pinned corollaries** (`OscInt/Front/StationaryLeadingExtremumCorollaries.lean`): `|κ| ≤ U − 10⁻¹⁵`, the
-    window `(L₋, U − 10⁻¹⁵]` of the best constant, a sharp control of the value cell.
-  - **Checkers 0.4.1** (both languages; contract unchanged; `hop-entry` still gated, with a truthful reason): Python's
-    conformance envelope decided exactly by a bounded formal reach before the recurrence, a pre-allocation site-work
-    bound outside it, incremental `(ia)^k`. 22 inputs outside the envelope that 0.4.0 decided are now UNRESOLVED
-    (permitted). Differential: 1562 certificates, 0 disagreements.
-  - **Acceptance evidence, producer side only:** `tools/acceptance.py` (124 self-test controls, 22 unit tests), the
-    candidate mapping of batch PRP; no manifest committed, nothing in force (`docs/acceptance/README.md`).
-  - **Hygiene and adoption:** README landing section, consumer guide (`docs/consumer/README.md`; step 4 corrected),
-    checker READMEs (byte limits bound bytes, not time), Makefile `JOBS` fix with four fail-closed cases, ADOPT M0
-    examples in both languages (`examples/python/entry_workflow.py`, `rust/oscint-cert/examples/entry_workflow.rs`).
-  - **Bitcoin anchors (rule 21):** the stamps from 2026-11-19 on had no upgraded proofs (earlier hand-offs listed
-    `make anchors` as owed; no session ran it). `make anchors` on 2026-11-30 (10:50Z–10:53Z) anchored all 23 of
-    them, this session's three included: 108 of 108 proofs checked at two explorers, 0 pending
-    (`anchors/ots/LOG.txt`). The stamp directories are unchanged.
-  - **Process deviations,** recorded in the session log: the tree changed under a running push gate (00:59; it failed
-    closed and was re-run); the push gate and push of 62f6475 inside the pre-proof referees' window (rule 4); replay
-    attempt 1 stopped at its preflight (zstd, bubblewrap missing; watcher started on the wrong PID); a registered test
-    with constants at 15 digits (erratum in `docs/prereg/2026-11-30-SPLX.md`); a background wait on the replay
-    stopped by the harness's 30-minute default and re-armed (replay unaffected).
-- **Exact next step.** The owner's decisions, none taken by this session: a pull request for this branch (none was
-  opened: the session's instructions forbid opening one unasked, so CI has not run on these commits; the push gate ran
-  before every push); the acceptance-provenance design and contract 0.3 (then whether to lift the `hop-entry` gate);
-  whether a partial acceptance manifest may be committed; any release. Then, in the packet's order: SPLIT/RES, CHEB,
-  CONE, QUOTIENT/REGION, LOC-S/TRANS/A5L, PROFILE2, D4, PDE (not started). Rule 21 after every new stamp:
-  `make anchors OTS_PYTHON=<environment of tools/requirements-ots.txt>/bin/python` a day after it at the latest.
-- **Open items:** the unstamped answers `review/2026-11-29-hop-entry-repb-review-answers.md` (found by ACCEPT-R);
-  Rust `SITE_WORK_BUDGET` 4.096·10⁷ against Python's 2·10⁷ (both outside the envelope; permitted); the contract's
-  pipe wording; the README allowlist caveat (lakefile `readmeFile`); the duplicated lemma `splx*_hasDerivAt_K1` (NIT).
+- **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's two directives of
+  2026-11-30 (intake `review/2026-11-30-session20-packet-answers.md`, sections 1–6; decisions
+  `docs/decisions/2026-11-30-session20-owner-decisions.md`) drive the session; session log
+  `docs/progress/2026-11-30-session20-log.md`; ledger `docs/progress/2026-11-30-session20-ledger.tsv` (one row per
+  work package, with commits, receipts, status and next action: read it before starting anything). Pull request 29
+  is open; merging, tagging, releasing and publishing are not authorised. CI on f3a2d6d: `ci` and `verify` green
+  (42 of 42 check runs).
+- **Machine-checked as stated (129 of 129 pinned statements).** This session added batch SPLX (4 statements; replay
+  `docs/replay/2026-11-30-session20-SPLX-verify-all.txt`, 9668d7d) and batches CHEB (7: CHEB-C, CHEB-P, CHEB-N, CHEB-E,
+  CHEB-R, CHEB-X, CHEB-M) and SPLIT (3: SPLIT-T, SPLIT-G, RES-M), frozen at `stamps/20261130T140411Z-2ca5fddf5271`, with
+  pre-proof, route and post-proof reviews answered and stamped, and the full isolated replay of f3a2d6d
+  (`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`: RESULT PASS, six kernels; one watcher sample saw
+  stub scripts named `lake` from an agent's cargo test, recorded there). CHEB-M is the composite statement of a
+  proposed kind `hop-cheb-modulus` that no checker implements.
+- **Checkers (development, not published).** 0.5.0 in both languages: the opt-in strict contract 0.3
+  (`docs/contract/certificate-v0.3.md`, 136-row fixture matrix; `hop-entry` still gated: activation constant false);
+  the half-depth numerator (identical result, not used by verdicts); the target-cone recurrence for `hop-entry`
+  outside the envelope (22 inputs recovered); a Python worker wrapper with deadline and memory limits outside the core
+  checker (`python/oscint_cert/worker.py`).
+- **Guard.** `tools/src/bin/guard.rs` now forbids attribute syntax, a bare `Lean` namespace and the elaboration-time
+  commands found in the session (finding B6, fixed in 2f895fd with 12 controls).
+- **Not committed, in the session scratch (lost with the container; the next lead re-derives them from the ledger):**
+  the acceptance producer's rounds R4–R12 (changes to `tools/acceptance.py` and a new receipt producer; the latest review R11 found
+  one BLOCKER and two MAJOR, R12 fixes them); the ADOPT-M1 workflow facade (round 1 reviewed: one BLOCKER, four MAJOR;
+  round 2 running); batch CONE (five draft statements, a registered numeric test, not yet run).
+- **Process deviations of this session** are in the log, each where it happened; the replay's isolation deviation is in
+  its record.
+- **Exact next step.** (1) Batch CONE (packet step 10, WP-CONE): commit the intake amendment (section 7), the draft
+  statements with their sanity layer, plants, challenge and comparator, and the registration; run the registered test;
+  freeze; blind pre-proof reviews; route and referee; proofs; post-proof reviews; replay. (2) The acceptance producer:
+  a fresh review of round R12; commit only after a review with no BLOCKER and no MAJOR; then the scoped manifest
+  (owner decision 2). (3) ADOPT-M1 round 2 and its fresh review. (4) The REP-B memory qualification in an exclusive Lean
+  window. (5) Anchors (rule 21) of the session's stamps a day after them:
+  `make anchors OTS_PYTHON=<environment of tools/requirements-ots.txt>/bin/python`.
+- **Owner decisions open.** FRG post-proof finding C-1 (a rule-4 breach during the FRG route review, recorded but not
+  undone) is counted open by the draft dispositions; whether a recorded process deviation may count as closed for the
+  acceptance manifest is the owner's (it would change trust semantics). HOP-E activation stays conditional on owner
+  decision 5. CI is batched by checkpoint (owner instruction of 2026-11-30): interim pushes carry `[skip ci]` in the
+  head commit's message.
+- **Open items carried:** Rust `SITE_WORK_BUDGET` 4.096·10⁷ against Python's 2·10⁷ (both outside the envelope;
+  permitted); the README allowlist caveat (lakefile `readmeFile`); duplicated helper lemmas across the CHEB/SPLIT parts
+  (accepted, B-PP-1); the duplicated lemma `splx*_hasDerivAt_K1` (NIT).
 
 ## Resume here (session 18, 2026-11-29, branch `claude/bold-cori-toruaj`, pull request 28, merged; historical)
 
