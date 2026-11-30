@@ -2422,3 +2422,89 @@ machine-checked by two non-pinned corollaries in `OscInt/Front/StationaryLeading
 (3) of SPLX-a, "needs SPLX-B together with SPLX-V", is imprecise: with SPL-S, SPL-A and N10, SPLX-V alone gives
 SPLX-B, and so the window. These corollaries are not statements of the batch, are not stamped, and add no claim to
 what SPLX-V and SPLX-B already imply.
+
+## Batch CHEB: Chebyshev propagation for the finite-range lattice group (session 20, 2026-11-30)
+
+Order. As batches FRG and PRP: the statements in `OscInt/Statements/ChebPropagation.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/ChebPropagation.lean`) and a comparator (`comparator-CHEB.json`), a
+registered numeric test (`docs/prereg/2026-11-30-CHEB.md`) before the freeze, frozen and stamped before the blind
+pre-proof reviews. What differs from "statement first", said plainly: a route on paper and exact Python prototypes
+predate the statements, in the external research packet of 2026-11-30 (work package WP-CHEB; intake
+`review/2026-11-30-session20-packet-answers.md`, amended in section 6 to take this batch up after the owner's
+decisions of 2026-11-30, `docs/decisions/2026-11-30-session20-owner-decisions.md`, decision 7). The prototypes are
+reference material, not a trust root. No Lean proof of these statements is in the repository before the stamp of
+the answers to the blind reviews.
+
+Why. The certificate kind `hop-entry` rests on Taylor polynomials (PROP-R, HOP-E), whose degree must grow like the
+time times the hopping mass before the radius is small. A Chebyshev expansion of `e^{itH}` reaches a given rigorous
+error with a much lower polynomial degree for large times (classical; see the prior-art paragraph), and its terms can
+be evaluated with walks of half the depth. CHEB states the scalar approximation, the operator bound it gives on
+`ℓ²(ℤ^d)` with the phase of the onsite term restored, the half-depth identities and the exact integer recurrence an
+algorithm evaluates, and composes them into one statement for a proposed certificate kind that claims only the
+modulus and the probability.
+
+Notation (batches FRG and PRP unchanged: `hopApply`, `IsHermitianHopping`, `IsFiniteRangeSolution`, `siteDelta`,
+`hopReach`). `T_n` is the Chebyshev polynomial of the first kind (`Polynomial.Chebyshev.T ℝ n`). For a hopping `h` on
+`S`: `c₀ = Re h(0)` if `0 ∈ S`, else `0` (`hopOnsite`); `R = Σ_{z ∈ S, z ≠ 0} (|Re h(z)| + |Im h(z)|)` (`chebScale`);
+`(𝒮 g)(x) = R⁻¹ Σ_{z ∈ S, z ≠ 0} h(z) g(x − z)` (`chebStep`; Lean's convention `R⁻¹ = 0` when `R = 0`); `T_0(𝒮) g = g`,
+`T_1(𝒮) g = 𝒮 g`, `T_{n+2}(𝒮) g = 2 𝒮 T_{n+1}(𝒮) g − T_n(𝒮) g` (`chebApply`). For real `a` and `M ∈ ℕ`:
+`c_n(a, M) = Σ_{n ≤ j ≤ M, j − n even} (i a)^j / j! · w_n · C(j, (j − n)/2) / 2^j`, `w_0 = 1`, `w_n = 2` for `n > 0`
+(`chebCoeff`; zero for `n > M`); `e_{N,M}(a) = |a|^{M+1}/(M+1)! + Σ_{N < n ≤ M} (|Re c_n| + |Im c_n|)`
+(`chebRadius`); `Q_N(𝒮) g = Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) g` (`chebPoly`). For Gaussian integers `c(z)`:
+`R' = Σ_{z ∈ S, z ≠ 0} (|Re c(z)| + |Im c(z)|)` (`gaussChebScale`), `(C g)(x) = Σ_{z ∈ S, z ≠ 0} c(z) g(x − z)`,
+`B_0 = δ_y`, `B_1 = C B_0`, `B_{n+2} = 2 C B_{n+1} − R'² B_n` (`gaussCheb`).
+
+**CHEB-C (coefficients).** For all real `a`, `x` and `M`: `Σ_{j ≤ M} (i a x)^j / j! = Σ_{n ≤ M} c_n(a, M) T_n(x)`;
+`c_n(a, M)` is real for even `n` and purely imaginary for odd `n`.
+
+**CHEB-P (scalar bound).** For real `a`, real `x` with `|x| ≤ 1`, and all `N`, `M`:
+`|e^{i a x} − Σ_{n ≤ N} c_n(a, M) T_n(x)| ≤ e_{N,M}(a)`.
+
+**CHEB-N (contraction).** For a Hermitian hopping, every `f ∈ ℓ²(ℤ^d)` and every `n`, the coordinate function
+`T_n(𝒮) f` is in `ℓ²` and has norm at most `‖f‖`.
+
+**CHEB-E (propagation bound).** For a Hermitian hopping and every solution `u` of `u′ = i H u`, `u(0) = f`, every real
+`t` and all `N`, `M`: the coordinate function `e^{i t c₀} Q_N(𝒮) f` is in `ℓ²` and
+`‖u(t) − e^{i t c₀} Q_N(𝒮) f‖ ≤ e_{N,M}(t R) ‖f‖`.
+
+**CHEB-R (half-depth identities).** For a Hermitian hopping, sites `x`, `y` and `m ∈ ℕ`, with the sums over the set
+of sites reachable from `x` in at most `m` hops of `S \ {0}`:
+`(T_{2m}(𝒮) δ_y)(x) = 2 Σ_s conj((T_m(𝒮) δ_x)(s)) (T_m(𝒮) δ_y)(s) − δ_y(x)` and
+`(T_{2m+1}(𝒮) δ_y)(x) = 2 Σ_s conj((T_m(𝒮) δ_x)(s)) (T_{m+1}(𝒮) δ_y)(s) − (𝒮 δ_y)(x)`.
+
+**CHEB-X (exact recurrence).** If `h(z) = c(z)/D` on `S` with Gaussian integers `c(z)`, `D > 0`, and `R' > 0`, then
+`(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and site `x`. No Hermitian hypothesis.
+
+**CHEB-M (composite, kind `hop-cheb-modulus`).** Under the hypotheses of CHEB-X without `R' > 0`, for a Hermitian
+hopping, `t = a/b` with `a ∈ ℤ`, `b > 0`, sites `x`, `y` and `N`, `M`: the datum `δ_y` has exactly one solution, and
+with `α = t R'/D`, `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n` and `e = e_{N,M}(α)`, every solution has
+`|P| − e ≤ |u(t, x)| ≤ min(1, |P| + e)` and `max(0, |P| − e)² ≤ |u(t, x)|² ≤ min(1, |P| + e)²`.
+
+What the statements say and do not say (modelling choices and omissions, for the reviewer).
+1. **Scale.** `R` bounds the norm of the off-diagonal part `A = H − c₀` (`‖A‖ ≤ Σ_{z ≠ 0} |h(z)| ≤ R`), so `𝒮 = A/R`
+   is a self-adjoint contraction when `h` is Hermitian. `R` uses `|Re| + |Im|` (rational for rational data) rather
+   than `|h(z)|`. For rational data `R = R'/D`, and the normalised coefficients `h(z)/R = c(z)/R'` have the integer
+   common denominator `R'`, which is why `B_n` needs no further denominator.
+2. **Gauge.** `H = c₀ I + A` (for Hermitian `h`, `h(0)` is real), so `e^{itH} = e^{itc₀} e^{itA}`. CHEB-E keeps the
+   factor `e^{itc₀}`. CHEB-M states only `|u(t, x)|` and `|u(t, x)|²`, which do not depend on it; no statement of the
+   batch gives real or imaginary parts of `u(t, x)` from the gauge-removed centre.
+3. **`R = 0`** (no off-diagonal hopping, `S ⊆ {0}`, or `d = 0`): `𝒮 = 0` by Lean's convention, `c_n(0, M) = 0` for
+   `n ≥ 1` and `c_0(0, M) = 1`, so `Q_N(𝒮) f = f`, the radius is `0`, and CHEB-E says `u(t) = e^{itc₀} f` exactly.
+   CHEB-X excludes `R' = 0` (its identity fails there for `n ≥ 2`); CHEB-M does not, since the coefficients of the
+   failing terms vanish.
+4. **All `N`, `M`.** `N > M` is allowed: then `c_n = 0` for `M < n ≤ N` and the radius is the Taylor term alone. The
+   radius is monotone in `N` for fixed `M`, not necessarily in `M`.
+5. **Route (not part of the statements).** The packet proves CHEB-E through the lattice Fourier transform. The lead's
+   intended route avoids Fourier analysis: the polynomial identity of CHEB-C carried to operators, the Taylor bound of
+   FRG-T for the off-diagonal part, and `‖T_n(𝒮)‖ ≤ 1` from the Pell identity `T_n² + (1 − X²) U_{n−1}² = 1` and
+   `‖𝒮‖ ≤ 1` (CHEB-N). The route is written after the answers to the blind reviews are stamped.
+6. **Not stated:** any bound in other norms; the Bessel-function (Jacobi–Anger) coefficients `i^n J_n(a)`, which the
+   `c_n(a, M)` approximate but are not; a choice of `N` or `M`; finite devices or periodic boxes; real or imaginary
+   part claims; anything about a program, a checker or a contract.
+
+Prior art. Chebyshev expansion of the propagator `e^{-iHt}` is classical in computational quantum dynamics
+(Tal-Ezer and Kosloff, J. Chem. Phys. 81, 3967 (1984)), with the Jacobi–Anger expansion supplying the exact
+coefficients; the coefficients here are those of the degree-`M` Taylor polynomial re-expanded in the Chebyshev basis,
+chosen because they are exact rationals for rational data. The packet's `SOURCES.md` lists its sources; the session's
+own search is recorded in `docs/prior_art.md` before the freeze. Nothing is claimed as new, and the human specialist
+review that the owner's policy requires before any such claim has not happened.

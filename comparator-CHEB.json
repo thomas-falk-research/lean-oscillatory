@@ -1,0 +1,4 @@
+{"challenge_module": "Challenge", "solution_module": "OscInt",
+ "theorem_names": ["OscInt.API.chebCoeffIdentity", "OscInt.API.chebScalarBound", "OscInt.API.chebContraction", "OscInt.API.chebPropagation", "OscInt.API.chebHalfDepth", "OscInt.API.chebRecurrence", "OscInt.API.hopChebModulus"],
+ "definition_names": [],
+ "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}

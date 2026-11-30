@@ -32,7 +32,7 @@ Symbolic checks of a specification (not tests of a hypothesis) are recorded with
 `numerics/census/spec_checks.py` → `numerics/results-census-spec-2026-11-09.txt`, superseded on 2026-11-10 by
 `numerics/results-census-spec-2026-11-10.txt` after control K-QWZm was added before registration, and regenerated after
 the spec referees' repairs (39/39 at the frozen spec commit 61d227c; checks R4, CORPUS and M07-LINES added) (CENSUS).
-
+| 2026-11-30 | CHEB | `docs/prereg/2026-11-30-CHEB.md` | `numerics/review/cheb_checks.py` (SHA-256 at registration bd7661e207f5f0960e30c080a51f1ec7500db6c23cc9214f8c3024adb3856f95) → `numerics/results-cheb-checks-2026-11-30.txt` | (not yet run) | Registered |
 <!-- Attribution, appended 2026-11-19 by owner decision; the text above is the record as written.
 SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0 -->
