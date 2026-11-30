@@ -768,10 +768,12 @@ def parse_record(raw, where):
     except UnicodeDecodeError:
         raise Fail(unknown + ": the header is not UTF-8")
     m = re.fullmatch(r"# make verify-all on ([0-9a-f]{40})(?: .*)?", head[3]) if len(head) > 4 else None
+    # REUSE-IgnoreStart
     if (m is None or not head[0].startswith("# SPDX-FileCopyrightText: ")
             or not head[1].startswith("# SPDX-License-Identifier: ") or head[2] != "#"
             or any(not (x == "#" or x.startswith("# ")) for x in head)):
         raise Fail(unknown)
+    # REUSE-IgnoreEnd
     joined = " ".join(x[2:] for x in head if x != "#")
     if joined.count("make verify-all on ") != 1:
         raise Fail(unknown + f": the header names `make verify-all on` {joined.count('make verify-all on ')} times")
@@ -1541,8 +1543,10 @@ def _self_test(tmp, results):
                    "stamp directories: 1 verified, 0 failed", "", "== verify-all"]
                 + [f"{'PASS':<11} {s}" for s in STAGES] + ["RESULT PASS"])
 
+    # REUSE-IgnoreStart
     def header(replay, digest, exit_code="0", clean="clean tree", on="make verify-all on"):
         return [f"# SPDX-FileCopyrightText: 2026 Synthetic Self-Test", "# SPDX-License-Identifier: CC-BY-4.0", "#",
+                # REUSE-IgnoreEnd
                 f"# {on} {replay} ({clean}: `git status --porcelain` empty before the launch and",
                 f"# after the end). Synthetic record of the self-test, exit code {exit_code}, on the test machine.",
                 "# Result: RESULT PASS; TYPE-OK OscInt.proof1 : OscInt.Statements.S1Statement (a header phrase never "
