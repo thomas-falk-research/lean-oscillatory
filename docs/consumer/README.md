@@ -97,7 +97,10 @@ arbitrary initial state. Do not try to bypass the gate by editing a statement li
 - **Transport error** (exit code 3): no verdict. The byte limits bound how much is read, not how long a read waits: a
   pipe whose writer stalls, or a FIFO with no writer, blocks the checker. For untrusted input use finite regular files
   or bytes in memory, and run the checker under a deadline imposed from outside (for example `timeout`, or a
-  supervised worker process with memory and CPU limits).
+  supervised worker process with memory and CPU limits). In Python, `oscint_cert.worker.check_in_worker` does this
+  on POSIX: `check` in a child process with a wall-clock deadline, an address-space limit and a CPU limit, and an
+  outcome whose kind is `verdict`, `transport`, `timeout`, `memory` or `crash`; only `verdict` carries a status, and
+  the other four mean that the certificate was not examined.
 
 For applications start with the [researcher quickstart](../researcher-quickstart.md) and
 [which theorem](../which-theorem.md). Report a discrepancy through [support](../../SUPPORT.md) or, for a possible false
