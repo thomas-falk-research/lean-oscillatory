@@ -126,3 +126,28 @@ differ. In the order of that schedule:
 | 115 statements machine-checked as stated on merged main | unchanged project record; not re-replayed here; the post-merge CI was still running at intake |
 | SPLX, CHEB, QUOTIENT/REGION, PROFILE2, RESIDUAL, CONE mathematics | proof candidates; no formal claim |
 | Acceptance 0.3 policy and manifest | proposals awaiting the owner's decision |
+
+## 6. Amendment of 2026-11-30, after the owner's decisions (appended; sections 1–5 unchanged)
+
+Appended by the lead after the owner's second directive of 2026-11-30
+(`docs/decisions/2026-11-30-session20-owner-decisions.md`), before any statement of the batches named here is
+written or frozen. Section 4 said that the later steps would not be frozen in this session "unless this record is
+amended before the freeze"; this is that amendment.
+
+- **Continuation.** The session continues on the same branch through the packet's dependency graph. The next
+  statement batches are CHEB-P/R (packet step 8, WP-CHEB) and SPLIT/MOM/RES (step 7, WP-SPLIT and WP-RESIDUAL). Each
+  follows the full order of rule 2 and the rules in force: prose and draft Lean statements, a sanity layer with
+  planted controls, a challenge and comparator, a registered numeric test where one applies, the freeze stamp, blind
+  pre-proof reviews with stamped answers, a route with its referee, proofs, post-proof reviews, a stamp, a full
+  isolated replay and the Bitcoin anchors. The packet's proof routes and prototypes are candidates and independent
+  reference material, not trust roots. The machine-checked FRG and PRP theorems may be used as Lean premises (owner
+  decision 6).
+- **Engineering lanes** now authorised: acceptance producer hardening and a scoped partial manifest (option B);
+  strict contract 0.3 with independent Python and Rust checkers 0.5.0 (development only); the half-depth recurrence
+  as an identical-result optimisation, kept apart from new bounds and new certificate semantics; adoption (ADOPT-M0/M1,
+  the contract's transport wording, external worker limits, the 22 inputs of 0.4.1); the REP-B memory qualification.
+  HOP-E activation is conditional on every condition of owner decision 5.
+- **Unchanged:** no merge, release, tag or publication; the arithmetic/RH package stays deferred; Report D is absent
+  and nothing rests on it; no novelty or priority claim.
+- The packet's claims stay as dispositioned in section 5. The decision on the acceptance policy (the last row) is now
+  taken: option B with a scoped partial manifest, and contract 0.3 as an opt-in strict format.
