@@ -195,8 +195,9 @@ fn int04_rule_1_decides_across_the_whole_certificate() {
         (
             "format",
             // contract 0.2, section 6: "oscint-certificate/0.2" is a valid
-            // format since 0.3.0, so the malformed one is now 0.3
-            with_token(&o17, "/format", "\"oscint-certificate/0.3\""),
+            // format since 0.3.0, and 0.3 is one since 0.5.0 (contract 0.3,
+            // section 9: the authorised edit), so the malformed one is now 0.4
+            with_token(&o17, "/format", "\"oscint-certificate/0.4\""),
         ),
         ("mu = 0", with_token(&o17, "/inputs/mu", "\"0\"")),
         ("t malformed", with_token(&o17, "/inputs/t", "\"7.\"")),

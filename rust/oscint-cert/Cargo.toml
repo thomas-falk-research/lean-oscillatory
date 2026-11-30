@@ -4,10 +4,10 @@
 
 [package]
 name = "oscint-cert"
-version = "0.4.1"
+version = "0.5.0"
 edition = "2021"
 rust-version = "1.79"
-description = "Independent checker for OscInt certificates (contract 0.2, revision 1, with the gated kind hop-entry of section 8), exact rational interval arithmetic only"
+description = "Independent checker for OscInt certificates (contract 0.2 revision 2, and the opt-in strict format 0.3 of contract 0.3 revision 1; hop-entry not activated), exact rational interval arithmetic only"
 license = "Apache-2.0"
 publish = false
 

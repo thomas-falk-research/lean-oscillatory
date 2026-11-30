@@ -532,7 +532,7 @@ fn s6_formats() {
         verdicts.push(v);
     }
     assert_eq!(verdicts[0], verdicts[1], "identical verdicts for 0.1 and 0.2");
-    for format in ["oscint-certificate/0.3", "oscint-certificate/1", "oscint-verdict/0.2"] {
+    for format in ["oscint-certificate/0.4", "oscint-certificate/1", "oscint-verdict/0.2"] {
         let out = check_text(set(&cert, "/format", format.into()).to_string().as_bytes());
         assert_eq!(out.code, 1, "{format}");
         assert_eq!(out.verdict()["format"], "oscint-verdict/0.2");

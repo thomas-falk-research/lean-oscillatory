@@ -26,7 +26,17 @@
 //!     the second pass is UNRESOLVED;
 //!  5. a statement without a machine-checked proof in the list: UNRESOLVED;
 //!  6. otherwise CERTIFIED.
+//!
+//! A certificate of format `oscint-certificate/0.3` (contract 0.3, revision
+//! 1, an opt-in strict format) is checked by rules 1 to 5 as above and
+//! then by rules 6 to 9 of contract 0.3, section 5 (a pinned statement
+//! list; for a theorem-bearing kind, a pinned acceptance manifest that
+//! lists the statement; for `hop-entry`, an activated build; otherwise
+//! CERTIFIED), and gets a verdict of format `oscint-verdict/0.3`
+//! ([`Rules::V03`]). Certificates of formats 0.1 and 0.2 are checked
+//! exactly as by contract 0.2 revision 2 ([`Rules::V02`]).
 
+use crate::accept::AcceptanceTable;
 use crate::bessel::{bessel_j, N_MAX, X_MAX};
 use crate::hop::{self, Hop, HopInputs};
 use crate::json::{self, J};
@@ -52,6 +62,85 @@ pub(crate) const CERT_FORMAT: &str = "oscint-certificate/0.2";
 pub(crate) const CERT_FORMATS: [&str; 2] = ["oscint-certificate/0.1", "oscint-certificate/0.2"];
 pub(crate) const VERDICT_FORMAT: &str = "oscint-verdict/0.2";
 pub(crate) const STATEMENTS_FORMAT: &str = "oscint-statements 1";
+
+/// The strict format of contract 0.3, revision 1: `make` writes it on
+/// request, and a certificate that parses to it gets a 0.3 verdict
+/// (contract 0.3, section 1).
+pub(crate) const CERT_FORMAT_03: &str = "oscint-certificate/0.3";
+/// The verdict format of a certificate of format 0.3 (contract 0.3, section 4).
+pub(crate) const VERDICT_FORMAT_03: &str = "oscint-verdict/0.3";
+
+/// The activation of `hop-entry` under format 0.3 (contract 0.3, section 8):
+/// a constant of the source, `false` in version 0.5.0. Nothing reads it
+/// from the command line, an API parameter, the environment, a build
+/// feature, a `cfg`, a build script, a certificate or a manifest; it
+/// reaches the checking functions only through [`SHIPPED`]. Turning it on
+/// is a change of this line, made only on the owner's activation decision
+/// and recorded in the contract.
+pub(crate) const HOP_ENTRY_ACTIVATED: bool = false;
+
+/// What a checker build contributes to a verdict: whether `hop-entry` is
+/// activated (contract 0.3, rule 8) and the verdict's `checker`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Build {
+    pub(crate) hop_entry_activated: bool,
+    pub(crate) checker: &'static str,
+}
+
+/// The shipped build: the only [`Build`] the crate's non-test code uses.
+pub(crate) const SHIPPED: Build = Build {
+    hop_entry_activated: HOP_ENTRY_ACTIVATED,
+    checker: CHECKER,
+};
+
+/// The build of the test-only activation path (contract 0.3, section 8):
+/// `hop-entry` activated, and a `checker` ending in `+activation-test`. It
+/// exists only when the crate is compiled for its own unit tests.
+#[cfg(test)]
+pub(crate) const ACTIVATION_TEST: Build = Build {
+    hop_entry_activated: true,
+    checker: concat!("oscint-cert-rs ", env!("CARGO_PKG_VERSION"), "+activation-test"),
+};
+
+/// The rules a certificate is checked by.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Rules<'a> {
+    /// Contract 0.2 revision 2 (formats 0.1 and 0.2): verdict format 0.2,
+    /// the gate of `hop-entry` of its section 8 whatever the activation.
+    V02,
+    /// Contract 0.3 (format 0.3): verdict format 0.3, rules 1 to 9, with
+    /// the acceptance manifest when one was given.
+    V03 { acceptance: Option<&'a AcceptanceTable> },
+    /// `make`'s self-check of a certificate of format 0.3: rules 1 to 5
+    /// only (contract 0.3, section 5). What passes them is UNRESOLVED at
+    /// [`Stage::RulesOneToFive`], a value `make` reads and nothing returns.
+    V03RulesOneToFive,
+}
+
+impl Rules<'_> {
+    fn is_v03(&self) -> bool {
+        !matches!(self, Rules::V02)
+    }
+}
+
+/// The certificate's bytes parse (contract 0.3, section 1: UTF-8 without a
+/// byte-order mark, strict JSON with Unicode scalar values only, no
+/// duplicate member name, nesting at most 32, numbers of any size) to an
+/// object whose member `format` is the string `oscint-certificate/0.3`.
+/// This alone chooses the verdict format 0.3. A panic of the reader, which
+/// would be a defect, counts as "does not parse".
+pub(crate) fn parses_to_format_03(cert: &[u8]) -> bool {
+    let choose = || {
+        let Ok(text) = std::str::from_utf8(cert) else {
+            return false;
+        };
+        match json::parse(text) {
+            Ok(doc) => matches!(doc.get("format"), Some(J::Str(s)) if s == CERT_FORMAT_03),
+            Err(_) => false,
+        }
+    };
+    std::panic::catch_unwind(choose).unwrap_or(false)
+}
 
 /// Most bytes of a certificate (contract 0.2, section 5): 1 MiB.
 pub(crate) const MAX_CERTIFICATE_BYTES: usize = 1 << 20;
@@ -387,6 +476,17 @@ pub(crate) const HOP_ENTRY_FORMAT: &str = "oscint-certificate/0.2";
 /// of the contract and a change of this code.
 pub(crate) const HOP_ENTRY_GATE: &str =
     "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate";
+
+/// The reason of rule 8 of contract 0.3 (the activation gate of
+/// `hop-entry`): where rules 1 to 7 would give CERTIFIED to a certificate of
+/// format 0.3 and the build is not activated ([`HOP_ENTRY_ACTIVATED`]).
+pub(crate) const HOP_ENTRY_NOT_ACTIVATED: &str = "hop-entry is not activated in this checker build \
+     (the activation gate, contract 0.3, section 5, rule 8, and section 8): activation is the owner's decision";
+
+/// The reason of rule 6 of contract 0.3.
+const RULE_6_UNPINNED: &str =
+    "the statement list is not pinned: a certificate of format 0.3 is CERTIFIED only \
+     against a statement list whose expected SHA-256 was given (contract 0.3, section 5, rule 6)";
 
 pub(crate) fn kind_spec(name: &str) -> Option<&'static KindSpec> {
     KINDS.iter().find(|k| k.name == name)
@@ -1181,6 +1281,17 @@ pub(crate) enum Stage {
     /// the gate of `hop-entry` (contract 0.2, section 8): where rules 1 to
     /// 5 would give CERTIFIED
     Gate,
+    /// contract 0.3, rule 6: the statement list is not pinned
+    Pin,
+    /// contract 0.3, rule 7: the statement is not accepted by a pinned
+    /// acceptance manifest
+    Acceptance,
+    /// contract 0.3, rule 8: `hop-entry` is not activated in this build
+    Activation,
+    /// `make`'s self-check of a certificate of format 0.3: rules 1 to 5
+    /// passed (rules 6 to 8 are not part of it); UNRESOLVED, never returned
+    /// as a verdict
+    RulesOneToFive,
     /// rule 6
     Certified,
     /// a failure inside the checker (UNRESOLVED, never CERTIFIED)
@@ -1190,6 +1301,8 @@ pub(crate) enum Stage {
 /// The verdict under construction.
 struct Verdict<'a> {
     stmts: &'a StatementList,
+    rules: Rules<'a>,
+    build: &'a Build,
     certificate_sha256: String,
     kind: Option<String>,
     spec: Option<&'static KindSpec>,
@@ -1198,9 +1311,11 @@ struct Verdict<'a> {
 }
 
 impl<'a> Verdict<'a> {
-    fn new(cert: &[u8], stmts: &'a StatementList) -> Verdict<'a> {
+    fn new(cert: &[u8], stmts: &'a StatementList, rules: Rules<'a>, build: &'a Build) -> Verdict<'a> {
         Verdict {
             stmts,
+            rules,
+            build,
             certificate_sha256: sha256_hex(cert),
             kind: None,
             spec: None,
@@ -1238,12 +1353,12 @@ impl<'a> Verdict<'a> {
         } else {
             cap_reasons(reasons)
         };
-        let v = json!({
+        let mut v = json!({
             "format": VERDICT_FORMAT,
             "status": status.as_str(),
             "kind": self.kind,
             "reasons": reasons,
-            "checker": CHECKER,
+            "checker": self.build.checker,
             "statements_sha256": self.stmts.sha256,
             "statement": statement,
             "numeric_rung": NUMERIC_RUNG,
@@ -1253,7 +1368,106 @@ impl<'a> Verdict<'a> {
             "certificate_sha256": self.certificate_sha256,
             "statements_pinned": self.stmts.pinned,
         });
+        if self.rules.is_v03() {
+            // contract 0.3, section 4: the keys of the 0.2 verdict, and four more
+            let acceptance = match self.rules {
+                Rules::V03 { acceptance } => acceptance,
+                _ => None,
+            };
+            v["format"] = json!(VERDICT_FORMAT_03);
+            v["accepted"] = json!(self.accepted(stage));
+            v["acceptance_sha256"] = json!(acceptance.map(|a| &a.sha256));
+            v["acceptance_pinned"] = json!(acceptance.is_some());
+            v["acceptance_subject"] = json!(acceptance.map(|a| &a.subject_commit));
+        }
         (status, v, stage)
+    }
+
+    /// `accepted` of a 0.3 verdict decided at `stage` (contract 0.3, section
+    /// 4): `None` (null) without an acceptance manifest, for a theorem-free
+    /// kind, when rule 1 decided, and after an internal failure; otherwise
+    /// whether the manifest lists the cited statement's tuple (label, name
+    /// and commitment, which rule 1 matched to the list, and the list's
+    /// `proved_by`). Only the pinned manifest decides it.
+    fn accepted(&self, stage: Stage) -> Option<bool> {
+        let Rules::V03 {
+            acceptance: Some(table),
+        } = self.rules
+        else {
+            return None;
+        };
+        if matches!(stage, Stage::Structure | Stage::Internal) {
+            return None;
+        }
+        let label = self.spec?.label?;
+        Some(
+            self.stmts
+                .find(label)
+                .is_some_and(|e| table.lists(&e.label, &e.name, &e.commitment, e.proved_by.as_deref())),
+        )
+    }
+
+    /// What follows rule 5 for a certificate that passed rules 1 to 5: for
+    /// formats 0.1 and 0.2 the gate of `hop-entry` (contract 0.2, section
+    /// 8) and CERTIFIED; for format 0.3 rules 6 to 9 of contract 0.3.
+    fn after_rule_5(&self, spec: &KindSpec) -> (Status, Value, Stage) {
+        match self.rules {
+            Rules::V02 => {
+                // the gate of hop-entry (contract 0.2, section 8): never CERTIFIED
+                if spec.name == "hop-entry" {
+                    return self.finish(Status::Unresolved, Stage::Gate, vec![HOP_ENTRY_GATE.to_string()]);
+                }
+                // rule 6 of contract 0.2
+                self.finish(Status::Certified, Stage::Certified, Vec::new())
+            }
+            Rules::V03RulesOneToFive => self.finish(
+                Status::Unresolved,
+                Stage::RulesOneToFive,
+                vec!["rules 1 to 5 passed (make's self-check; rules 6 to 8 are not applied)".into()],
+            ),
+            Rules::V03 { .. } => {
+                // rule 6: a pinned statement list (every kind)
+                if !self.stmts.pinned {
+                    return self.finish(Status::Unresolved, Stage::Pin, vec![RULE_6_UNPINNED.to_string()]);
+                }
+                // rule 7: acceptance (theorem-bearing kinds)
+                if let Some(label) = spec.label {
+                    match self.accepted(Stage::Acceptance) {
+                        Some(true) => {}
+                        Some(false) => {
+                            return self.finish(
+                                Status::Unresolved,
+                                Stage::Acceptance,
+                                vec![format!(
+                                    "statement {label:?} is not listed, with this label, name, commitment and \
+                                     proved_by, in the pinned acceptance manifest (contract 0.3, section 5, rule 7)"
+                                )],
+                            )
+                        }
+                        None => {
+                            return self.finish(
+                                Status::Unresolved,
+                                Stage::Acceptance,
+                                vec![format!(
+                                    "no acceptance manifest was given: statement {label:?} is not accepted by a \
+                                     pinned manifest (contract 0.3, section 5, rule 7)"
+                                )],
+                            )
+                        }
+                    }
+                }
+                // rule 8: the activation gate of hop-entry
+                if spec.name == "hop-entry" && !self.build.hop_entry_activated {
+                    return self.finish(
+                        Status::Unresolved,
+                        Stage::Activation,
+                        vec![HOP_ENTRY_NOT_ACTIVATED.to_string()],
+                    );
+                }
+                // rule 9
+                self.finish(Status::Certified, Stage::Certified, Vec::new())
+            }
+        }
     }
 
     fn rejected(&self, reasons: Vec<String>) -> (Status, Value, Stage) {
@@ -1428,14 +1642,29 @@ fn enclosure_value(lo: &BigRational, hi: &BigRational) -> Value {
 /// Checks one certificate against a statement list. Never panics on any
 /// input; a failure inside the checker is reported as UNRESOLVED. The
 /// size limit of the certificate is the caller's ([`crate::verify_bytes`]).
+/// The rules of contract 0.2 (formats 0.1 and 0.2), for the tests; the
+/// library dispatches by format ([`check_guarded_with`]).
+#[cfg(test)]
 pub(crate) fn check(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
     let (status, verdict, _) = check_staged(cert, stmts);
     (status, verdict)
 }
 
 /// Like [`check`], and also names the rule that decided.
+#[cfg(test)]
 pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value, Stage) {
-    let mut v = Verdict::new(cert, stmts);
+    check_staged_with(cert, stmts, Rules::V02, &SHIPPED)
+}
+
+/// Checks one certificate by `rules`, as the checker `build`; names the
+/// rule that decided. [`Rules::V02`] with [`SHIPPED`] is [`check_staged`].
+pub(crate) fn check_staged_with(
+    cert: &[u8],
+    stmts: &StatementList,
+    rules: Rules<'_>,
+    build: &Build,
+) -> (Status, Value, Stage) {
+    let mut v = Verdict::new(cert, stmts, rules, build);
 
     // ---- rule 1: structure ----
     let text = match std::str::from_utf8(cert) {
@@ -1457,7 +1686,12 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
     }
     exact_keys(&doc, &CERT_KEYS, "certificate", &mut f);
     match doc.get("format") {
-        Some(J::Str(s)) if CERT_FORMATS.contains(&s.as_str()) => {}
+        Some(J::Str(s)) if !rules.is_v03() && CERT_FORMATS.contains(&s.as_str()) => {}
+        // contract 0.3, section 1: format 0.3 is checked by the rules of 0.3 only
+        Some(J::Str(s)) if rules.is_v03() && s == CERT_FORMAT_03 => {}
+        Some(_) if rules.is_v03() => f
+            .rejected
+            .push(format!("format must be the string {CERT_FORMAT_03:?}")),
         Some(_) => f.rejected.push(format!(
             "format must be the string {:?} or {:?}",
             CERT_FORMATS[0], CERT_FORMATS[1]
@@ -1484,8 +1718,9 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
             .push(format!("kind must be a string, not {}", other.type_name())),
         None => {}
     }
-    // contract 0.2, section 8: a hop-entry certificate has format 0.2 only
-    if v.spec.is_some_and(|s| s.name == "hop-entry") {
+    // contract 0.2, section 8: a hop-entry certificate has format 0.2 only,
+    // amended by contract 0.3, section 1: or format 0.3 (checked above)
+    if !rules.is_v03() && v.spec.is_some_and(|s| s.name == "hop-entry") {
         if let Some(J::Str(s)) = doc.get("format") {
             if s != HOP_ENTRY_FORMAT {
                 f.rejected.push(format!(
@@ -1635,12 +1870,9 @@ pub(crate) fn check_staged(cert: &[u8], stmts: &StatementList) -> (Status, Value
             }
         }
     }
-    // ---- the gate of hop-entry (section 8): never CERTIFIED ----
-    if spec.name == "hop-entry" {
-        return v.finish(Status::Unresolved, Stage::Gate, vec![HOP_ENTRY_GATE.to_string()]);
-    }
-    // ---- rule 6 ----
-    v.finish(Status::Certified, Stage::Certified, Vec::new())
+    // ---- formats 0.1 and 0.2: the gate of hop-entry (contract 0.2, section
+    // 8) and rule 6; format 0.3: rules 6 to 9 of contract 0.3 ----
+    v.after_rule_5(spec)
 }
 
 /// The four enclosures as a verdict's `recomputed`: each end point printed
@@ -1731,12 +1963,25 @@ fn computed<T>(f: impl FnOnce() -> T) -> Option<T> {
 
 /// Like [`check`], and turns a panic anywhere else inside the checker into
 /// UNRESOLVED (a last resort: the verdict then has `kind` null).
+#[cfg(test)]
 pub(crate) fn check_guarded(cert: &[u8], stmts: &StatementList) -> (Status, Value) {
-    match std::panic::catch_unwind(|| check(cert, stmts)) {
-        Ok(r) => r,
+    check_guarded_with(cert, stmts, Rules::V02, &SHIPPED)
+}
+
+/// [`check_staged_with`], with a panic anywhere else inside the checker
+/// turned into UNRESOLVED in the verdict format of `rules` (contract 0.2,
+/// section 4; contract 0.3, section 4: `accepted` null).
+pub(crate) fn check_guarded_with(
+    cert: &[u8],
+    stmts: &StatementList,
+    rules: Rules<'_>,
+    build: &Build,
+) -> (Status, Value) {
+    match std::panic::catch_unwind(|| check_staged_with(cert, stmts, rules, build)) {
+        Ok((status, verdict, _)) => (status, verdict),
         Err(_) => {
-            let (status, verdict, _) =
-                Verdict::new(cert, stmts).internal_failure("the checker panicked outside the computation");
+            let (status, verdict, _) = Verdict::new(cert, stmts, rules, build)
+                .internal_failure("the checker panicked outside the computation");
             (status, verdict)
         }
     }
@@ -1760,6 +2005,28 @@ pub(crate) fn make(
     stmts: &StatementList,
     claim_bits: u64,
 ) -> Result<Value, String> {
+    make_as(kind, inputs_text, stmts, claim_bits, CERT_FORMAT)
+}
+
+/// [`make`], writing the certificate format `format`: [`CERT_FORMAT`]
+/// (0.2) or [`CERT_FORMAT_03`]. A certificate of format 0.3 has exactly the
+/// schema of format 0.2 with `format` changed, and its self-check is rules
+/// 1 to 5 of contract 0.3, section 5 (rules 6 to 8 are the consumer's:
+/// a pinned list, a pinned manifest, an activated build); it is written
+/// when the self-check of format 0.2 would write the same certificate of
+/// format 0.2.
+pub(crate) fn make_as(
+    kind: &str,
+    inputs_text: &str,
+    stmts: &StatementList,
+    claim_bits: u64,
+    format: &'static str,
+) -> Result<Value, String> {
+    let rules = match format {
+        CERT_FORMAT => Rules::V02,
+        CERT_FORMAT_03 => Rules::V03RulesOneToFive,
+        other => return Err(format!("no certificate format {other:?}")),
+    };
     let spec = kind_spec(kind).ok_or_else(|| format!("unknown kind {kind:?}"))?;
     let inputs_j = json::parse(inputs_text).map_err(|e| format!("inputs: {e}"))?;
     let mut f = Findings::default();
@@ -1817,7 +2084,7 @@ pub(crate) fn make(
         }
     };
     let cert = json!({
-        "format": CERT_FORMAT,
+        "format": format,
         "kind": spec.name,
         "statement": statement,
         "inputs": j_to_value(&inputs_j),
@@ -1827,11 +2094,14 @@ pub(crate) fn make(
     });
     // The certificate must be one this checker certifies; the hypothesis
     // of a `vdc-hypothesis` certificate is decided here, once.
-    let (status, verdict, stage) = check_staged(cert.to_string().as_bytes(), stmts);
+    let (status, verdict, stage) = check_staged_with(cert.to_string().as_bytes(), stmts, rules, &SHIPPED);
     match (status, stage) {
         // hop-entry is gated: its certificates are UNRESOLVED by the gate
-        // (or by rule 5 while HOP-E has no proof in the list)
-        (Status::Certified, _) | (Status::Unresolved, Stage::Proof | Stage::Gate) => Ok(cert),
+        // (or by rule 5 while HOP-E has no proof in the list); format 0.3:
+        // rules 1 to 5 passed, or rule 5 decided
+        (Status::Certified, _) | (Status::Unresolved, Stage::Proof | Stage::Gate | Stage::RulesOneToFive) => {
+            Ok(cert)
+        }
         (Status::Rejected, Stage::Hypothesis) => {
             let detail = &verdict["hypothesis"]["detail"];
             Err(format!(
