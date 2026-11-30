@@ -1873,6 +1873,71 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : HopEntryStatement := OscInt.API.hopEntry"
+  },
+  "SPLX-M": {
+   "hypotheses": [
+    "none (a statement about the odd kernel κ = splKernel of batch SPL)"
+   ],
+   "conclusion": "some x* with 446566817477/2³⁸ < x* < 1116417043693/(5·2³⁷) (width 1/1374389534720 < 10⁻¹²) has |κ(x)| ≤ |κ(x*)| for every real x, with equality exactly at x = x* and x = −x*",
+   "rate": "— (location of the maximum)",
+   "uniform_over": "every real x",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-NU",
+    "SPL-NL"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : SplKernelArgmaxStatement) : SplKernelArgmaxStatement := h"
+  },
+  "SPLX-V": {
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has 72197399899801/10¹⁴ < |κ(x*)| ≤ 36098699949901/(5·10¹³) (width 10⁻¹⁴)",
+   "rate": "— (value of the maximum)",
+   "uniform_over": "—",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-M",
+    "SPLX-B",
+    "SPL-NU"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : SplKernelMaxValueStatement) : SplKernelMaxValueStatement := h"
+  },
+  "SPLX-K": {
+   "hypotheses": [
+    "g, g₁, g₂, g₃ : ℝ → ℂ with HasDerivAt chain everywhere, all four integrable (SplAmplitude)",
+    "λ > 0"
+   ],
+   "conclusion": "|∫ g e^{iλu²/2} du − g(0)√(2π/λ)e^{iπ/4}| ≤ (36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "three derivatives (no continuity of g‴ asked)",
+   "see_also": [
+    "SPL-K",
+    "SPL-NK",
+    "SPLX-B"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : StationaryLeadingTightStatement) : StationaryLeadingTightStatement := h"
+  },
+  "SPLX-B": {
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has |κ(x*)| = the least c with |R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2} for every SplAmplitude and every λ > 0 (IsLeast); with SPLX-V the best constant of SPL-K lies in (0.72197399899801, 0.72197399899802]",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-A",
+    "SPL-K"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : StationaryLeadingBestConstantStatement) : StationaryLeadingBestConstantStatement := h"
   }
  },
  "helpers": [

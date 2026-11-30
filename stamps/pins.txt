@@ -150,3 +150,8 @@ OscInt.Statements.FiniteRangePerturbationStatement stamps/20261129T112906Z-0ccaf
 OscInt.Statements.FiniteRangeRecurrenceStatement stamps/20261129T112906Z-0ccafd7f37d8
 OscInt.Statements.HopEntryStatement stamps/20261129T112906Z-0ccafd7f37d8
 challenge:comparator-PRP.json stamps/20261129T112906Z-0ccafd7f37d8
+OscInt.Statements.SplKernelArgmaxStatement stamps/20261130T015014Z-4e8624a6180c
+OscInt.Statements.SplKernelMaxValueStatement stamps/20261130T015014Z-4e8624a6180c
+OscInt.Statements.StationaryLeadingTightStatement stamps/20261130T015014Z-4e8624a6180c
+OscInt.Statements.StationaryLeadingBestConstantStatement stamps/20261130T015014Z-4e8624a6180c
+challenge:comparator-SPLX.json stamps/20261130T015014Z-4e8624a6180c

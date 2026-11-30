@@ -2835,6 +2835,103 @@
    ],
    "snippet": "example : HopEntryStatement := OscInt.API.hopEntry",
    "status": "see docs/STATUS.md (row HOP-E)"
+  },
+  {
+   "label": "SPLX-M",
+   "name": "OscInt.Statements.SplKernelArgmaxStatement",
+   "proved_by": null,
+   "summary": "`|κ|` has exactly two maximisers on the real line, `x*` and `−x*`, with `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`, an interval of width `1/1374389534720 < 10⁻¹²`.",
+   "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
+   "commitment": "c6f0c5935198c301605c64cc43e2fff1af457d161058fb1cae5ad7e34e45fdb0",
+   "stamp": "stamps/20261130T015014Z-4e8624a6180c",
+   "lean_statement": "def SplKernelArgmaxStatement : Prop :=\n  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧\n    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)",
+   "hypotheses": [
+    "none (a statement about the odd kernel κ = splKernel of batch SPL)"
+   ],
+   "conclusion": "some x* with 446566817477/2³⁸ < x* < 1116417043693/(5·2³⁷) (width 1/1374389534720 < 10⁻¹²) has |κ(x)| ≤ |κ(x*)| for every real x, with equality exactly at x = x* and x = −x*",
+   "rate": "— (location of the maximum)",
+   "uniform_over": "every real x",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-NU",
+    "SPL-NL"
+   ],
+   "snippet": "example (h : SplKernelArgmaxStatement) : SplKernelArgmaxStatement := h",
+   "status": "see docs/STATUS.md (row SPLX-M)"
+  },
+  {
+   "label": "SPLX-V",
+   "name": "OscInt.Statements.SplKernelMaxValueStatement",
+   "proved_by": null,
+   "summary": "The largest value of `|κ|` is attained at some `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))` and lies in `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`.",
+   "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
+   "commitment": "78854b688f7f31ce73ef5c07a98fa52e39de81085c8a01eedeb8339de0515a8f",
+   "stamp": "stamps/20261130T015014Z-4e8624a6180c",
+   "lean_statement": "def SplKernelMaxValueStatement : Prop :=\n  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧\n    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧\n    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖ ∧\n    ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000",
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has 72197399899801/10¹⁴ < |κ(x*)| ≤ 36098699949901/(5·10¹³) (width 10⁻¹⁴)",
+   "rate": "— (value of the maximum)",
+   "uniform_over": "—",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-M",
+    "SPLX-B",
+    "SPL-NU"
+   ],
+   "snippet": "example (h : SplKernelMaxValueStatement) : SplKernelMaxValueStatement := h",
+   "status": "see docs/STATUS.md (row SPLX-V)"
+  },
+  {
+   "label": "SPLX-K",
+   "name": "OscInt.Statements.StationaryLeadingTightStatement",
+   "proved_by": null,
+   "summary": "The leading term of the quadratic-phase integral with remainder at most `(36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}`.",
+   "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
+   "commitment": "296f4d6bc4939ca6634f009349ff70993155e7d8030ec5859ad609a84303bcec",
+   "stamp": "stamps/20261130T015014Z-4e8624a6180c",
+   "lean_statement": "def StationaryLeadingTightStatement : Prop :=\n  ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →\n    ‖splRemainder g lam‖ ≤ (36098699949901 / 50000000000000 : ℝ) * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)",
+   "hypotheses": [
+    "g, g₁, g₂, g₃ : ℝ → ℂ with HasDerivAt chain everywhere, all four integrable (SplAmplitude)",
+    "λ > 0"
+   ],
+   "conclusion": "|∫ g e^{iλu²/2} du − g(0)√(2π/λ)e^{iπ/4}| ≤ (36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "three derivatives (no continuity of g‴ asked)",
+   "see_also": [
+    "SPL-K",
+    "SPL-NK",
+    "SPLX-B"
+   ],
+   "snippet": "example (h : StationaryLeadingTightStatement) : StationaryLeadingTightStatement := h",
+   "status": "see docs/STATUS.md (row SPLX-K)"
+  },
+  {
+   "label": "SPLX-B",
+   "name": "OscInt.Statements.StationaryLeadingBestConstantStatement",
+   "proved_by": null,
+   "summary": "The best constant of SPL-K is `|κ(x*)|` for a maximiser `x*` of `|κ|` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`: it is the least `c` such that `|R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2}` for every amplitude and every `λ > 0`.",
+   "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
+   "commitment": "5a51f94d6cc1e4d044724e4f618971b4247c8516c2ef49b1269d11581a0fa8a2",
+   "stamp": "stamps/20261130T015014Z-4e8624a6180c",
+   "lean_statement": "def StationaryLeadingBestConstantStatement : Prop :=\n  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧\n    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧\n    IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →\n      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖",
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has |κ(x*)| = the least c with |R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2} for every SplAmplitude and every λ > 0 (IsLeast); with SPLX-V the best constant of SPL-K lies in (0.72197399899801, 0.72197399899802]",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-A",
+    "SPL-K"
+   ],
+   "snippet": "example (h : StationaryLeadingBestConstantStatement) : StationaryLeadingBestConstantStatement := h",
+   "status": "see docs/STATUS.md (row SPLX-B)"
   }
  ]
 }
