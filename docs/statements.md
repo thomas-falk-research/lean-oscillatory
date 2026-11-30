@@ -2610,3 +2610,76 @@ SPLIT-G on `GaussianInt` is Mathlib's conjugation `Zsqrtd.instStar` (`star ⟨1,
 lead at the pin); SPLIT-G would also hold for a trivial `star` with the hypothesis read accordingly, so this is a
 fidelity point, not one a proof or numerics could catch. (3) RES-M has no slack: the ratio of error to radius tends to
 1 as `t → 0` at `x = y`, `N = M` (referee C, `1 − 1.6·10⁻²¹`); a kind that uses it must round its radius up.
+
+## Batch CONE: weighted propagation envelopes for the finite-range lattice group (session 20, 2026-11-30)
+
+Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
+registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
+said plainly: the bounds, a proof route and an exact prototype are in the external research packet of 2026-11-30
+(work package WP-CONE; intake amended in section 7 before this batch was committed). The lead drafted the statements
+from the packet's text and changed them as listed under "What the statements say and do not say".
+
+Why. HOP-E encloses one amplitude at one site; a consumer who asks "how much of the walker is beyond a surface" needs a
+bound over infinitely many sites at once. The exponentially weighted norm gives one with a single number per weight
+`q`, and a rational form of it (CONE-E) is checkable in exact arithmetic, as the proposed kind `hop-tail` would do.
+
+Notation (batches FRG and PRP, unchanged, plus the following). For `q : Fin d → ℝ` with every `q_j > 0`, the weight
+`w_q(z) = ∏_j q_j^{z_j}` (integer powers; `w_q(0) = 1`, `w_q(a + b) = w_q(a) w_q(b)`, `w_q(−z) = w_q(z)⁻¹`) and the rate
+`B_q = (1/2) Σ_{z ∈ S} |h(z)| · |w_q(z) − w_q(z)⁻¹|`. For Gaussian-integer numerators `c` and `D > 0`, the rational
+rate `B′_q` is the same sum with `|h(z)|` replaced by `(|Re c(z)| + |Im c(z)|)/D`. The majorant
+`E_{n,j}(x) = (Σ_{k ≤ n} x₀^k/k! + x₀^{n+1}/((n+1)! (1 − x₀/(n+2))))^{2^j}` with `x₀ = x/2^j`. `u` is a solution of
+`u′ = i H u` with `u(0) = δ_y` (FRG-E gives exactly one).
+
+**CONE-W (weighted norm).** For a Hermitian hopping, positive `q`, every such `u` and real `t`: the series
+`Σ_x w_q(x − y)² |u(t, x)|²` converges and is at most `exp(2|t| B_q)`.
+
+**CONE-T (tail).** In addition, for every `Q > 0`: `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² ≤ min(1, exp(2|t| B_q)/Q²)`, the
+series converging.
+
+**CONE-A (amplitude).** At every site: `|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))`.
+
+**CONE-X (exponential majorant).** For real `x ≥ 0` and `n`, `j ∈ ℕ` with `x/2^j < n + 2`: `exp x ≤ E_{n,j}(x)`.
+
+**CONE-E (composite, proposed kind `hop-tail`).** For `h = c/D` on `S` Hermitian, positive `q`, real `t` and `n`, `j`
+with `2|t| B′_q/2^j < n + 2`: the unit datum at `y` has exactly one solution, and every solution satisfies CONE-T for
+every `Q > 0` with `exp(2|t| B_q)` replaced by `E_{n,j}(2|t| B′_q)`, and CONE-A with `exp(|t| B_q)` replaced by
+`E_{n,j}(|t| B′_q)`.
+
+What the statements say and do not say.
+1. **Hermitian** is needed: for the shift `h(1) = 1`, `h(−1) = 0` on `ℤ` and `q = 1` (so `B_q = 0`), the solution is
+   `(it)^x/x!` for `x ≥ 0`, whose weighted norm is `I₀(2|t|) > 1` (`I₀` the modified Bessel function). The cap `1`
+   uses FRG-N and `‖δ_y‖ = 1`.
+2. **Sharp in the rate, not in the constant.** For `d = 1`, `h(±1) = 1`, `u(t, x) = i^x J_x(2t)`, and Graf's addition
+   theorem gives `Σ_x q^{2x} J_x(2t)² = I₀(2|t| · |q − q⁻¹|) = I₀(2|t| B_q)`, which grows like
+   `exp(2|t| B_q)/(4π|t| B_q)^{1/2}`: the factor `2` in the exponent cannot be lowered, and a polynomial factor is lost.
+   `B_q` is not the propagation velocity; the packet's Fourier-multiplier rate `sup_k |Im P_q(k)|` can be smaller in
+   `d ≥ 2` and is not stated.
+3. **Only one weight at a time.** The bounds hold for each `q`; a consumer who optimises `q` must use the `q` it
+   reports. Tail events for several `q` (several faces) are not combined here; a union bound is the consumer's.
+4. **Onsite terms cancel** (`w_q(0) = 1`); `q_j = 1` for every `j` gives `B_q = 0` and only the trivial bound; `q` and
+   `q⁻¹` give the same rate. `d = 0` and `S = ∅` are included (then `B_q = 0`, `w_q ≡ 1`).
+5. **CONE-X** is a statement about real numbers: no rounding, no program. `x/2^j < n + 2` is what the geometric tail
+   needs; the packet's reduction to `x₀ ≤ 1` is a choice of the checker, not of the statement.
+6. **CONE-E** is a statement about the mathematics of a kind, as HOP-E is: real `t`, `q`, `Q` (a checker's rationals
+   are a special case); it says nothing about any program, contract, budget or rounding. No checker implements
+   `hop-tail`, and freezing CONE-E activates nothing (owner decisions 5 and 6).
+7. **Not stated:** finite devices (open compression `P H P`, for which the packet claims the same bound) and periodic
+   boxes (the weight does not descend to a quotient); data other than `δ_y`; the Fourier-multiplier rate; matrix
+   hopping.
+
+Prior art (searched 2026-11-30 with the alphaXiv index; the papers named were read at the passages cited). The
+method is classical. Conjugating the evolution by an exponential weight and bounding the conjugated generator is the
+argument of Cedzich, Joye, A. H. Werner and R. F. Werner, *Exponential tail estimates for quantum lattice dynamics*
+(arXiv:2408.02108; Ann. Henri Poincaré 2025, doi:10.1007/s00023-025-01598-4, the packet's source), eq. (3.6) and
+Lemma 3.2, for translation-invariant dynamics with internal degrees of freedom (their time convention is
+`e^{−itH}`); their exponent `R(λ) = sup_p 2 Im spec H(p + iλ/2)` is the Fourier-multiplier rate, which for scalar
+Hermitian hopping and `q_j = e^{λ_j/2}` is at most `2 B_q`, the rate of CONE-W's exponent (pair the offsets `z`,
+`−z`: `|Im(a e^{−s} + conj(a) e^{s})| ≤ 2|a| |sinh s|`), and they derive large-deviation rate functions from it. Exponential off-diagonal decay of resolvents goes back to Combes and
+Thomas (Comm. Math. Phys. 34, 251–270, 1973; see Aizenman and Warzel, *Random Operators*, 2015, chapter 10), and the
+finite group velocity of quantum spin systems to Lieb and Robinson (Comm. Math. Phys. 28, 251–257, 1972); a recent
+proof of the latter from the former is Braester, Luo, Peykanu and Solomakha (arXiv:2610.28927). What this batch adds
+is only a finite-time form with the explicit constant `1`, the rate `B_q` read off the stencil, and an exact rational
+majorant, proved in Lean. The Bessel identity of item 2 is Graf's addition theorem with order `0` (DLMF §10.23),
+continued to a complex angle; the lead checked it numerically at 60 digits (6 cases, `mpmath`), which is not a proof.
+Nothing is claimed as new.
