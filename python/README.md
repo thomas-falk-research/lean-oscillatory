@@ -41,7 +41,11 @@ precision of `make` and `check`; use the same value for both.
   have format `oscint-verdict/0.2`, with the same keys as before.
 - **Limits.** A certificate may have at most 1 MiB (1048576 bytes), a statement list at most 8 MiB (8388608 bytes).
   The checker reads at most one byte more than the limit from a file, a pipe, a device or standard input and then
-  stops, so a source that never ends cannot hang it or exhaust its memory. More is a *transport error*: exit code 3,
+  stops, so a source that keeps producing bytes (`/dev/zero`, an endless pipe) cannot exhaust its memory and ends at
+  once. The limit bounds bytes, not time: a source that stalls (a pipe whose writer neither writes nor closes, a FIFO
+  with no writer) blocks the read and the checker waits (observed 2026-11-30 for both checkers, each stopped by a
+  5-second `timeout`). For untrusted input pass a finite regular file or bytes in memory, and impose a deadline from
+  outside the checker (`timeout`, a supervised worker process). More is a *transport error*: exit code 3,
   a message on standard error, nothing on standard output (no verdict, no hash), for `check` and `make` alike. A
   file that cannot be read is a transport error too. Nesting deeper than 32 (the top-level value has depth 1) is
   refused on the text, before the JSON parser builds anything: a REJECTED verdict for a certificate, exit code 3 for

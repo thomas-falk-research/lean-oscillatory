@@ -17,29 +17,37 @@ SPDX-License-Identifier: CC-BY-4.0
 OscInt formalises the estimates that dispersive PDE, semiclassical analysis and lattice dynamics rest on, with
 explicit constants. Each statement is written, timestamped and reviewed blind before its Lean proof, and every proof
 is replayed by six kernel checkers. A downstream project can check in CI that it depends on exactly the reviewed
-statements.
+statements. Numerical certificate checkers in Python and Rust give experimental, exact-arithmetic access to selected
+results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 115 pinned statements: 115 proved in Lean and machine-checked as stated by a full replay ([`docs/STATUS.md`](docs/STATUS.md)). Of the 115: 86 in release v0.7.0; on the development branch only, the 4 of batch SPL, the 4 of batch TRI (the singularity types of the anisotropic triangular lattice phase; frozen, proved and replayed 2026-11-27, `docs/replay/2026-11-27-TRI-verify-all.txt`), the 6 of batch K2 (sharp fixed-coupling decay on that lattice; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-K2-verify-all.txt`) and the 6 of batches SPL-N, A5U and LOC2 (the best constant of the quadratic-phase remainder to within 10⁻⁸, decay uniform across an exceptional coupling, Fourier localisation for C² cutoffs; frozen, blind-reviewed, proved and replayed 2026-11-28, `docs/replay/2026-11-28-session17-verify-all.txt`) and the 4 of batch FRG (the scalar finite-range lattice group: existence and uniqueness, norm conservation, a single-site Taylor bound, the kernel; frozen, blind-reviewed, proved and replayed 2026-11-29, `docs/replay/2026-11-29-session18-verify-all.txt`) and the 5 of batch PRP (finite-time propagation bounds for that group, the exact recurrence identified with its Taylor polynomial, and the statement of the certificate kind `hop-entry`, which stays gated in both checkers; frozen, blind-reviewed, proved and replayed 2026-11-29, `docs/replay/2026-11-29-session18-PRP-verify-all.txt`) |
-| **Use it** | `import OscInt.API`. Which theorem: [`docs/which-theorem.md`](docs/which-theorem.md). Recipes: [`docs/cookbook.md`](docs/cookbook.md). Machine-readable index: [`docs/api.json`](docs/api.json) |
-| **Built with** | Lean package `OscInt`; toolchain v4.35.0; Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679` (tag v4.35.0) |
-| **Releases** | v0.7.0 has 86 statements (all but the 4 of batch SPL, the 4 of batch TRI, the 6 of batch K2, the 6 of batches SPL-N, A5U and LOC2, the 4 of batch FRG and the 5 of batch PRP); v0.6.0 had the first 65 ([`docs/release-notes/`](docs/release-notes/), [`CHANGELOG.md`](CHANGELOG.md)) |
+| **Proved** | 115 pinned statements: 115 proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)) |
+| **Released** | v0.7.0 has 86 of them; the other 29 (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG and PRP) are merged on `main` and not yet released ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
+| **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
+| **Numerical checkers** | Python and Rust, version 0.4.0, source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
 | **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions); see [How to cite](#how-to-cite) |
+
+## Start here
+
+| Your goal | Read or run |
+|---|---|
+| Find the right mathematical result | [Which theorem?](docs/which-theorem.md) · [statements](docs/statements.md) · [constants](docs/constants.md) |
+| Use OscInt in a Lean project | [Quick start](#quick-start) · [downstream guide](docs/downstream.md) · [cookbook](docs/cookbook.md) · [API index](docs/api.json) |
+| Check numerical certificates without Lean (experimental) | [Consumer guide](docs/consumer/README.md) · [Python](python/README.md) · [Rust](rust/oscint-cert/README.md) · [contract 0.1](docs/contract/certificate-v0.md) with [its 0.2 amendments](docs/contract/certificate-v0.2.md) |
+| Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md) · [applications](docs/applications.md) · [examples](examples/) |
+| Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked) · [status](docs/STATUS.md) · [toolchain](docs/toolchain.md) |
+| Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md) · [support](SUPPORT.md) · [security](SECURITY.md) |
+
+The library proves mathematical results under their stated hypotheses; it does not validate a physical device or a
+simulation outside them. For numerical use, take the expected SHA-256 of the statement list from an independently
+trusted release or an exact reviewed commit: a checksum computed from the downloaded file itself shows only local byte
+identity. An UNRESOLVED result is not a negative answer, and a certificate produced is not a certificate checked.
 
 **Contents:** [What is proved](#what-is-proved) · [Quick start](#quick-start) ·
 [Depending on OscInt](#depending-on-oscint) · [How it is checked](#how-it-is-checked) ·
 [Known caveats](#known-caveats) · [Documents](#documents) · [How to cite](#how-to-cite) · [Licence](#licence)
-
-| I want to… | Start here |
-|---|---|
-| Find the right mathematical result | [Which theorem?](docs/which-theorem.md), [statements](docs/statements.md), [constants](docs/constants.md) |
-| Use OscInt in a Lean project | [Quick start](#quick-start), [cookbook](docs/cookbook.md), [downstream guide](docs/downstream.md) |
-| Check numerical certificates without Lean (experimental) | [Python](python/README.md), [Rust](rust/oscint-cert/README.md), [certificate contract](docs/contract/certificate-v0.md) with [its version-0.2 amendments](docs/contract/certificate-v0.2.md) |
-| Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md), [applications](docs/applications.md), [examples](examples/) |
-| Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked), [status](docs/STATUS.md), [toolchain](docs/toolchain.md) |
-| Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md), [support](SUPPORT.md), [security](SECURITY.md) |
 
 ## What is proved
 
@@ -59,7 +67,7 @@ Highlights:
   rule for periodic analytic functions, with the Fourier-coefficient bound behind it; the Kusmin–Landau inequality
   for exponential sums in Landau's sharp form; the Schrödinger group on a ring and on an open chain, with explicit
   finite-size bounds; the Hadamard quantum walk on the line, with an explicit t^{−1/3} bound.
-- **Not released yet (development branch, batch SPL):** the leading term of a quadratic-phase integral with an
+- **Not released yet (merged on `main`, not in v0.7.0; batch SPL):** the leading term of a quadratic-phase integral with an
   explicit remainder, `|∫ g(u) e^{iλu²/2} du − g(0) √(2π/λ) e^{iπ/4}| ≤ (7/8) ‖g‴‖₁ λ^{−3/2}`, with the kernel
   identity behind it, the bound with the kernel's supremum in place of 7/8, and the proof that this supremum
   (numerically 0.722) and no smaller constant is the best one; 7/8 itself is not sharp. Frozen, blind-reviewed,

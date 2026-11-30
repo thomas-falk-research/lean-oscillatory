@@ -24,4 +24,3 @@ docs/release-notes/v0.7.0.commit    # written by post-release after v0.7.0 is ta
 docs/X.md                           # illustrative rename target in review/2026-11-28-push-gate-review-answers.md, not a file
 tools/target/release/guard          # the guard binary built by `make tools` (a build product, not tracked); cited by plant records
 numerics/results-splx-checks-2026-11-30.txt  # output of the registered SPLX test (docs/prereg/2026-11-30-SPLX.md), written by its run
-docs/consumer                       # planned consumer guide of the session-20 hygiene lane (review/2026-11-30-session20-packet-answers.md, section 4)
