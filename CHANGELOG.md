@@ -123,18 +123,21 @@ hopping on the infinite lattice only: no matrix-valued hopping, no finite device
 
 Batch SPLX (`OscInt/Statements/StationaryLeadingExtremum.lean`, stamp `stamps/20261130T015014Z-4e8624a6180c`;
 pre-proof answers stamped `stamps/20261130T050335Z-c71b293f3409`): four new entries, proved in Lean on 2026-11-30;
-replay and post-proof reviews pending, so not yet machine-checked as stated:
+post-proof reviews answered; replay pending, so not yet machine-checked as stated:
 - SPLX-M `SplKernelArgmaxStatement` (`proved_by` `OscInt.API.splKernelArgmax`): `|κ|` has exactly two maximisers
   `±x*` on the real line, with `x*` in an interval of width `1/(5·2³⁸) < 10⁻¹²`;
 - SPLX-V `SplKernelMaxValueStatement` (`proved_by` `OscInt.API.splKernelMaxValue`): the maximum lies in
   `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`;
 - SPLX-K `StationaryLeadingTightStatement` (`proved_by` `OscInt.API.stationaryLeadingTight`): the remainder bound of
-  SPL-K with the constant `36098699949901/(5·10¹³)`, an upper bound of the best constant, not the best constant;
+  SPL-K with the constant `36098699949901/(5·10¹³)`, an upper bound of the best constant, not the best constant (the
+  non-pinned corollary `OscInt.SPLXAux.splx_kernel_le_U_sub` gives `|κ| ≤ U − 10⁻¹⁵`);
 - SPLX-B `StationaryLeadingBestConstantStatement` (`proved_by` `OscInt.API.stationaryLeadingBestConstant`): the best
   constant of that bound is `|κ(x*)|` (`IsLeast`).
 
-No existing statement's text, commitment or stamp changes. SPLX-K follows from SPLX-V, and SPLX-B from SPLX-M, with
-the proved SPL-S and SPL-A (clarification SPLX-a; both implications compiled); they are not independent evidence.
+No existing statement's text, commitment or stamp changes. SPLX-K follows from SPLX-V with the proved SPL-S, and SPLX-B
+from SPLX-M with the proved SPL-S, SPL-A and SPL-N part N10 (clarifications SPLX-a and SPLX-b; both implications
+compiled); they are not independent evidence. Post-proof reviews answered (`review/2026-11-30-SPLX-post-proof-answers.md`:
+FAITHFUL, SOUND, no failing regime found; findings against the records only).
 The route and its exact rational certificate come from the external research packet of 2026-11-30
 (`review/2026-11-30-session20-packet-answers.md`). A targeted search found no source for this maximiser or this
 constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as new.
@@ -159,6 +162,14 @@ constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as 
 - README landing section and the consumer guide `docs/consumer/README.md` (session-20 overlay, reconciled; the body
   of the README is unchanged but for one stale phrase). Both checker READMEs now say that the byte limits bound
   bytes, not time: a stalled pipe or a FIFO with no writer blocks either checker (reproduced; no behaviour change).
+- Experimental examples (packet ADOPT, milestone M0; not part of either checker's interface):
+  `examples/python/entry_workflow.py` and `rust/oscint-cert/examples/entry_workflow.rs` run the consumer guide's
+  workflow end to end (a CERTIFIED `lattice-envelope`, the gated `hop-entry` answered UNRESOLVED, and the refusals of
+  a non-Hermitian stencil, a float input and a wrong pin), keep the raw bytes with their SHA-256 sums, and check the
+  same certificates with the other language's checker. Correction to the consumer guide, step 4: the two checkers'
+  recomputed enclosures differ in their end points by design (each computes its own); what must agree is the status,
+  the certificate digest and the statement, and the enclosures must intersect.
+- `tools/acceptance.py` (producer side only; no manifest committed and nothing in force; `docs/acceptance/README.md`).
 
 ### Process and tooling (session 18)
 

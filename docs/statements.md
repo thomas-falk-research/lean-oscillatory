@@ -2409,3 +2409,16 @@ referees); the best constant is the one of SPLX-B. (3) SPLX-B alone carries no n
 `(L, U]` of width `10⁻¹⁴` for the best constant needs SPLX-B together with SPLX-V (item 3 above). (4) The session's own
 prior-art search, announced in the paragraph above, has been run and is recorded in `docs/prior_art.md` (two queries,
 no relevant source; non-exhaustive).
+
+Clarification SPLX-b (2026-11-30, after the post-proof reviews, `review/2026-11-30-SPLX-post-proof-answers.md`,
+findings A-1, B2, C-M1, C-M2, C-N4). No statement changes. (1) Item (1) of SPLX-a is out of date: since the proofs,
+two implications are compiled and are the proofs of record: SPLX-M ⇒ SPLX-B (`stationaryLeadingBestConstant_of`, with
+SPL-S, SPL-A and SPL-N part N10, `splnThirdPos`) and SPLX-V ⇒ SPLX-K (`stationaryLeadingTight_of`, with SPL-S), both in
+`OscInt/Front/StationaryLeadingExtremumAssembly.lean`. SPLX-V ⇒ SPLX-B is still not compiled in the tree. SPLX-B
+depends on N10 as well as on SPL-S and SPL-A; SPLX-a named only the latter two. (2) Items (2) and (3) of SPLX-a are now
+machine-checked by two non-pinned corollaries in `OscInt/Front/StationaryLeadingExtremumCorollaries.lean`:
+`splx_kernel_le_U_sub` (`|κ| ≤ U − 10⁻¹⁵` on the real line, so `U` is not the best constant) and
+`splx_bestConstant_window` (the best constant is the least element of its set and lies in `(L₋, U − 10⁻¹⁵]`). Item
+(3) of SPLX-a, "needs SPLX-B together with SPLX-V", is imprecise: with SPL-S, SPL-A and N10, SPLX-V alone gives
+SPLX-B, and so the window. These corollaries are not statements of the batch, are not stamped, and add no claim to
+what SPLX-V and SPLX-B already imply.

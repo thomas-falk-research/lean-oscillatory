@@ -10,10 +10,11 @@ import OscInt.Front.StationaryLeadingSharpFinal
 /-!
 # Batch SPLX, part X6: the calculus step (`SplxCalcFacts`)
 
-`HasDerivAt κ₊ κ₁`, `HasDerivAt κ₁ κ₂` (SPL-N, N4) and the real- and imaginary-part maps give `G′ = G₁` and
-`G₁′ = G₂` on all of `ℝ`. With `G₂ < 0` on `[A, B]`, `G₁` is strictly antitone there; the intermediate value theorem
-on `[a, b]` gives `x*` with `G₁(x*) = 0`, so `G₁ > 0` on `[A, x*)` and `G₁ < 0` on `(x*, B]`, and `G` is strictly
-monotone on `[A, x*]` and strictly antitone on `[x*, B]`: `G(x) < G(x*)` for `x ∈ [A, B]`, `x ≠ x*`.
+`HasDerivAt κ₊ κ₁`, `HasDerivAt κ₁ κ₂` (proved here; `κ₁`, `κ₂` are the witnesses of SPL-N's N4) and the real- and
+imaginary-part maps give `G′ = G₁` and `G₁′ = G₂` on all of `ℝ`. With `G₂ < 0` on `[A, B]`, `G₁` is strictly antitone
+there; the intermediate value theorem on `[a, b]` gives `x*` with `G₁(x*) = 0`, so `G₁ > 0` on `[A, x*)` and `G₁ < 0`
+on `(x*, B]`, and `G` is strictly monotone on `[A, x*]` and strictly antitone on `[x*, B]`: `G(x) < G(x*)` for `x ∈
+[A, B]`, `x ≠ x*`.
 -/
 
 namespace OscInt.SPLXAux

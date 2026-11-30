@@ -39,8 +39,10 @@ Every command below was run on 2026-11-30, at commit 67704f8 with the checkers 0
    the statement it rests on with its commitment and proving theorem, the assumptions, and `certificate_sha256`, the
    SHA-256 of the raw certificate bytes. A wrong pin is a transport error: exit code 3, a message on standard error,
    no verdict.
-4. Check the same raw certificate with the independent Rust checker and compare `status`, the enclosure and
-   `certificate_sha256` (not the formatting of the JSON):
+4. Check the same raw certificate with the independent Rust checker and compare `status`, `certificate_sha256` and
+   the statement; each checker computes its own enclosure (`recomputed`) at its own precision, so the end points
+   differ, and what must hold is that the two enclosures intersect (corrected 2026-11-30: an earlier version of this
+   step said to compare the enclosures, which would report a false disagreement):
 
    ```bash
    ../rust/oscint-cert/target/release/oscint-cert check cert.json --statements ../stamps/statements.json --expect-statements-sha256 "$EXPECTED_SHA"
@@ -49,6 +51,18 @@ Every command below was run on 2026-11-30, at commit 67704f8 with the checkers 0
 5. Keep, for each result: the model and its units, the source revision, the raw certificate and verdict bytes, the
    checker name and version, the expected and the actual digest of the statement list, the status and its reasons.
    Reproduce in a separate environment before you rely on it.
+
+The steps above, with the gated `hop-entry` case and three refusals (a non-Hermitian stencil, a float input, a
+wrong pin), are a runnable script in each language (experimental examples, not part of either checker's interface):
+`examples/python/entry_workflow.py` (`PYTHONPATH=python python3 examples/python/entry_workflow.py --statements
+stamps/statements.json --expect-statements-sha256 "$EXPECTED_SHA" --rust-checker
+rust/oscint-cert/target/release/oscint-cert --out <new directory>`, from the repository root) and
+`rust/oscint-cert/examples/entry_workflow.rs` (`cargo run --release --locked --example entry_workflow --
+--statements ../../stamps/statements.json --expect-statements-sha256 "$EXPECTED_SHA" --out <new directory>`, from
+`rust/oscint-cert/`). Each exits 0 only if every step ends as stated; `--local-self-pin` replaces the pin by the
+file's own digest and labels every line as a local self-pin. The Python script checks its certificates again with the
+Rust checker (status, digest and statement equal, enclosures intersecting); the Rust example's certificates can be
+checked by the Python command line from its `--out` directory.
 
 In Python code use `PinnedRegistry`, `make_certificate` and `verify_bytes` (the [Python instructions](../../python/README.md)
 document them). Compare `res.status` explicitly; never write `if res`. Write rational numbers as strings such as

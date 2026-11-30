@@ -16,7 +16,12 @@ statements from them; both compile, with no proof of any part, before any part i
 the curvature cell is handled by a Lipschitz argument from point values at `13/8` instead of a polynomial interval
 bound, and the 32 series terms of SPL-N are used instead of 48. Every rational inequality below was checked in exact
 arithmetic before the freeze (`numerics/review/splx_exact_checks.py`; output
-`numerics/results-splx-exact-checks-2026-11-30.txt`).
+`numerics/results-splx-exact-checks-2026-11-30.txt`). That script was a feasibility check, not evidence: its controls
+perturb thresholds and bracket positions, never the encoding, and a post-proof referee found encoding faults (fewer
+series terms with the 32-term radius, a smaller Taylor radius, a dropped `√π` half-width, sign flips in high-order
+terms) that it would still pass (finding B1). The evidence is the Lean proof, in which every rational evaluator is
+tied to the real quantity by a proved lemma; two referees also recomputed the kernel-decided rationals exactly and
+compared them with the Lean values.
 
 Notation: `κ₊ = splKernelPos`, `E(x) = e^{ix²/2}` (`fresnelE`), `F = fresnelPrim`, `L = fresnelLimit = s(1 + i)/2`,
 `s = √π`, `s₀ ≤ s ≤ s₁` the bracket of SPL-N (`splnC_s0`, `splnC_s1`, `splnC_sqrtPi`), `s_m = (s₀ + s₁)/2`,
@@ -52,8 +57,8 @@ SPL-N part N7. No new mathematics.
 `splnC_lower_of` with `x₀ = c` (the midpoint of `[a, b]`) and threshold `L₋`: `‖κ₊(c)‖ ≥ ‖P(c, s_m)‖ − 2I₃₂(c) − (s₁ − s₀)c²/4 > L₋`.
 
 **X3.** For `0 ≤ x ≤ 4`, `‖ix²/2‖ = x²/2 ≤ 8` and `8/33 ≤ 1/2`, so `Complex.exp_bound'` gives
-`‖E(x) − Σ_{n<32} (ix²/2)ⁿ/n!‖ ≤ 2(x²/2)³²/32!`. For `F`, integrate the same bound for `0 ≤ v ≤ x` (with an explicit
-primitive of `v^{2n}`, as SPL-N's N2 does): `‖F(x) − Σ_{n<32} iⁿ x^{2n+1}/(2ⁿ n! (2n + 1))‖ ≤ 2x⁶⁵/(2³² 32! 65)`.
+`‖E(x) − Σ_{n<32} (ix²/2)ⁿ/n!‖ ≤ 2(x²/2)³²/32!`. For `F`, integrate the same bound for `0 ≤ v ≤ x` (term by term with
+`integral_pow` for `∫₀ˣ v^{2n}`): `‖F(x) − Σ_{n<32} iⁿ x^{2n+1}/(2ⁿ n! (2n + 1))‖ ≤ 2x⁶⁵/(2³² 32! 65)`.
 
 **X4.** At a rational `x ∈ [1/2, 4]` define the rational centres at `s_m`: `P₀ = P(x, s_m)` (SPL-N's centre),
 `P₂ = (−s_m/2 + Im F_x, s_m/2 − Re F_x)` with `F_x` the 32-term polynomial, `P₁ = E_x + x P₂` with `E_x` the 32-term
@@ -61,7 +66,7 @@ polynomial, and radii (bounds of Euclidean norms; the ℓ¹ norm `|·|₁ ≥ �
 `s`-terms; route referee, finding N1) `r₀ = 2I₃₂(x) + h_s x²/2`, `r₂ = e_F(x) + h_s`, `r₁ = e_E(x) + x r₂`. Then
 `‖κ₊(x) − P₀‖ ≤ r₀`, `‖κ₂(x) − P₂‖ ≤ r₂`, `‖κ₁(x) − P₁‖ ≤ r₁` (triangle inequality; `L` depends affinely on `s` with
 `|∂/∂s|₁ = 1`). Hence `|G₁(x) − 2Re(conj P₀ · P₁)| ≤ 2(r₀(|P₁|₁ + r₁) + |P₀|₁ r₁)`, and the rational inequalities at
-`a` and at `b` give the signs (margins: `G₁(a) ∈ [4.07, 4.11]·10⁻¹³`, `G₁(b) ∈ [−2.98, −2.55]·10⁻¹⁴`).
+`a` and at `b` give the signs (margins: `G₁(a) ∈ [4.06, 4.11]·10⁻¹³` (rounded outward; the exact enclosure is `[4.0663, 4.1088]·10⁻¹³`), `G₁(b) ∈ [−2.98, −2.55]·10⁻¹⁴`).
 
 **X5.** For `x ∈ [A, B]`, `|x − m| ≤ h`. Mean-value bounds for vector functions on the segment: `‖κ₂(x) − κ₂(m)‖ =
 ‖F(x) − F(m)‖ ≤ h` (`F′ = E`, `‖E‖ = 1`); `‖κ₁(x) − κ₁(m)‖ ≤ (2/A) h` (`‖κ₂‖ ≤ 2/x ≤ 2/A`); then
@@ -72,8 +77,10 @@ polynomial, and radii (bounds of Euclidean norms; the ℓ¹ norm `|·|₁ ≥ �
 bound of `Re(conj κ₊ κ₂)(m)` from the enclosures at `m`. With `‖κ₁(x)‖² ≤ K₁²`: `G₂(x) ≤ 2(K₁² + U_m + K₁h(2/A) + (|P₀(m)|₁ + r₀(m))h)`, which is exactly the
 quantity `G2_cell_upper(13/8, 1/40)` of the exact check, `≤ −0.348`.
 
-**X6.** On `(0, ∞)`, `HasDerivAt G (G₁ x) x` and `HasDerivAt G₁ (G₂ x) x` from N4 (`HasDerivAt.norm_sq` gives
-`G′ = 2⟪κ₊, κ₁⟫_ℝ`, and the real inner product on ℂ is `Re z Re w + Im z Im w`; then a product rule for `G₁`). `G₂ < 0` on `[A, B]` gives `G₁` strictly antitone on `[A, B]` (`strictAntiOn_of_deriv_neg` on
+**X6.** For every real `x`, `HasDerivAt G (G₁ x) x` and `HasDerivAt G₁ (G₂ x) x`, from the explicit derivatives of
+the notation paragraph: the real and imaginary parts are differentiated through `Complex.reCLM` and `Complex.imCLM`
+(`HasFDerivAt.comp_hasDerivAt`), then product and sum rules (as proved; the earlier draft of this sentence proposed
+`HasDerivAt.norm_sq`, which the proof does not use). `G₂ < 0` on `[A, B]` gives `G₁` strictly antitone on `[A, B]` (`strictAntiOn_of_deriv_neg` on
 the convex set `[A, B]`, `G₁` continuous). Intermediate values on `[a, b]` (`G₁(a) > 0 > G₁(b)`) give `x* ∈ (a, b)`
 with `G₁(x*) = 0`; strict antitonicity gives `G₁ > 0` on `[A, x*)` and `< 0` on `(x*, B]`, so `G` is strictly
 monotone on `[A, x*]` and strictly antitone on `[x*, B]` (`strictMonoOn_of_deriv_pos`, `strictAntiOn_of_deriv_neg`):
@@ -98,7 +105,9 @@ Mathlib names the route uses, each checked at the pin with its signature (and ad
 `norm_image_sub_le_of_norm_deriv_le_segment'`, `HasDerivAt.norm_sq`, `HasFDerivAt.comp_hasDerivAt`,
 `HasDerivAt.mul`, `intervalIntegral.norm_integral_le_of_norm_le`, `intervalIntegral.integral_eq_sub_of_hasDerivAt`,
 `lt_of_pow_lt_pow_left₀`. Two names an earlier draft guessed do not exist at the pin (`HasDerivAt.re`,
-`StrictAntiOn.lt_iff_lt`) and are not used.
+`StrictAntiOn.lt_iff_lt`) and are not used. Of the names above, `norm_image_sub_le_of_norm_deriv_le_segment'`,
+`HasDerivAt.norm_sq` and `intervalIntegral.integral_eq_sub_of_hasDerivAt` were checked but are used by no SPLX
+module (post-proof finding A-3).
 
 ## 3. Revision after the route referee (2026-11-30)
 
@@ -108,4 +117,13 @@ norms), N2 (`U_m` written out) and N3 (`L₋` for the value bound). No propositi
 the certificate changes. The parts as proved: X1, X2 and X3 by the lead (X1 and X2 before the route referee ran, as
 committed in ba515dd; X3 in scratch while it ran), X4 and X5 by one proof agent and X6 by another, in their own
 scratch directories while it ran; none entered the tree before the referee ended.
+
+## 4. Revision after the post-proof reviews (2026-11-30)
+
+Answers `review/2026-11-30-SPLX-post-proof-answers.md`. Wording only: X3 names `integral_pow`; X6 describes the proof
+as compiled; the margin of `G₁(a)` is rounded outward; the names checked but unused are marked; the role of the
+exact-check script is stated (paragraph after the plan's sources). Two non-pinned corollaries were added afterwards in
+`OscInt/Front/StationaryLeadingExtremumCorollaries.lean`: `|κ| ≤ U − 10⁻¹⁵` on the real line (one more kernel-decided
+value cell, at `U − 10⁻¹⁵`), and the window `(L₋, U − 10⁻¹⁵]` for the best constant, with a control showing that the
+value cell fails at `U − 27·10⁻¹⁶`.
 

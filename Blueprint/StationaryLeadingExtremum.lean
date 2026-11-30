@@ -14,7 +14,8 @@ import Blueprint.StationaryLeadingSharp
 Route: `docs/proof-SPLX.md`. One `…Facts` proposition per part; the lead's assembly
 (`OscInt/Front/StationaryLeadingExtremumAssembly.lean`) derives the four statements from them and from the proved
 batches SPL and SPL-N. `κ₊ = splKernelPos`, `E = fresnelE`, `F = fresnelPrim`, `L = fresnelLimit`;
-`κ₁ = E + ix(L − F)` and `κ₂ = i(L − F)` are the derivatives of SPL-N part N4 (`splnSecond`). Constants:
+`κ₁ = E + ix(L − F)` and `κ₂ = i(L − F)` are the witnesses of SPL-N part N4 (`splnSecond`), whose proposition is
+existential; the parts prove the derivatives directly (route, notation paragraph). Constants:
 `a = 446566817477/2³⁸`, `b = 1116417043693/(5·2³⁷)`, `c = 4465668174771/(5·2³⁹)` (the midpoint of `[a, b]`),
 `A = 8/5`, `B = 33/20`, `q = 72197399/10⁸`, `L₋ = 72197399899801/10¹⁴`, `U = 36098699949901/(5·10¹³)`.
 -/
@@ -23,10 +24,12 @@ namespace OscInt.Blueprint.SPLX
 
 open OscInt.Statements OscInt.Blueprint.StationaryLeading
 
-/-- `κ₁(x) = E(x) + ix(L − F(x))`, the derivative of `κ₊` (SPL-N, N4). -/
+/-- `κ₁(x) = E(x) + ix(L − F(x))`, the derivative of `κ₊` (a witness of SPL-N's `splnSecond`; the derivative is
+proved in the parts). -/
 noncomputable def splxK1 (x : ℝ) : ℂ := fresnelE x + Complex.I * (x : ℂ) * (fresnelLimit - fresnelPrim x)
 
-/-- `κ₂(x) = i(L − F(x))`, the derivative of `κ₁` (SPL-N, N4). -/
+/-- `κ₂(x) = i(L − F(x))`, the derivative of `κ₁` (a witness of SPL-N's `splnSecond`; the derivative is proved in
+the parts). -/
 noncomputable def splxK2 (x : ℝ) : ℂ := Complex.I * (fresnelLimit - fresnelPrim x)
 
 /-- `G = ‖κ₊‖²`. -/
