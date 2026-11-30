@@ -50,7 +50,9 @@ import OscInt.Front.FiniteRangeSanity
 import OscInt.Front.FiniteRangePropagationSanity
 import OscInt.Front.StationaryLeadingExtremumSanity
 import OscInt.Front.ChebPropagationSanity
+import OscInt.Front.ChebPropagationAssembly
 import OscInt.Front.SplitTaylorSanity
+import OscInt.Front.SplitTaylorAssembly
 import OscInt.Front.FiniteRangePropagationAssembly
 import OscInt.Front.FiniteRangePropagationFinal
 import OscInt.Front.FiniteRangeAssembly
