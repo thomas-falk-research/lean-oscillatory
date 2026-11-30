@@ -260,6 +260,148 @@ pub(crate) fn taylor_numerator(
     Ok(big_a)
 }
 
+/// The same `A_N(x)` as [`taylor_numerator`], from walks of half depth: an
+/// identical-result backend, kept apart from the verdict path (which uses
+/// [`taylor_numerator`]); the identity it rests on is not a frozen
+/// statement of the repository. It has no budget of its own: one would be
+/// set if the backend were ever used for a verdict.
+///
+/// The values `W_k(x)` come from [`split_walk_values`]; the recurrence
+/// `A_0 = δ_y(x)`, `A_k = (b D k) A_{k−1} + (i a)^k W_k(x)` is that of
+/// [`taylor_numerator`]. The hop list must be Hermitian (see
+/// [`split_walk_values`]); otherwise an internal error.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn taylor_numerator_split(
+    c: &[(Site, G)],
+    d_den: &BigInt,
+    a: &BigInt,
+    b: &BigInt,
+    y: &Site,
+    x: &Site,
+    n: u32,
+) -> Res<G> {
+    let w_x = split_walk_values(c, y, x, n)?;
+    let ia = G {
+        re: BigInt::zero(),
+        im: a.clone(),
+    };
+    let mut ia_k = G::one();
+    let bd = b * d_den;
+    // A_0 = W_0(x) = δ_y(x)
+    let mut big_a = w_x[0].clone();
+    for (k, wk_x) in (1..=n).zip(&w_x[1..]) {
+        ia_k = ia_k.mul(&ia);
+        let mut a_k = big_a.scale(&(&bd * BigInt::from(k)));
+        a_k.add_assign(&ia_k.mul(wk_x));
+        big_a = a_k;
+    }
+    Ok(big_a)
+}
+
+/// `W_0(x), …, W_N(x)` (`W_k = D^k H^k δ_y`, the walk of
+/// [`taylor_numerator`]) from walks of depth at most `⌈N/2⌉`.
+///
+/// With `⟨f, g⟩ = Σ_s conj(f(s)) g(s)` (conjugate-linear in `f`) and
+/// `(H g)(s) = Σ_z h(z) g(s − z)`, substituting `u = s − z`:
+/// `⟨f, H g⟩ = Σ_u g(u) conj(Σ_z conj(h(z)) f(u + z))`, and for a Hermitian
+/// list (`h(−z) = conj h(z)`), `Σ_z conj(h(z)) f(u + z) = Σ_z h(z) f(u − z)
+/// = (H f)(u)`: `⟨f, H g⟩ = ⟨H f, g⟩`. Hence, with `p = ⌊k/2⌋` and
+/// `q = k − p`, `(H^k δ_y)(x) = ⟨δ_x, H^k δ_y⟩ = ⟨H^p δ_x, H^q δ_y⟩`, and
+/// multiplying by the positive integer `D^k = D^p D^q`:
+///
+/// `W_k(x) = Σ_s conj(V_p(s)) U_q(s)`, `V_p = D^p H^p δ_x` (the walk from the
+/// target, conjugated), `U_q = D^q H^q δ_y` (the walk from the source),
+///
+/// both built as in [`taylor_numerator`] (`c(z) = D h(z)` sent from `s` to
+/// `s + z`, zero values dropped). The `V` walk reaches depth `⌊N/2⌋`, the `U`
+/// walk `⌈N/2⌉`; at most three maps are held at once.
+///
+/// Hermitian is checked on `c` as a function of the offset (the
+/// coefficients of entries with one offset summed, an absent offset 0):
+/// `c(−z) = conj c(z)` for every `z`, which is the condition of section 8
+/// on `h` (`D > 0`). A list that is not Hermitian is an internal error: the
+/// checker rejects such inputs before any arithmetic.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn split_walk_values(c: &[(Site, G)], y: &Site, x: &Site, n: u32) -> Res<Vec<G>> {
+    let stencil = hermitian_stencil(c)?;
+    let unit = |s: &Site| HashMap::from([(s.clone(), G::one())]);
+    // V_p from x (conjugated in the pairing), U_q from y
+    let (mut v, mut v_depth) = (unit(x), 0u32);
+    let (mut u, mut u_depth) = (unit(y), 0u32);
+    let mut out = Vec::with_capacity(n as usize + 1);
+    out.push(conj_pairing(&v, &u));
+    for k in 1..=n {
+        let p = k / 2;
+        let q = k - p;
+        while u_depth < q {
+            u = walk_step(&stencil, &u);
+            u_depth += 1;
+        }
+        while v_depth < p {
+            v = walk_step(&stencil, &v);
+            v_depth += 1;
+        }
+        out.push(conj_pairing(&v, &u));
+    }
+    Ok(out)
+}
+
+/// The nonzero coefficients of `c` with entries of one offset summed, after
+/// checking `c(−z) = conj c(z)` for every offset (an absent offset is 0).
+fn hermitian_stencil(c: &[(Site, G)]) -> Res<Vec<(Site, G)>> {
+    let mut merged: Vec<(Site, G)> = Vec::new();
+    let mut index: HashMap<Site, usize> = HashMap::new();
+    for (z, cz) in c {
+        match index.get(z) {
+            Some(&i) => merged[i].1.add_assign(cz),
+            None => {
+                index.insert(z.clone(), merged.len());
+                merged.push((z.clone(), cz.clone()));
+            }
+        }
+    }
+    let zero = G::zero();
+    for (z, cz) in &merged {
+        let minus: Site = z.iter().map(|v| -v).collect();
+        let partner = index.get(&minus).map_or(&zero, |&i| &merged[i].1);
+        if partner.re != cz.re || partner.im != -&cz.im {
+            return Err(CalcError::Internal(format!(
+                "the half-depth evaluation needs a Hermitian hop list: c({minus:?}) is not the conjugate of c({z:?})"
+            )));
+        }
+    }
+    merged.retain(|(_, cz)| !cz.is_zero());
+    Ok(merged)
+}
+
+/// One step of the walk: `next(s + z) += c(z) w(s)`, zero values dropped.
+fn walk_step(stencil: &[(Site, G)], w: &HashMap<Site, G>) -> HashMap<Site, G> {
+    let mut next: HashMap<Site, G> = HashMap::new();
+    for (s, ws) in w {
+        for (z, cz) in stencil {
+            next.entry(add_site(s, z))
+                .or_insert_with(G::zero)
+                .add_assign(&cz.mul(ws));
+        }
+    }
+    next.retain(|_, g| !g.is_zero());
+    next
+}
+
+/// `Σ_s conj(v(s)) u(s)` over the common support: the first argument is
+/// the conjugated one.
+fn conj_pairing(v: &HashMap<Site, G>, u: &HashMap<Site, G>) -> G {
+    let mut acc = G::zero();
+    for (s, vs) in v {
+        if let Some(us) = u.get(s) {
+            // (vr − i vi)(ur + i ui)
+            acc.re += &vs.re * &us.re + &vs.im * &us.im;
+            acc.im += &vs.re * &us.im - &vs.im * &us.re;
+        }
+    }
+    acc
+}
+
 /// The centre `P` (as `A_N(x)` over the positive integer `(bD)^N N!`) and
 /// the radius `r` of HOP-E, exactly.
 #[derive(Debug, Clone)]

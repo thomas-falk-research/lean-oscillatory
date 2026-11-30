@@ -224,6 +224,116 @@ def taylor_numerator(c, D, a, b, y, x, N, envelope=False):
     return A
 
 
+# ---- the half-depth ("split") backend: an identical-result alternative to `taylor_numerator`, not used by any
+# verdict. The checker computes A_N(x) by `taylor_numerator` only; nothing in `centre_and_radius`, the budgets or
+# the envelope calls what follows. The identity it rests on is not yet a statement of the repository.
+#
+# With <f, g> = sum_s conj(f(s)) g(s) (conjugate-linear in f) and (H g)(s) = sum_z h(z) g(s - z):
+#   <f, H g> = sum_u g(u) sum_z h(z) conj(f(u + z)) = <H* f, g>,  (H* f)(u) = sum_z conj(h(z)) f(u + z),
+# and with z -> -z and conj h(-z) = h(z) (Hermitian, S = -S), H* f = H f. Hence for p + q = k,
+#   (H^k delta_y)(x) = <delta_x, H^k delta_y> = <H^p delta_x, H^q delta_y>
+#                    = sum_s conj((H^p delta_x)(s)) (H^q delta_y)(s),
+# and, D being a positive integer, W_k(x) = D^k (H^k delta_y)(x) = sum_s conj(V_p(s)) U_q(s) with V_p = D^p H^p delta_x
+# (the walk of gaussWalk started at the target) and U_q = D^q H^q delta_y (started at the source). The conjugate is
+# on the walk from the target; on the other factor the sum is conj(W_k(x)). With p = floor(k/2), q = k - p only walks
+# of depth up to ceil(N/2) are formed. Both walks have the same support sizes as W_p, W_q (R_p(x) = R_p(y) + x - y),
+# so every dictionary held has at most |R_ceil(N/2)(y)| keys. No budget applies here: a caller must admit the input.
+
+def stencil_is_hermitian(c):
+    """True when the stencil c (a list of (z, (re, im)), offsets summed if repeated) satisfies c(-z) = conj c(z) for
+    every offset, a missing offset counting as 0: the condition under which H is self-adjoint and the split identity
+    holds. Every validated hop-entry input satisfies it (c = D h with D > 0 and h Hermitian)."""
+    total = {}
+    for z, (re, im) in c:
+        z = tuple(z)
+        q = total.get(z, (0, 0))
+        total[z] = (q[0] + re, q[1] + im)
+    return all(total.get(tuple(-e for e in z), (0, 0)) == (re, -im) for z, (re, im) in total.items())
+
+
+def _walk_step(W, live3):
+    """One step of gaussWalk on the support, as in `taylor_numerator`: out(s + z) += c(z) W(s) by 3 multiplications
+    (live3 as there), entries that cancel to 0 dropped. W is not modified."""
+    nxt = {}
+    for s, (wr, wi) in W.items():
+        ws = wr + wi
+        for z, cr, cpi, cmr in live3:
+            t = _shift(s, z)
+            k1 = cr * ws
+            pr, pi = k1 - (cpi * wi), k1 + (cmr * wr)
+            q = nxt.get(t)
+            nxt[t] = (pr, pi) if q is None else (q[0] + pr, q[1] + pi)
+    return {s: w for s, w in nxt.items() if w != (0, 0)}
+
+
+def _conj_inner(V, U):
+    """sum_s conj(V(s)) U(s) as a Gaussian integer, over the smaller of the two supports (a missing key is 0)."""
+    sr = si = 0
+    if len(V) <= len(U):
+        for s, (vr, vi) in V.items():
+            u = U.get(s)
+            if u is not None:
+                sr += vr * u[0] + vi * u[1]        # (vr - i vi)(ur + i ui)
+                si += vr * u[1] - vi * u[0]
+    else:
+        for s, (ur, ui) in U.items():
+            v = V.get(s)
+            if v is not None:
+                sr += v[0] * ur + v[1] * ui
+                si += v[0] * ui - v[1] * ur
+    return (sr, si)
+
+
+def _require_hermitian(c):
+    if not stencil_is_hermitian(c):
+        raise ValueError("hop-entry split: the stencil is not Hermitian (c(-z) != conj c(z)); the half-depth identity "
+                         "needs a self-adjoint H")
+
+
+def _split_entries(c, y, x, N):
+    """Yields W_0(x), ..., W_N(x) of gaussWalk (W_k = D^k H^k delta_y for c = D h), each as sum_s conj(V_p(s)) U_q(s)
+    with p = floor(k/2), q = k - p, V the walk from x and U the walk from y. The walks advance alternately: U at odd
+    k, V at even k (when x = y, V_{k/2} is U_{k/2} itself and is not formed again). Only V and U are held between
+    steps. The caller has checked that c is Hermitian."""
+    y, x = tuple(y), tuple(x)
+    live3 = [(z, cz[0], cz[0] + cz[1], cz[1] - cz[0]) for z, cz in c if cz != (0, 0)]
+    U = {y: (1, 0)}                               # U_0 = delta_y
+    V = {x: (1, 0)}                               # V_0 = delta_x
+    yield (1, 0) if x == y else (0, 0)            # W_0(x) = delta_y(x)
+    for k in range(1, N + 1):
+        if k % 2:                                 # q = (k + 1) / 2: U_{q-1} -> U_q, p = q - 1 unchanged
+            U = _walk_step(U, live3)
+        elif x == y:                              # p = q = k / 2 and the two walks coincide
+            V = U
+        else:                                     # p = k / 2: V_{p-1} -> V_p, q = p unchanged
+            V = _walk_step(V, live3)
+        yield _conj_inner(V, U)
+
+
+def walk_entries_split(c, y, x, N):
+    """[W_0(x), ..., W_N(x)] by the half-depth identity (see `_split_entries`). ValueError if c is not Hermitian."""
+    _require_hermitian(c)
+    return list(_split_entries(c, y, x, N))
+
+
+def taylor_numerator_split(c, D, a, b, y, x, N):
+    """A_N(x) of gaussTaylorNum, the same Gaussian integer as `taylor_numerator(c, D, a, b, y, x, N)` for every
+    Hermitian stencil, with W_k(x) from `_split_entries` (walks of depth at most ceil(N/2)), consumed as they come,
+    and the same recurrence A_k = (b D k) A_{k-1} + (i a)^k W_k(x). Not used by the checker; no budget; ValueError if
+    c is not Hermitian."""
+    _require_hermitian(c)
+    w = _split_entries(c, y, x, N)
+    A = next(w)
+    ia = _time_unit(a)
+    p = (1, 0)
+    for k, wk in enumerate(w, 1):
+        f = b * D * k
+        p = gmul(ia, p)
+        term = gmul(p, wk)
+        A = (f * A[0] + term[0], f * A[1] + term[1])
+    return A
+
+
 def radius(v):
     """r = (|t| M')^(N+1) / (N+1)!, M' = sum (|re| + |im|), exactly."""
     Mp = sum((abs(re) + abs(im) for _, re, im in v["hops"]), F(0))
