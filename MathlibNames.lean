@@ -441,3 +441,13 @@ import Mathlib
 #check @ContinuousLinearMap.restrictScalars
 #check @ContinuousLinearMap.le_of_opNorm_le
 #check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+
+-- Batch SPLX: the route docs/proof-SPLX.md (2026-11-30, session 20); names already listed above are not repeated.
+#check @strictAntiOn_of_deriv_neg
+#check @strictMonoOn_of_deriv_pos
+#check @intermediate_value_Ioo'
+#check @norm_image_sub_le_of_norm_deriv_le_segment'
+#check @HasDerivAt.norm_sq
+#check @HasFDerivAt.comp_hasDerivAt
+#check @HasDerivAt.mul
+#check @lt_of_pow_lt_pow_left₀
