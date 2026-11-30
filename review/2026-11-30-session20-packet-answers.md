@@ -151,3 +151,24 @@ amended before the freeze"; this is that amendment.
   and nothing rests on it; no novelty or priority claim.
 - The packet's claims stay as dispositioned in section 5. The decision on the acceptance policy (the last row) is now
   taken: option B with a scoped partial manifest, and contract 0.3 as an opt-in strict format.
+
+## 7. Amendment of 2026-11-30, batch CONE (appended; sections 1–6 unchanged)
+
+Appended by the lead before any statement of batch CONE is committed or frozen. The statements were drafted in the
+session scratch directory from 22:02Z, after the CHEB and SPLIT proofs, while the full replay of f3a2d6d ran (no Lean
+ran for them until it ended). Section 6 named CHEB-P/R and SPLIT/MOM/RES as the next batches; owner decision 9
+continues the programme through the packet's dependency graph, whose next Lean step is CONE-W/E (packet step 10,
+work package WP-CONE).
+
+- **Batch CONE.** The packet's CONE-W (weighted `ℓ²` envelope, tail and amplitude bounds for unit data on the infinite
+  lattice, with the rate `B_q` read off the stencil) and the composite of a proposed kind `hop-tail` with the rational
+  rate `B′_q` and the exact exponential majorant of WP-CONE C3. The lead's drafts state five propositions: CONE-W, CONE-T
+  and CONE-A (the packet's three inequalities, as separate statements), CONE-X (the majorant, under `x/2^j < n + 2`,
+  which is what its geometric tail needs, instead of the packet's reduction to `x/2^j ≤ 1`) and CONE-E (the composite,
+  with real `t`, `q`, `Q`). Not stated: the packet's open compression `P H P` and general initial data (it says
+  "separately freeze"), the Fourier-multiplier rate, and anything about a checker, contract or budget.
+- **Order** as in section 6: sanity layer with planted controls, challenge and comparator, a registered numeric test,
+  the freeze stamp, blind pre-proof reviews with stamped answers, a route with its referee, proofs, post-proof reviews,
+  a stamp, a full isolated replay, the Bitcoin anchors. The packet's route (C2) and prototype `cone.py` are reference
+  material, not trust roots; the machine-checked FRG and PRP theorems may be used as Lean premises.
+- **Unchanged:** freezing CONE-E activates nothing; no checker implements `hop-tail`; no novelty or priority claim.
