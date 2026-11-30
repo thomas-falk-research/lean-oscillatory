@@ -22,7 +22,7 @@ results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 119 pinned statements: 115 proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)); the 4 of batch SPLX (where the kernel of the quadratic-phase remainder is largest, and the best constant to 10⁻¹⁴) are frozen and not yet proved |
+| **Proved** | 119 pinned statements, all proved in Lean: 115 machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)); the 4 of batch SPLX (where the kernel of the quadratic-phase remainder is largest, and the best constant to 10⁻¹⁴) proved in Lean on 2026-11-30, replay and post-proof reviews pending |
 | **Released** | v0.7.0 has 86 of them; the other 29 (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG and PRP) are merged on `main` and not yet released ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.4.1, source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |

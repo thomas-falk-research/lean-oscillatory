@@ -1888,7 +1888,7 @@
     "SPL-NL"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SplKernelArgmaxStatement) : SplKernelArgmaxStatement := h"
+   "snippet": "example : SplKernelArgmaxStatement := OscInt.API.splKernelArgmax"
   },
   "SPLX-V": {
    "hypotheses": [
@@ -1904,7 +1904,7 @@
     "SPL-NU"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SplKernelMaxValueStatement) : SplKernelMaxValueStatement := h"
+   "snippet": "example : SplKernelMaxValueStatement := OscInt.API.splKernelMaxValue"
   },
   "SPLX-K": {
    "hypotheses": [
@@ -1921,7 +1921,7 @@
     "SPLX-B"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : StationaryLeadingTightStatement) : StationaryLeadingTightStatement := h"
+   "snippet": "example : StationaryLeadingTightStatement := OscInt.API.stationaryLeadingTight"
   },
   "SPLX-B": {
    "hypotheses": [
@@ -1937,7 +1937,7 @@
     "SPL-K"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : StationaryLeadingBestConstantStatement) : StationaryLeadingBestConstantStatement := h"
+   "snippet": "example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant"
   }
  },
  "helpers": [

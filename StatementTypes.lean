@@ -129,6 +129,10 @@ elab "#assert_type_is " thm:ident stmt:ident : command => do
 #assert_type_is OscInt.API.splKernelLower OscInt.Statements.SplKernelLowerStatement
 #assert_type_is OscInt.API.stationaryLeadingSharp OscInt.Statements.StationaryLeadingSharpStatement
 #assert_type_is OscInt.API.stationaryLeadingSharpness OscInt.Statements.StationaryLeadingSharpnessStatement
+#assert_type_is OscInt.API.splKernelArgmax OscInt.Statements.SplKernelArgmaxStatement
+#assert_type_is OscInt.API.splKernelMaxValue OscInt.Statements.SplKernelMaxValueStatement
+#assert_type_is OscInt.API.stationaryLeadingTight OscInt.Statements.StationaryLeadingTightStatement
+#assert_type_is OscInt.API.stationaryLeadingBestConstant OscInt.Statements.StationaryLeadingBestConstantStatement
 #assert_type_is OscInt.API.torusLocalizationC2 OscInt.Statements.TorusLocalizationC2Statement
 #assert_type_is OscInt.API.finiteRangeExistsUnique OscInt.Statements.FiniteRangeExistsUniqueStatement
 #assert_type_is OscInt.API.finiteRangeNorm OscInt.Statements.FiniteRangeNormStatement

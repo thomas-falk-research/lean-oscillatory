@@ -469,18 +469,18 @@ example : HopEntryStatement := OscInt.API.hopEntry
 
 /-! ### SPLX-M: `|κ|` has exactly two maximisers on the real line, `x*` and `−x*`, with `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`, an interval of width `1/1374389534720 < 10⁻¹²`. -/
 
-example (h : SplKernelArgmaxStatement) : SplKernelArgmaxStatement := h
+example : SplKernelArgmaxStatement := OscInt.API.splKernelArgmax
 
 /-! ### SPLX-V: The largest value of `|κ|` is attained at some `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))` and lies in `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`. -/
 
-example (h : SplKernelMaxValueStatement) : SplKernelMaxValueStatement := h
+example : SplKernelMaxValueStatement := OscInt.API.splKernelMaxValue
 
 /-! ### SPLX-K: The leading term of the quadratic-phase integral with remainder at most `(36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}`. -/
 
-example (h : StationaryLeadingTightStatement) : StationaryLeadingTightStatement := h
+example : StationaryLeadingTightStatement := OscInt.API.stationaryLeadingTight
 
 /-! ### SPLX-B: The best constant of SPL-K is `|κ(x*)|` for a maximiser `x*` of `|κ|` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`: it is the least `c` such that `|R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2}` for every amplitude and every `λ > 0`. -/
 
-example (h : StationaryLeadingBestConstantStatement) : StationaryLeadingBestConstantStatement := h
+example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant
 
 end OscIntSnippets

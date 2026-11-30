@@ -2839,7 +2839,7 @@
   {
    "label": "SPLX-M",
    "name": "OscInt.Statements.SplKernelArgmaxStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.splKernelArgmax",
    "summary": "`|κ|` has exactly two maximisers on the real line, `x*` and `−x*`, with `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`, an interval of width `1/1374389534720 < 10⁻¹²`.",
    "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
    "commitment": "c6f0c5935198c301605c64cc43e2fff1af457d161058fb1cae5ad7e34e45fdb0",
@@ -2857,13 +2857,13 @@
     "SPL-NU",
     "SPL-NL"
    ],
-   "snippet": "example (h : SplKernelArgmaxStatement) : SplKernelArgmaxStatement := h",
+   "snippet": "example : SplKernelArgmaxStatement := OscInt.API.splKernelArgmax",
    "status": "see docs/STATUS.md (row SPLX-M)"
   },
   {
    "label": "SPLX-V",
    "name": "OscInt.Statements.SplKernelMaxValueStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.splKernelMaxValue",
    "summary": "The largest value of `|κ|` is attained at some `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))` and lies in `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`.",
    "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
    "commitment": "78854b688f7f31ce73ef5c07a98fa52e39de81085c8a01eedeb8339de0515a8f",
@@ -2881,13 +2881,13 @@
     "SPLX-B",
     "SPL-NU"
    ],
-   "snippet": "example (h : SplKernelMaxValueStatement) : SplKernelMaxValueStatement := h",
+   "snippet": "example : SplKernelMaxValueStatement := OscInt.API.splKernelMaxValue",
    "status": "see docs/STATUS.md (row SPLX-V)"
   },
   {
    "label": "SPLX-K",
    "name": "OscInt.Statements.StationaryLeadingTightStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.stationaryLeadingTight",
    "summary": "The leading term of the quadratic-phase integral with remainder at most `(36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}`.",
    "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
    "commitment": "296f4d6bc4939ca6634f009349ff70993155e7d8030ec5859ad609a84303bcec",
@@ -2906,13 +2906,13 @@
     "SPL-NK",
     "SPLX-B"
    ],
-   "snippet": "example (h : StationaryLeadingTightStatement) : StationaryLeadingTightStatement := h",
+   "snippet": "example : StationaryLeadingTightStatement := OscInt.API.stationaryLeadingTight",
    "status": "see docs/STATUS.md (row SPLX-K)"
   },
   {
    "label": "SPLX-B",
    "name": "OscInt.Statements.StationaryLeadingBestConstantStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.stationaryLeadingBestConstant",
    "summary": "The best constant of SPL-K is `|κ(x*)|` for a maximiser `x*` of `|κ|` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`: it is the least `c` such that `|R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2}` for every amplitude and every `λ > 0`.",
    "file": "OscInt/Statements/StationaryLeadingExtremum.lean",
    "commitment": "5a51f94d6cc1e4d044724e4f618971b4247c8516c2ef49b1269d11581a0fa8a2",
@@ -2930,7 +2930,7 @@
     "SPL-A",
     "SPL-K"
    ],
-   "snippet": "example (h : StationaryLeadingBestConstantStatement) : StationaryLeadingBestConstantStatement := h",
+   "snippet": "example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant",
    "status": "see docs/STATUS.md (row SPLX-B)"
   }
  ]

@@ -20,17 +20,21 @@ arithmetic before the freeze (`numerics/review/splx_exact_checks.py`; output
 
 Notation: `κ₊ = splKernelPos`, `E(x) = e^{ix²/2}` (`fresnelE`), `F = fresnelPrim`, `L = fresnelLimit = s(1 + i)/2`,
 `s = √π`, `s₀ ≤ s ≤ s₁` the bracket of SPL-N (`splnC_s0`, `splnC_s1`, `splnC_sqrtPi`), `s_m = (s₀ + s₁)/2`,
-`h_s = (s₁ − s₀)/2`. From SPL-N part N4 (`splnSecond`): `κ₊′ = κ₁ = E + ix(L − F)`, `κ₁′ = κ₂ = i(L − F)` on
-`(0, ∞)` and `‖κ₂(x)‖ ≤ 2/x`. `G = ‖κ₊‖² = (Re κ₊)² + (Im κ₊)²`, `G₁ = 2(Re κ₊ Re κ₁ + Im κ₊ Im κ₁)`,
+`h_s = (s₁ − s₀)/2`. The derivatives, for every real `x` (revised after the route referee, finding M1: SPL-N's
+`SplnSecondFacts` is an existential, so the explicit functions are not taken from `splnSecond`):
+`κ₊′ = κ₁ = E + ix(L − F)` is `splKer_hasDerivAt_kernelPos splnT_fresnelFacts x`; `κ₁′ = κ₂ = i(L − F)` is re-proved
+as in the proof of `splnSecond`; `κ₂′ = −iE` from `splValue_prim_hasDerivAt`; and `‖κ₂(x)‖ ≤ 2/x` for `x > 0` from
+`splnT_fresnelFacts`. `G = ‖κ₊‖² = (Re κ₊)² + (Im κ₊)²`, `G₁ = 2(Re κ₊ Re κ₁ + Im κ₊ Im κ₁)`,
 `G₂ = 2(‖κ₁‖² + Re κ₊ Re κ₂ + Im κ₊ Im κ₂)`. `A = 8/5`, `B = 33/20`, `m = 13/8`, `h = 1/40`, `q = 72197399/10⁸`;
-`a, b, c, L, U` as in the statements (`c = 4465668174771/2748779069440`, strictly between `a` and `b`).
+`a, b, c, L₋, U` as in the statements and the blueprint (`L₋ = 72197399899801/10¹⁴` is the value bound, not
+`fresnelLimit`; `c = 4465668174771/2748779069440`, strictly between `a` and `b`).
 
 ## 1. Plan
 
 | Part | Proposition (`Blueprint/StationaryLeadingExtremum.lean`) | Content |
 |---|---|---|
 | X1 | `SplxCellsFacts` | from N1+N2, N4, N5: `‖κ₊‖ ≤ q` on `[1/2, A]` and on `[B, 4]` |
-| X2 | `SplxValueFacts` | from the same: `‖κ₊‖ ≤ U` on `[a, b]`, and `L < ‖κ₊(c)‖` |
+| X2 | `SplxValueFacts` | from the same: `‖κ₊‖ ≤ U` on `[a, b]`, and `L₋ < ‖κ₊(c)‖` |
 | X3 | `SplxSeriesFacts` | for `0 ≤ x ≤ 4`: 32-term enclosures of `E(x)` and `F(x)` |
 | X4 | `SplxSignFacts` | X3 implies `G₁(a) > 0` and `G₁(b) < 0` (with the proved N1+N2, N3, N4) |
 | X5 | `SplxCurvFacts` | X3 implies `G₂(x) < 0` for `x ∈ [A, B]` (with the proved N1+N2, N3, N4) |
@@ -45,7 +49,7 @@ coverage by `splnC_chain_sound`; the Boolean checker evaluated by `decide +kerne
 SPL-N part N7. No new mathematics.
 
 **X2.** The same `splnC_cell` with the threshold `U` on the single cell `[a, b]`; the lower point by a clone of
-`splnC_lower_of` with `x₀ = c` (the midpoint of `[a, b]`) and threshold `L`: `‖κ₊(c)‖ ≥ ‖P(c, s_m)‖ − 2I₃₂(c) − (s₁ − s₀)c²/4 > L`.
+`splnC_lower_of` with `x₀ = c` (the midpoint of `[a, b]`) and threshold `L₋`: `‖κ₊(c)‖ ≥ ‖P(c, s_m)‖ − 2I₃₂(c) − (s₁ − s₀)c²/4 > L₋`.
 
 **X3.** For `0 ≤ x ≤ 4`, `‖ix²/2‖ = x²/2 ≤ 8` and `8/33 ≤ 1/2`, so `Complex.exp_bound'` gives
 `‖E(x) − Σ_{n<32} (ix²/2)ⁿ/n!‖ ≤ 2(x²/2)³²/32!`. For `F`, integrate the same bound for `0 ≤ v ≤ x` (with an explicit
@@ -53,7 +57,8 @@ primitive of `v^{2n}`, as SPL-N's N2 does): `‖F(x) − Σ_{n<32} iⁿ x^{2n+1}
 
 **X4.** At a rational `x ∈ [1/2, 4]` define the rational centres at `s_m`: `P₀ = P(x, s_m)` (SPL-N's centre),
 `P₂ = (−s_m/2 + Im F_x, s_m/2 − Re F_x)` with `F_x` the 32-term polynomial, `P₁ = E_x + x P₂` with `E_x` the 32-term
-polynomial, and radii in the ℓ¹ norm `r₀ = 2I₃₂(x) + h_s x²/2`, `r₂ = e_F(x) + h_s`, `r₁ = e_E(x) + x r₂`. Then
+polynomial, and radii (bounds of Euclidean norms; the ℓ¹ norm `|·|₁ ≥ ‖·‖` is used only for the centres and the
+`s`-terms; route referee, finding N1) `r₀ = 2I₃₂(x) + h_s x²/2`, `r₂ = e_F(x) + h_s`, `r₁ = e_E(x) + x r₂`. Then
 `‖κ₊(x) − P₀‖ ≤ r₀`, `‖κ₂(x) − P₂‖ ≤ r₂`, `‖κ₁(x) − P₁‖ ≤ r₁` (triangle inequality; `L` depends affinely on `s` with
 `|∂/∂s|₁ = 1`). Hence `|G₁(x) − 2Re(conj P₀ · P₁)| ≤ 2(r₀(|P₁|₁ + r₁) + |P₀|₁ r₁)`, and the rational inequalities at
 `a` and at `b` give the signs (margins: `G₁(a) ∈ [4.07, 4.11]·10⁻¹³`, `G₁(b) ∈ [−2.98, −2.55]·10⁻¹⁴`).
@@ -63,8 +68,8 @@ polynomial, and radii in the ℓ¹ norm `r₀ = 2I₃₂(x) + h_s x²/2`, `r₂ 
 `K₁ := |P₁(m)|₁ + r₁(m) + (2/A)h ≥ ‖κ₁‖` on the cell and `‖κ₊(x) − κ₊(m)‖ ≤ K₁ h`. Split
 `conj κ₊(x) κ₂(x) − conj κ₊(m) κ₂(m) = conj(κ₊(x) − κ₊(m)) κ₂(x) + conj κ₊(m) (κ₂(x) − κ₂(m))`, so
 `Re(conj κ₊ κ₂)(x) ≤ U_m + K₁h · (2/A) + (|P₀(m)|₁ + r₀(m)) h` (using `‖κ₂(x)‖ ≤ 2/x ≤ 2/A` for the first product and
-`‖κ₊(m)‖ ≤ |P₀(m)|₁ + r₀(m)` for the second), with `U_m` the rational upper bound of `Re(conj κ₊ κ₂)(m)` from the
-enclosures at `m`. With `‖κ₁(x)‖² ≤ K₁²`: `G₂(x) ≤ 2(K₁² + U_m + K₁h(2/A) + (|P₀(m)|₁ + r₀(m))h)`, which is exactly the
+`‖κ₊(m)‖ ≤ |P₀(m)|₁ + r₀(m)` for the second), with `U_m = Re(conj P₀ P₂) + r₀(|P₂|₁ + r₂) + |P₀|₁ r₂` at `m`, the rational upper
+bound of `Re(conj κ₊ κ₂)(m)` from the enclosures at `m`. With `‖κ₁(x)‖² ≤ K₁²`: `G₂(x) ≤ 2(K₁² + U_m + K₁h(2/A) + (|P₀(m)|₁ + r₀(m))h)`, which is exactly the
 quantity `G2_cell_upper(13/8, 1/40)` of the exact check, `≤ −0.348`.
 
 **X6.** On `(0, ∞)`, `HasDerivAt G (G₁ x) x` and `HasDerivAt G₁ (G₂ x) x` from N4 (`HasDerivAt.norm_sq` gives
@@ -78,7 +83,7 @@ monotone on `[A, x*]` and strictly antitone on `[x*, B]` (`strictMonoOn_of_deriv
 - SPLX-M with this `x*`: for `0 ≤ x ≤ 1/2`, `‖κ₊(x)‖ ≤ 11/16 < q` (N8); for `x ∈ [1/2, A] ∪ [B, 4]`, `≤ q` (X1); for
   `x ≥ 4`, `≤ 277/400 < q` (N8); and `q < ‖κ₊(8123/5000)‖ ≤ ‖κ₊(x*)‖` (SPL-NL; `8123/5000 ∈ [A, B]`, X6). So
   `‖κ₊(x)‖ < ‖κ₊(x*)‖` for `x ≥ 0`, `x ≠ x*`; for `x < 0`, `κ(x) = −κ₊(−x)`. Equality iff `x = ±x*`.
-- SPLX-V: X2 gives `‖κ₊(x*)‖ ≤ U` (`x* ∈ [a, b]`) and `L < ‖κ₊(c)‖ ≤ ‖κ₊(x*)‖`.
+- SPLX-V: X2 gives `‖κ₊(x*)‖ ≤ U` (`x* ∈ [a, b]`) and `L₋ < ‖κ₊(c)‖ ≤ ‖κ₊(x*)‖`.
 - SPLX-K from SPLX-V: as `stationaryLeadingSharp_of`, with the cap `U` from SPLX-V's conclusion
   (`stationaryLeadingTight_of`).
 - SPLX-B from SPLX-M: membership as SPLX-K with `‖κ(x*)‖`; lower bound: for `c` in the set with `c < ‖κ(x*)‖`, SPL-A
@@ -94,3 +99,13 @@ Mathlib names the route uses, each checked at the pin with its signature (and ad
 `HasDerivAt.mul`, `intervalIntegral.norm_integral_le_of_norm_le`, `intervalIntegral.integral_eq_sub_of_hasDerivAt`,
 `lt_of_pow_lt_pow_left₀`. Two names an earlier draft guessed do not exist at the pin (`HasDerivAt.re`,
 `StrictAntiOn.lt_iff_lt`) and are not used.
+
+## 3. Revision after the route referee (2026-11-30)
+
+The route referee (answers `review/2026-11-30-SPLX-route-answers.md`) found the route sound, with one MINOR finding and
+six NIT. The text above is revised for M1 (where the explicit derivatives come from), N1 (the radii bound Euclidean
+norms), N2 (`U_m` written out) and N3 (`L₋` for the value bound). No proposition of the blueprint and no number of
+the certificate changes. The parts as proved: X1, X2 and X3 by the lead (X1 and X2 before the route referee ran, as
+committed in ba515dd; X3 in scratch while it ran), X4 and X5 by one proof agent and X6 by another, in their own
+scratch directories while it ran; none entered the tree before the referee ended.
+

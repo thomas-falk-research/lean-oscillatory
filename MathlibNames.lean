@@ -451,3 +451,11 @@ import Mathlib
 #check @HasFDerivAt.comp_hasDerivAt
 #check @HasDerivAt.mul
 #check @lt_of_pow_lt_pow_left₀
+-- Batch SPLX: further names the parts use (X4, X5 and X6 by proof agents; checked at the pin by them and here).
+#check @convex_univ
+#check @norm_sub_le_norm_sub_add_norm_sub
+#check @Complex.sub_re
+#check @Complex.sub_im
+#check @abs_add_le
+#check @abs_two
+#check @lt_or_gt_of_ne

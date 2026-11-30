@@ -121,6 +121,24 @@ replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-all.txt`), on th
 No existing statement's text, commitment or stamp changes. Classical mathematics; nothing is claimed as new. Scalar
 hopping on the infinite lattice only: no matrix-valued hopping, no finite device, no phase classification.
 
+Batch SPLX (`OscInt/Statements/StationaryLeadingExtremum.lean`, stamp `stamps/20261130T015014Z-4e8624a6180c`;
+pre-proof answers stamped `stamps/20261130T050335Z-c71b293f3409`): four new entries, proved in Lean on 2026-11-30;
+replay and post-proof reviews pending, so not yet machine-checked as stated:
+- SPLX-M `SplKernelArgmaxStatement` (`proved_by` `OscInt.API.splKernelArgmax`): `|κ|` has exactly two maximisers
+  `±x*` on the real line, with `x*` in an interval of width `1/(5·2³⁸) < 10⁻¹²`;
+- SPLX-V `SplKernelMaxValueStatement` (`proved_by` `OscInt.API.splKernelMaxValue`): the maximum lies in
+  `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`;
+- SPLX-K `StationaryLeadingTightStatement` (`proved_by` `OscInt.API.stationaryLeadingTight`): the remainder bound of
+  SPL-K with the constant `36098699949901/(5·10¹³)`, an upper bound of the best constant, not the best constant;
+- SPLX-B `StationaryLeadingBestConstantStatement` (`proved_by` `OscInt.API.stationaryLeadingBestConstant`): the best
+  constant of that bound is `|κ(x*)|` (`IsLeast`).
+
+No existing statement's text, commitment or stamp changes. SPLX-K follows from SPLX-V, and SPLX-B from SPLX-M, with
+the proved SPL-S and SPL-A (clarification SPLX-a; both implications compiled); they are not independent evidence.
+The route and its exact rational certificate come from the external research packet of 2026-11-30
+(`review/2026-11-30-session20-packet-answers.md`). A targeted search found no source for this maximiser or this
+constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as new.
+
 ### Process and tooling (session 20)
 
 - `make lean-replay JOBS=N` (and `make verify-all JOBS=N`): only a `JOBS` given on the make command line sets the

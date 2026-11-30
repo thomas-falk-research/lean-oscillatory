@@ -55,6 +55,7 @@ import OscInt.Front.StationaryLeadingSharpAssembly
 import OscInt.Front.StationaryLeadingSharpFinal
 import OscInt.Front.StationaryLeadingExtremumAssembly
 import OscInt.Front.StationaryLeadingExtremumCells
+import OscInt.Front.StationaryLeadingExtremumFinal
 import OscInt.Front.TorusLocalizationC2Final
 import OscInt.Front.TriangularCrossoverFinal
 import OscInt.Front.TriangularAnisoSanity
