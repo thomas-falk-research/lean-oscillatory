@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Exploratory decimal evaluation of the SPL kernel near its maximum (batch SPLX sanity agent, 2026-11-30).
+
+NOT an enclosure and not a proof: plain decimal arithmetic at 90 significant digits, truncated power series, no
+rounding control. Written independently of the lead's exact checker and of the SPL-N numerics: pi is computed here by
+Machin's formula, F(x) = int_0^x e^{iv^2/2} dv by its power series sum_n (i/2)^n x^{2n+1} / (n! (2n+1)),
+kappa_+(x) = F/2 + x e^{ix^2/2}/2 + (i x^2/2)(F(inf) - F) with F(inf) = sqrt(pi)(1+i)/2, and its derivative
+kappa_+'(x) = e^{ix^2/2} + i x (F(inf) - F(x)) (differentiate the definition; F' = e^{ix^2/2}).
+G = |kappa_+|^2, G' = 2 Re(conj(kappa_+) kappa_+'). Used only to support NOT DETECTED verdicts and the report.
+Stdlib only; run with python3 -I.
+"""
+from decimal import Decimal as D, getcontext
+from fractions import Fraction as Q
+
+getcontext().prec = 90
+EPS = D(10) ** -100
+
+
+def arctan_inv(n):
+    # arctan(1/n) by its Taylor series
+    x = D(1) / n
+    x2 = x * x
+    s, t, k = D(0), x, 1
+    while abs(t) > EPS:
+        s += t / k
+        t = -t * x2
+        k += 2
+    return s
+
+
+PI = 4 * (4 * arctan_inv(5) - arctan_inv(239))
+SQPI = PI.sqrt()
+FINF = (SQPI / 2, SQPI / 2)
+
+
+def cis(th):
+    th = th % (2 * PI)
+    c, s = D(0), D(0)
+    t, k = D(1), 0
+    while abs(t) > EPS:
+        c += t
+        k += 2
+        t = -t * th * th / ((k - 1) * k)
+    t, k = th, 1
+    while abs(t) > EPS:
+        s += t
+        k += 2
+        t = -t * th * th / ((k - 1) * k)
+    return c, s
+
+
+def F(x):
+    re, im, n, p = D(0), D(0), 0, x
+    h = x * x / 2
+    while True:
+        v = p / (2 * n + 1)
+        r = n % 4
+        if r == 0:
+            re += v
+        elif r == 1:
+            im += v
+        elif r == 2:
+            re -= v
+        else:
+            im -= v
+        n += 1
+        p = p * h / n
+        if p < EPS and n > 5:
+            return re, im
+
+
+def kap(x):
+    fr, fi = F(x)
+    c, s = cis(x * x / 2)
+    dr, di = FINF[0] - fr, FINF[1] - fi
+    h = x * x / 2
+    kr = fr / 2 + x * c / 2 - h * di
+    ki = fi / 2 + x * s / 2 + h * dr
+    # derivative: e^{ix^2/2} + i x (Finf - F)
+    pr = c - x * di
+    pi_ = s + x * dr
+    return kr, ki, pr, pi_
+
+
+def G(x):
+    kr, ki, _, _ = kap(x)
+    return kr * kr + ki * ki
+
+
+def Gp(x):
+    kr, ki, pr, pi_ = kap(x)
+    return 2 * (kr * pr + ki * pi_)
+
+
+def dec(q):
+    return D(q.numerator) / D(q.denominator)
+
+
+a = Q(446566817477, 274877906944)
+b = Q(1116417043693, 687194767360)
+L = Q(72197399899801, 10 ** 14)
+U = Q(36098699949901, 5 * 10 ** 13)
+print('pi (Machin, first 40 digits) =', str(PI)[:42])
+print('a =', dec(a))
+print('b =', dec(b))
+print('b - a =', b - a, '=', dec(b - a))
+print('2b - a (bracket shifted right by its width) =', 2 * b - a)
+print('2a - b (bracket shifted left by its width) =', 2 * a - b)
+print("G'(a) =", '%.6e' % Gp(dec(a)))
+print("G'(b) =", '%.6e' % Gp(dec(b)))
+lo, hi = dec(a), dec(b)
+for _ in range(200):
+    m = (lo + hi) / 2
+    if Gp(m) > 0:
+        lo = m
+    else:
+        hi = m
+xs = (lo + hi) / 2
+v = G(xs).sqrt()
+print('x* (bisection of G\' on [a, b]) =', str(xs)[:40])
+print('x* - a =', '%.6e' % (xs - dec(a)), '  b - x* =', '%.6e' % (dec(b) - xs))
+print('|kappa(x*)| =', str(v)[:40])
+print('|kappa(x*)| - L =', '%.6e' % (v - dec(L)), '  U - |kappa(x*)| =', '%.6e' % (dec(U) - v))
+print("G''(x*) approx (central difference, h = 1e-20) =",
+      '%.6f' % ((Gp(xs + D(10) ** -20) - Gp(xs - D(10) ** -20)) / (2 * D(10) ** -20)))
+print('|kappa(8123/5000)| =', str(G(dec(Q(8123, 5000))).sqrt())[:30])
+print('|kappa(b + (b - a)/2)| - L =', '%.6e' % (G(dec(b + (b - a) / 2)).sqrt() - dec(L)))
+print('|kappa(a - (b - a)/2)| - L =', '%.6e' % (G(dec(a - (b - a) / 2)).sqrt() - dec(L)))
+# scan [1/2, 1] (for the bracket (0, 1))
+best = max((G(D(i) / 1000).sqrt(), D(i) / 1000) for i in range(500, 1001))
+print('max |kappa| on the grid {i/1000 : 500 <= i <= 1000} =', '%.12f' % best[0], 'at', best[1])
+print('|kappa(1)| =', '%.12f' % G(D(1)).sqrt(), ' |kappa(1/2)| =', '%.12f' % G(D(1) / 2).sqrt())
+print('|kappa(4)| =', '%.12f' % G(D(4)).sqrt(), ' |kappa(5)| =', '%.12f' % G(D(5)).sqrt())
+print('|F(inf)|/2 (limit of |kappa| at infinity) =', '%.12f' % ((FINF[0] ** 2 + FINF[1] ** 2).sqrt() / 2))

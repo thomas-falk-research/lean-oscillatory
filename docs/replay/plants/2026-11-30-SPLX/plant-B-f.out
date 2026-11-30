@@ -1,0 +1,171 @@
+exit code 1
+plant-B-f.lean:84:21: error: Application type mismatch: The argument
+  hm
+has type
+  ‖splKernel xs‖ ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖
+in the application
+  And.intro hm
+plant-B-f.lean:84:25: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ∀ ⦃a : ℝ⦄,
+    a ∈
+        {c |
+          ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+            SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+      ‖splKernel xs‖ ≤ a
+plant-B-f.lean:92:33: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ?m.105 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+    ‖splKernel xs‖ ≤ ?m.105
+plant-B-f.lean:100:13: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ?m.90 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+    ‖splKernel xs‖ ≤ ?m.90
+plant-B-f.lean:97:74: error: unsolved goals
+c : ℝ
+hc : c ≤ 72197399 / 100000000
+xs : ℝ
+hm :
+  ‖splKernel xs‖ ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+hI :
+  ‖splKernel xs‖ ∈
+    lowerBounds
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+hmem :
+  c ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+⊢ False
+plant-B-f.lean:111:46: error: Application type mismatch: The argument
+  hm
+has type
+  ‖splKernel xs‖ ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖
+in the application
+  splx_maximiser_facts xs hm
+plant-B-f.lean:111:55: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ?m.89 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+    ‖splKernel xs‖ ≤ ?m.89
+plant-B-f.lean:119:24: error(lean.invalidField): Invalid field `csInf_eq`: The environment does not contain `Function.csInf_eq`, so it is not possible to project the field `csInf_eq` from an expression
+  hI
+of type
+  ∀ ⦃a : ℝ⦄,
+    a ∈
+        {c |
+          ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+            SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+      ‖splKernel xs‖ ≤ a
+plant-B-f.lean:126:13: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ?m.102 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+    ‖splKernel xs‖ ≤ ?m.102
+plant-B-f.lean:124:95: error: unsolved goals
+xs : ℝ
+ha : 446566817477 / 274877906944 < xs
+hb : xs < 1116417043693 / 687194767360
+hI :
+  ‖splKernel xs‖ ∈
+    lowerBounds
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+⊢ ∃ xs,
+    446566817477 / 274877906944 < xs ∧
+      xs < 1116417043693 / 687194767360 ∧
+        ‖splRemainder (gauss 1) 4‖ ≤ ‖splKernel xs‖ * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 8)
+plant-B-f.lean:135:51: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ∀ ⦃a : ℝ⦄,
+    a ∈
+        {c |
+          ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+            SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+      ‖splKernel xs‖ ≤ a
+plant-B-f.lean:144:13: error: Invalid projection: Projections cannot be used on functions, and
+  hI
+has function type
+  ?m.90 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)} →
+    ‖splKernel xs‖ ≤ ?m.90
+plant-B-f.lean:141:74: error: unsolved goals
+hV : SplKernelMaxValueStatement
+c : ℝ
+hc : c ≤ 72197399899801 / 100000000000000
+xs : ℝ
+hm :
+  ‖splKernel xs‖ ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+hI :
+  ‖splKernel xs‖ ∈
+    lowerBounds
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+hmem :
+  c ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+⊢ False
+plant-B-f.lean:158:51: error: Application type mismatch: The argument
+  xs
+has type
+  ℝ
+but is expected to have type
+  ℝ → ℂ
+in the application
+  hym xs
+plant-B-f.lean:162:25: error: Application type mismatch: The argument
+  hI
+has type
+  ‖splKernel xs‖ ∈
+    lowerBounds
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+but is expected to have type
+  IsLeast
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+    ‖splKernel xs‖
+in the application
+  ⟨hx, hI⟩

@@ -1,0 +1,23 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: IsLeast ↦ lowerBounds (membership dropped). -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    ‖splKernel xs‖ ∈ lowerBounds {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}
+
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_B_c (h : StationaryLeadingBestConstantStatement) : P_StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, hm, hI⟩ := h
+  exact ⟨xs, ha, hb, hm, hI.2⟩
+
+#print axioms witness_B_c
+
+end OscInt.API.StationaryLeadingExtremumSanity

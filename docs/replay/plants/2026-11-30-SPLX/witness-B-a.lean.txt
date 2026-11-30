@@ -1,0 +1,43 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- `S` is closed upwards (`‖g₃‖₁ λ^{−3/2} ≥ 0`). -/
+theorem splx_set_upward (c c' : ℝ) (hcc : c ≤ c')
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) :
+    c' ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  intro g g₁ g₂ g₃ lam hA hl
+  refine (hc g g₁ g₂ g₃ lam hA hl).trans ?_
+  have h0 : 0 ≤ ∫ t, ‖g₃ t‖ := integral_nonneg fun _ => norm_nonneg _
+  have h1 : 0 ≤ lam ^ (-(3 : ℝ) / 2) := Real.rpow_nonneg hl.le _
+  gcongr
+
+/-- **Bite** of `IsLeast` against `IsGreatest`: `S` has no greatest element (closed upwards). -/
+theorem splx_set_not_isGreatest (v : ℝ) :
+    ¬ IsGreatest {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} v := by
+  intro h
+  have := h.2 (splx_set_upward v (v + 1) (by linarith) h.1)
+  linarith
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: IsLeast ↦ IsGreatest. -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    IsGreatest {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖
+
+/-- Witness: the set is closed upwards, so it has no greatest element (`splx_set_not_isGreatest`). -/
+theorem witness_B_a : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_set_not_isGreatest _ hI
+
+#print axioms witness_B_a
+
+end OscInt.API.StationaryLeadingExtremumSanity

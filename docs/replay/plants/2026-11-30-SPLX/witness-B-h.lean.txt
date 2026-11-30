@@ -1,0 +1,34 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- **Bite** of `SplAmplitude` in SPLX-B: without it the set is empty (the constant `1` with zero derivatives at
+`λ = 1`: `|R| = √(2π) > c · 0`), so `IsLeast` fails at every value. -/
+theorem splx_set_needs_amplitude (v : ℝ) :
+    ¬ IsLeast {c : ℝ | ∀ (g _g₁ _g₂ g₃ : ℝ → ℂ) (lam : ℝ), 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} v := by
+  intro h
+  have h1 := h.1 (fun _ => 1) (fun _ => 0) (fun _ => 0) (fun _ => 0) 1 one_pos
+  simp only [norm_zero, integral_zero, mul_zero, zero_mul] at h1
+  rw [norm_splRemainder_one] at h1
+  exact absurd h1 (not_le.2 (Real.sqrt_pos.2 (by positivity)))
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: the hypothesis SplAmplitude dropped inside the set. -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖
+
+/-- Witness: the planted set is empty (the constant `1`, zero derivatives, `λ = 1`; `splx_set_needs_amplitude`). -/
+theorem witness_B_h : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_set_needs_amplitude _ hI
+
+#print axioms witness_B_h
+
+end OscInt.API.StationaryLeadingExtremumSanity

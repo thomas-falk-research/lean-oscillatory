@@ -1,0 +1,44 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- Every `c ∈ S` bounds `|κ|` everywhere (proved SPL-A: `g ≠ 0` with `(|κ(|τ|)| − ε) ‖g₃‖₁ ≤ |R(g, 1)|`, and
+`‖g₃‖₁ > 0`; the argument of `spln_cap_of_sharp`). -/
+theorem splx_set_bounds_kernel (c : ℝ)
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) (τ : ℝ) : ‖splKernel τ‖ ≤ c := by
+  rw [← norm_splKernel_abs]
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨g, g₁, g₂, g₃, hamp, -, -, hne, hle⟩ := stationaryLeadingAttained |τ| ε (abs_nonneg τ) hε
+  have hK := hc g g₁ g₂ g₃ 1 hamp one_pos
+  rw [Real.one_rpow, mul_one] at hK
+  have hpos := integral_norm_pos_of_splAmplitude hamp hne
+  have h1 := le_of_mul_le_mul_right (hle.trans hK) hpos
+  linarith
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: the maximiser clause dropped. -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖
+
+/-- Witness: the draft implies the planted copy; conversely `IsLeast` puts `|κ(x*)|` in the set, and every element
+of the set bounds `|κ|` (proved SPL-A, `splx_set_bounds_kernel`), so `x*` is a maximiser: the clause is redundant. -/
+theorem witness_B_f (h : StationaryLeadingBestConstantStatement) : P_StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, -, hI⟩ := h
+  exact ⟨xs, ha, hb, hI⟩
+
+theorem witness_B_f_converse (h : P_StationaryLeadingBestConstantStatement) :
+    StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, hI⟩ := h
+  exact ⟨xs, ha, hb, splx_set_bounds_kernel _ hI.1, hI⟩
+
+#print axioms witness_B_f
+
+#print axioms witness_B_f_converse
+
+end OscInt.API.StationaryLeadingExtremumSanity

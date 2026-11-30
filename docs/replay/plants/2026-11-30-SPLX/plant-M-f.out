@@ -1,0 +1,71 @@
+exit code 1
+plant-M-f.lean:57:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:66:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:77:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:86:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:96:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:107:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:121:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:128:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:140:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype
+plant-M-f.lean:156:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs =>
+        446566817477 / 274877906944 < xs ∧
+          xs < 1116417043693 / 687194767360 ∧
+            ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs))
+      y →
+    y = xs` is not an inductive datatype

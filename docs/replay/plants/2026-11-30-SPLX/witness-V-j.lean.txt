@@ -1,0 +1,53 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- SPL-NL (proved, `splKernelLower`): `|κ(8123/5000)| > 72197399/10⁸`. -/
+theorem splx_kernel_lower : (72197399 / 100000000 : ℝ) < ‖splKernel (8123 / 5000)‖ := splKernelLower
+
+/-- **Bite** of the maximiser clause: `0` is not a maximiser of `|κ|` (`κ(0) = 0 < |κ(8123/5000)|`, SPL-NL). -/
+theorem splx_zero_not_maximiser : ¬ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel 0‖ := by
+  intro h
+  have h1 := h (8123 / 5000)
+  rw [splKernel_zero, norm_zero] at h1
+  have := splx_kernel_lower
+  linarith
+
+/-- Every maximiser `y` of `|κ|` has `y ≠ 0` and `|κ(y)| > 72197399/10⁸` (SPL-NL), and `−y` is a maximiser too
+(oddness). -/
+theorem splx_maximiser_facts (y : ℝ) (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    y ≠ 0 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel y‖ ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-y)‖ := by
+  refine ⟨?_, splx_kernel_lower.trans_le (hy _), fun x => (hy x).trans_eq (norm_splKernel_neg y).symm⟩
+  rintro rfl
+  exact splx_zero_not_maximiser hy
+
+/-- **Bite** of the bracket: no maximiser of `|κ|` lies in `(4, 5)` (proved tail fact `|κ₊| ≤ 277/400` on `[4, ∞)`,
+below SPL-NL's value). A bracket `(4, 5)` is false. -/
+theorem splx_no_maximiser_tail :
+    ¬ ∃ xs : ℝ, 4 < xs ∧ xs < 5 ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ := by
+  rintro ⟨xs, h0, -, h⟩
+  have h2 := (splx_maximiser_facts xs h).2.1
+  rw [spln_kernel_pos_branch (by linarith)] at h2
+  have h3 := OscInt.SPLNAux.splnTail xs h0.le
+  linarith
+
+/-- PLANTED copy of `SplKernelMaxValueStatement`: the bracket (a, b) ↦ (4, 5). -/
+def P_SplKernelMaxValueStatement : Prop :=
+  ∃ xs : ℝ, (4 : ℝ) < xs ∧ xs < 5 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖ ∧
+    ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+
+/-- Witness: no maximiser of `|κ|` lies in `(4, 5)` (proved tail fact `|κ₊| ≤ 277/400` on `[4, ∞)`, with SPL-NL;
+`splx_no_maximiser_tail`). -/
+theorem witness_V_j : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨xs, h4, h5, hm, -, -⟩
+  exact splx_no_maximiser_tail ⟨xs, h4, h5, hm⟩
+
+#print axioms witness_V_j
+
+end OscInt.API.StationaryLeadingExtremumSanity

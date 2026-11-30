@@ -1,0 +1,33 @@
+exit code 1
+plant-V-b.lean:61:46: error: Application type mismatch: The argument
+  hL
+has type
+  360987 / 500000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-b.lean:90:9: error: Application type mismatch: The argument
+  hL
+has type
+  360987 / 500000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-b.lean:112:13: error: Application type mismatch: The argument
+  hL
+has type
+  360987 / 500000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-b.lean:128:25: error: Application type mismatch: The argument
+  hL
+has type
+  360987 / 500000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL

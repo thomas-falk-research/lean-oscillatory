@@ -1,0 +1,53 @@
+exit code 1
+plant-V-c.lean:61:46: error: Application type mismatch: The argument
+  hL
+has type
+  72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-c.lean:81:2: error: linarith failed to find a contradiction
+xs : ℝ
+hL : 72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+h1 : ∀ (τ : ℝ), ‖splKernel τ‖ ≤ 72197399899801 / 100000000000000
+this : ‖splKernel xs‖ ≤ 72197399899801 / 100000000000000
+⊢ False
+failed
+plant-V-c.lean:90:9: error: Application type mismatch: The argument
+  hL
+has type
+  72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-c.lean:101:2: error: linarith failed to find a contradiction
+c : ℝ
+hc : c ≤ 72197399899801 / 100000000000000
+xs : ℝ
+hL : 72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+hmem :
+  c ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+this : ‖splKernel xs‖ ≤ c
+⊢ False
+failed
+plant-V-c.lean:112:13: error: Application type mismatch: The argument
+  hL
+has type
+  72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-c.lean:128:25: error: Application type mismatch: The argument
+  hL
+has type
+  72197399899801 / 100000000000000 ≤ ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL

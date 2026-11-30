@@ -1,0 +1,45 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- `S` contains `360987/500000` (proved SPL-NK) and `7/8` (proved SPL-K), and no `c ≤ 72197399/10⁸` (proved
+SPL-NC). -/
+theorem splx_set_data :
+    (360987 / 500000 : ℝ) ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ∧
+    (7 / 8 : ℝ) ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ∧
+    ∀ c : ℝ, c ≤ 72197399 / 100000000 → c ∉ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+      SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} :=
+  ⟨stationaryLeadingSharp, stationaryLeadingSevenEighths, fun c hc => stationaryLeadingSharpness c hc⟩
+
+/-- **Bite** of `IsLeast`: it fails at `72197399/10⁸` (outside `S`, SPL-NC) and at `7/8` (in `S` but not least,
+since `360987/500000 ∈ S`, SPL-NK). -/
+theorem splx_isLeast_bite :
+    ¬ IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} (72197399 / 100000000) ∧
+    ¬ IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} (7 / 8) := by
+  refine ⟨fun h => splx_set_data.2.2 _ le_rfl h.1, fun h => ?_⟩
+  have := h.2 splx_set_data.1
+  norm_num at this
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: the least element |κ(x*)| ↦ 7/8 (SPL-K's constant). -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} (7 / 8)
+
+/-- Witness: `7/8` is in the set but not least, since `360987/500000` is in it (proved SPL-NK; `splx_isLeast_bite`). -/
+theorem witness_B_k : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_isLeast_bite.2 hI
+
+#print axioms witness_B_k
+
+end OscInt.API.StationaryLeadingExtremumSanity

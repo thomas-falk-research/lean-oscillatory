@@ -1,0 +1,193 @@
+exit code 1
+plant-M-h.lean:58:14: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:58:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:68:14: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:68:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:79:14: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:79:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:79:25: error: linarith failed to find a contradiction
+xs : ℝ
+ha : -(1116417043693 / 687194767360) < xs
+hb : xs < -(446566817477 / 274877906944)
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+hp : 0 < 446566817477 / 274877906944
+a✝ : 0 ≤ -xs
+⊢ False
+failed
+plant-M-h.lean:100:11: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:101:24: error: linarith failed to find a contradiction
+y : ℝ
+hy : 0 < y
+hmy : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel y‖
+xs : ℝ
+ha : -(1116417043693 / 687194767360) < xs
+hb : xs < -(446566817477 / 274877906944)
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+hp : 0 < 446566817477 / 274877906944
+e : y = -xs
+a✝ : 0 < y
+⊢ False
+failed
+plant-M-h.lean:108:14: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:108:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:122:13: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:122:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:129:14: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:129:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:146:27: error: linarith failed to find a contradiction
+xs : ℝ
+ha : -(1116417043693 / 687194767360) < xs
+hb : xs < -(446566817477 / 274877906944)
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+ys : ℝ
+hya : 446566817477 / 274877906944 < ys
+hym : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel ys‖
+hL : 72197399899801 / 100000000000000 < ‖splKernel ys‖
+hU : ‖splKernel ys‖ ≤ 36098699949901 / 50000000000000
+hp : 0 < 446566817477 / 274877906944
+e : ys = -xs
+a✝ : 446566817477 / 274877906944 < ys
+⊢ False
+failed
+plant-M-h.lean:148:13: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:148:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-h.lean:162:27: error: linarith failed to find a contradiction
+xs : ℝ
+ha : -(1116417043693 / 687194767360) < xs
+hb : xs < -(446566817477 / 274877906944)
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+ys : ℝ
+hya : 446566817477 / 274877906944 < ys
+hym : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel ys‖
+hI :
+  IsLeast
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+    ‖splKernel ys‖
+hp : 0 < 446566817477 / 274877906944
+e : ys = -xs
+a✝ : 446566817477 / 274877906944 < ys
+⊢ False
+failed
+plant-M-h.lean:164:13: error: Application type mismatch: The argument
+  ha
+has type
+  -(1116417043693 / 687194767360) < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-h.lean:164:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < -(446566817477 / 274877906944)
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb

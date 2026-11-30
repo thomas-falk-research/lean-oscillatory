@@ -2378,8 +2378,15 @@ What the statements say and do not say (modelling choices and omissions, for the
    does not say that some amplitude attains the constant (SPL-A gives only approximate extremisers), and it says
    nothing about other variants of stationary phase. With SPLX-V it puts the best constant in `(L, U]`.
 4. **SPLX-K** has exactly the shape of SPL-K and SPL-NK; only the constant differs. Neither earlier statement is edited.
-5. **Rational endpoints.** The bracket endpoints have power-of-two denominators because they come from a bisection;
-   their width `1/1374389534720` is below `10⁻¹²`. The value bounds are decimals with 14 digits.
+   **Dependence (found by the sanity agent before the freeze).** Given the proved SPL-S and SPL-A, SPLX-K is
+   equivalent to `|κ| ≤ U` everywhere, and SPLX-B to "some maximiser of `|κ|` lies in `(a, b)`"; so SPLX-V implies
+   both, and also, with SPL-A, that no `c ≤ L` is a constant of SPL-K. SPLX-K and SPLX-B are stated so that a user of
+   the remainder bound finds it in the remainder's own terms, as SPL-NK and SPL-NC were stated beside SPL-NU and
+   SPL-NL; they are not independent evidence, and no record should count them as such.
+5. **Rational endpoints.** `a` has the denominator `2³⁸`; `b` is in lowest terms with the denominator `5·2³⁷` (its
+   numerator is odd and is 3 modulo 5), and `b = a + 1/(5·2³⁸)`; the width `1/1374389534720` is below `10⁻¹²`. The
+   bracket is not centred on the maximiser: by the registered test (`numerics/results-splx-checks-2026-11-30.txt`)
+   `x* − a ≈ 6.8·10⁻¹³` and `b − x* ≈ 4.6·10⁻¹⁴`. The value bounds are decimals with 14 digits.
 6. **Not stated:** the digits of `x*` or of the constant beyond these brackets; any closed form; any bound for the
    remainder in terms of other norms; any statement about an algorithm or the certificate.
 

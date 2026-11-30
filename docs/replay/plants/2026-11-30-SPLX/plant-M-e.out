@@ -1,0 +1,55 @@
+exit code 1
+plant-M-e.lean:60:48: warning: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+plant-M-e.lean:60:48: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+plant-M-e.lean:81:2: error: Type mismatch
+  hx x
+has type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs)
+but is expected to have type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+plant-M-e.lean:88:32: error: Type mismatch
+  (hx y).right.mp (le_antisymm (hx y).left (hmy xs))
+has type
+  y = xs
+but is expected to have type
+  y = xs ∨ y = -xs
+plant-M-e.lean:89:32: error: Type mismatch
+  (hx z).right.mp (le_antisymm (hx z).left (hmz xs))
+has type
+  z = xs
+but is expected to have type
+  z = xs ∨ z = -xs
+plant-M-e.lean:99:8: error(lean.unknownIdentifier): Unknown identifier `e`
+plant-M-e.lean:101:2: error: No goals to be solved
+plant-M-e.lean:112:4: error: Type mismatch
+  (hx x).right.mp (le_antisymm (hx x).left (hmx xs))
+has type
+  x = xs
+but is expected to have type
+  x = xs ∨ x = -xs
+plant-M-e.lean:131:13: error(lean.unknownIdentifier): Unknown identifier `e`
+plant-M-e.lean:132:2: error: No goals to be solved
+plant-M-e.lean:145:12: error(lean.unknownIdentifier): Unknown identifier `e`
+plant-M-e.lean:146:4: error: No goals to be solved
+plant-M-e.lean:148:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx
+plant-M-e.lean:161:12: error(lean.unknownIdentifier): Unknown identifier `e`
+plant-M-e.lean:162:4: error: No goals to be solved
+plant-M-e.lean:164:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx

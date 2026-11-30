@@ -1,0 +1,307 @@
+exit code 0
+@norm_zero : ∀ {E : Type u_1} [inst : SeminormedAddGroup E], ‖0‖ = 0
+@norm_nonneg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), 0 ≤ ‖a‖
+@Real.zero_rpow : ∀ {x : ℝ}, x ≠ 0 → 0 ^ x = 0
+@Real.sqrt_pos : ∀ {x : ℝ}, 0 < √x ↔ 0 < x
+@Real.rpow_nonneg : ∀ {x : ℝ}, 0 ≤ x → ∀ (y : ℝ), 0 ≤ x ^ y
+Real.one_rpow : ∀ (x : ℝ), 1 ^ x = 1
+@Real.le_sqrt_of_sq_le : ∀ {x y : ℝ}, x ^ 2 ≤ y → x ≤ √y
+Real.pi_gt_three : 3 < Real.pi
+Real.exp : ℝ → ℝ
+Real.sqrt : ℝ → ℝ
+Real.pi : ℝ
+MeasureTheory.integral_zero : ∀ (α : Type u_1) (G : Type u_2) [inst : NormedAddCommGroup G] [inst_1 : NormedSpace ℝ G]
+  {m : MeasurableSpace α} {μ : MeasureTheory.Measure α}, ∫ (x : α), 0 ∂μ = 0
+@MeasureTheory.integral_nonneg : ∀ {α : Type u_1} {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] {m : MeasurableSpace α} {μ : MeasureTheory.Measure α} [inst_2 : PartialOrder E]
+  [IsOrderedAddMonoid E] [IsOrderedModule ℝ E] [ClosedIciTopology E] {f : α → E}, 0 ≤ f → 0 ≤ ∫ (x : α), f x ∂μ
+@mul_zero : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), a * 0 = 0
+@zero_mul : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), 0 * a = 0
+@mul_one : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), a * 1 = a
+@one_pow : ∀ {M : Type u_1} [inst : Monoid M] (n : ℕ), 1 ^ n = 1
+@one_mul : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), 1 * a = a
+@neg_neg : ∀ {G : Type u_1} [inst : InvolutiveNeg G] (a : G), - -a = a
+@or_comm : ∀ {a b : Prop}, a ∨ b ↔ b ∨ a
+@not_le : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, ¬a ≤ b ↔ b < a
+@abs_nonneg : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] [AddLeftMono α] [AddRightMono α] (a : α),
+  0 ≤ |a|
+@one_pos : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : One α] [inst_2 : PartialOrder α] [ZeroLEOneClass α] [NeZero 1],
+  0 < 1
+@le_rfl : ∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a
+@le_antisymm : ∀ {α : Type u_1} [inst : PartialOrder α] {a b : α}, a ≤ b → b ≤ a → a = b
+@lt_of_le_of_ne : ∀ {α : Type u_1} [inst : PartialOrder α] {a b : α}, a ≤ b → a ≠ b → a < b
+@Ne.symm : ∀ {α : Sort u_1} {a b : α}, a ≠ b → b ≠ a
+@absurd : {a : Prop} → {b : Sort u_1} → a → ¬a → b
+@Iff.rfl : ∀ {a : Prop}, a ↔ a
+@mul_lt_mul_of_pos_right : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [MulPosStrictMono α], b < c → 0 < a → b * a < c * a
+@le_of_mul_le_mul_right : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [MulPosReflectLE α], b * a ≤ c * a → 0 < a → b ≤ c
+@le_of_forall_pos_le_add : ∀ {α : Type u_1} [inst : LinearOrder α] [DenselyOrdered α] [inst_2 : AddMonoid α]
+  [ExistsAddOfLE α] [AddLeftReflectLT α] {a b : α}, (∀ (ε : α), 0 < ε → a ≤ b + ε) → a ≤ b
+@LT.lt.trans_le : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a < b → b ≤ c → a < c
+@LE.le.trans_eq : ∀ {α : Type u_1} {a b c : α} [inst : LE α], a ≤ b → b = c → a ≤ c
+@LE.le.trans : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a ≤ b → b ≤ c → a ≤ c
+@LT.lt.le : ∀ {α : Type u_1} [inst : Preorder α] {a b : α}, a < b → a ≤ b
+@intermediate_value_Icc : ∀ {α : Type u_1} [inst : TopologicalSpace α] [inst_1 : ConditionallyCompleteLinearOrder α]
+  [OrderTopology α] [DenselyOrdered α] {δ : Type u_2} [inst_4 : LinearOrder δ] [inst_5 : TopologicalSpace δ]
+  [OrderClosedTopology δ] {a b : α},
+  a ≤ b → ∀ {f : α → δ}, ContinuousOn f (Set.Icc a b) → Set.Icc (f a) (f b) ⊆ f '' Set.Icc a b
+@intermediate_value_Icc' : ∀ {α : Type u_1} [inst : TopologicalSpace α] [inst_1 : ConditionallyCompleteLinearOrder α]
+  [OrderTopology α] [DenselyOrdered α] {δ : Type u_2} [inst_4 : LinearOrder δ] [inst_5 : TopologicalSpace δ]
+  [OrderClosedTopology δ] {a b : α},
+  a ≤ b → ∀ {f : α → δ}, ContinuousOn f (Set.Icc a b) → Set.Icc (f b) (f a) ⊆ f '' Set.Icc a b
+@Continuous.norm : ∀ {α : Type u_1} {E : Type u_2} [inst : SeminormedAddGroup E] [inst_1 : TopologicalSpace α]
+  {f : α → E}, Continuous f → Continuous fun x => ‖f x‖
+@Continuous.continuousOn : ∀ {α : Type u_1} {β : Type u_2} [inst : TopologicalSpace α] [inst_1 : TopologicalSpace β]
+  {f : α → β} {s : Set α}, Continuous f → ContinuousOn f s
+@Set.Icc : {α : Type u_1} → [Preorder α] → α → α → Set α
+@IsLeast : {α : Type u_1} → [LE α] → Set α → α → Prop
+@IsGreatest : {α : Type u_1} → [LE α] → Set α → α → Prop
+@lowerBounds : {α : Type u_1} → [LE α] → Set α → Set α
+@IsLeast.csInf_eq : ∀ {α : Type u_1} [inst : ConditionallyCompletePartialOrderInf α] {s : Set α} {a : α},
+  IsLeast s a → sInf s = a
+@sInf : {α : Type u_1} → [self : InfSet α] → Set α → α
+@Set.ext : ∀ {α : Type u_1} {a b : Set α}, (∀ (x : α), x ∈ a ↔ x ∈ b) → a = b
+@Set.mem_ofPred_eq : ∀ {α : Type u_1} {x : α} {p : α → Prop}, (x ∈ {y | p y}) = p x
+@Set.mem_insert_iff : ∀ {α : Type u_1} {x a : α} {s : Set α}, x ∈ insert a s ↔ x = a ∨ x ∈ s
+@Set.mem_singleton_iff : ∀ {α : Type u_1} {a b : α}, a ∈ {b} ↔ a = b
+@ExistsUnique.exists : ∀ {α : Sort u_1} {p : α → Prop}, (∃! x, p x) → ∃ x, p x
+@le_or_gt : ∀ {α : Type u_1} [inst : LinearOrder α] (a b : α), a ≤ b ∨ b < a
+@Or.inr : ∀ {a b : Prop}, b → a ∨ b
+OscInt.API.splKernelCap : OscInt.Statements.SplKernelCapStatement
+OscInt.API.splKernelLower : OscInt.Statements.SplKernelLowerStatement
+OscInt.API.stationaryLeadingSharp : OscInt.Statements.StationaryLeadingSharpStatement
+OscInt.API.stationaryLeadingSharpness : OscInt.Statements.StationaryLeadingSharpnessStatement
+OscInt.API.stationaryLeading : OscInt.Statements.StationaryLeadingStatement
+OscInt.API.stationaryLeadingSevenEighths : OscInt.Statements.StationaryLeadingSevenEighthsStatement
+OscInt.API.stationaryLeadingAttained : OscInt.Statements.StationaryLeadingAttainedStatement
+OscInt.SPLNAux.splnSmall : ∀ (x : ℝ), 0 ≤ x → x ≤ 1 / 2 → ‖OscInt.Statements.splKernelPos x‖ ≤ 11 / 16
+OscInt.SPLNAux.splnTail : ∀ (x : ℝ), 4 ≤ x → ‖OscInt.Statements.splKernelPos x‖ ≤ 277 / 400
+OscInt.StationaryLeadingAux.splKer_continuous_kernel : OscInt.Blueprint.StationaryLeading.SplFresnelFacts →
+  Continuous OscInt.Statements.splKernel
+OscInt.StationaryLeadingAux.splFresnelFacts_of : OscInt.Blueprint.StationaryLeading.SplFresnelTailFacts →
+  OscInt.Blueprint.StationaryLeading.SplFresnelValueFacts → OscInt.Blueprint.StationaryLeading.SplFresnelFacts
+OscInt.StationaryLeadingAux.splFresnelTailFacts : OscInt.Blueprint.StationaryLeading.SplFresnelTailFacts
+OscInt.StationaryLeadingAux.splFresnelValueFacts : OscInt.Blueprint.StationaryLeading.SplFresnelValueFacts
+OscInt.API.StationaryLeadingSanity.splKernel_zero : OscInt.Statements.splKernel 0 = 0
+OscInt.API.StationaryLeadingSanity.norm_splKernel_neg : ∀ (τ : ℝ),
+  ‖OscInt.Statements.splKernel (-τ)‖ = ‖OscInt.Statements.splKernel τ‖
+OscInt.API.StationaryLeadingSanity.norm_splKernel_abs : ∀ (τ : ℝ),
+  ‖OscInt.Statements.splKernel |τ|‖ = ‖OscInt.Statements.splKernel τ‖
+OscInt.API.StationaryLeadingSanity.normThree_le : 2 + 8 * Real.exp (-(3 / 2)) ≤ 379 / 100
+OscInt.API.StationaryLeadingSanity.normThree_pos : 0 < 2 + 8 * Real.exp (-(3 / 2))
+OscInt.API.StationaryLeadingSanity.splRemainder_gauss_one_four_bounds : 151 / 1000 ≤
+    ‖OscInt.Statements.splRemainder (OscInt.API.StationaryLeadingSanity.gauss 1) 4‖ ∧
+  ‖OscInt.Statements.splRemainder (OscInt.API.StationaryLeadingSanity.gauss 1) 4‖ ≤ 305 / 1000
+OscInt.API.StationaryLeadingSanity.norm_splRemainder_gauss_zero : ‖OscInt.Statements.splRemainder
+      (OscInt.API.StationaryLeadingSanity.gauss 1) 0‖ =
+  √(2 * Real.pi)
+OscInt.API.StationaryLeadingSanity.one_not_splAmplitude : ¬OscInt.Statements.SplAmplitude (fun x => 1) (fun x => 0)
+    (fun x => 0) fun x => 0
+OscInt.API.StationaryLeadingSanity.norm_splRemainder_one : ‖OscInt.Statements.splRemainder (fun x => 1) 1‖ =
+  √(2 * Real.pi)
+@OscInt.API.StationaryLeadingSanity.integral_norm_pos_of_splAmplitude : ∀ {g g₁ g₂ g₃ : ℝ → ℂ},
+  OscInt.Statements.SplAmplitude g g₁ g₂ g₃ → (∃ x, g x ≠ 0) → 0 < ∫ (t : ℝ), ‖g₃ t‖
+OscInt.API.StationaryLeadingSanity.gauss : ℝ → ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.gauss1 : ℝ → ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.gauss2 : ℝ → ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.gauss3 : ℝ → ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.gauss_splAmplitude : ∀ (s : ℝ),
+  0 < s →
+    OscInt.Statements.SplAmplitude (OscInt.API.StationaryLeadingSanity.gauss s)
+      (OscInt.API.StationaryLeadingSanity.gauss1 s) (OscInt.API.StationaryLeadingSanity.gauss2 s)
+      (OscInt.API.StationaryLeadingSanity.gauss3 s)
+OscInt.API.StationaryLeadingSanity.splRemainder_gauss : ∀ (s : ℝ),
+  0 < s →
+    ∀ (lam : ℝ),
+      OscInt.Statements.splRemainder (OscInt.API.StationaryLeadingSanity.gauss s) lam =
+        OscInt.API.StationaryLeadingSanity.gaussRoot s lam - OscInt.API.StationaryLeadingSanity.splLead lam
+OscInt.API.StationaryLeadingSanity.integral_norm_gauss3 : ∀ (s : ℝ),
+  0 < s → ∫ (t : ℝ), ‖OscInt.API.StationaryLeadingSanity.gauss3 s t‖ = s ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))
+OscInt.API.StationaryLeadingSanity.gaussRoot : ℝ → ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.splLead : ℝ → ℂ
+OscInt.API.StationaryLeadingSanity.rpow_four : 4 ^ (-3 / 2) = 1 / 8
+OscInt.API.StationaryLeadingSanity.rpow_hundred : 100 ^ (-3 / 2) = 1 / 1000
+OscInt.API.StationaryLeadingSharpSanity.spln_kernel_large : ∃ τ, 0 ≤ τ ∧ 3 / 10 ≤ ‖OscInt.Statements.splKernel τ‖
+OscInt.API.StationaryLeadingSharpSanity.spln_kernel_le_seven_eighths : ∀ (τ : ℝ),
+  ‖OscInt.Statements.splKernel τ‖ ≤ 7 / 8
+@OscInt.API.StationaryLeadingSharpSanity.spln_kernel_pos_branch : ∀ {τ : ℝ},
+  0 ≤ τ → OscInt.Statements.splKernel τ = OscInt.Statements.splKernelPos τ
+OscInt.API.StationaryLeadingSharpSanity.spln_sharpness_needs_pos_lam : ∀ (c : ℝ),
+  ¬∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+      OscInt.Statements.SplAmplitude g g₁ g₂ g₃ →
+        ‖OscInt.Statements.splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)
+OscInt.API.StationaryLeadingSharpSanity.spln_rpow_sixteenth : (1 / 16) ^ (-3 / 2) = 64
+OscInt.API.StationaryLeadingSharpSanity.spln_rpow_sixteenth_half : (1 / 16) ^ (-1 / 2) = 4
+OscInt.API.StationaryLeadingSharpSanity.spln_remainder_gauss_small_lower : 48 / 10 ≤
+  ‖OscInt.Statements.splRemainder (OscInt.API.StationaryLeadingSanity.gauss (1 / 2)) (1 / 16)‖
+OscInt.API.StationaryLeadingSharpSanity.spln_sharpness_exists : OscInt.Statements.StationaryLeadingSharpnessStatement →
+  ∀ c ≤ 72197399 / 100000000,
+    ∃ g g₁ g₂ g₃ lam,
+      OscInt.Statements.SplAmplitude g g₁ g₂ g₃ ∧
+        0 < lam ∧ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2) < ‖OscInt.Statements.splRemainder g lam‖
+'OscInt.API.StationaryLeadingExtremumSanity.splx_bracket_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_bracket_width' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_bracket_width_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_bracket_inside' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_width_vs_spln' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_lower_gt_spln' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_upper_lt_spln' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_spln_point_left' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_kernel_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_kernel_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_kernel_zero_even' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_kernel_spl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_zero_not_maximiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_maximiser_facts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_bracket_swapped_empty' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_no_maximiser_small' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_no_maximiser_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_window_bite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_iff_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_iff_needs_neg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_iff_forward_bite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_one_four_nontrivial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_one_four_within' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_conclusion_fails_lam_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_amplitude_bite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_constant_bite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_iff_mem' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_upward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_bounds_kernel' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_isLeast_bite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_not_isGreatest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_needs_pos_lam' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_set_needs_amplitude' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_spln_point' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_pos_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_pos_in_bracket' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_spln' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_spln_point' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_excludes_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_every_maximiser' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_excludes_set' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_value_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_and_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_one_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_hundred' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_and_sharpness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_excludes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_value_spln' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_sInf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_one_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_tight_of_best_value' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_best_value_excludes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.splx_argmax_and_best' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

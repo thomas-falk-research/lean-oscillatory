@@ -1,0 +1,31 @@
+exit code 1
+plant-M-g.lean:57:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:66:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:77:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:86:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:96:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:107:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:121:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:128:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:140:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype
+plant-M-g.lean:156:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+  (fun xs => ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) y →
+    y = xs` is not an inductive datatype

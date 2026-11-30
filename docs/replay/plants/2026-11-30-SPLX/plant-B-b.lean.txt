@@ -1,0 +1,165 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The bracket lies in `(1/2, 4)`, the range of the 40 cells of SPL-N, at positive points. -/
+theorem splx_bracket_inside :
+    (0 : ℝ) < 446566817477 / 274877906944 ∧ (1 / 2 : ℝ) < 446566817477 / 274877906944 ∧
+      (1116417043693 / 687194767360 : ℝ) < 4 := by norm_num
+
+/-- SPL-NL (proved, `splKernelLower`): `|κ(8123/5000)| > 72197399/10⁸`. -/
+theorem splx_kernel_lower : (72197399 / 100000000 : ℝ) < ‖splKernel (8123 / 5000)‖ := splKernelLower
+
+/-- **Bite** of the maximiser clause: `0` is not a maximiser of `|κ|` (`κ(0) = 0 < |κ(8123/5000)|`, SPL-NL). -/
+theorem splx_zero_not_maximiser : ¬ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel 0‖ := by
+  intro h
+  have h1 := h (8123 / 5000)
+  rw [splKernel_zero, norm_zero] at h1
+  have := splx_kernel_lower
+  linarith
+
+/-- Every maximiser `y` of `|κ|` has `y ≠ 0` and `|κ(y)| > 72197399/10⁸` (SPL-NL), and `−y` is a maximiser too
+(oddness). -/
+theorem splx_maximiser_facts (y : ℝ) (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    y ≠ 0 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel y‖ ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-y)‖ := by
+  refine ⟨?_, splx_kernel_lower.trans_le (hy _), fun x => (hy x).trans_eq (norm_splKernel_neg y).symm⟩
+  rintro rfl
+  exact splx_zero_not_maximiser hy
+
+/-- `S` is closed upwards (`‖g₃‖₁ λ^{−3/2} ≥ 0`). -/
+theorem splx_set_upward (c c' : ℝ) (hcc : c ≤ c')
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) :
+    c' ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  intro g g₁ g₂ g₃ lam hA hl
+  refine (hc g g₁ g₂ g₃ lam hA hl).trans ?_
+  have h0 : 0 ≤ ∫ t, ‖g₃ t‖ := integral_nonneg fun _ => norm_nonneg _
+  have h1 : 0 ≤ lam ^ (-(3 : ℝ) / 2) := Real.rpow_nonneg hl.le _
+  gcongr
+
+/-- `S` contains `360987/500000` (proved SPL-NK) and `7/8` (proved SPL-K), and no `c ≤ 72197399/10⁸` (proved
+SPL-NC). -/
+theorem splx_set_data :
+    (360987 / 500000 : ℝ) ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ∧
+    (7 / 8 : ℝ) ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ∧
+    ∀ c : ℝ, c ≤ 72197399 / 100000000 → c ∉ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+      SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} :=
+  ⟨stationaryLeadingSharp, stationaryLeadingSevenEighths, fun c hc => stationaryLeadingSharpness c hc⟩
+
+/-- SPLX-V gives the cap `U` everywhere (sharper than SPL-NU). -/
+theorem splx_value_cap (h : SplKernelMaxValueStatement) (τ : ℝ) :
+    ‖splKernel τ‖ ≤ 36098699949901 / 50000000000000 := by
+  obtain ⟨xs, -, -, hm, -, hU⟩ := h
+  exact (hm τ).trans hU
+
+/-- SPLX-V: every maximiser of `|κ|`, not only the one it names, has its value in `(L, U]`. -/
+theorem splx_value_every_maximiser (h : SplKernelMaxValueStatement) (y : ℝ)
+    (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel y‖ ∧ ‖splKernel y‖ ≤ 36098699949901 / 50000000000000 := by
+  obtain ⟨xs, -, -, hm, hL, hU⟩ := h
+  have e : ‖splKernel y‖ = ‖splKernel xs‖ := le_antisymm (hm y) (hy xs)
+  rw [e]
+  exact ⟨hL, hU⟩
+
+/-- PLANTED copy of `StationaryLeadingBestConstantStatement`: the hypothesis 0 < λ ↦ 0 ≤ λ inside the set. -/
+def P_StationaryLeadingBestConstantStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 ≤ lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖
+
+/-- SPLX-B, membership: the bound holds with the constant `|κ(x*)|`. -/
+theorem P_splx_best_mem (h : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ ‖splKernel xs‖ * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2) := by
+  obtain ⟨xs, ha, hb, hm, hI⟩ := h
+  exact ⟨xs, ha, hb, hm, hI.1⟩
+
+/-- SPLX-B, lower bound: every `c ∈ S` is at least `|κ(x*)|`. -/
+theorem P_splx_best_lower (h : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ∀ c : ℝ, (∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)) → ‖splKernel xs‖ ≤ c := by
+  obtain ⟨xs, ha, hb, -, hI⟩ := h
+  exact ⟨xs, ha, hb, fun c hc => hI.2 hc⟩
+
+/-- SPLX-B with SPL-NL: no `c ≤ 72197399/10⁸` is in `S` (through `|κ(x*)| ≥ |κ(8123/5000)|`, not through SPL-NC). -/
+theorem P_splx_best_excludes (h : P_StationaryLeadingBestConstantStatement) (c : ℝ) (hc : c ≤ 72197399 / 100000000) :
+    c ∉ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  obtain ⟨xs, -, -, hm, hI⟩ := h
+  intro hmem
+  have h1 := hI.2 hmem
+  have h2 := hm (8123 / 5000)
+  have h3 := splx_kernel_lower
+  linarith
+
+/-- SPLX-B against SPL-NL and SPL-NK: `72197399/10⁸ < |κ(x*)| ≤ 360987/500000` (the upper bound through the lower
+bound of `IsLeast` at the proved `360987/500000 ∈ S`, not through SPL-NU). -/
+theorem P_splx_best_value_spln (h : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (72197399 / 100000000 : ℝ) < ‖splKernel xs‖ ∧ ‖splKernel xs‖ ≤ 360987 / 500000 := by
+  obtain ⟨xs, ha, hb, hm, hI⟩ := h
+  exact ⟨xs, ha, hb, (splx_maximiser_facts xs hm).2.1, hI.2 splx_set_data.1⟩
+
+/-- SPLX-B: `|κ(x*)|` is the infimum of `S`. -/
+theorem P_splx_best_sInf (h : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      sInf {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} = ‖splKernel xs‖ := by
+  obtain ⟨xs, ha, hb, -, hI⟩ := h
+  exact ⟨xs, ha, hb, hI.csInf_eq⟩
+
+/-- SPLX-B at `G_1`, `λ = 4`: `|R(G_1, 4)| ≤ |κ(x*)| (2 + 8e^{−3/2})/8`. -/
+theorem P_splx_best_one_four (h : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ‖splRemainder (gauss 1) 4‖ ≤ ‖splKernel xs‖ * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 8) := by
+  obtain ⟨xs, ha, hb, -, hI⟩ := h
+  have h1 := hI.1 (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 4 (gauss_splAmplitude 1 one_pos) (by norm_num)
+  rw [integral_norm_gauss3 1 one_pos, rpow_four, one_pow, one_mul] at h1
+  exact ⟨xs, ha, hb, h1⟩
+
+/-- **SPLX-B with SPLX-V gives SPLX-K's conclusion**: `|κ(x*)| ≤ U` for SPLX-B's point (both points are
+maximisers, so they have the same value), and `S` is closed upwards. -/
+theorem P_splx_tight_of_best_value (hB : P_StationaryLeadingBestConstantStatement) (hV : SplKernelMaxValueStatement) :
+    StationaryLeadingTightStatement := by
+  obtain ⟨xs, -, -, -, hI⟩ := hB
+  exact splx_set_upward _ _ (splx_value_cap hV xs) hI.1
+
+/-- **SPLX-B with SPLX-V**: no `c ≤ L` is in `S` (the packet's form "no constant below `L`", here also at `L`). -/
+theorem P_splx_best_value_excludes (hB : P_StationaryLeadingBestConstantStatement) (hV : SplKernelMaxValueStatement)
+    (c : ℝ) (hc : c ≤ 72197399899801 / 100000000000000) :
+    c ∉ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  obtain ⟨xs, -, -, hm, hI⟩ := hB
+  intro hmem
+  have h1 := hI.2 hmem
+  have h2 := (splx_value_every_maximiser hV xs hm).1
+  linarith
+
+/-- **Consistency of SPLX-M with SPLX-B**: the two existentials name the same point, which carries both clauses. -/
+theorem P_splx_argmax_and_best (hM : SplKernelArgmaxStatement) (hB : P_StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) ∧
+      IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖ := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  obtain ⟨ys, hya, -, hym, hI⟩ := hB
+  have hp := splx_bracket_inside.1
+  have e : ys = xs := by
+    rcases (hx ys).2.1 (le_antisymm (hx ys).1 (hym xs)) with e | e
+    · exact e
+    · exact absurd hya (by linarith)
+  rw [e] at hI
+  exact ⟨xs, ha, hb, hx, hI⟩
+
+end OscInt.API.StationaryLeadingExtremumSanity

@@ -1,0 +1,15 @@
+exit code 1
+plant-V-i.lean:59:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:65:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:77:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:86:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:97:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:108:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype
+plant-V-i.lean:120:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel ys‖
+  (36098699949901 / 50000000000000)` is not an inductive datatype

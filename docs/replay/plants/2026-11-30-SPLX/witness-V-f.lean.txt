@@ -1,0 +1,34 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- SPLX-V: every maximiser of `|κ|`, not only the one it names, has its value in `(L, U]`. -/
+theorem splx_value_every_maximiser (h : SplKernelMaxValueStatement) (y : ℝ)
+    (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel y‖ ∧ ‖splKernel y‖ ≤ 36098699949901 / 50000000000000 := by
+  obtain ⟨xs, -, -, hm, hL, hU⟩ := h
+  have e : ‖splKernel y‖ = ‖splKernel xs‖ := le_antisymm (hm y) (hy xs)
+  rw [e]
+  exact ⟨hL, hU⟩
+
+/-- PLANTED copy of `SplKernelMaxValueStatement`: the value window (L, U] ↦ (U, U + 10⁻¹⁴] (shifted up by its width).
+-/
+def P_SplKernelMaxValueStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧
+    (36098699949901 / 50000000000000 : ℝ) < ‖splKernel xs‖ ∧
+    ‖splKernel xs‖ ≤ 72197399899803 / 100000000000000
+
+/-- Witness relative to the UNPROVED draft SPLX-V: every maximiser has `|κ| ≤ U` (`splx_value_every_maximiser`). -/
+theorem witness_V_f (hV : SplKernelMaxValueStatement) : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨ys, -, -, hym, hL, -⟩
+  have := (splx_value_every_maximiser hV ys hym).2
+  linarith
+
+#print axioms witness_V_f
+
+end OscInt.API.StationaryLeadingExtremumSanity
