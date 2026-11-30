@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "commitment": "00558e860c9de9ecf833dbaa6d0e4b56699e8221983c637dc65b412398d98a80",
+      "label": "FRG-E",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.FiniteRangeExistsUniqueStatement",
+      "proved_by": "OscInt.API.finiteRangeExistsUnique",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    }
+  ],
+  "format": "oscint-acceptance/1",
+  "registry_sha256": "af90bcd3c573b0e95b2e3560e1e5b499e03d0ed20641e2ed3e47af4911f73822",
+  "subject_commit": "5555555555555555555555555555555555555555"
+}

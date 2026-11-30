@@ -1,0 +1,8 @@
+# Fixtures too large to commit. A test derives each from a committed fixture by the rule given, in a
+# temporary directory. For the padded files the bytes are exact and must have the SHA-256 given; the
+# 4097-entry manifest only has to violate the entry-count rule and nothing else.
+c-1mib.json	1048576 bytes	sha256 b769e870f5d22537d76ed0b441ae38c5536c529c48b729057791cea533a76c6a	c-le-0.3.json followed by ASCII spaces (0x20) up to exactly 1048576 bytes
+c-1mib1.json	1048577 bytes	sha256 d471bcc81aaa4d280e92a85b6221783e505befc2e23c0bc7b0e2f41387fc0d5a	c-le-0.3.json followed by ASCII spaces (0x20) up to exactly 1048577 bytes
+m-8mib.json	8388608 bytes	sha256 d723339f7b91154733495fee58edad8b564f190ffeda8369f50bc2a054f69a83	m-all.json followed by ASCII spaces (0x20) up to exactly 8388608 bytes
+m-8mib1.json	8388609 bytes	sha256 2e0c453863a665ff089b75e80f03d8e0f1fb65ec8363005432f096bd16bb8920	m-all.json followed by ASCII spaces (0x20) up to exactly 8388609 bytes
+m-x-entries4097.json	3153790 bytes	sha256 ba389b54110a2ce44df2faffeb5f2aa89a88c7feb41925d814b457f25c89f8a7	m-all.json with its entries replaced by 4097 copies of its HOP-E entry, labelled X-0 to X-4096
