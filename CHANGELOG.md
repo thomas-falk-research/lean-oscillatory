@@ -172,6 +172,9 @@ constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as 
   recomputed enclosures differ in their end points by design (each computes its own); what must agree is the status,
   the certificate digest and the statement, and the enclosures must intersect.
 - `tools/acceptance.py` (producer side only; no manifest committed and nothing in force; `docs/acceptance/README.md`).
+- Bitcoin anchors (`docs/lessons.md` rule 21): the 23 stamps from 2026-11-19 to 2026-11-30 had no upgraded
+  OpenTimestamps proofs; `make anchors` anchored all of them (`anchors/ots/`; 108 of 108 proofs checked at two
+  explorers, 0 pending). The stamp directories are unchanged.
 
 ### Process and tooling (session 18)
 

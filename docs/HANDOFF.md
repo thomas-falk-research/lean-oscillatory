@@ -37,6 +37,10 @@ below it, and every rule is binding.
   - **Hygiene and adoption:** README landing section, consumer guide (`docs/consumer/README.md`; step 4 corrected),
     checker READMEs (byte limits bound bytes, not time), Makefile `JOBS` fix with four fail-closed cases, ADOPT M0
     examples in both languages (`examples/python/entry_workflow.py`, `rust/oscint-cert/examples/entry_workflow.rs`).
+  - **Bitcoin anchors (rule 21):** the stamps from 2026-11-19 on had no upgraded proofs (earlier hand-offs listed
+    `make anchors` as owed; no session ran it). `make anchors` on 2026-11-30 (10:50Z–10:53Z) anchored all 23 of
+    them, this session's three included: 108 of 108 proofs checked at two explorers, 0 pending
+    (`anchors/ots/LOG.txt`). The stamp directories are unchanged.
   - **Process deviations,** recorded in the session log: the tree changed under a running push gate (00:59; it failed
     closed and was re-run); the push gate and push of 62f6475 inside the pre-proof referees' window (rule 4); replay
     attempt 1 stopped at its preflight (zstd, bubblewrap missing; watcher started on the wrong PID); a registered test
@@ -46,8 +50,8 @@ below it, and every rule is binding.
   opened: the session's instructions forbid opening one unasked, so CI has not run on these commits; the push gate ran
   before every push); the acceptance-provenance design and contract 0.3 (then whether to lift the `hop-entry` gate);
   whether a partial acceptance manifest may be committed; any release. Then, in the packet's order: SPLIT/RES, CHEB,
-  CONE, QUOTIENT/REGION, LOC-S/TRANS/A5L, PROFILE2, D4, PDE (not started). The OpenTimestamps anchors of this
-  session's three stamps are owed under rule 21 (`make anchors`, a day after each stamp at the latest).
+  CONE, QUOTIENT/REGION, LOC-S/TRANS/A5L, PROFILE2, D4, PDE (not started). Rule 21 after every new stamp:
+  `make anchors OTS_PYTHON=<environment of tools/requirements-ots.txt>/bin/python` a day after it at the latest.
 - **Open items:** the unstamped answers `review/2026-11-29-hop-entry-repb-review-answers.md` (found by ACCEPT-R);
   Rust `SITE_WORK_BUDGET` 4.096·10⁷ against Python's 2·10⁷ (both outside the envelope; permitted); the contract's
   pipe wording; the README allowlist caveat (lakefile `readmeFile`); the duplicated lemma `splx*_hasDerivAt_K1` (NIT).

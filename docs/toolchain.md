@@ -106,7 +106,8 @@ OpenTimestamps: digests are submitted to the `a.pool` and `b.pool` calendars; th
 until upgraded with an OpenTimestamps client after Bitcoin confirmation. The stamp directories are never rewritten
 (`docs/lessons.md`, rule 21): the upgraded copies are kept under `anchors/ots/`, made and checked by `make anchors`
 (`tools/ots_anchor.py`), with the result per proof in `anchors/ots/LOG.txt`. State on 2026-11-19: 31 of the 32 stamp
-directories have upgraded copies; the proofs of `20261119T124850Z-9ae784e80e32` are still pending.
+directories have upgraded copies; the proofs of `20261119T124850Z-9ae784e80e32` are still pending. State on
+2026-11-30: all 54 stamp directories have upgraded copies, each proof checked at two explorers (108 proofs).
 
 ## Mathlib source build
 
