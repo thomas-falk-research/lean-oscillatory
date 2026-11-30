@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-4.0
 # Numerical workflows with OscInt (experimental)
 
 For researchers who do not use Lean day to day. The Python and Rust checkers implement the same numerical contract
-independently, in exact rational arithmetic; neither checker is formally verified. Both are version 0.4.0, available
+independently, in exact rational arithmetic; neither checker is formally verified. Both are version 0.4.1, available
 as source in this repository and not published as packages. The Lean library's release (v0.7.0) and the checkers'
 version are separate. See [proof status](../STATUS.md), the [Python instructions](../../python/README.md), the
 [Rust instructions](../../rust/oscint-cert/README.md), and [contract 0.1](../contract/certificate-v0.md) with
@@ -15,8 +15,8 @@ version are separate. See [proof status](../STATUS.md), the [Python instructions
 
 ## First workflow: from a supported input to evidence
 
-Every command below was run on 2026-11-30 at commit 67704f8 (the checkers are unchanged there since ffb623e), from
-the directory `python/` of a checkout, with Python 3.13.18 and the Rust checker built by `cargo build --release --locked` in `rust/oscint-cert/`.
+Every command below was run on 2026-11-30, at commit 67704f8 with the checkers 0.4.0 and again at 15ce748 with
+0.4.1 (the same statuses and exit codes), from the directory `python/` of a checkout, with Python 3.13.18 and the Rust checker built by `cargo build --release --locked` in `rust/oscint-cert/`.
 
 1. Choose a trusted release or an exact reviewed commit, read the contract and the assumptions of the kind you use,
    and obtain the expected SHA-256 of that commit's statement list (`stamps/statements.json`) from trusted metadata,
