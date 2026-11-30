@@ -1,0 +1,27 @@
+exit code 1
+plant-A-a.lean:1365:2: error: 'show' tactic failed, pattern
+  2 * chebStep d S h (P_chebApply d S h (n + 1) g) x - P_chebApply d S h n g x = ?m.23
+is not definitionally equal to target
+  P_chebApply d S h (n + 2) g x = -P_chebApply d S h n g x
+plant-A-a.lean:1382:0: error: Not a definitional equality: the left-hand side
+  P_chebApply d S h 2 g x
+is not definitionally equal to the right-hand side
+  2 * chebStep d S h (chebStep d S h g) x - g x
+plant-A-a.lean:1384:79: error: Type mismatch
+  rfl
+has type
+  ?m.15 = ?m.15
+but is expected to have type
+  P_chebApply d S h 2 g x = 2 * chebStep d S h (chebStep d S h g) x - g x
+plant-A-a.lean:1386:0: error: Not a definitional equality: the left-hand side
+  P_chebApply d S h (n + 2) g x
+is not definitionally equal to the right-hand side
+  2 * chebStep d S h (P_chebApply d S h (n + 1) g) x - P_chebApply d S h n g x
+plant-A-a.lean:1388:116: error: Type mismatch
+  rfl
+has type
+  ?m.25 = ?m.25
+but is expected to have type
+  P_chebApply d S h (n + 2) g x = 2 * chebStep d S h (P_chebApply d S h (n + 1) g) x - P_chebApply d S h n g x
+plant-A-a.lean:1440:84: error: unsolved goals
+⊢ False

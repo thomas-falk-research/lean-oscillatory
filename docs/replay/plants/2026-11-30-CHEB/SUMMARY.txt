@@ -1,0 +1,207 @@
+Merged log: run 1 (all 35 plants) with the sections of A-a, G-a, G-b replaced by run 2. In run 1 the ok- files
+of those three were rejected by a harness defect (`O_chebApply = chebApply := rfl` and `O_gaussCheb = gaussCheb :=
+rfl` fail: copies of a structurally recursive definition are not definitionally equal as functions); run 2 proves
+their faithfulness by the same recursion. The plant- and witness- texts are unchanged between the runs. The run-1
+records are kept: SUMMARY-run1.txt, ok-<id>.run1.lean.txt, ok-<id>.run1.out.
+
+ok-P-a: accepted (want accepted) [11.4 s]
+plant-P-a: rejected (want recorded) [10.1 s]
+    first error: plant-P-a.lean:1323:12: error: Function expected at
+witness-P-a: accepted (want accepted) [10.7 s]
+  P-a CHEB-P [hypothesis |x| ≤ 1 dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-N-a: accepted (want accepted) [18.4 s]
+plant-N-a: rejected (want recorded) [18.6 s]
+    first error: plant-N-a.lean:1323:11: error: Application type mismatch: The argument
+witness-N-a: accepted (want accepted) [16.8 s]
+  N-a CHEB-N [IsHermitianHopping dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-E-a: accepted (want accepted) [18.7 s]
+plant-E-a: rejected (want recorded) [15.6 s]
+    first error: plant-E-a.lean:1328:33: error: Application type mismatch: The argument
+witness-E-a: accepted (want accepted) [18.2 s]
+  E-a CHEB-E [IsHermitianHopping dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-R-a: accepted (want accepted) [19.0 s]
+plant-R-a: rejected (want recorded) [16.9 s]
+    first error: plant-R-a.lean:1331:6: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, 
+witness-R-a: accepted (want accepted) [18.4 s]
+  R-a CHEB-R [IsHermitianHopping dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-X-a: accepted (want accepted) [14.5 s]
+plant-X-a: rejected (want recorded) [17.7 s]
+    first error: plant-X-a.lean:1328:50: error: Application type mismatch: The argument
+witness-X-a: accepted (want accepted) [11.6 s]
+  X-a CHEB-X [hypothesis R' > 0 dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-M-d: accepted (want accepted) [10.4 s]
+plant-M-d: rejected (want recorded) [11.4 s]
+    first error: plant-M-d.lean:1335:50: error: Type mismatch
+witness-M-d: accepted (want accepted) [9.2 s]
+  M-d CHEB-M [IsHermitianHopping dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-M-g: accepted (want accepted) [9.8 s]
+plant-M-g: rejected (want recorded) [12.3 s]
+    first error: plant-M-g.lean:1335:50: error: Type mismatch
+witness-M-g: accepted (want accepted) [11.9 s]
+  M-g CHEB-M [hypothesis h = c/D on S dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-M-e: accepted (want accepted) [20.4 s]
+plant-M-e: rejected (want recorded) [14.4 s]
+    first error: plant-M-e.lean:1335:50: error: Type mismatch
+witness-M-e: accepted (want accepted) [16.2 s]
+  M-e CHEB-M [hypothesis 0 < D dropped]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- D = 0 forces h = 0 on S, alpha = 0, centre delta_y(x), radius 0 (nobite_modulus_denominator)
+ok-M-f: accepted (want accepted) [9.6 s]
+plant-M-f: rejected (want recorded) [9.3 s]
+    first error: plant-M-f.lean:1335:50: error: Type mismatch
+witness-M-f: accepted (want accepted) [9.7 s]
+  M-f CHEB-M [hypothesis 0 < b dropped]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- b = 0 gives t = a/0 = 0, alpha = 0, centre delta_y(x), radius 0 (nobite_modulus_time)
+ok-M-c: accepted (want accepted) [10.7 s]
+plant-M-c: rejected (want recorded) [10.3 s]
+    first error: plant-M-c.lean:1335:50: error: Type mismatch
+witness-M-c: accepted (want accepted) [10.1 s]
+  M-c CHEB-M [cap min 1 dropped in the upper modulus bound]: TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-R-b: accepted (want accepted) [11.0 s]
+plant-R-b: rejected (want recorded) [9.3 s]
+    first error: plant-R-b.lean:1344:118: error: unsolved goals
+witness-R-b: accepted (want accepted) [9.8 s]
+  R-b CHEB-R [conjugation dropped in the odd identity]: DETECTED (witness compiled: ¬ planted statement)
+ok-K-a: accepted (want accepted) [12.2 s]
+plant-K-a: rejected (want recorded) [15.1 s]
+    first error: plant-K-a.lean:1374:65: error: unsolved goals
+witness-K-a: accepted (want accepted) [12.8 s]
+  K-a CHEB-C [weight w_0 = 2 (instead of 1)]: DETECTED (witness compiled: ¬ planted statement)
+  K-a CHEB-P [weight w_0 = 2 (instead of 1)]: DETECTED (witness compiled: ¬ planted statement)
+  K-a CHEB-E [weight w_0 = 2 (instead of 1)]: DETECTED (witness compiled: ¬ planted statement)
+  K-a CHEB-M [weight w_0 = 2 (instead of 1)]: DETECTED (witness compiled: ¬ planted statement)
+ok-K-c: accepted (want accepted) [13.8 s]
+plant-K-c: rejected (want recorded) [14.3 s]
+    first error: plant-K-c.lean:1374:65: error: unsolved goals
+witness-K-c: accepted (want accepted) [14.9 s]
+  K-c CHEB-C [parity test Odd for Even]: DETECTED (witness compiled: ¬ planted statement)
+  K-c CHEB-P [parity test Odd for Even]: DETECTED (witness compiled: ¬ planted statement)
+  K-c CHEB-E [parity test Odd for Even]: DETECTED (witness compiled: ¬ planted statement)
+  K-c CHEB-M [parity test Odd for Even]: DETECTED (witness compiled: ¬ planted statement)
+ok-K-d: accepted (want accepted) [12.5 s]
+plant-K-d: accepted (want recorded) [18.4 s]
+witness-K-d: accepted (want accepted) [11.9 s]
+  K-d CHEB-C [binomial index (j + n)/2 instead of (j − n)/2]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- C(j, (j+n)/2) = C(j, (j-n)/2) for j - n even (symmetry of the binomial)
+  K-d CHEB-P [binomial index (j + n)/2 instead of (j − n)/2]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- C(j, (j+n)/2) = C(j, (j-n)/2) for j - n even (symmetry of the binomial)
+  K-d CHEB-E [binomial index (j + n)/2 instead of (j − n)/2]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- C(j, (j+n)/2) = C(j, (j-n)/2) for j - n even (symmetry of the binomial)
+  K-d CHEB-M [binomial index (j + n)/2 instead of (j − n)/2]: EQUIVALENT (compiled: draft ↔ planted); no datum can refute it -- C(j, (j+n)/2) = C(j, (j-n)/2) for j - n even (symmetry of the binomial)
+ok-O-a: accepted (want accepted) [15.8 s]
+plant-O-a: rejected (want recorded) [18.3 s]
+    first error: plant-O-a.lean:1332:36: error: Type mismatch
+witness-O-a: accepted (want accepted) [23.9 s]
+  O-a CHEB-E [onsite value Im h(0) instead of Re h(0)]: DETECTED (witness compiled: ¬ planted statement)
+ok-O-b: accepted (want accepted) [23.2 s]
+plant-O-b: rejected (want recorded) [22.3 s]
+    first error: plant-O-b.lean:1328:29: error: Type mismatch
+witness-O-b: accepted (want accepted) [20.7 s]
+  O-b CHEB-E [onsite value Re h(0) without the test 0 ∈ S]: DETECTED (witness compiled: ¬ planted statement)
+ok-C-a: accepted (want accepted) [14.9 s]
+plant-C-a: rejected (want recorded) [11.2 s]
+    first error: plant-C-a.lean:1326:2: error: Type mismatch
+witness-C-a: accepted (want accepted) [20.5 s]
+  C-a CHEB-C [T_n(x) replaced by x^n]: DETECTED (witness compiled: ¬ planted statement)
+ok-C-b: accepted (want accepted) [10.6 s]
+plant-C-b: rejected (want recorded) [13.3 s]
+    first error: plant-C-b.lean:1344:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-C-b: accepted (want accepted) [18.9 s]
+  C-b CHEB-C [parity clauses swapped (Re for Im)]: DETECTED (witness compiled: ¬ planted statement)
+ok-P-b: accepted (want accepted) [14.9 s]
+plant-P-b: rejected (want recorded) [14.2 s]
+    first error: plant-P-b.lean:1325:2: error: Type mismatch
+witness-P-b: accepted (want accepted) [13.1 s]
+  P-b CHEB-P [T_n(x) replaced by x^n]: DETECTED (witness compiled: ¬ planted statement)
+ok-R-c: accepted (want accepted) [12.6 s]
+plant-R-c: rejected (want recorded) [13.4 s]
+    first error: plant-R-c.lean:1348:78: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-R-c: accepted (want accepted) [9.6 s]
+  R-c CHEB-R [odd identity ends with δ_y(x) instead of (𝒮 δ_y)(x)]: DETECTED (witness compiled: ¬ planted statement)
+ok-R-d: accepted (want accepted) [10.4 s]
+plant-R-d: rejected (want recorded) [10.9 s]
+    first error: plant-R-d.lean:1348:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-R-d: accepted (want accepted) [9.3 s]
+  R-d CHEB-R [sums over the reach of m − 1 hops]: DETECTED (witness compiled: ¬ planted statement)
+ok-E-b: accepted (want accepted) [10.0 s]
+plant-E-b: rejected (want recorded) [8.3 s]
+    first error: plant-E-b.lean:1327:75: error: unsolved goals
+witness-E-b: accepted (want accepted) [9.8 s]
+  E-b CHEB-E [gauge factor e^{−i t c₀} instead of e^{i t c₀}]: DETECTED (witness compiled: ¬ planted statement)
+ok-E-c: accepted (want accepted) [8.4 s]
+plant-E-c: rejected (want recorded) [7.9 s]
+    first error: plant-E-c.lean:1327:75: error: unsolved goals
+witness-E-c: accepted (want accepted) [9.3 s]
+  E-c CHEB-E [gauge factor dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-K-b: accepted (want accepted) [14.0 s]
+plant-K-b: rejected (want recorded) [12.4 s]
+    first error: plant-K-b.lean:1394:75: error: unsolved goals
+witness-K-b: accepted (want accepted) [10.1 s]
+  K-b CHEB-C [division by 2^j dropped]: DETECTED (witness compiled: ¬ planted statement)
+  K-b CHEB-P [division by 2^j dropped]: DETECTED (witness compiled: ¬ planted statement)
+  K-b CHEB-E [division by 2^j dropped]: DETECTED (witness compiled: ¬ planted statement)
+  K-b CHEB-M [division by 2^j dropped]: DETECTED (witness compiled: ¬ planted statement)
+ok-K-e: accepted (want accepted) [12.9 s]
+plant-K-e: rejected (want recorded) [18.2 s]
+    first error: plant-K-e.lean:1394:75: error: unsolved goals
+witness-K-e: accepted (want accepted) [17.5 s]
+  K-e CHEB-C [sign of i in the coefficients: (−i a)^j]: DETECTED (witness compiled: ¬ planted statement)
+  K-e CHEB-P [sign of i in the coefficients: (−i a)^j]: DETECTED (witness compiled: ¬ planted statement)
+  K-e CHEB-E [sign of i in the coefficients: (−i a)^j]: DETECTED (witness compiled: ¬ planted statement)
+  K-e CHEB-M [sign of i in the coefficients: (−i a)^j]: DETECTED (witness compiled: ¬ planted statement)
+ok-D-a: accepted (want accepted) [26.0 s]
+plant-D-a: rejected (want recorded) [21.9 s]
+    first error: plant-D-a.lean:1351:40: error: failed to synthesize
+witness-D-a: accepted (want accepted) [19.9 s]
+  D-a CHEB-P [radius without its tail Σ_{N<n≤M}]: DETECTED (witness compiled: ¬ planted statement)
+  D-a CHEB-E [radius without its tail Σ_{N<n≤M}]: DETECTED (witness compiled: ¬ planted statement)
+  D-a CHEB-M [radius without its tail Σ_{N<n≤M}]: DETECTED (witness compiled: ¬ planted statement)
+ok-D-b: accepted (want accepted) [27.9 s]
+plant-D-b: rejected (want recorded) [28.4 s]
+    first error: plant-D-b.lean:1353:53: error: unsolved goals
+witness-D-b: accepted (want accepted) [23.6 s]
+  D-b CHEB-P [Taylor term |a|^M/M! instead of |a|^{M+1}/(M+1)!]: DETECTED (witness compiled: ¬ planted statement)
+  D-b CHEB-E [Taylor term |a|^M/M! instead of |a|^{M+1}/(M+1)!]: DETECTED (witness compiled: ¬ planted statement)
+  D-b CHEB-M [Taylor term |a|^M/M! instead of |a|^{M+1}/(M+1)!]: NOT DETECTED (no witness) -- the planted term is smaller only for |alpha| > M + 1, where it is at least 1 and the site modulus clauses are near-vacuous; no refuting datum found
+ok-D-c: accepted (want accepted) [26.8 s]
+plant-D-c: accepted (want recorded) [20.6 s]
+witness-D-c: accepted (want accepted) [10.9 s]
+  D-c CHEB-P [radius tail with ‖c_n‖ instead of |Re c_n| + |Im c_n|]: NOT DETECTED: equivalent relative to the unproved CHEB-C (compiled: CHEB-C → (planted ↔ draft)) -- equal to the draft under the parity part of CHEB-C (coeff_norm); no unconditional witness can exist if CHEB-C is true
+  D-c CHEB-E [radius tail with ‖c_n‖ instead of |Re c_n| + |Im c_n|]: NOT DETECTED: equivalent relative to the unproved CHEB-C (compiled: CHEB-C → (planted ↔ draft)) -- equal to the draft under the parity part of CHEB-C (coeff_norm); no unconditional witness can exist if CHEB-C is true
+  D-c CHEB-M [radius tail with ‖c_n‖ instead of |Re c_n| + |Im c_n|]: NOT DETECTED: equivalent relative to the unproved CHEB-C (compiled: CHEB-C → (planted ↔ draft)) -- equal to the draft under the parity part of CHEB-C (coeff_norm); no unconditional witness can exist if CHEB-C is true
+ok-Q-a: accepted (want accepted) [18.8 s]
+plant-Q-a: rejected (want recorded) [19.1 s]
+    first error: plant-Q-a.lean:1332:18: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-Q-a: accepted (want accepted) [17.1 s]
+  Q-a CHEB-E [coefficients c_n(t, M) instead of c_n(t R, M) (scales of coefficients and of 𝒮 inconsistent)]: DETECTED (witness compiled: ¬ planted statement)
+ok-E-d: accepted (want accepted) [12.2 s]
+plant-E-d: rejected (want recorded) [12.3 s]
+    first error: plant-E-d.lean:1329:35: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-E-d: accepted (want accepted) [15.3 s]
+  E-d CHEB-E [radius halved]: DETECTED (witness compiled: ¬ planted statement)
+ok-M-a: accepted (want accepted) [12.9 s]
+plant-M-a: rejected (want recorded) [16.4 s]
+    first error: plant-M-a.lean:1335:50: error: Type mismatch
+witness-M-a: accepted (want accepted) [18.8 s]
+  M-a CHEB-M [α = t R' (division by D dropped)]: DETECTED (witness compiled: ¬ planted statement)
+ok-M-b: accepted (want accepted) [19.2 s]
+plant-M-b: rejected (want recorded) [18.2 s]
+    first error: plant-M-b.lean:1335:50: error: Type mismatch
+witness-M-b: accepted (want accepted) [17.8 s]
+  M-b CHEB-M [radius halved]: DETECTED (witness compiled: ¬ planted statement)
+ok-A-a: accepted (want accepted) [23.4 s]
+plant-A-a: rejected (want recorded) [21.2 s]
+    first error: plant-A-a.lean:1365:2: error: 'show' tactic failed, pattern
+witness-A-a: accepted (want accepted) [16.8 s]
+  A-a CHEB-N [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-E [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-R [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-X [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+ok-G-a: accepted (want accepted) [18.5 s]
+plant-G-a: rejected (want recorded) [22.4 s]
+    first error: plant-G-a.lean:1347:30: error: Tactic `decide` proved that the proposition
+witness-G-a: accepted (want accepted) [17.7 s]
+  G-a CHEB-X [recurrence B_{n+2} = 2 C B_{n+1} − R' B_n (R' for R'²)]: DETECTED (witness compiled: ¬ planted statement)
+  G-a CHEB-M [recurrence B_{n+2} = 2 C B_{n+1} − R' B_n (R' for R'²)]: DETECTED (witness compiled: ¬ planted statement)
+ok-G-b: accepted (want accepted) [18.6 s]
+plant-G-b: rejected (want recorded) [18.9 s]
+    first error: plant-G-b.lean:1351:30: error: Tactic `decide` proved that the proposition
+witness-G-b: accepted (want accepted) [16.1 s]
+  G-b CHEB-X [walk orientation x − z ↦ x + z in the numerators B_n]: DETECTED (witness compiled: ¬ planted statement)
+  G-b CHEB-M [walk orientation x − z ↦ x + z in the numerators B_n]: DETECTED (witness compiled: ¬ planted statement)
+generator run 1 2026-11-30T12:56:02Z to 2026-11-30T13:22:37Z UTC
+generator run 2 (A-a, G-a, G-b) 2026-11-30T13:22:48Z to 2026-11-30T13:25:42Z UTC

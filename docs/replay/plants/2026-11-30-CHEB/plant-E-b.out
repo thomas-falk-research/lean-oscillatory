@@ -1,0 +1,26 @@
+exit code 1
+plant-E-b.lean:1327:75: error: unsolved goals
+hE : P_ChebPropagationStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+hR : chebScale d S h = 0
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+w : ↥(LatticeL2 d)
+hw :
+  ∀ (x : Fin d → ℤ), ↑w x = Complex.exp (-(Complex.I * ↑(t * hopOnsite d S h))) * chebPoly d S h t 0 0 (fun y => ↑f y) x
+hn : ‖u t - w‖ ≤ 0
+x : Fin d → ℤ
+⊢ Complex.exp (-(Complex.I * ↑(t * hopOnsite d S h))) * ↑f x = Complex.exp (Complex.I * ↑(t * hopOnsite d S h)) * ↑f x
+plant-E-b.lean:1344:2: error: Type mismatch
+  LE.le.trans h1 hn
+has type
+  ‖↑(u t) x - Complex.exp (-(Complex.I * ↑(t * hopOnsite d S h))) * chebPoly d S h t N M (fun y => ↑f y) x‖ ≤
+    chebRadius (t * chebScale d S h) N M * ‖f‖
+but is expected to have type
+  ‖↑(u t) x - Complex.exp (Complex.I * ↑(t * hopOnsite d S h)) * chebPoly d S h t N M (fun y => ↑f y) x‖ ≤
+    chebRadius (t * chebScale d S h) N M * ‖f‖

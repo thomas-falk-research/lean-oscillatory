@@ -1,0 +1,10 @@
+exit code 1
+plant-G-a.lean:1347:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 pmS pmC (pt 0) 2 (pt 0) = 0
+is false
+plant-G-a.lean:1351:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 hermS1 herm1C (pt 0) 2 (pt 0) = -400
+is false
+plant-G-a.lean:1355:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 oneS oneC (pt 0) 2 (pt 0) = -9
+is false

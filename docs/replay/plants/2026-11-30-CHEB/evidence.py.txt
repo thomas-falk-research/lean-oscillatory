@@ -1,0 +1,52 @@
+"""Evidence column of the README table: what each witness computes (from the witness docstrings)."""
+EVIDENCE = {
+    'P-a': '`a = 1`, `x = 4`, `N = M = 1`: `\\|e^{4i} − 1 − 4i\\| ≥ 3 > 1/2` (`bite_scalar_interval`)',
+    'N-a': 'shift stencil `h(e) = 1`, `h(−e) = 0` (`R = 1`): `(T_2(𝒮) δ₀)(2) = 2 > 1 = ‖δ₀‖`',
+    'E-a': '`d = 0`, `h(0) = −i`, `u = e^t δ₀`: radius `0`, `u(1) ≠ δ₀`',
+    'R-a': 'shift stencil, `m = 1`, `x = y = 0`: `−1 ≠ 1`',
+    'X-a': '`S = ∅`, `n = 2`: `(T_2(𝒮) δ₀)(0) = −1 ≠ 0 = B_2(0)/0²`',
+    'M-d': "`d = 0`, `h(0) = −i = c/1`, `u = e^t δ₀`: `\\|u(1, 0)\\| = e > 1 = min(1, \\|P\\| + e)`",
+    'M-g': '`S = {e, −e}`, `h = 0`, `c = 1`, constant `δ₀`, `t = 1/4`, `N = M = 1`, `x = e`: `\\|P\\| − e = 1/8 > 0`',
+    'M-e': '`D = 0` forces `h = 0` on `S`, `α = 0`, centre `δ_y(x)`, radius `0`: both directions compiled '
+           '(`nobite_modulus_denominator`)',
+    'M-f': '`b = 0` gives `t = a/0 = 0`, `α = 0`: both directions compiled (`nobite_modulus_time`)',
+    'M-c': 'draft → plant (`min 1 (\\|P\\| + e) ≤ \\|P\\| + e`)',
+    'R-b': 'Hermitian `h(±e) = ±i`, `m = 1`, `x = 0`, `y = e`: without `conj` the right side is `i`, the left `0`',
+    'K-a': 'C: `M = 0`: `1 = 2`; P: `a = x = 0`: `\\|1 − 2\\| ≤ 0`; E: `d = 0`, `S = ∅`, `t = 0`: `\\|1 − 2\\| ≤ 0`; '
+           'M: `d = 0`, `S = ∅`: `P = 2`, `e = 0`, `\\|w\\| = 1`',
+    'K-c': 'C: `1 = 0`; P: `1 ≤ 0`; E: `1 ≤ 0`; M: `\\|w\\| = 1 ≤ min 1 0`',
+    'K-d': '`C(j, (j+n)/2) = C(j, (j−n)/2)` for `j − n` even: `P_chebCoeff = chebCoeff` compiled, hence every '
+           'planted statement equals the draft',
+    'O-a': '`d = 0`, `h = 1`, `u = e^{it} δ₀`, `t = 1`: planted gauge `1`, `\\|e^i − 1\\| > 1/2`, radius `0`',
+    'O-b': '`d = 0`, `S = ∅`, `h = 1` off `S`, constant `δ₀`, `t = 1`: planted gauge `e^{i}`, radius `0`',
+    'C-a': '`a = 1`, `x = 0`, `M = 2`: `1 = 3/4`',
+    'C-b': '`Re c_0(0, 0) = 1 ≠ 0`',
+    'P-b': '`a = 1`, `x = 0`, `N = M = 2`: `\\|1 − 3/4\\| = 1/4 > 1/6`',
+    'R-c': '`d = 0`, `S = ∅` (`𝒮 = 0`), `m = 0`, `x = y`: `0 = −1`',
+    'R-d': '`S = {e, −e}`, `h = 1`, `m = 1`, `x = y = 0`: `0 = −1`',
+    'E-b': '`d = 0`, `h = 1`, `t = 1`: `\\|e^{i} − e^{−i}\\| = 2 sin 1 > 0 = radius`',
+    'E-c': '`d = 0`, `h = 1`, `t = 1`: `\\|e^{i} − 1\\| > 1/2 > 0 = radius`',
+    'K-b': 'C: `a = x = 1`, `M = 1`: Im `1 = 2`; P: `\\|Im(e^i − 1 − 2i)\\| = 2 − sin 1 > 1/2`; E: pm, `t = 1/8`, '
+           '`N = M = 1`, `x = e`: centre `i/4`, radius `1/32`, against `Im u ∈ 1/8 ± 1/384` (HOP-E); M: same data, '
+           '`\\|u\\| ≥ 7/32` against `\\|u\\| ≤ 1/8 + 1/192`',
+    'K-e': 'C: Im `1 = −1`; P: `sin 1 + 1 > 1/2`; E: pm, centre `−i/8 ± 1/32` against `Im u ≈ 1/8`; M: non-bipartite '
+           'complex `S = {±e, ±2e}`, `c(±e) = 1 ± i`, `c(±2e) = 1`, `t = 1/100`, `N = M = 2`, `x = 2e`: '
+           '`\\|P\\| − e = 2516/250000 > 2493/250000 ≥ \\|u\\|` (HOP-E)',
+    'D-a': 'P: `a = x = 1`, `N = 0`, `M = 1`: `\\|e^i − 1\\| > 1/2`; E, M: pm, `t = 1/8`, `N = 0`, `M = 1`, `x = e`: '
+           'planted radius `1/32` against `Im u ≥ 1/8 − 1/384`',
+    'D-b': 'P: `a = 3`, `x = 1`, `N = M = 0`: `1 − cos 3 > 1`; E: pm, `t = 1`, `N = M = 0`: three sites give '
+           '`‖u(1) − δ₀‖² ≥ (237/315)² + 2(7/12 − 8/315)² > 1` (HOP-E, `N = 6`); M: none',
+    'D-c': '`CHEB-C → P_chebRadius = chebRadius` (`coeff_norm`), hence planted ↔ draft for P, E, M',
+    'Q-a': 'pm, `t = 1/8`, `N = M = 1`, `x = e`: planted centre `i/16`, radius `1/32`, against `Im u ≥ 1/8 − 1/384`',
+    'A-a': 'N: pm, `(T_2(𝒮) δ₀)(0) = 2 > 1`; X: `2 ≠ 0 = B_2(0)/4`; R: `2 ≠ 2(1/4 + 1/4) − 1`; E: pm, `t = 1/8`, '
+           '`N = M = 2`, `x = 0`: centre `61/64 ± 1/384` against `Re u ≥ 63/64 − 1/384`',
+    'G-a': 'X: pm, `n = 2`: `0 ≠ 2/4`; M: pm, `t = 1/8`, `N = M = 2`, `x = 0`: cap `125/128 + 1/384` against '
+           '`Re u ≥ 63/64 − 1/384`',
+    'G-b': 'X: `S = {e}`, `c = 1 + 2i`: `(1 + 2i)/3 ≠ 0`; M: the non-bipartite complex data: planted '
+           '`P = i·101/10000`, `\\|P\\| − e > \\|u\\|`',
+    'E-d': 'pm, `t = 1/8`, `N = M = 0`: two sites give `‖u − δ₀‖² ≥ 2(1/8 − 1/384)² > (1/8)²`',
+    'M-a': '`h = 1/2 = c/2` (`D = 2`), `t = 1/8`, `N = M = 2`, `x = 0`: planted `α = 1/4`, cap `63/64 + 1/384` '
+           'against `Re u ≥ 255/256 − 1/3072` (HOP-E, `D = 2`)',
+    'M-b': 'three pairs `S = {±e, ±2e, ±3e}`, `h = 1`, `t = 1/50`, `N = 1`, `M = 2`, `x = y = 0`: cap '
+           '`\\|P\\| + e/2 = 0.998344` against `\\|u\\| ≥ 0.998512` (HOP-E)',
+}

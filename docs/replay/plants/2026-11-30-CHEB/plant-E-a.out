@@ -1,0 +1,19 @@
+exit code 1
+plant-E-a.lean:1328:33: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hE d S h hh
+plant-E-a.lean:1328:9: error: Tactic `rcases` failed: `x✝ : ?m.24` is not an inductive datatype
+plant-E-a.lean:1341:33: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hE d S h hh
+plant-E-a.lean:1341:9: error: Tactic `rcases` failed: `x✝ : ?m.39` is not an inductive datatype

@@ -1,0 +1,19 @@
+exit code 1
+plant-G-b.lean:1351:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 hermS1 herm1C (pt 0) 1 (pt 1) = { re := 5, im := 10 }
+is false
+plant-G-b.lean:1351:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 hermS1 herm1C (pt 0) 2 (pt 2) = { re := -150, im := 200 }
+is false
+plant-G-b.lean:1355:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 oneS oneC (pt 0) 1 (pt 1) = { re := 1, im := 2 }
+is false
+plant-G-b.lean:1355:30: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 oneS oneC (pt 0) 2 (pt 2) = { re := -6, im := 8 }
+is false
+plant-G-b.lean:1406:61: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 oneS pmC (pt 0) 1 (pt 1) = 1
+is false
+plant-G-b.lean:1419:61: error: Tactic `decide` proved that the proposition
+  P_gaussCheb 1 oneS pmC (pt 0) 1 (pt 1) = 1
+is false

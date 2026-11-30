@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Generate and compile planted copies of the DRAFT batch-CHEB statements (docs/lessons.md, rules 8 and 9).
+
+Format as batch PRP (docs/replay/plants/2026-11-29-PRP/), with one difference forced by the brief's compile command
+(`lake env lean` on one file, which writes no .olean): the sanity layer is not imported but INLINED. Every generated
+file is: the imports of the sanity layer, then the whole body of the sanity layer
+(ChebPropagationSanity.lean, namespace OscInt.API.ChebPropagationSanity, verbatim), then the copies.
+
+  ok-<id>      : the UNPLANTED copies (prefix O_) of the planted constant and of every constant that uses it, a
+                 theorem `O_x = x := rfl` for each (the copy is the draft, byte for byte up to the renaming), and
+                 renamed copies of every sanity declaration whose text names a copied constant or an earlier
+                 copied declaration. Must compile.
+  plant-<id>   : the same with ONE textual mutation (prefix P_), without the rfl theorems. Compiled and recorded;
+                 a rejection here is never counted as a detection.
+  witness-<id> : the planted copies and compiled witness theorems, each followed by `#print axioms`:
+                   not      : ¬ planted statement, from closed data and proved theorems   -> DETECTED
+                   weak     : draft statement → planted statement                       -> TRUE WEAKENING
+                   equiv    : draft statement ↔ planted statement                       -> EQUIVALENT
+                   relequiv : (unproved CHEB-C) → (planted ↔ draft)                     -> NOT DETECTED (equivalent
+                                                                                           relative to CHEB-C)
+                   none     : no witness                                                -> NOT DETECTED
+A plant in a DEFINITION is a plant in every statement that uses it; the verdict is given per statement. A witness
+counts only if its file compiles and every witness theorem depends on a subset of propext, Classical.choice and
+Quot.sound. No witness proves, or uses a proof of, a CHEB statement: every theorem about a draft takes it as a
+hypothesis. Compiler output is recorded with the scratch directory removed from paths.
+Usage: plants_cheb.py ROOT   (ROOT holds stmt/, ChebPropagationSanity.lean, gen/lean.sh; writes ROOT/plants and
+ROOT/run; env ONLY=id,id for a partial run written to SUMMARY-partial.txt)
+"""
+import os, re, subprocess, sys, textwrap, time, hashlib
+
+ROOT = os.path.abspath(sys.argv[1])
+OUT, SCR = os.path.join(ROOT, 'plants'), os.path.join(ROOT, 'run')
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(SCR, exist_ok=True)
+STMT_PATH = os.path.join(ROOT, 'stmt/ChebPropagation.lean')
+STMT_SHA = '08eb17a46b738653381018a1d6757ea8c87350fe821cf42a4035fe6e904f3694'
+assert hashlib.sha256(open(STMT_PATH, 'rb').read()).hexdigest() == STMT_SHA
+STMT = open(STMT_PATH).read().split('\n')
+SAN_ALL = open(os.path.join(ROOT, 'ChebPropagationSanity.lean')).read()
+NS = 'OscInt.API.ChebPropagationSanity'
+IMPORTS = '\n'.join(l for l in SAN_ALL.split('\n') if l.startswith('import '))
+BODY = SAN_ALL[SAN_ALL.index('namespace ' + NS):SAN_ALL.index('end ' + NS)].rstrip('\n')
+SAN = BODY.split('\n')
+DECL = re.compile(r"^(?:noncomputable )?(theorem|def) ([^\s:({\[]+)")
+WORD = re.compile(r"[^\W\d][\w']*")
+ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
+ORDER = ['chebCoeff', 'chebRadius', 'hopOnsite', 'chebScale', 'chebStep', 'chebApply', 'chebPoly', 'gaussChebScale',
+         'gaussCheb', 'ChebCoeffStatement', 'ChebScalarStatement', 'ChebContractionStatement',
+         'ChebPropagationStatement', 'ChebHalfDepthStatement', 'ChebRecurrenceStatement', 'HopChebModulusStatement']
+TAG = {'ChebCoeffStatement': 'C', 'ChebScalarStatement': 'P', 'ChebContractionStatement': 'N',
+       'ChebPropagationStatement': 'E', 'ChebHalfDepthStatement': 'R', 'ChebRecurrenceStatement': 'X',
+       'HopChebModulusStatement': 'M'}
+LABEL = {'C': 'CHEB-C', 'P': 'CHEB-P', 'N': 'CHEB-N', 'E': 'CHEB-E', 'R': 'CHEB-R', 'X': 'CHEB-X', 'M': 'CHEB-M'}
+
+
+def block(lines, name):
+    for i, l in enumerate(lines):
+        m = DECL.match(l)
+        if m and m.group(2) == name:
+            j = i
+            while j < len(lines) and lines[j].strip() != '':
+                j += 1
+            return '\n'.join(lines[i:j])
+    raise SystemExit(f'not found: {name}')
+
+
+def words(t):
+    ls = t.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    return set(WORD.findall('\n'.join(ls[k:])))
+
+
+def users(name):
+    """Every constant of the statement file (in file order) that uses `name`, transitively."""
+    sel, known = [name], {name}
+    for c in ORDER[ORDER.index(name) + 1:]:
+        if words(block(STMT, c)) & known:
+            sel.append(c)
+            known.add(c)
+    return sel
+
+
+def data_blocks():
+    res, cur = {}, []
+    for l in SAN[1:] + ['']:
+        if l.strip() == '':
+            for c in cur:
+                m = DECL.match(c)
+                if m:
+                    res[m.group(2)] = (len(res), '\n'.join(cur))
+                    break
+            cur = []
+        else:
+            cur.append(l)
+    return res
+
+
+DATA = data_blocks()
+
+
+def through(names):
+    sel, known = [], set(names)
+    for n, (_, t) in sorted(DATA.items(), key=lambda kv: kv[1][0]):
+        if words(t) & known:
+            sel.append(n)
+            known.add(n)
+    return sel
+
+
+def wrap(s):
+    return '\n'.join(textwrap.wrap('/-- ' + s + ' -/', 118))
+
+
+def rename(text, names, pre):
+    ls = text.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    doc, decl = '\n'.join(ls[:k]), '\n'.join(ls[k:])
+    for n in sorted(names, key=len, reverse=True):
+        decl = re.sub(r"(?<![\w.'])" + re.escape(n) + r"(?![\w'])", pre + n, decl)
+    return (doc + '\n' if doc else '') + decl
+
+
+def copies_text(copies, mut, planted, note):
+    old, new, count = mut
+    blocks = [block(STMT, c) for c in copies]
+    joined = '\n\n'.join(blocks)
+    if planted:
+        assert joined.count(old) == count, (copies, old, joined.count(old))
+        joined = joined.replace(old, new)
+    blocks = joined.split('\n\n')
+    assert len(blocks) == len(copies)
+    pre = 'P_' if planted else 'O_'
+    parts = []
+    for c, b in zip(copies, blocks):
+        doc = f'PLANTED copy of `{c}`: {note}.' if planted else f'Unplanted copy of `{c}`.'
+        parts.append(rename(wrap(doc) + '\n' + b, copies, pre))
+    return parts
+
+
+# Two copies of a structurally recursive definition are not definitionally equal as functions (`rfl` fails), so
+# the faithfulness of the O_ copies of `chebApply` and `gaussCheb` is proved by the same recursion, and every user
+# of them by unfolding both sides and rewriting with the earlier faithfulness theorems.
+REC_EQ = {
+    'chebApply': '''theorem O_eq_chebApply_aux (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) :
+    ∀ (n : ℕ) (g : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ), O_chebApply d S h n g x = chebApply d S h n g x
+  | 0, _, _ => rfl
+  | 1, _, _ => rfl
+  | k + 2, g, x => by
+    show 2 * chebStep d S h (O_chebApply d S h (k + 1) g) x - O_chebApply d S h k g x =
+      2 * chebStep d S h (chebApply d S h (k + 1) g) x - chebApply d S h k g x
+    rw [funext (O_eq_chebApply_aux d S h (k + 1) g), O_eq_chebApply_aux d S h k g x]
+
+theorem O_eq_chebApply : O_chebApply = chebApply := by
+  funext d S h n g x
+  exact O_eq_chebApply_aux d S h n g x''',
+    'gaussCheb': '''theorem O_eq_gaussCheb_aux (d : ℕ) (S : Finset (Fin d → ℤ)) (c : (Fin d → ℤ) → GaussianInt)
+    (y : Fin d → ℤ) : ∀ (n : ℕ) (x : Fin d → ℤ), O_gaussCheb d S c y n x = gaussCheb d S c y n x
+  | 0, _ => rfl
+  | 1, x => by
+    show ∑ z ∈ S.filter (· ≠ 0), c z * O_gaussCheb d S c y 0 (x - z) =
+      ∑ z ∈ S.filter (· ≠ 0), c z * gaussCheb d S c y 0 (x - z)
+    rw [funext (O_eq_gaussCheb_aux d S c y 0)]
+  | k + 2, x => by
+    show 2 * ∑ z ∈ S.filter (· ≠ 0), c z * O_gaussCheb d S c y (k + 1) (x - z) -
+        ((gaussChebScale d S c : GaussianInt)) ^ 2 * O_gaussCheb d S c y k x =
+      2 * ∑ z ∈ S.filter (· ≠ 0), c z * gaussCheb d S c y (k + 1) (x - z) -
+        ((gaussChebScale d S c : GaussianInt)) ^ 2 * gaussCheb d S c y k x
+    rw [funext (O_eq_gaussCheb_aux d S c y (k + 1)), O_eq_gaussCheb_aux d S c y k x]
+
+theorem O_eq_gaussCheb : O_gaussCheb = gaussCheb := by
+  funext d S c y n x
+  exact O_eq_gaussCheb_aux d S c y n x''',
+}
+
+
+def make(kind, copies, mut, note, witness=None):
+    planted = kind != 'ok'
+    pre = 'P_' if planted else 'O_'
+    parts = copies_text(copies, mut, planted, note)
+    if kind == 'ok':
+        rec = [c for c in copies if c in REC_EQ]
+        for c in copies:
+            if not rec:
+                parts.append(f'theorem O_eq_{c} : O_{c} = {c} := rfl')
+            elif c in REC_EQ:
+                parts.append(REC_EQ[c])
+            else:
+                deps = [x for x in copies[:copies.index(c)] if x in words(block(STMT, c))]
+                parts.append(f'theorem O_eq_{c} : O_{c} = {c} := by\n  delta O_{c} {c}\n  simp only ['
+                             + ', '.join('O_eq_' + x for x in deps) + ']')
+    if kind in ('ok', 'plant'):
+        th = through(copies)
+        parts += [rename(DATA[n][1], copies + th, pre) for n in th]
+    text = '\n\n'.join(parts)
+    if kind == 'witness':
+        text += '\n\n' + witness.strip('\n')
+        for n in re.findall(r'^theorem ([A-Za-z_0-9]+)', witness, re.M):
+            text += f'\n\n#print axioms {n}'
+    return IMPORTS + '\n\n' + BODY + '\n\n' + text + f'\n\nend {NS}\n'
+
+
+def compile_text(tag, text):
+    src = os.path.join(SCR, tag + '.lean')
+    open(src, 'w').write(text)
+    t0 = time.time()
+    r = subprocess.run([os.path.join(ROOT, 'gen/lean.sh'), src], capture_output=True, text=True, timeout=1800)
+    out = (r.stdout + r.stderr).replace(SCR + os.sep, '').replace(ROOT + os.sep, '')
+    return r.returncode, out, time.time() - t0
+
+
+def axioms_ok(out, wit):
+    names = re.findall(r'^theorem ([A-Za-z_0-9]+)', wit, re.M)
+    for n in names:
+        m = re.search(r"'(?:[\w.]*\.)?" + re.escape(n) + r"' depends on axioms: \[([^\]]*)\]", out)
+        if m:
+            ax = {a.strip() for a in m.group(1).split(',') if a.strip()}
+            if not ax <= ALLOWED:
+                return False
+        elif not re.search(r"'(?:[\w.]*\.)?" + re.escape(n) + r"' does not depend on any axioms", out):
+            return False
+    return True
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plants_list import PLANTS  # noqa: E402  (the plant table and witness texts)
+
+VERDICT = {
+    'not': 'DETECTED (witness compiled: ¬ planted statement)',
+    'weak': 'TRUE WEAKENING (compiled: draft → planted); no datum can refute it',
+    'equiv': 'EQUIVALENT (compiled: draft ↔ planted); no datum can refute it',
+    'relequiv': 'NOT DETECTED: equivalent relative to the unproved CHEB-C (compiled: CHEB-C → (planted ↔ draft))',
+    'none': 'NOT DETECTED (no witness)',
+}
+
+if __name__ == '__main__':
+    only = set(os.environ.get('ONLY', '').split(',')) - {''}
+    log = []
+    t_start = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    for pid, first, mut, note, kinds, why, wit in PLANTS:
+        if only and pid not in only:
+            continue
+        copies = users(first) if first in ORDER[:9] else [first]
+        tags = [TAG[c] for c in copies if c in TAG]
+        assert sorted(tags) == sorted(kinds), (pid, tags, kinds)
+        got = {}
+        for kind in (('witness',) if os.environ.get('WONLY') else ('ok', 'plant', 'witness')):
+            if kind == 'witness' and all(k == 'none' for k in kinds.values()):
+                continue
+            tag = f'{kind}-{pid}'
+            text = make(kind, copies, mut, note, wit)
+            rc, out, dt = compile_text(tag, text)
+            res = 'accepted' if rc == 0 else 'rejected'
+            if kind == 'witness' and rc == 0 and not axioms_ok(out, wit):
+                res = 'rejected (axioms)'
+            got[kind] = res
+            open(os.path.join(OUT, tag + '.lean.txt'), 'w').write(text)
+            open(os.path.join(OUT, tag + '.out'), 'w').write(f'exit code {rc}\n' + out)
+            want = 'recorded' if kind == 'plant' else 'accepted'
+            line = f'{tag}: {res} (want {want}) [{dt:.1f} s]'
+            if rc != 0:
+                first_err = next((l for l in out.split('\n') if 'error' in l), '')
+                line += '\n    first error: ' + first_err[:110]
+            log.append(line)
+            print(line, flush=True)
+        for t in tags:
+            k = kinds[t]
+            if k == 'none':
+                v = VERDICT['none']
+            elif got.get('witness') == 'accepted':
+                v = VERDICT[k]
+            else:
+                v = 'NOT DETECTED (witness did not compile)'
+            log.append(f'  {pid} {LABEL[t]} [{note}]: {v}' + (f' -- {why[t]}' if t in why else ''))
+            print(log[-1], flush=True)
+    t_end = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    log.append(f'generator run {t_start} to {t_end} UTC')
+    open(os.path.join(OUT, 'SUMMARY.txt' if not only else 'SUMMARY-partial.txt'), 'w').write('\n'.join(log) + '\n')

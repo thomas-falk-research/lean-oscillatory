@@ -1,0 +1,7 @@
+exit code 1
+plant-O-a.lean:1332:36: error: Type mismatch
+  ite_eq_left h0
+has type
+  (if 0 ∈ S then ?m.12 else ?m.13) = ?m.12
+but is expected to have type
+  P_hopOnsite d S h = (h 0).re

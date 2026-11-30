@@ -1,0 +1,32 @@
+exit code 1
+plant-R-c.lean:1348:78: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  chebStep 1 pmS imH (siteDelta 1 (pt 1)) (pt 0)
+in the target expression
+  chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) =
+    2 *
+        ((starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 0)) *
+              chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 0) +
+            (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 1)) *
+              chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 1) +
+          (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt (-1))) *
+            chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt (-1))) -
+      siteDelta 1 (pt 1) (pt 0)
+
+hR : P_ChebHalfDepthStatement
+e :
+  chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) =
+    2 *
+        ((starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 0)) *
+              chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 0) +
+            (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 1)) *
+              chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 1) +
+          (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt (-1))) *
+            chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt (-1))) -
+      siteDelta 1 (pt 1) (pt 0)
+a0 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 0) = 0
+a1 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 1) = Complex.I / 2
+a2 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt (-1)) = -Complex.I / 2
+b0 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 0) = 0
+b1 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 1) = 0
+b2 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt (-1)) = -1 / 2
+⊢ chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) = 0

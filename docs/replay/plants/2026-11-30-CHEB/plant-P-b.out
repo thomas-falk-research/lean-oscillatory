@@ -1,0 +1,70 @@
+exit code 1
+plant-P-b.lean:1325:2: error: Type mismatch
+  h
+has type
+  ‖Complex.exp (Complex.I * ↑a) - ∑ n ∈ Finset.range (N + 1), chebCoeff a M n * ↑(1 ^ n)‖ ≤ chebRadius a N M
+but is expected to have type
+  ‖Complex.exp (Complex.I * ↑a) - ∑ n ∈ Finset.range (N + 1), chebCoeff a M n‖ ≤ chebRadius a N M
+plant-P-b.lean:1324:22: warning: This simp argument is unused:
+  Polynomial.Chebyshev.T_eval_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, Complex.ofReal_one] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1324:55: warning: This simp argument is unused:
+  Complex.ofReal_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, Polynomial.Chebyshev.T_eval_one] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1332:2: error: `simp` made no progress
+plant-P-b.lean:1361:4: warning: This simp argument is unused:
+  Nat.cast_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_one, Polynomial.Chebyshev.T_zero, Polynomial.Chebyshev.T_one, Polynomial.eval_one, Polynomial.eval_X] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1361:19: warning: This simp argument is unused:
+  Nat.cast_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_zero, Polynomial.Chebyshev.T_zero, Polynomial.Chebyshev.T_one, Polynomial.eval_one, Polynomial.eval_X] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1361:33: warning: This simp argument is unused:
+  Polynomial.Chebyshev.T_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_zero, Nat.cast_one, Polynomial.Chebyshev.T_one, Polynomial.eval_one, Polynomial.eval_X] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1361:62: warning: This simp argument is unused:
+  Polynomial.Chebyshev.T_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_zero, Nat.cast_one, Polynomial.Chebyshev.T_zero, Polynomial.eval_one, Polynomial.eval_X] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1361:90: warning: This simp argument is unused:
+  Polynomial.eval_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_zero, Nat.cast_one, Polynomial.Chebyshev.T_zero, Polynomial.Chebyshev.T_one, Polynomial.eval_X] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-P-b.lean:1362:4: warning: This simp argument is unused:
+  Polynomial.eval_X
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_three_zero, chebCoeff_three_one,
+    Nat.cast_zero, Nat.cast_one, Polynomial.Chebyshev.T_zero, Polynomial.Chebyshev.T_one, Polynomial.eval_one] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

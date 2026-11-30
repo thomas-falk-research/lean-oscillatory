@@ -1,0 +1,13 @@
+exit code 1
+plant-R-b.lean:1344:118: error: unsolved goals
+hR : P_ChebHalfDepthStatement
+e :
+  chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) =
+    2 * (0 * 0 + Complex.I / 2 * 0 + -Complex.I / 2 * (-1 / 2)) - -Complex.I / 2
+a0 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 0) = 0
+a1 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 1) = Complex.I / 2
+a2 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt (-1)) = -Complex.I / 2
+b0 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 0) = 0
+b1 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 1) = 0
+b2 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt (-1)) = -1 / 2
+⊢ False

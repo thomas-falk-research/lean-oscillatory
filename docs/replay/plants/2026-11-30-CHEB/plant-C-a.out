@@ -1,0 +1,23 @@
+exit code 1
+plant-C-a.lean:1326:2: error: Type mismatch
+  Eq.symm h
+has type
+  ∑ n ∈ Finset.range (M + 1), chebCoeff a M n * ↑(1 ^ n) =
+    ∑ x ∈ Finset.range (M + 1), (Complex.I * ↑a) ^ x / ↑x.factorial
+but is expected to have type
+  ∑ n ∈ Finset.range (M + 1), chebCoeff a M n = ∑ j ∈ Finset.range (M + 1), (Complex.I * ↑a) ^ j / ↑j.factorial
+plant-C-a.lean:1325:22: warning: This simp argument is unused:
+  Polynomial.Chebyshev.T_eval_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, Complex.ofReal_one] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-C-a.lean:1325:55: warning: This simp argument is unused:
+  Complex.ofReal_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mul_one, Polynomial.Chebyshev.T_eval_one] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-C-a.lean:1333:2: error: `simp` made no progress

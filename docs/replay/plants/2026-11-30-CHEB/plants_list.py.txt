@@ -1,0 +1,840 @@
+"""The batch-CHEB plant table: (id, first copied constant, (old, new, count), note, {tag: kind}, {tag: why},
+witness text). Read by plants_cheb.py."""
+
+HERM_N = (', IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (n : ℕ)', ',\n    ∀ (f : LatticeL2 d) (n : ℕ)', 1)
+HERM_E = (', IsHermitianHopping d S h →\n    ∀ (f : LatticeL2 d) (u', ',\n    ∀ (f : LatticeL2 d) (u', 1)
+HERM_R = (', IsHermitianHopping d S h →\n    ∀ (x y', ',\n    ∀ (x y', 1)
+
+PLANTS = []
+
+
+def P(pid, first, mut, note, kinds, why, wit):
+    PLANTS.append((pid, first, mut, note, kinds, why, wit))
+
+
+# ---------------------------------------------------------------- statements: hypotheses dropped (bites)
+P('P-a', 'ChebScalarStatement', ('|x| ≤ 1 → ', '', 1), 'hypothesis |x| ≤ 1 dropped', {'P': 'not'}, {}, r'''
+/-- Witness: `a = 1`, `x = 4`, `N = M = 1` (`bite_scalar_interval`): `|e^{4i} − 1 − 4i| ≥ 3 > 1/2`. -/
+theorem witness_P_a_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  exact bite_scalar_interval.2 (hP 1 4 1 1)
+''')
+
+P('N-a', 'ChebContractionStatement', HERM_N, 'IsHermitianHopping dropped', {'N': 'not'}, {}, r'''
+/-- Witness: the shift stencil (`bite_contraction_hermitian`): `(T_2(𝒮) δ₀)(2) = 2 > 1 = ‖δ₀‖`. -/
+theorem witness_N_a_N : ¬ P_ChebContractionStatement := by
+  intro hN
+  exact bite_contraction_hermitian.2 (hN 1 pmS shiftH (lp.single 2 (pt 0) 1) 2)
+''')
+
+P('E-a', 'ChebPropagationStatement', HERM_E, 'IsHermitianHopping dropped', {'E': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `h(0) = −i`, `u(t) = e^t δ₀` (`bite_propagation_hermitian`): radius `0`, `u(1) ≠ δ₀`. -/
+theorem witness_E_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨w, hw, hn⟩ := hE 0 {0} (fun _ => -Complex.I) (delta0 0) _ (expSol_solution _ _) 1 0 0
+  exact bite_propagation_hermitian.2.2 0 0 w hw hn
+''')
+
+P('R-a', 'ChebHalfDepthStatement', HERM_R, 'IsHermitianHopping dropped', {'R': 'not'}, {}, r'''
+/-- Witness: the shift stencil, `m = 1`, `x = y = 0` (`bite_halfdepth_hermitian`): `−1 ≠ 1`. -/
+theorem witness_R_a_R : ¬ P_ChebHalfDepthStatement := by
+  intro hR
+  exact bite_halfdepth_hermitian.2 (hR 1 pmS shiftH (pt 0) (pt 0) 1).1
+''')
+
+P('X-a', 'ChebRecurrenceStatement', (' → 0 < gaussChebScale d S c →', ' →', 1), "hypothesis R' > 0 dropped",
+  {'X': 'not'}, {}, r'''
+/-- Witness: `S = ∅`, `n = 2` (`bite_recurrence_scale`): `(T_2(𝒮) δ₀)(0) = −1 ≠ 0 = B_2(0)/0²`. -/
+theorem witness_X_a_X : ¬ P_ChebRecurrenceStatement := by
+  intro hX
+  exact bite_recurrence_scale.2.2
+    (hX 1 ∅ (fun _ => 0) (fun _ => 0) 1 one_pos bite_recurrence_scale.1 (pt 0) 2 (pt 0))
+''')
+
+P('M-d', 'HopChebModulusStatement', (' → IsHermitianHopping d S h →\n    ∀ (a : ℤ)', ' →\n    ∀ (a : ℤ)', 1),
+  'IsHermitianHopping dropped', {'M': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `h(0) = −i = c/1`, `u(t) = e^t δ₀` (`bite_modulus_hermitian`): `|u(1, 0)| = e > 1`. -/
+theorem witness_M_d_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  have hw := (hM 0 {0} (fun _ => -Complex.I) (fun _ => ⟨0, -1⟩) 1 one_pos bite_modulus_hermitian.2.1 1 1 one_pos 0 0
+    0 0).2 _ bite_modulus_hermitian.2.2.1
+  exact bite_modulus_hermitian.2.2.2 hw
+''')
+
+P('M-g', 'HopChebModulusStatement',
+  (' 0 < D →\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping',
+   ' 0 < D →\n    IsHermitianHopping', 1), 'hypothesis h = c/D on S dropped', {'M': 'not'}, {}, r'''
+/-- Witness: `S = {e, −e}`, `h = 0`, `c = 1`, constant solution `δ₀`, `t = 1/4`, `N = M = 1`, `x = e`
+(`bite_modulus_numerators`): `|P| − e = 1/8 > 0 = |u(1/4, e)|`. -/
+theorem witness_M_g_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  have hw := (hM 1 pmS (fun _ => 0) pmC 1 one_pos bite_modulus_numerators.2.1 1 4 (by norm_num) (pt 0) 1 1
+    (pt 1)).2 _ bite_modulus_numerators.2.2.1
+  exact bite_modulus_numerators.2.2.2 hw
+''')
+
+P('M-e', 'HopChebModulusStatement',
+  ('(D : ℕ), 0 < D →\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping',
+   '(D : ℕ),\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping', 1),
+  'hypothesis 0 < D dropped', {'M': 'equiv'},
+  {'M': 'D = 0 forces h = 0 on S, alpha = 0, centre delta_y(x), radius 0 (nobite_modulus_denominator)'}, r'''
+/-- Witness: the draft and the plant are equivalent; at `D = 0` the conclusion holds outright
+(`nobite_modulus_denominator`: `α = 0`, `P = δ_y(x)`, `e = 0`, the solution is constant). -/
+theorem witness_M_e_M : HopChebModulusStatement ↔ P_HopChebModulusStatement := by
+  constructor
+  · intro hM d S h c D hc hh a b hb y N M x
+    rcases Nat.eq_zero_or_pos D with rfl | hD
+    · exact nobite_modulus_denominator d S h c hc a b y N M x
+    · exact hM d S h c D hD hc hh a b hb y N M x
+  · intro hP d S h c D _ hc hh a b hb y N M x
+    exact hP d S h c D hc hh a b hb y N M x
+''')
+
+P('M-f', 'HopChebModulusStatement', ('(b : ℕ), 0 < b →', '(b : ℕ),', 1), 'hypothesis 0 < b dropped',
+  {'M': 'equiv'}, {'M': 'b = 0 gives t = a/0 = 0, alpha = 0, centre delta_y(x), radius 0 (nobite_modulus_time)'}, r'''
+/-- Witness: the draft and the plant are equivalent; at `b = 0` the time is `a/0 = 0` and the conclusion holds
+outright (`nobite_modulus_time`). -/
+theorem witness_M_f_M : HopChebModulusStatement ↔ P_HopChebModulusStatement := by
+  constructor
+  · intro hM d S h c D hD hc hh a b y N M x
+    rcases Nat.eq_zero_or_pos b with rfl | hb
+    · exact nobite_modulus_time d S h c D a y N M x
+    · exact hM d S h c D hD hc hh a b hb y N M x
+  · intro hP d S h c D hD hc hh a b _ y N M x
+    exact hP d S h c D hD hc hh a b y N M x
+''')
+
+# ---------------------------------------------------------------- statements: conclusions mutated
+P('M-c', 'HopChebModulusStatement', ('‖w‖ ≤ min 1 (‖P‖ + e) ∧', '‖w‖ ≤ ‖P‖ + e ∧', 1),
+  'cap min 1 dropped in the upper modulus bound', {'M': 'weak'}, {}, r'''
+/-- Witness: the draft implies the plant (`min 1 (|P| + e) ≤ |P| + e`). -/
+theorem witness_M_c_M (hM : HopChebModulusStatement) : P_HopChebModulusStatement := by
+  intro d S h c D hD hc hh a b hb y N M x
+  refine ⟨(hM d S h c D hD hc hh a b hb y N M x).1, fun u hu => ?_⟩
+  have H := (hM d S h c D hD hc hh a b hb y N M x).2 u hu
+  dsimp only at H ⊢
+  exact ⟨H.1, H.2.1.trans (min_le_right _ _), H.2.2.1, H.2.2.2⟩
+''')
+
+P('R-b', 'ChebHalfDepthStatement',
+  ('(starRingEnd ℂ) (chebApply d S h m (siteDelta d x) s) * chebApply d S h (m + 1)',
+   'chebApply d S h m (siteDelta d x) s * chebApply d S h (m + 1)', 1),
+  'conjugation dropped in the odd identity', {'R': 'not'}, {}, r'''
+/-- Witness: the Hermitian imaginary stencil `h(±e) = ±i`, `m = 1`, `x = 0`, `y = e` (`bite_halfdepth_conj`):
+without `conj` the right side is `i`, the left side `0`. -/
+theorem witness_R_b_R : ¬ P_ChebHalfDepthStatement := by
+  intro hR
+  exact bite_halfdepth_conj.2.2 (hR 1 pmS imH isHermitian_im (pt 0) (pt 1) 1).2
+''')
+
+# ---------------------------------------------------------------- closed-data witnesses (d = 0, S = ∅, explicit)
+E0_OPEN = r'''
+  obtain ⟨w, hw, hn⟩ := hE 0 ∅ (fun _ => 0) (isHermitian_empty 0 _) (delta0 0) _
+    (const_solution 0 ∅ _ (by simp) _) 0 0 0
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ 0).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw 0] at h1'''
+M0_OPEN = r'''
+  have hw := (hM 0 ∅ (fun _ => 0) (fun _ => 0) 1 one_pos (by simp) (isHermitian_empty 0 _) 0 1 one_pos 0 0 0 0).2 _
+    (const_solution 0 ∅ _ (by simp) _)
+  dsimp only at hw'''
+
+P('K-a', 'chebCoeff', ('((if n = 0 then 1 else 2 : ℕ) : ℂ)', '((if n = 0 then 2 else 2 : ℕ) : ℂ)', 1),
+  'weight w_0 = 2 (instead of 1)', {'C': 'not', 'P': 'not', 'E': 'not', 'M': 'not'}, {}, r'''
+/-- Witness for CHEB-C: `a = x = 0`, `M = 0`: `1 = c_0 T_0 = 2`. -/
+theorem witness_K_a_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := (hC 0 0 0).1
+  simp [P_chebCoeff] at h
+
+/-- Witness for CHEB-P: `a = x = 0`, `N = M = 0`: `|1 − 2| ≤ 0`. -/
+theorem witness_K_a_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 0 0 (by norm_num) 0 0
+  simp [P_chebCoeff, P_chebRadius] at h
+  norm_num at h
+
+/-- Witness for CHEB-E: `d = 0`, `S = ∅`, constant solution `δ₀`, `t = 0`, `N = M = 0`: `|1 − 2| ≤ 0`. -/
+theorem witness_K_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + E0_OPEN + r'''
+  simp [P_chebPoly, P_chebRadius, P_chebCoeff, chebApply, delta0_dim0] at h1
+  norm_num at h1
+
+/-- Witness for CHEB-M: `d = 0`, `S = ∅`, constant solution `δ₀`, `N = M = 0`: `P = 2`, `e = 0`, `|w| = 1`. -/
+theorem witness_K_a_M : ¬ P_HopChebModulusStatement := by
+  intro hM''' + M0_OPEN + r'''
+  have h1 := hw.1
+  simp [P_chebCoeff, P_chebRadius, gaussCheb] at h1
+''')
+
+P('K-c', 'chebCoeff', ('if Even (j - n) then', 'if Odd (j - n) then', 1), 'parity test Odd for Even',
+  {'C': 'not', 'P': 'not', 'E': 'not', 'M': 'not'}, {}, r'''
+/-- Witness for CHEB-C: `a = x = 0`, `M = 0`: `1 = c_0 T_0 = 0`. -/
+theorem witness_K_c_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := (hC 0 0 0).1
+  simp [P_chebCoeff] at h
+
+/-- Witness for CHEB-P: `a = x = 0`, `N = M = 0`: `|1 − 0| ≤ 0`. -/
+theorem witness_K_c_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 0 0 (by norm_num) 0 0
+  simp [P_chebCoeff, P_chebRadius] at h
+  norm_num at h
+
+/-- Witness for CHEB-E: `d = 0`, `S = ∅`, constant `δ₀`, `t = 0`, `N = M = 0`: `|1 − 0| ≤ 0`. -/
+theorem witness_K_c_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + E0_OPEN + r'''
+  simp [P_chebPoly, P_chebRadius, P_chebCoeff, chebApply, delta0_dim0] at h1
+  norm_num at h1
+
+/-- Witness for CHEB-M: `d = 0`, `S = ∅`, constant `δ₀`, `N = M = 0`: `P = 0`, `e = 0`, `|w| = 1 ≤ min 1 0`. -/
+theorem witness_K_c_M : ¬ P_HopChebModulusStatement := by
+  intro hM''' + M0_OPEN + r'''
+  have h1 := hw.2.1
+  simp [P_chebCoeff, P_chebRadius, gaussCheb, single_apply_self] at h1
+  norm_num at h1
+''')
+
+P('K-d', 'chebCoeff', ('((j.choose ((j - n) / 2) : ℕ) : ℂ)', '((j.choose ((j + n) / 2) : ℕ) : ℂ)', 1),
+  'binomial index (j + n)/2 instead of (j − n)/2', {'C': 'equiv', 'P': 'equiv', 'E': 'equiv', 'M': 'equiv'},
+  {t: 'C(j, (j+n)/2) = C(j, (j-n)/2) for j - n even (symmetry of the binomial)' for t in 'CPEM'}, r'''
+/-- The planted coefficient equals the draft's: `C(j, (j+n)/2) = C(j, (j−n)/2)` when `j − n` is even. -/
+theorem witness_K_d_coeff : P_chebCoeff = chebCoeff := by
+  funext a M n
+  unfold P_chebCoeff chebCoeff
+  refine Finset.sum_congr rfl fun j hj => ?_
+  by_cases he : Even (j - n)
+  · simp only [he, ↓reduceIte]
+    have hjn := (Finset.mem_Icc.1 hj).1
+    obtain ⟨k, hk⟩ := he
+    rw [Nat.choose_symm_of_eq_add (show j = (j + n) / 2 + (j - n) / 2 by omega)]
+  · simp only [he, ↓reduceIte]
+
+theorem witness_K_d_radius : P_chebRadius = chebRadius := by
+  funext a N M
+  unfold P_chebRadius chebRadius
+  rw [witness_K_d_coeff]
+
+theorem witness_K_d_poly : P_chebPoly = chebPoly := by
+  funext d S h t N M g x
+  unfold P_chebPoly chebPoly
+  rw [witness_K_d_coeff]
+
+theorem witness_K_d_C : ChebCoeffStatement ↔ P_ChebCoeffStatement := by
+  unfold P_ChebCoeffStatement ChebCoeffStatement
+  rw [witness_K_d_coeff]
+
+theorem witness_K_d_P : ChebScalarStatement ↔ P_ChebScalarStatement := by
+  unfold P_ChebScalarStatement ChebScalarStatement
+  rw [witness_K_d_coeff, witness_K_d_radius]
+
+theorem witness_K_d_E : ChebPropagationStatement ↔ P_ChebPropagationStatement := by
+  unfold P_ChebPropagationStatement ChebPropagationStatement
+  rw [witness_K_d_poly, witness_K_d_radius]
+
+theorem witness_K_d_M : HopChebModulusStatement ↔ P_HopChebModulusStatement := by
+  unfold P_HopChebModulusStatement HopChebModulusStatement
+  rw [witness_K_d_coeff, witness_K_d_radius]
+''')
+
+P('O-a', 'hopOnsite', ('then (h 0).re else 0', 'then (h 0).im else 0', 1), 'onsite value Im h(0) instead of Re h(0)',
+  {'E': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `S = {0}`, `h = 1`, `u(t) = e^{it} δ₀`, `t = 1`: planted gauge `e^{i·0} = 1`, radius `0`, and
+`|e^i − 1| > 1/2`. -/
+theorem witness_O_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨w, hw, hn⟩ := hE 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (expSol_solution _ _) 1
+    0 0
+  rw [chebRadius_of_scale_zero (chebScale_dim0 _ _), zero_mul] at hn
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ 0).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw 0, chebPoly_of_scale_zero (chebScale_dim0 _ _), expSol_apply,
+    delta0_dim0] at h1
+  have h2 : ‖Complex.exp Complex.I - 1‖ ≤ 0 := by simpa [P_hopOnsite] using h1
+  linarith [norm_exp_I_sub_one]
+''')
+
+P('O-b', 'hopOnsite', ('if (0 : Fin d → ℤ) ∈ S then (h 0).re else 0', '(h 0).re', 1),
+  'onsite value Re h(0) without the test 0 ∈ S', {'E': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `S = ∅`, `h = 1` (off `S`), constant solution `δ₀`, `t = 1`: planted gauge `e^{i}`, radius `0`. -/
+theorem witness_O_b_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨w, hw, hn⟩ := hE 0 ∅ (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_empty 0 _) (delta0 0) _
+    (const_solution 0 ∅ _ (by simp) _) 1 0 0
+  rw [chebRadius_of_scale_zero (chebScale_empty 0 _), zero_mul] at hn
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ 0).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw 0, chebPoly_of_scale_zero (chebScale_empty 0 _), delta0_dim0] at h1
+  have h2 : ‖Complex.exp Complex.I - 1‖ ≤ 0 := by simpa [P_hopOnsite, norm_sub_rev] using h1
+  linarith [norm_exp_I_sub_one]
+''')
+
+P('C-a', 'ChebCoeffStatement',
+  ('chebCoeff a M n * (((Polynomial.Chebyshev.T ℝ n).eval x : ℝ) : ℂ) ∧', 'chebCoeff a M n * ((x ^ n : ℝ) : ℂ) ∧', 1),
+  'T_n(x) replaced by x^n', {'C': 'not'}, {}, r'''
+/-- Witness: `a = 1`, `x = 0`, `M = 2`: the truncated series is `1`, the planted sum `c_0(1, 2) = 3/4`. -/
+theorem witness_C_a_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := (hC 1 0 2).1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebCoeff_two_two] at h
+  norm_num [Complex.ext_iff] at h
+''')
+
+P('C-b', 'ChebCoeffStatement',
+  ('(Even n → (chebCoeff a M n).im = 0) ∧ (Odd n → (chebCoeff a M n).re = 0)',
+   '(Even n → (chebCoeff a M n).re = 0) ∧ (Odd n → (chebCoeff a M n).im = 0)', 1),
+  'parity clauses swapped (Re for Im)', {'C': 'not'}, {}, r'''
+/-- Witness: `c_0(a, 0) = 1` has real part `1 ≠ 0`. -/
+theorem witness_C_b_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := ((hC 0 0 0).2 0).1 (by decide)
+  rw [chebCoeff_zero_zero] at h
+  simp at h
+''')
+
+P('P-b', 'ChebScalarStatement',
+  ('chebCoeff a M n * (((Polynomial.Chebyshev.T ℝ n).eval x : ℝ) : ℂ)‖ ≤', 'chebCoeff a M n * ((x ^ n : ℝ) : ℂ)‖ ≤', 1),
+  'T_n(x) replaced by x^n', {'P': 'not'}, {}, r'''
+/-- Witness: `a = 1`, `x = 0`, `N = M = 2`: `|1 − 3/4| = 1/4 > 1/6`. -/
+theorem witness_P_b_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 1 0 (by norm_num) 2 2
+  rw [chebRadius_of_le le_rfl] at h
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebCoeff_two_two] at h
+  have h2 := (Complex.abs_re_le_norm _).trans h
+  norm_num [Nat.factorial] at h2
+''')
+
+P('R-c', 'ChebHalfDepthStatement', ('-\n            chebStep d S h (siteDelta d y) x', '-\n            siteDelta d y x', 1),
+  'odd identity ends with δ_y(x) instead of (𝒮 δ_y)(x)', {'R': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `S = ∅` (`𝒮 = 0`), `m = 0`, `x = y = 0`: `0 = 2 · 0 − 1`. -/
+theorem witness_R_c_R : ¬ P_ChebHalfDepthStatement := by
+  intro hR
+  have h := (hR 0 ∅ (fun _ => 0) (isHermitian_empty 0 _) 0 0 0).2
+  simp [hopReach, chebApply, chebStep_of_scale_zero (chebScale_empty 0 _), siteDelta_self] at h
+''')
+
+P('R-d', 'ChebHalfDepthStatement', ('hopReach d (S.filter (· ≠ 0)) x m,', 'hopReach d (S.filter (· ≠ 0)) x (m - 1),', 2),
+  'sums over the reach of m − 1 hops', {'R': 'not'}, {}, r'''
+/-- Witness: `S = {e, −e}`, `h = 1`, `m = 1`, `x = y = 0`: `(T_2(𝒮) δ₀)(0) = 0`, planted right side
+`2 |(𝒮 δ₀)(0)|² − 1 = −1`. -/
+theorem witness_R_d_R : ¬ P_ChebHalfDepthStatement := by
+  intro hR
+  have h := (hR 1 pmS pmH isHermitian_pm (pt 0) (pt 0) 1).1
+  rw [show 2 * 1 = 2 from rfl, pm_T2.1, show (1 : ℕ) - 1 = 0 from rfl] at h
+  simp [hopReach, pm_T1.1, siteDelta_self] at h
+''')
+
+P('E-b', 'ChebPropagationStatement',
+  ('w x = Complex.exp (Complex.I * ((t * hopOnsite d S h : ℝ) : ℂ)) *',
+   'w x = Complex.exp (-(Complex.I * ((t * hopOnsite d S h : ℝ) : ℂ))) *', 1),
+  'gauge factor e^{−i t c₀} instead of e^{i t c₀}', {'E': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `S = {0}`, `h = 1`, `u(t) = e^{it} δ₀`, `t = 1`: `|e^{i} − e^{−i}| = 2 sin 1 > 0 = radius`. -/
+theorem witness_E_b_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨w, hw, hn⟩ := hE 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (expSol_solution _ _) 1
+    0 0
+  rw [chebRadius_of_scale_zero (chebScale_dim0 _ _), zero_mul] at hn
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ 0).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw 0, chebPoly_of_scale_zero (chebScale_dim0 _ _), expSol_apply,
+    delta0_dim0, hopOnsite_dim0] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1
+  have e1 : Complex.I * ((fun _ => ((1 : ℝ) : ℂ)) (0 : Fin 0 → ℤ)) * ((1 : ℝ) : ℂ) = ((1 : ℝ) : ℂ) * Complex.I := by
+    simp
+  have e2 : -(Complex.I * ((1 * ((fun _ => ((1 : ℝ) : ℂ)) (0 : Fin 0 → ℤ)).re : ℝ) : ℂ)) =
+      ((-1 : ℝ) : ℂ) * Complex.I := by
+    simp
+  rw [e1, e2, mul_one, mul_one, Complex.sub_im, Complex.exp_ofReal_mul_I_im, Complex.exp_ofReal_mul_I_im,
+    Real.sin_neg] at h2
+  have := sin_one_gt
+  rw [abs_le] at h2
+  linarith [h2.2]
+''')
+
+P('E-c', 'ChebPropagationStatement',
+  ('w x = Complex.exp (Complex.I * ((t * hopOnsite d S h : ℝ) : ℂ)) *\n          chebPoly', 'w x =\n          chebPoly', 1),
+  'gauge factor dropped', {'E': 'not'}, {}, r'''
+/-- Witness: `d = 0`, `S = {0}`, `h = 1`, `u(t) = e^{it} δ₀`, `t = 1`: `|e^{i} − 1| > 1/2 > 0 = radius`. -/
+theorem witness_E_c_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨w, hw, hn⟩ := hE 0 {0} (fun _ => ((1 : ℝ) : ℂ)) (isHermitian_dim0 1) (delta0 0) _ (expSol_solution _ _) 1
+    0 0
+  rw [chebRadius_of_scale_zero (chebScale_dim0 _ _), zero_mul] at hn
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ 0).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw 0, chebPoly_of_scale_zero (chebScale_dim0 _ _), expSol_apply,
+    delta0_dim0] at h1
+  have h2 : ‖Complex.exp Complex.I - 1‖ ≤ 0 := by simpa using h1
+  linarith [norm_exp_I_sub_one]
+''')
+
+# ---------------------------------------------------------------- witnesses through the PROVED HOP-E (pm data)
+def e_pm(N, M, x):
+    return r'''
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 (pt 0) 1)).exists
+  obtain ⟨w, hw, hn⟩ := hE 1 pmS pmH isHermitian_pm _ u hu (1 / 8) ''' + f'{N} {M}' + r'''
+  have hs := pm_eighth u hu
+  have h1 := (lp.norm_apply_le_norm (by norm_num) _ (''' + x + r''')).trans hn
+  rw [lp.coeFn_sub, Pi.sub_apply, hw (''' + x + r'''), norm_single_one, mul_one, ← siteDelta_eq_single,
+    hopOnsite_of_not_mem _ (by decide : (0 : Fin 1 → ℤ) ∉ pmS), mul_zero, Complex.ofReal_zero, mul_zero,
+    Complex.exp_zero, one_mul] at h1'''
+
+
+def m_pm(N, M, x):
+    return r'''
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 (pt 0) 1)).exists
+  have hw := (hM 1 pmS pmH pmC 1 one_pos pmH_eq_c isHermitian_pm 1 8 (by norm_num) (pt 0) ''' + f'{N} {M}' + r''' (''' + x + r''')).2 u hu
+  dsimp only at hw
+  have hs := pm_eighth u hu
+  obtain ⟨g0, g1, g2, -⟩ := gauss_pm
+  have ht : ((1 : ℤ) : ℝ) / ((8 : ℕ) : ℝ) = 1 / 8 := by norm_num
+  rw [ht, g0] at hw'''
+
+
+P('K-b', 'chebCoeff', (' / (2 : ℂ) ^ j', '', 1), 'division by 2^j dropped',
+  {'C': 'not', 'P': 'not', 'E': 'not', 'M': 'not'}, {}, r'''
+theorem wK_b_c0 (a : ℝ) : P_chebCoeff a 1 0 = 1 := by
+  simp [P_chebCoeff, Finset.sum_Icc_succ_top]
+
+theorem wK_b_c1 (a : ℝ) : P_chebCoeff a 1 1 = 2 * Complex.I * a := by
+  simp [P_chebCoeff]
+  ring
+
+theorem wK_b_r (a : ℝ) : P_chebRadius a 1 1 = |a| ^ 2 / 2 := by
+  simp [P_chebRadius, Nat.factorial]
+
+/-- Witness for CHEB-C: `a = x = 1`, `M = 1`: imaginary parts `1 = 2`. -/
+theorem witness_K_b_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := congrArg Complex.im (hC 1 1 1).1
+  simp [Finset.sum_range_succ, wK_b_c0, wK_b_c1] at h
+
+/-- Witness for CHEB-P: `a = x = 1`, `N = M = 1`: `|Im(e^{i} − 1 − 2i)| = 2 − sin 1 > 1/2`. -/
+theorem witness_K_b_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 1 1 (by norm_num) 1 1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_b_c0, wK_b_c1, wK_b_r] at h
+  have h2 := (Complex.abs_im_le_norm _).trans h
+  rw [mul_comm Complex.I] at h2
+  simp [Complex.exp_im] at h2
+  have := abs_le.1 h2
+  linarith [this.1, Real.sin_le_one 1]
+
+/-- Witness for CHEB-E: `S = {e, −e}`, `h = 1`, `δ₀`, `t = 1/8`, `N = M = 1`, `x = e`: planted centre `i/4`,
+radius `1/32`; the proved HOP-E puts `Im u(1/8, e)` within `1/384` of `1/8`. -/
+theorem witness_K_b_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + e_pm(1, 1, 'pt 1') + r'''
+  have hp : P_chebPoly 1 pmS pmH (1 / 8) 1 1 (siteDelta 1 (pt 0)) (pt 1) = Complex.I / 4 := by
+    simp only [P_chebPoly, chebScale_pmH, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_b_c0, wK_b_c1,
+      pm_T1.2.1]
+    simp [chebApply, siteDelta_pt]
+    ring
+  rw [hp, chebScale_pmH, wK_b_r] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1
+  norm_num [abs_of_pos] at h2
+  have := abs_le.1 h2
+  linarith [this.1, (abs_le.1 hs.2.2.2.1).2]
+
+/-- Witness for CHEB-M: `S = {e, −e}`, `c = 1`, `t = 1/8`, `N = M = 1`, `x = e`: planted `P = i/4`, `e = 1/32`, so
+`|u(1/8, e)| ≥ 7/32`; the proved HOP-E gives `|u(1/8, e)| ≤ 1/8 + 2/384`. -/
+theorem witness_K_b_M : ¬ P_HopChebModulusStatement := by
+  intro hM''' + m_pm(1, 1, 'pt 1') + r'''
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_b_c0, wK_b_c1, wK_b_r, gaussCheb_zero,
+    siteDelta_pt, g1] at hw
+  have h1 := le_trans (sub_le_sub_right (Complex.abs_im_le_norm _) _) hw.1
+  norm_num [abs_of_pos] at h1
+  have hre := abs_le.1 hs.2.2.1
+  have him := abs_le.1 hs.2.2.2.1
+  have hn := Complex.norm_le_abs_re_add_abs_im (u (1 / 8) (pt 1))
+  have hi : |(u (1 / 8) (pt 1)).im| ≤ 1 / 8 + 1 / 384 := abs_le.2 ⟨by linarith, by linarith⟩
+  have hr : |(u (1 / 8) (pt 1)).re| ≤ 1 / 384 := hs.2.2.1
+  linarith
+''')
+
+P('K-e', 'chebCoeff', ('(Complex.I * (a : ℂ)) ^ j', '(-Complex.I * (a : ℂ)) ^ j', 1),
+  'sign of i in the coefficients: (−i a)^j', {'C': 'not', 'P': 'not', 'E': 'not', 'M': 'not'}, {}, r'''
+theorem wK_e_c0 (a : ℝ) : P_chebCoeff a 1 0 = 1 := by
+  simp [P_chebCoeff, Finset.sum_Icc_succ_top]
+
+theorem wK_e_c1 (a : ℝ) : P_chebCoeff a 1 1 = -(Complex.I * a) := by
+  simp [P_chebCoeff]
+  ring
+
+theorem wK_e_r (a : ℝ) : P_chebRadius a 1 1 = |a| ^ 2 / 2 := by
+  simp [P_chebRadius, Nat.factorial]
+
+theorem wK_e_c21 (a : ℝ) : P_chebCoeff a 2 1 = -(Complex.I * a) := by
+  simp [P_chebCoeff, Finset.sum_Icc_succ_top]
+  ring
+
+theorem wK_e_c22 (a : ℝ) : P_chebCoeff a 2 2 = -(a : ℂ) ^ 2 / 4 := by
+  simp [P_chebCoeff, Nat.factorial]
+  ring_nf
+  simp [Complex.I_sq]
+  ring
+
+theorem wK_e_r22 (a : ℝ) : P_chebRadius a 2 2 = |a| ^ 3 / 6 := by
+  simp [P_chebRadius, Nat.factorial]
+
+/-- Witness for CHEB-C: `a = x = 1`, `M = 1`: imaginary parts `1 = −1`. -/
+theorem witness_K_e_C : ¬ P_ChebCoeffStatement := by
+  intro hC
+  have h := congrArg Complex.im (hC 1 1 1).1
+  simp [Finset.sum_range_succ, wK_e_c0, wK_e_c1] at h
+  norm_num at h
+
+/-- Witness for CHEB-P: `a = x = 1`, `N = M = 1`: `|Im(e^{i} − 1 + i)| = sin 1 + 1 > 1/2`. -/
+theorem witness_K_e_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 1 1 (by norm_num) 1 1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_e_c0, wK_e_c1, wK_e_r] at h
+  have h2 := (Complex.abs_im_le_norm _).trans h
+  rw [mul_comm Complex.I] at h2
+  simp [Complex.exp_im] at h2
+  have := abs_le.1 h2
+  linarith [this.2, sin_one_gt]
+
+/-- Witness for CHEB-E: `S = {e, −e}`, `h = 1`, `t = 1/8`, `N = M = 1`, `x = e`: planted centre `−i/8`, radius
+`1/32`, against `Im u(1/8, e) ≥ 1/8 − 1/384` (proved HOP-E). -/
+theorem witness_K_e_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + e_pm(1, 1, 'pt 1') + r'''
+  have hp : P_chebPoly 1 pmS pmH (1 / 8) 1 1 (siteDelta 1 (pt 0)) (pt 1) = -(Complex.I / 8) := by
+    simp only [P_chebPoly, chebScale_pmH, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_e_c0, wK_e_c1,
+      pm_T1.2.1]
+    simp [chebApply, siteDelta_pt]
+    ring
+  rw [hp, chebScale_pmH, wK_e_r] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1
+  norm_num [abs_of_pos] at h2
+  have := abs_le.1 h2
+  linarith [this.2, (abs_le.1 hs.2.2.2.1).1]
+
+/-- Witness for CHEB-M: the non-bipartite complex data `S = {±e, ±2e}`, `c(±e) = 1 ± i`, `c(±2e) = 1`, `t = 1/100`,
+`N = M = 2`, `x = 2e` (`α = 3/50`, `B_1(2e) = 1`, `B_2(2e) = 4i`): planted `P = −i(α/6 + α²/36)`, `|P| = 101/10000`,
+`e = 9/250000`, so `|u| ≥ 2516/250000`; the proved HOP-E gives `|u| ≤ 2493/250000`. On real or bipartite data the
+sign of `i` is invisible to the modulus (`P ↦ conj P`). -/
+theorem witness_K_e_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 s4S s4H (lp.single 2 (pt 0) 1)).exists
+  have hw := (hM 1 s4S s4H s4C 1 one_pos s4H_eq_c isHermitian_s4 1 100 (by norm_num) (pt 0) 2 2 (pt 2)).2 u hu
+  dsimp only at hw
+  have hb := s4_hundredth u hu
+  have ht : ((1 : ℤ) : ℝ) / ((100 : ℕ) : ℝ) = 1 / 100 := by norm_num
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, wK_e_c21, wK_e_c22, wK_e_r22, gaussCheb_zero,
+    siteDelta_pt] at hw
+  rw [ht, show gaussChebScale 1 s4S s4C = 6 by decide, show gaussCheb 1 s4S s4C (pt 0) 1 (pt 2) = 1 by decide,
+    show gaussCheb 1 s4S s4C (pt 0) 2 (pt 2) = ⟨0, 4⟩ by decide] at hw
+  have h1 := le_trans (sub_le_sub_right (Complex.abs_im_le_norm _) _) hw.1
+  norm_num [GaussianInt.toComplex_def', abs_of_pos] at h1
+  linarith
+''')
+
+P('D-a', 'chebRadius', (' +\n    ∑ n ∈ Finset.Ioc N M, (|(chebCoeff a M n).re| + |(chebCoeff a M n).im|)', '', 1),
+  'radius without its tail Σ_{N<n≤M}', {'P': 'not', 'E': 'not', 'M': 'not'}, {}, r'''
+/-- Witness for CHEB-P: `a = x = 1`, `N = 0`, `M = 1`: planted radius `1/2`, but `|e^{i} − 1| > 1/2`. -/
+theorem witness_D_a_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 1 1 (by norm_num) 0 1
+  simp [P_chebRadius, chebCoeff_one_zero, Nat.factorial] at h
+  linarith [norm_exp_I_sub_one]
+
+/-- Witness for CHEB-E: `S = {e, −e}`, `h = 1`, `t = 1/8`, `N = 0`, `M = 1`, `x = e`: centre `c_0 δ₀(e) = 0`,
+planted radius `(1/4)²/2 = 1/32`, but `Im u(1/8, e) ≥ 1/8 − 1/384` (proved HOP-E). -/
+theorem witness_D_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + e_pm(0, 1, 'pt 1') + r'''
+  simp [chebPoly, chebScale_pmH, P_chebRadius, chebCoeff_one_zero, chebApply, siteDelta_pt, Nat.factorial,
+    abs_of_pos] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1
+  have := (abs_le.1 hs.2.2.2.1).1
+  linarith [le_abs_self (u (1 / 8) (pt 1)).im]
+
+/-- Witness for CHEB-M: the same data, `N = 0`, `M = 1`, `x = e`: `P = 0`, planted `e = 1/32`, so `|u| ≤ 1/32`. -/
+theorem witness_D_a_M : ¬ P_HopChebModulusStatement := by
+  intro hM''' + m_pm(0, 1, 'pt 1') + r'''
+  have h1 := hw.2.1
+  simp [P_chebRadius, chebCoeff_one_zero, gaussCheb_zero, siteDelta_pt, Nat.factorial, abs_of_pos] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1.2
+  have := (abs_le.1 hs.2.2.2.1).1
+  linarith [le_abs_self (u (1 / 8) (pt 1)).im]
+''')
+
+P('D-b', 'chebRadius', ('|a| ^ (M + 1) / ((M + 1).factorial : ℝ)', '|a| ^ M / (M.factorial : ℝ)', 1),
+  'Taylor term |a|^M/M! instead of |a|^{M+1}/(M+1)!', {'P': 'not', 'E': 'not', 'M': 'none'},
+  {'M': 'the planted term is smaller only for |alpha| > M + 1, where it is at least 1 and the site modulus '
+        'clauses are near-vacuous; no refuting datum found'}, r'''
+/-- Witness for CHEB-P: `a = 3`, `x = 1`, `N = M = 0`: planted radius `1`, but `|e^{3i} − 1| ≥ 1 − cos 3 > 1`. -/
+theorem witness_D_b_P : ¬ P_ChebScalarStatement := by
+  intro hP
+  have h := hP 3 1 (by norm_num) 0 0
+  simp [P_chebRadius, chebCoeff_zero_zero] at h
+  have h2 := (Complex.abs_re_le_norm _).trans h
+  rw [mul_comm Complex.I, show (3 : ℂ) = ((3 : ℝ) : ℂ) by norm_num] at h2
+  rw [Complex.sub_re, Complex.exp_ofReal_mul_I_re, Complex.one_re] at h2
+  have hc : Real.cos 3 < 0 := Real.cos_neg_of_pi_div_two_lt_of_lt (by linarith [Real.pi_lt_d2])
+    (by linarith [Real.pi_gt_three])
+  have := abs_le.1 h2
+  linarith [this.1]
+
+/-- Witness for CHEB-E: `S = {e, −e}`, `h = 1`, `t = 1`, `N = M = 0`: centre `δ₀`, planted radius `|2|⁰/0! = 1`, but
+`|u(1,0) − 1|² + |u(1,e)|² + |u(1,−e)|² ≥ (237/315)² + 2 (7/12 − 8/315)² > 1` (proved HOP-E at `N = 6`). -/
+theorem witness_D_b_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 (pt 0) 1)).exists
+  obtain ⟨w, hw, hn⟩ := hE 1 pmS pmH isHermitian_pm _ u hu 1 0 0
+  have hs := pm_one u hu
+  rw [norm_single_one, mul_one] at hn
+  simp [P_chebRadius, chebScale_pmH] at hn
+  have hw' : ∀ x, w x = siteDelta 1 (pt 0) x := fun x => by
+    rw [hw x, ← siteDelta_eq_single, hopOnsite_of_not_mem _ (by decide : (0 : Fin 1 → ℤ) ∉ pmS)]
+    simp [chebPoly, chebCoeff_zero_zero, chebApply]
+  have s := sum_sq_le_norm_sq (u 1 - w) {pt 0, pt 1, pt (-1)}
+  rw [Finset.sum_insert (by decide), Finset.sum_pair (by decide)] at s
+  simp only [lp.coeFn_sub, Pi.sub_apply, hw', siteDelta_pt] at s
+  norm_num at s
+  have hn2 : ‖u 1 - w‖ ^ 2 ≤ 1 := by nlinarith [norm_nonneg (u 1 - w)]
+  have a0 : (237 / 315 : ℝ) ≤ ‖u 1 (pt 0) - 1‖ := by
+    have := (neg_le_abs _).trans (Complex.abs_re_le_norm (u 1 (pt 0) - 1))
+    rw [Complex.sub_re, Complex.one_re] at this
+    have := (abs_le.1 hs.1).2
+    linarith
+  have a1 : (7 / 12 - 8 / 315 : ℝ) ≤ ‖u 1 (pt 1)‖ := by
+    have := (le_abs_self _).trans (Complex.abs_im_le_norm (u 1 (pt 1)))
+    linarith [(abs_le.1 hs.2.2.2.1).1]
+  have a2 : (7 / 12 - 8 / 315 : ℝ) ≤ ‖u 1 (pt (-1))‖ := by
+    have := (le_abs_self _).trans (Complex.abs_im_le_norm (u 1 (pt (-1))))
+    linarith [(abs_le.1 hs.2.2.2.2.2).1]
+  have b0 := pow_le_pow_left₀ (by norm_num) a0 2
+  have b1 := pow_le_pow_left₀ (by norm_num) a1 2
+  have b2 := pow_le_pow_left₀ (by norm_num) a2 2
+  nlinarith
+''')
+
+P('D-c', 'chebRadius', ('(|(chebCoeff a M n).re| + |(chebCoeff a M n).im|)', '‖chebCoeff a M n‖', 1),
+  'radius tail with ‖c_n‖ instead of |Re c_n| + |Im c_n|', {'P': 'relequiv', 'E': 'relequiv', 'M': 'relequiv'},
+  {t: 'equal to the draft under the parity part of CHEB-C (coeff_norm); no unconditional witness can exist if '
+      'CHEB-C is true' for t in 'PEM'}, r'''
+/-- Relative to CHEB-C the planted radius is the draft's (`coeff_norm`). -/
+theorem witness_D_c_radius (hC : ChebCoeffStatement) : P_chebRadius = chebRadius := by
+  funext a N M
+  unfold P_chebRadius chebRadius
+  congr 1
+  exact Finset.sum_congr rfl fun n _ => coeff_norm hC a M n
+
+theorem witness_D_c_P (hC : ChebCoeffStatement) : P_ChebScalarStatement ↔ ChebScalarStatement := by
+  unfold P_ChebScalarStatement ChebScalarStatement
+  rw [witness_D_c_radius hC]
+
+theorem witness_D_c_E (hC : ChebCoeffStatement) : P_ChebPropagationStatement ↔ ChebPropagationStatement := by
+  unfold P_ChebPropagationStatement ChebPropagationStatement
+  rw [witness_D_c_radius hC]
+
+theorem witness_D_c_M (hC : ChebCoeffStatement) : P_HopChebModulusStatement ↔ HopChebModulusStatement := by
+  unfold P_HopChebModulusStatement HopChebModulusStatement
+  rw [witness_D_c_radius hC]
+''')
+
+P('Q-a', 'chebPoly', ('chebCoeff (t * chebScale d S h) M n', 'chebCoeff t M n', 1),
+  'coefficients c_n(t, M) instead of c_n(t R, M) (scales of coefficients and of 𝒮 inconsistent)', {'E': 'not'}, {},
+  r'''
+/-- Witness: `S = {e, −e}`, `h = 1` (`R = 2`), `t = 1/8`, `N = M = 1`, `x = e`: planted centre `(i/8)(1/2) = i/16`,
+radius `1/32`, against `Im u(1/8, e) ≥ 1/8 − 1/384` (proved HOP-E). -/
+theorem witness_Q_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + e_pm(1, 1, 'pt 1') + r'''
+  have hp : P_chebPoly 1 pmS pmH (1 / 8) 1 1 (siteDelta 1 (pt 0)) (pt 1) = Complex.I / 16 := by
+    simp only [P_chebPoly, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_one_zero,
+      chebCoeff_one_one, pm_T1.2.1]
+    simp [chebApply, siteDelta_pt]
+    ring
+  rw [hp, chebScale_pmH, chebRadius_of_le le_rfl] at h1
+  have h2 := (Complex.abs_im_le_norm _).trans h1
+  norm_num [abs_of_pos, Nat.factorial] at h2
+  have := abs_le.1 h2
+  linarith [this.2, (abs_le.1 hs.2.2.2.1).1]
+''')
+
+P('A-a', 'chebApply', ('x - chebApply d S h n g x', 'x + chebApply d S h n g x', 1),
+  'recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)', {'N': 'not', 'E': 'not', 'R': 'not', 'X': 'not'}, {}, r'''
+theorem wA_a_T1 : P_chebApply 1 pmS pmH 1 (siteDelta 1 (pt 0)) (pt 0) = 0 ∧
+    P_chebApply 1 pmS pmH 1 (siteDelta 1 (pt 0)) (pt 1) = 1 / 2 ∧
+    P_chebApply 1 pmS pmH 1 (siteDelta 1 (pt 0)) (pt (-1)) = 1 / 2 := by
+  simp only [P_chebApply, chebStep_pm pmS_filter, chebScale_pmH, pt_sub_e, pt_add_e, siteDelta_pt, pmH]
+  norm_num
+
+/-- The planted `T_2(𝒮) δ₀` at `0` for `S = {e, −e}`, `h = 1`: `2 · 1/2 + 1 = 2`. -/
+theorem wA_a_T2 : P_chebApply 1 pmS pmH 2 (siteDelta 1 (pt 0)) (pt 0) = 2 := by
+  simp only [P_chebApply, chebStep_pm pmS_filter, chebScale_pmH, pt_sub_e, pt_add_e, siteDelta_pt, pmH]
+  norm_num
+
+/-- Witness for CHEB-N: `S = {e, −e}`, `h = 1` (Hermitian), `n = 2`: planted `(T_2(𝒮) δ₀)(0) = 2 > 1 = ‖δ₀‖`. -/
+theorem witness_A_a_N : ¬ P_ChebContractionStatement := by
+  intro hN
+  obtain ⟨w, hw, hn⟩ := hN 1 pmS pmH isHermitian_pm (lp.single 2 (pt 0) 1) 2
+  have h2 := hw (pt 0)
+  rw [← siteDelta_eq_single, wA_a_T2] at h2
+  have := (lp.norm_apply_le_norm (by norm_num) w (pt 0)).trans hn
+  rw [h2, norm_single_one] at this
+  norm_num at this
+
+/-- Witness for CHEB-X: the same data, `c = 1`, `R' = 2`: planted `(T_2(𝒮) δ₀)(0) = 2`, `B_2(0)/4 = 0`. -/
+theorem witness_A_a_X : ¬ P_ChebRecurrenceStatement := by
+  intro hX
+  have h := hX 1 pmS pmH pmC 1 one_pos pmH_eq_c (by rw [gauss_pm.1]; norm_num) (pt 0) 2 (pt 0)
+  rw [wA_a_T2, gauss_pm.2.2.1, gauss_pm.1] at h
+  norm_num at h
+
+/-- Witness for CHEB-R: the same data, `m = 1`, `x = y = 0`: planted `2 = 2 (1/4 + 1/4) − 1 = 0`. -/
+theorem witness_A_a_R : ¬ P_ChebHalfDepthStatement := by
+  intro hR
+  have h := (hR 1 pmS pmH isHermitian_pm (pt 0) (pt 0) 1).1
+  obtain ⟨a0, a1, a2⟩ := wA_a_T1
+  rw [sum_reach_pm_one, show 2 * 1 = 2 from rfl, wA_a_T2, a0, a1, a2, siteDelta_self] at h
+  norm_num [map_div₀, map_ofNat] at h
+
+/-- Witness for CHEB-E: the same data, `t = 1/8`, `N = M = 2`, `x = 0`: planted centre
+`c_0 + 2 c_2 = 1 − 3/64`, radius `1/384`, against `Re u(1/8, 0) ≥ 63/64 − 1/384` (proved HOP-E). -/
+theorem witness_A_a_E : ¬ P_ChebPropagationStatement := by
+  intro hE''' + e_pm(2, 2, 'pt 0') + r'''
+  have hp : P_chebPoly 1 pmS pmH (1 / 8) 2 2 (siteDelta 1 (pt 0)) (pt 0) = 61 / 64 := by
+    simp only [P_chebPoly, chebScale_pmH, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero,
+      chebCoeff_two_one, chebCoeff_two_two, wA_a_T1.1, wA_a_T2]
+    simp [P_chebApply, siteDelta_pt]
+    norm_num
+  rw [hp, chebScale_pmH, chebRadius_of_le le_rfl] at h1
+  have h2 := (Complex.abs_re_le_norm _).trans h1
+  norm_num [abs_of_pos, Nat.factorial] at h2
+  have := abs_le.1 h2
+  linarith [this.2, (abs_le.1 hs.1).1]
+''')
+
+P('G-a', 'gaussCheb', ("((gaussChebScale d S c : GaussianInt)) ^ 2 * gaussCheb d S c y n x",
+                       "((gaussChebScale d S c : GaussianInt)) * gaussCheb d S c y n x", 1),
+  "recurrence B_{n+2} = 2 C B_{n+1} − R' B_n (R' for R'²)", {'X': 'not', 'M': 'not'}, {}, r'''
+/-- Witness for CHEB-X: `S = {e, −e}`, `h = c = 1`: `(T_2(𝒮) δ₀)(0) = 0`, planted `B_2(0)/R'² = 2/4`. -/
+theorem witness_G_a_X : ¬ P_ChebRecurrenceStatement := by
+  intro hX
+  have h := hX 1 pmS pmH pmC 1 one_pos pmH_eq_c (by rw [gauss_pm.1]; norm_num) (pt 0) 2 (pt 0)
+  rw [pm_T2.1, show P_gaussCheb 1 pmS pmC (pt 0) 2 (pt 0) = 2 by decide, gauss_pm.1] at h
+  norm_num [map_ofNat] at h
+
+/-- Witness for CHEB-M: the same data, `t = 1/8`, `N = M = 2`, `x = 0`: planted `P = 1 − 1/64 − 1/128`, `e = 1/384`,
+so `|u(1/8, 0)| ≤ 125/128 + 1/384`, against `Re u(1/8, 0) ≥ 63/64 − 1/384` (proved HOP-E). -/
+theorem witness_G_a_M : ¬ P_HopChebModulusStatement := by
+  intro hM''' + m_pm(2, 2, 'pt 0') + r'''
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebCoeff_two_two, chebRadius_of_le le_rfl] at hw
+  rw [show P_gaussCheb 1 pmS pmC (pt 0) 0 (pt 0) = 1 by decide, show P_gaussCheb 1 pmS pmC (pt 0) 1 (pt 0) = 0 by decide,
+    show P_gaussCheb 1 pmS pmC (pt 0) 2 (pt 0) = 2 by decide] at hw
+  have h1 := (hw.2.1.trans (min_le_right _ _)).trans (add_le_add (Complex.norm_le_abs_re_add_abs_im _) le_rfl)
+  norm_num [abs_of_pos, Nat.factorial, map_ofNat] at h1
+  have := (abs_le.1 hs.1).1
+  linarith [(le_abs_self _).trans (Complex.abs_re_le_norm (u (1 / 8) (pt 0)))]
+''')
+
+P('G-b', 'gaussCheb', ('(x - z)', '(x + z)', 2), 'walk orientation x − z ↦ x + z in the numerators B_n',
+  {'X': 'not', 'M': 'not'}, {}, r'''
+/-- Witness for CHEB-X: the one-directional data `S = {e}`, `c = 1 + 2i`, `D = 3` (`R = 1`, `R' = 3`): `(𝒮 δ₀)(e) =
+(1 + 2i)/3`, planted `B_1(e) = c(e) δ₀(2e) = 0`. -/
+theorem witness_G_b_X : ¬ P_ChebRecurrenceStatement := by
+  intro hX
+  have h := hX 1 oneS oneH oneC 3 (by norm_num) oneH_eq (by rw [gauss_one.1]; norm_num) (pt 0) 1 (pt 1)
+  rw [show P_gaussCheb 1 oneS oneC (pt 0) 1 (pt 1) = 0 by decide] at h
+  have hR : chebScale 1 oneS oneH = 1 := by
+    rw [chebScale_oneS]
+    norm_num [oneH, Complex.div_re, Complex.div_im, abs_of_pos]
+  simp only [chebApply, chebStep_oneS, hR, pt_sub_e, siteDelta_pt] at h
+  norm_num [oneH, Complex.ext_iff] at h
+
+/-- Witness for CHEB-M: the non-bipartite complex data (`S = {±e, ±2e}`, `c(±e) = 1 ± i`, `c(±2e) = 1`, `t = 1/100`,
+`N = M = 2`, `x = 2e`): planted `B_1(2e) = 1`, `B_2(2e) = −4i`, `P = i(α/6 + α²/36)`, `|P| = 101/10000`, so
+`|u| ≥ 2516/250000`; the proved HOP-E gives `|u| ≤ 2493/250000`. -/
+theorem witness_G_b_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 s4S s4H (lp.single 2 (pt 0) 1)).exists
+  have hw := (hM 1 s4S s4H s4C 1 one_pos s4H_eq_c isHermitian_s4 1 100 (by norm_num) (pt 0) 2 2 (pt 2)).2 u hu
+  dsimp only at hw
+  have hb := s4_hundredth u hu
+  have ht : ((1 : ℤ) : ℝ) / ((100 : ℕ) : ℝ) = 1 / 100 := by norm_num
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebCoeff_two_two, chebRadius_of_le le_rfl] at hw
+  rw [ht, show gaussChebScale 1 s4S s4C = 6 by decide, show P_gaussCheb 1 s4S s4C (pt 0) 0 (pt 2) = 0 by decide,
+    show P_gaussCheb 1 s4S s4C (pt 0) 1 (pt 2) = 1 by decide,
+    show P_gaussCheb 1 s4S s4C (pt 0) 2 (pt 2) = ⟨0, -4⟩ by decide] at hw
+  have h1 := le_trans (sub_le_sub_right (Complex.abs_im_le_norm _) _) hw.1
+  norm_num [GaussianInt.toComplex_def', abs_of_pos, Nat.factorial] at h1
+  linarith
+''')
+
+P('E-d', 'ChebPropagationStatement',
+  ('‖u t - w‖ ≤ chebRadius (t * chebScale d S h) N M * ‖f‖', '‖u t - w‖ ≤ chebRadius (t * chebScale d S h) N M / 2 * ‖f‖', 1),
+  'radius halved', {'E': 'not'}, {}, r'''
+/-- Witness: `S = {e, −e}`, `h = 1`, `t = 1/8`, `N = M = 0`: centre `δ₀`, planted bound `(1/4)/2 = 1/8`, but
+`|u(1/8, e)|² + |u(1/8, −e)|² ≥ 2 (1/8 − 1/384)² > 1/64` (proved HOP-E; two sites of `ℓ²`). -/
+theorem witness_E_d_E : ¬ P_ChebPropagationStatement := by
+  intro hE
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 (pt 0) 1)).exists
+  obtain ⟨w, hw, hn⟩ := hE 1 pmS pmH isHermitian_pm _ u hu (1 / 8) 0 0
+  have hs := pm_eighth u hu
+  rw [norm_single_one, mul_one, chebScale_pmH, chebRadius_of_le le_rfl] at hn
+  norm_num [abs_of_pos] at hn
+  have hw' : ∀ x, w x = siteDelta 1 (pt 0) x := fun x => by
+    rw [hw x, ← siteDelta_eq_single, hopOnsite_of_not_mem _ (by decide : (0 : Fin 1 → ℤ) ∉ pmS)]
+    simp [chebPoly, chebCoeff_zero_zero, chebApply]
+  have s := sum_sq_le_norm_sq (u (1 / 8) - w) {pt 1, pt (-1)}
+  rw [Finset.sum_pair (by decide)] at s
+  simp only [lp.coeFn_sub, Pi.sub_apply, hw', siteDelta_pt] at s
+  norm_num at s
+  have a1 : (1 / 8 - 1 / 384 : ℝ) ≤ ‖u (1 / 8) (pt 1)‖ := by
+    have := (le_abs_self _).trans (Complex.abs_im_le_norm (u (1 / 8) (pt 1)))
+    linarith [(abs_le.1 hs.2.2.2.1).1]
+  have a2 : (1 / 8 - 1 / 384 : ℝ) ≤ ‖u (1 / 8) (pt (-1))‖ := by
+    have := (le_abs_self _).trans (Complex.abs_im_le_norm (u (1 / 8) (pt (-1))))
+    linarith [(abs_le.1 hs.2.2.2.2.2).1]
+  have b1 := pow_le_pow_left₀ (by norm_num) a1 2
+  have b2 := pow_le_pow_left₀ (by norm_num) a2 2
+  have hn2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
+  nlinarith
+''')
+
+P('M-a', 'HopChebModulusStatement', ('((gaussChebScale d S c : ℝ) / (D : ℝ))', '(gaussChebScale d S c : ℝ)', 1),
+  "α = t R' (division by D dropped)", {'M': 'not'}, {}, r'''
+/-- Witness: `S = {e, −e}`, `h = 1/2 = c/2` (`c = 1`, `D = 2`), `t = 1/8`, `N = M = 2`, `x = y = 0`: planted
+`α = 1/4` (true `α = 1/8`), `P = 1 − 1/64`, `e = 1/384`, so `|u(1/8, 0)| ≤ 63/64 + 1/384`, against
+`Re u(1/8, 0) ≥ 255/256 − 1/3072` (proved HOP-E with `D = 2`). -/
+theorem witness_M_a_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS halfH (lp.single 2 (pt 0) 1)).exists
+  have hw := (hM 1 pmS halfH pmC 2 (by norm_num) halfH_eq_c isHermitian_half 1 8 (by norm_num) (pt 0) 2 2
+    (pt 0)).2 u hu
+  dsimp only at hw
+  have hs := half_eighth u hu
+  obtain ⟨g0, -, g2, -⟩ := gauss_pm
+  have ht : ((1 : ℤ) : ℝ) / ((8 : ℕ) : ℝ) = 1 / 8 := by norm_num
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebCoeff_two_two, chebRadius_of_le le_rfl, gaussCheb_zero, siteDelta_self] at hw
+  rw [ht, g0, show gaussCheb 1 pmS pmC (pt 0) 1 (pt 0) = 0 by decide, g2] at hw
+  have h1 := (hw.2.1.trans (min_le_right _ _)).trans (add_le_add (Complex.norm_le_abs_re_add_abs_im _) le_rfl)
+  norm_num [abs_of_pos, Nat.factorial] at h1
+  have := (abs_le.1 hs.1).1
+  linarith [(le_abs_self _).trans (Complex.abs_re_le_norm (u (1 / 8) (pt 0)))]
+''')
+
+P('M-b', 'HopChebModulusStatement', ('let e : ℝ := chebRadius α N M', 'let e : ℝ := chebRadius α N M / 2', 1),
+  'radius halved', {'M': 'not'}, {}, r'''
+/-- Witness: three pairs `S = {±e, ±2e, ±3e}`, `h = c = 1` (`R' = 6`), `t = 1/50` (`α = 3/25`), `N = 1`, `M = 2`,
+`x = y = 0`: `P = 1 − α²/4 = 2491/2500`, `e = α³/6 + α²/4`, so the planted cap is `|P| + e/2 = 0.998344`; the proved
+HOP-E gives `|u(1/50, 0)| ≥ 0.998512`. (With one pair `±e` the leading site error is exactly `e/2`; three pairs are
+needed, `Σ |h|²/R² = 1/6 < 1/4`.) -/
+theorem witness_M_b_M : ¬ P_HopChebModulusStatement := by
+  intro hM
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 s6S pmH (lp.single 2 (pt 0) 1)).exists
+  have hw := (hM 1 s6S pmH pmC 1 one_pos s6H_eq_c isHermitian_s6 1 50 (by norm_num) (pt 0) 1 2 (pt 0)).2 u hu
+  dsimp only at hw
+  have hs := s6_fiftieth u hu
+  have ht : ((1 : ℤ) : ℝ) / ((50 : ℕ) : ℝ) = 1 / 50 := by norm_num
+  have hI : Finset.Ioc 1 2 = {2} := by decide
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_two_zero, chebCoeff_two_one,
+    chebRadius, hI, Finset.sum_singleton, chebCoeff_two_two, gaussCheb_zero, siteDelta_self] at hw
+  rw [ht, show gaussChebScale 1 s6S pmC = 6 by decide, show gaussCheb 1 s6S pmC (pt 0) 1 (pt 0) = 0 by decide] at hw
+  have h1 := (hw.2.1.trans (min_le_right _ _)).trans (add_le_add (Complex.norm_le_abs_re_add_abs_im _) le_rfl)
+  norm_num [abs_of_pos, Nat.factorial] at h1
+  linarith
+''')

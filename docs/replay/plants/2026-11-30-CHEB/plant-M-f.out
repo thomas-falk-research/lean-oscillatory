@@ -1,0 +1,17 @@
+exit code 1
+plant-M-f.lean:1335:50: error: Type mismatch
+  Iff.rfl
+has type
+  ?m.38 ↔ ?m.38
+but is expected to have type
+  P_HopChebModulusStatement ↔
+    ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ),
+      0 < D →
+        (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D) →
+          IsHermitianHopping d S h →
+            ∀ (a : ℤ) (b : ℕ),
+              0 < b →
+                ∀ (y : Fin d → ℤ) (N M : ℕ) (x : Fin d → ℤ),
+                  (∃! u, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+                    ∀ (u : ℝ → ↥(LatticeL2 d)),
+                      IsFiniteRangeSolution d S h (lp.single 2 y 1) u → ModulusClauses d S c D a b y N M x u

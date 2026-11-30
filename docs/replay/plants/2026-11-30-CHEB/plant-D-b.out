@@ -1,0 +1,17 @@
+exit code 1
+plant-D-b.lean:1353:53: error: unsolved goals
+N M : ℕ
+⊢ ¬M = 0 ∨ M.factorial = 0
+plant-D-b.lean:1364:68: error: unsolved goals
+a : ℝ
+N M : ℕ
+h : M ≤ N
+⊢ |a| ^ M / ↑M.factorial = |a| ^ (M + 1) / ↑(M + 1).factorial
+plant-D-b.lean:1584:9: error: Application type mismatch: The argument
+  hre
+has type
+  |Real.cos (1 / 2) - 3 / 4| ≤ 11 / 24
+but is expected to have type
+  |Real.cos (1 / 2) - 3 / 4| ≤ 1 / 3
+in the application
+  And.intro hre

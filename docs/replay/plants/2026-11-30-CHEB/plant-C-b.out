@@ -1,0 +1,27 @@
+exit code 1
+plant-C-b.lean:1344:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a + 0
+in the target expression
+  ‖chebCoeff a M n‖ = 0 + |(chebCoeff a M n).im|
+
+case inl
+hC : P_ChebCoeffStatement
+a : ℝ
+M n : ℕ
+h1 : Even n → (chebCoeff a M n).re = 0
+h2 : Odd n → (chebCoeff a M n).im = 0
+he : Even n
+⊢ ‖chebCoeff a M n‖ = 0 + |(chebCoeff a M n).im|
+plant-C-b.lean:1346:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 + ?a
+in the target expression
+  ‖chebCoeff a M n‖ = |(chebCoeff a M n).re| + 0
+
+case inr
+hC : P_ChebCoeffStatement
+a : ℝ
+M n : ℕ
+h1 : Even n → (chebCoeff a M n).re = 0
+h2 : Odd n → (chebCoeff a M n).im = 0
+ho : Odd n
+⊢ ‖chebCoeff a M n‖ = |(chebCoeff a M n).re| + 0

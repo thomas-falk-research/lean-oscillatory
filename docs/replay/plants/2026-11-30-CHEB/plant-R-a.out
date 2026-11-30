@@ -1,0 +1,42 @@
+exit code 1
+plant-R-a.lean:1331:6: error: Invalid rewrite argument: Expected an equality or iff proof or definition name, but `?m.24` is a value of type
+  ?m.23
+plant-R-a.lean:1345:26: error: Application type mismatch: The argument
+  isHermitian_im
+has type
+  IsHermitianHopping 1 pmS imH
+of sort `Prop` but is expected to have type
+  Fin 1 → ℤ
+of sort `Type` in the application
+  hR 1 pmS imH isHermitian_im
+plant-R-a.lean:1344:118: error: unsolved goals
+hR : P_ChebHalfDepthStatement
+⊢ chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) = 0
+plant-R-a.lean:1364:22: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hR d S h hh
+plant-R-a.lean:1363:66: error: unsolved goals
+hX : ChebRecurrenceStatement
+hR : P_ChebHalfDepthStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hD : 0 < D
+hc : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+hh : IsHermitianHopping d S h
+hpos : 0 < gaussChebScale d S c
+x y : Fin d → ℤ
+m : ℕ
+⊢ GaussianInt.toComplex (gaussCheb d S c y (2 * m) x) =
+    2 *
+        ∑ s ∈ hopReach d ({x ∈ S | x ≠ 0}) x m,
+          (starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m s)) *
+            GaussianInt.toComplex (gaussCheb d S c y m s) -
+      ↑(gaussChebScale d S c) ^ (2 * m) * siteDelta d y x

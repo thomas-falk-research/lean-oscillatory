@@ -1,0 +1,12 @@
+exit code 0
+witness-K-c.lean:1399:46: warning: This simp argument is unused:
+  single_apply_self
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [P_chebCoeff, P_chebRadius, gaussCheb] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'OscInt.API.ChebPropagationSanity.witness_K_c_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_K_c_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_K_c_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_K_c_M' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,100 @@
+exit code 1
+plant-K-c.lean:1374:65: error: unsolved goals
+a : ℝ
+⊢ False
+plant-K-c.lean:1380:2: error: unsolved goals
+M : ℕ
+⊢ False
+plant-K-c.lean:1394:75: error: unsolved goals
+a : ℝ
+⊢ a = 0
+plant-K-c.lean:1398:64: error: unsolved goals
+a : ℝ
+⊢ Complex.I * ↑a / 2 = 1
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-c.lean:1402:82: error: unsolved goals
+a : ℝ
+⊢ (Complex.I * ↑a * (1 / 2) + if Odd 2 then ↑a ^ 2 * (-1 / 4) else 0) = 1 + ↑a ^ 2 * (-1 / 4)
+plant-K-c.lean:1409:75: error: unsolved goals
+a : ℝ
+⊢ (Complex.I * ↑a) ^ 2 / 2 ^ 2 = Complex.I * ↑a
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-c.lean:1413:78: error: unsolved goals
+a : ℝ
+⊢ a = 0
+plant-K-c.lean:1414:21: warning: This simp argument is unused:
+  Nat.factorial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [P_chebCoeff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-K-c.lean:1416:8: warning: This simp argument is unused:
+  Complex.I_sq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-c.lean:1420:84: error: unsolved goals
+a : ℝ
+⊢ ((Complex.I * ↑a * (1 / 2) + if Odd 2 then ↑a ^ 2 * (-1 / 4) else 0) +
+      if Odd 3 then Complex.I * ↑a ^ 3 * (-1 / 16) else 0) =
+    1 + ↑a ^ 2 * (-1 / 4)
+plant-K-c.lean:1421:61: warning: This simp argument is unused:
+  Nat.even_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [P_chebCoeff, Finset.sum_Icc_succ_top, Nat.factorial]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-c.lean:1427:107: error: unsolved goals
+a : ℝ
+⊢ (↑a ^ 2 * (-1 / 4) + if Odd 2 then ↑a ^ 3 * Complex.I * (-1 / 8) else 0) =
+    ↑a * Complex.I + ↑a ^ 3 * Complex.I * (-1 / 8)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-c.lean:1434:80: error: unsolved goals
+a : ℝ
+⊢ Complex.I * ↑a ^ 3 * (-1 / 24) = ↑a ^ 2 * (-1 / 4)
+plant-K-c.lean:1437:8: warning: This simp argument is unused:
+  Complex.I_sq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-K-c.lean:1444:2: error: `simp` made no progress
+plant-K-c.lean:1442:21: warning: This simp argument is unused:
+  Nat.factorial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [P_chebCoeff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

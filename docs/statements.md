@@ -2490,15 +2490,24 @@ What the statements say and do not say (modelling choices and omissions, for the
    batch gives real or imaginary parts of `u(t, x)` from the gauge-removed centre.
 3. **`R = 0`** (no off-diagonal hopping, `S ⊆ {0}`, or `d = 0`): `𝒮 = 0` by Lean's convention, `c_n(0, M) = 0` for
    `n ≥ 1` and `c_0(0, M) = 1`, so `Q_N(𝒮) f = f`, the radius is `0`, and CHEB-E says `u(t) = e^{itc₀} f` exactly.
-   CHEB-X excludes `R' = 0` (its identity fails there for `n ≥ 2`); CHEB-M does not, since the coefficients of the
-   failing terms vanish.
+   CHEB-X excludes `R' = 0`: its identity fails there for every even `n ≥ 2` (for odd `n` both sides are `0`; the
+   sanity agent's `recurrence_scale_zero`; this sentence first said "for `n ≥ 2`"). CHEB-M does not exclude it,
+   since the coefficients of the failing terms vanish.
 4. **All `N`, `M`.** `N > M` is allowed: then `c_n = 0` for `M < n ≤ N` and the radius is the Taylor term alone. The
    radius is monotone in `N` for fixed `M`, not necessarily in `M`.
 5. **Route (not part of the statements).** The packet proves CHEB-E through the lattice Fourier transform. The lead's
    intended route avoids Fourier analysis: the polynomial identity of CHEB-C carried to operators, the Taylor bound of
    FRG-T for the off-diagonal part, and `‖T_n(𝒮)‖ ≤ 1` from the Pell identity `T_n² + (1 − X²) U_{n−1}² = 1` and
    `‖𝒮‖ ≤ 1` (CHEB-N). The route is written after the answers to the blind reviews are stamped.
-6. **Not stated:** any bound in other norms; the Bessel-function (Jacobi–Anger) coefficients `i^n J_n(a)`, which the
+6. **Found by the sanity agent before the freeze** (`docs/replay/plants/2026-11-30-CHEB/README.md`). CHEB-M's
+   hypotheses `0 < D` and `0 < b` are redundant (with `D = 0` the hypothesis `h = c/0` forces `h = 0` on `S`; with
+   `b = 0` the time is `0`; in both cases `α = 0`, the centre is `δ_y(x)`, the radius is `0`, and the conclusion
+   holds), unlike in HOP-E; they are kept so that the two composite statements read alike. CHEB-M's squared-modulus
+   clauses follow from its modulus clauses, and its uniqueness clause is FRG-E. CHEB-M states only the modulus, so
+   replacing the centre by its conjugate is invisible to it on real stencils and on stencils whose off-diagonal
+   part is one pair `{±e}`; on such data the modulus radius has about a factor 2 of slack at a single site. The
+   radius's `|Re c_n| + |Im c_n|` equals `|c_n|` by the parity part of CHEB-C.
+7. **Not stated:** any bound in other norms; the Bessel-function (Jacobi–Anger) coefficients `i^n J_n(a)`, which the
    `c_n(a, M)` approximate but are not; a choice of `N` or `M`; finite devices or periodic boxes; real or imaginary
    part claims; anything about a program, a checker or a contract.
 
