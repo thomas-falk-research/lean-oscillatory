@@ -144,6 +144,27 @@ The route and its exact rational certificate come from the external research pac
 (`review/2026-11-30-session20-packet-answers.md`). A targeted search found no source for this maximiser or this
 constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as new.
 
+Batches CHEB (`OscInt/Statements/ChebPropagation.lean`) and SPLIT (`OscInt/Statements/SplitTaylor.lean`), stamp
+`stamps/20261130T140411Z-2ca5fddf5271`: ten new entries, stated, blind-reviewed (FAITHFUL ×10, TRUE ×10; answers
+stamped `stamps/20261130T161335Z-485d68e7c3d1`), route-reviewed (all parts SOUND) and proved in Lean on 2026-11-30;
+replay and post-proof reviews pending, so not yet machine-checked as stated,
+- CHEB-C `ChebCoeffStatement` (`proved_by` `OscInt.API.chebCoeffIdentity`): the truncated exponential series as a
+  Chebyshev sum with coefficients `c_n(a, M)`;
+- CHEB-P `ChebScalarStatement` (`OscInt.API.chebScalarBound`): the scalar radius `e_{N,M}(a)` on `[−1, 1]`;
+- CHEB-N `ChebContractionStatement` (`OscInt.API.chebContraction`): `T_n(𝒮)` is a contraction of `ℓ²`;
+- CHEB-E `ChebPropagationStatement` (`OscInt.API.chebPropagation`): Chebyshev propagation with radius
+  `e_{N,M}(tR) ‖f‖`;
+- CHEB-R `ChebHalfDepthStatement` (`OscInt.API.chebHalfDepth`): the half-depth identities at a site;
+- CHEB-X `ChebRecurrenceStatement` (`OscInt.API.chebRecurrence`): the exact Gaussian-integer recurrence;
+- CHEB-M `HopChebModulusStatement` (`OscInt.API.hopChebModulus`): the composite statement of the proposed kind
+  `hop-cheb-modulus` (no checker implements it; it is not a certificate kind);
+- SPLIT-T `SplitWalkStatement` (`OscInt.API.splitWalk`), SPLIT-G `SplitGaussWalkStatement`
+  (`OscInt.API.splitGaussWalk`): the half-depth walk identities;
+- RES-M `SplitMomentStatement` (`OscInt.API.splitMoment`): the moment radius.
+
+No existing statement's text, commitment or stamp changes. Everything is classical; nothing is claimed as new
+(`docs/prior_art.md`).
+
 ### Process and tooling (session 20)
 
 - `make lean-replay JOBS=N` (and `make verify-all JOBS=N`): only a `JOBS` given on the make command line sets the

@@ -485,42 +485,42 @@ example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeading
 
 /-! ### CHEB-C: The truncated exponential series is a Chebyshev sum with the coefficients `c_n(a, M)`, and `c_n` is real for even `n` and purely imaginary for odd `n`. -/
 
-example (h : ChebCoeffStatement) : ChebCoeffStatement := h
+example : ChebCoeffStatement := OscInt.API.chebCoeffIdentity
 
 /-! ### CHEB-P: Scalar Chebyshev approximation of `e^{i a x}` on `[−1, 1]` with the radius `e_{N,M}(a)`. -/
 
-example (h : ChebScalarStatement) : ChebScalarStatement := h
+example : ChebScalarStatement := OscInt.API.chebScalarBound
 
 /-! ### CHEB-N: For a Hermitian hopping, `T_n(𝒮)` maps every `ℓ²` datum to an `ℓ²` function of no larger norm. -/
 
-example (h : ChebContractionStatement) : ChebContractionStatement := h
+example : ChebContractionStatement := OscInt.API.chebContraction
 
 /-! ### CHEB-E: For a Hermitian hopping, every solution is within `e_{N,M}(t R) ‖f‖` in `ℓ²` of the gauge-restored Chebyshev sum `e^{i t c₀} Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) f`, for all real `t` and all `N`, `M`. -/
 
-example (h : ChebPropagationStatement) : ChebPropagationStatement := h
+example : ChebPropagationStatement := OscInt.API.chebPropagation
 
 /-! ### CHEB-R: Half-depth identities for unit data, for a Hermitian hopping: `T_{2m}` and `T_{2m+1}` at the pair of sites `(x, y)` from `T_m` at `x` and `T_m`, `T_{m+1}` at `y`, summed over the sites reachable from `x` in at most `m` off-diagonal hops. -/
 
-example (h : ChebHalfDepthStatement) : ChebHalfDepthStatement := h
+example : ChebHalfDepthStatement := OscInt.API.chebHalfDepth
 
 /-! ### CHEB-X: The exact Gaussian-integer Chebyshev recurrence: if `h(z) = c(z)/D` on `S`, `D > 0`, and the integer scale `R'` is positive, then `(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and `x`. -/
 
-example (h : ChebRecurrenceStatement) : ChebRecurrenceStatement := h
+example : ChebRecurrenceStatement := OscInt.API.chebRecurrence
 
 /-! ### CHEB-M: The composite statement of the proposed certificate kind `hop-cheb-modulus`: under the hypotheses of CHEB-X without `R' > 0` and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the modulus and squared-modulus enclosures with centre `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n`, `α = (a/b) R'/D`, and radius `e = e_{N,M}(α)`. -/
 
-example (h : HopChebModulusStatement) : HopChebModulusStatement := h
+example : HopChebModulusStatement := OscInt.API.hopChebModulus
 
 /-! ### SPLIT-T: Half-depth walks for a Hermitian hopping: `(H^{p+q} δ_y)(x)` is the inner product of `H^p δ_x` and `H^q δ_y`, summed over the sites reachable from `x` in at most `p` hops. -/
 
-example (h : SplitWalkStatement) : SplitWalkStatement := h
+example : SplitWalkStatement := OscInt.API.splitWalk
 
 /-! ### SPLIT-G: Half-depth walks for the Gaussian-integer numerators of PROP-R: if `S = −S` and `c(−z) = conj c(z)` on `S`, then `W_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(V_p(s)) U_q(s)`, with `V` the walk from `x` and `U` the walk from `y`. -/
 
-example (h : SplitGaussWalkStatement) : SplitGaussWalkStatement := h
+example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk
 
 /-! ### RES-M: The moment radius: for a Hermitian hopping and every solution `u` with `u(0) = δ_y`, `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖` for all real `t`, `N`, `M` and sites `x`. -/
 
-example (h : SplitMomentStatement) : SplitMomentStatement := h
+example : SplitMomentStatement := OscInt.API.splitMoment
 
 end OscIntSnippets

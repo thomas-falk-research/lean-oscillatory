@@ -144,3 +144,13 @@ elab "#assert_type_is " thm:ident stmt:ident : command => do
 #assert_type_is OscInt.API.finiteRangeRecurrence OscInt.Statements.FiniteRangeRecurrenceStatement
 #assert_type_is OscInt.API.hopEntry OscInt.Statements.HopEntryStatement
 #assert_type_is OscInt.API.triCrossoverUpper OscInt.Statements.TriCrossoverUpperStatement
+#assert_type_is OscInt.API.splitWalk OscInt.Statements.SplitWalkStatement
+#assert_type_is OscInt.API.splitGaussWalk OscInt.Statements.SplitGaussWalkStatement
+#assert_type_is OscInt.API.splitMoment OscInt.Statements.SplitMomentStatement
+#assert_type_is OscInt.API.chebCoeffIdentity OscInt.Statements.ChebCoeffStatement
+#assert_type_is OscInt.API.chebScalarBound OscInt.Statements.ChebScalarStatement
+#assert_type_is OscInt.API.chebContraction OscInt.Statements.ChebContractionStatement
+#assert_type_is OscInt.API.chebPropagation OscInt.Statements.ChebPropagationStatement
+#assert_type_is OscInt.API.chebHalfDepth OscInt.Statements.ChebHalfDepthStatement
+#assert_type_is OscInt.API.chebRecurrence OscInt.Statements.ChebRecurrenceStatement
+#assert_type_is OscInt.API.hopChebModulus OscInt.Statements.HopChebModulusStatement

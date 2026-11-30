@@ -2936,7 +2936,7 @@
   {
    "label": "CHEB-C",
    "name": "OscInt.Statements.ChebCoeffStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebCoeffIdentity",
    "summary": "The truncated exponential series is a Chebyshev sum with the coefficients `c_n(a, M)`, and `c_n` is real for even `n` and purely imaginary for odd `n`.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "1f7d8dbc0b6116bf0112ca28ea3fd93f69b60a1d5204eb0f1f06b36e2ab3cb18",
@@ -2953,13 +2953,13 @@
     "CHEB-P",
     "CHEB-E"
    ],
-   "snippet": "example (h : ChebCoeffStatement) : ChebCoeffStatement := h",
+   "snippet": "example : ChebCoeffStatement := OscInt.API.chebCoeffIdentity",
    "status": "see docs/STATUS.md (row CHEB-C)"
   },
   {
    "label": "CHEB-P",
    "name": "OscInt.Statements.ChebScalarStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebScalarBound",
    "summary": "Scalar Chebyshev approximation of `e^{i a x}` on `[−1, 1]` with the radius `e_{N,M}(a)`.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "a0f3cc9f1fe447653592493da6ec94b7acd1163fa8e7653488d02802c9750493",
@@ -2976,13 +2976,13 @@
     "CHEB-C",
     "CHEB-E"
    ],
-   "snippet": "example (h : ChebScalarStatement) : ChebScalarStatement := h",
+   "snippet": "example : ChebScalarStatement := OscInt.API.chebScalarBound",
    "status": "see docs/STATUS.md (row CHEB-P)"
   },
   {
    "label": "CHEB-N",
    "name": "OscInt.Statements.ChebContractionStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebContraction",
    "summary": "For a Hermitian hopping, `T_n(𝒮)` maps every `ℓ²` datum to an `ℓ²` function of no larger norm.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "1df2e24e08342741bd1df824828c0bed4505e309ba420cf020143af8043e77c2",
@@ -3000,13 +3000,13 @@
     "CHEB-E",
     "CHEB-R"
    ],
-   "snippet": "example (h : ChebContractionStatement) : ChebContractionStatement := h",
+   "snippet": "example : ChebContractionStatement := OscInt.API.chebContraction",
    "status": "see docs/STATUS.md (row CHEB-N)"
   },
   {
    "label": "CHEB-E",
    "name": "OscInt.Statements.ChebPropagationStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebPropagation",
    "summary": "For a Hermitian hopping, every solution is within `e_{N,M}(t R) ‖f‖` in `ℓ²` of the gauge-restored Chebyshev sum `e^{i t c₀} Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) f`, for all real `t` and all `N`, `M`.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "b1f1f59e9772624606c271d5d8a9dcfc13d0a9840281adb0e39bd82499bcfe8d",
@@ -3026,13 +3026,13 @@
     "CHEB-M",
     "FRG-E"
    ],
-   "snippet": "example (h : ChebPropagationStatement) : ChebPropagationStatement := h",
+   "snippet": "example : ChebPropagationStatement := OscInt.API.chebPropagation",
    "status": "see docs/STATUS.md (row CHEB-E)"
   },
   {
    "label": "CHEB-R",
    "name": "OscInt.Statements.ChebHalfDepthStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebHalfDepth",
    "summary": "Half-depth identities for unit data, for a Hermitian hopping: `T_{2m}` and `T_{2m+1}` at the pair of sites `(x, y)` from `T_m` at `x` and `T_m`, `T_{m+1}` at `y`, summed over the sites reachable from `x` in at most `m` off-diagonal hops.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "68ce22247d8fd88a8920698e064a4c5e78e24c3cde2d5e137b9e81c0e0b19374",
@@ -3050,13 +3050,13 @@
     "CHEB-X",
     "SPLIT-T"
    ],
-   "snippet": "example (h : ChebHalfDepthStatement) : ChebHalfDepthStatement := h",
+   "snippet": "example : ChebHalfDepthStatement := OscInt.API.chebHalfDepth",
    "status": "see docs/STATUS.md (row CHEB-R)"
   },
   {
    "label": "CHEB-X",
    "name": "OscInt.Statements.ChebRecurrenceStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.chebRecurrence",
    "summary": "The exact Gaussian-integer Chebyshev recurrence: if `h(z) = c(z)/D` on `S`, `D > 0`, and the integer scale `R'` is positive, then `(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and `x`.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "1184636fa626d2dc0873fbe8751de5e2e9cf6ada38e865055f1ce5b166977cae",
@@ -3075,13 +3075,13 @@
     "CHEB-M",
     "PROP-R"
    ],
-   "snippet": "example (h : ChebRecurrenceStatement) : ChebRecurrenceStatement := h",
+   "snippet": "example : ChebRecurrenceStatement := OscInt.API.chebRecurrence",
    "status": "see docs/STATUS.md (row CHEB-X)"
   },
   {
    "label": "CHEB-M",
    "name": "OscInt.Statements.HopChebModulusStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.hopChebModulus",
    "summary": "The composite statement of the proposed certificate kind `hop-cheb-modulus`: under the hypotheses of CHEB-X without `R' > 0` and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the modulus and squared-modulus enclosures with centre `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n`, `α = (a/b) R'/D`, and radius `e = e_{N,M}(α)`.",
    "file": "OscInt/Statements/ChebPropagation.lean",
    "commitment": "5bc937ae7871961ea86d571f0f4ab9ff5de036c5bae8d023871f05a10a29102b",
@@ -3101,13 +3101,13 @@
     "CHEB-X",
     "HOP-E"
    ],
-   "snippet": "example (h : HopChebModulusStatement) : HopChebModulusStatement := h",
+   "snippet": "example : HopChebModulusStatement := OscInt.API.hopChebModulus",
    "status": "see docs/STATUS.md (row CHEB-M)"
   },
   {
    "label": "SPLIT-T",
    "name": "OscInt.Statements.SplitWalkStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.splitWalk",
    "summary": "Half-depth walks for a Hermitian hopping: `(H^{p+q} δ_y)(x)` is the inner product of `H^p δ_x` and `H^q δ_y`, summed over the sites reachable from `x` in at most `p` hops.",
    "file": "OscInt/Statements/SplitTaylor.lean",
    "commitment": "a6f76c519c6b138589e891514e4ede24581c2e790ae668fae3eff8fd2f5eff88",
@@ -3126,13 +3126,13 @@
     "RES-M",
     "CHEB-R"
    ],
-   "snippet": "example (h : SplitWalkStatement) : SplitWalkStatement := h",
+   "snippet": "example : SplitWalkStatement := OscInt.API.splitWalk",
    "status": "see docs/STATUS.md (row SPLIT-T)"
   },
   {
    "label": "SPLIT-G",
    "name": "OscInt.Statements.SplitGaussWalkStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.splitGaussWalk",
    "summary": "Half-depth walks for the Gaussian-integer numerators of PROP-R: if `S = −S` and `c(−z) = conj c(z)` on `S`, then `W_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(V_p(s)) U_q(s)`, with `V` the walk from `x` and `U` the walk from `y`.",
    "file": "OscInt/Statements/SplitTaylor.lean",
    "commitment": "0900e5e1fc6f6602b5a689034961de1b4018d7344c35775f75a98ca71850d180",
@@ -3150,13 +3150,13 @@
     "SPLIT-T",
     "PROP-R"
    ],
-   "snippet": "example (h : SplitGaussWalkStatement) : SplitGaussWalkStatement := h",
+   "snippet": "example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk",
    "status": "see docs/STATUS.md (row SPLIT-G)"
   },
   {
    "label": "RES-M",
    "name": "OscInt.Statements.SplitMomentStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.splitMoment",
    "summary": "The moment radius: for a Hermitian hopping and every solution `u` with `u(0) = δ_y`, `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖` for all real `t`, `N`, `M` and sites `x`.",
    "file": "OscInt/Statements/SplitTaylor.lean",
    "commitment": "d81366fb7c2851da81a467f8ba2e105731db80fe8791d3e337707f7309f80d38",
@@ -3175,7 +3175,7 @@
     "FRG-T",
     "HOP-E"
    ],
-   "snippet": "example (h : SplitMomentStatement) : SplitMomentStatement := h",
+   "snippet": "example : SplitMomentStatement := OscInt.API.splitMoment",
    "status": "see docs/STATUS.md (row RES-M)"
   }
  ]

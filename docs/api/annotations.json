@@ -1952,7 +1952,7 @@
     "CHEB-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebCoeffStatement) : ChebCoeffStatement := h"
+   "snippet": "example : ChebCoeffStatement := OscInt.API.chebCoeffIdentity"
   },
   "CHEB-P": {
    "hypotheses": [
@@ -1967,7 +1967,7 @@
     "CHEB-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebScalarStatement) : ChebScalarStatement := h"
+   "snippet": "example : ChebScalarStatement := OscInt.API.chebScalarBound"
   },
   "CHEB-N": {
    "hypotheses": [
@@ -1983,7 +1983,7 @@
     "CHEB-R"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebContractionStatement) : ChebContractionStatement := h"
+   "snippet": "example : ChebContractionStatement := OscInt.API.chebContraction"
   },
   "CHEB-E": {
    "hypotheses": [
@@ -2001,7 +2001,7 @@
     "FRG-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebPropagationStatement) : ChebPropagationStatement := h"
+   "snippet": "example : ChebPropagationStatement := OscInt.API.chebPropagation"
   },
   "CHEB-R": {
    "hypotheses": [
@@ -2017,7 +2017,7 @@
     "SPLIT-T"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebHalfDepthStatement) : ChebHalfDepthStatement := h"
+   "snippet": "example : ChebHalfDepthStatement := OscInt.API.chebHalfDepth"
   },
   "CHEB-X": {
    "hypotheses": [
@@ -2034,7 +2034,7 @@
     "PROP-R"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ChebRecurrenceStatement) : ChebRecurrenceStatement := h"
+   "snippet": "example : ChebRecurrenceStatement := OscInt.API.chebRecurrence"
   },
   "CHEB-M": {
    "hypotheses": [
@@ -2052,7 +2052,7 @@
     "HOP-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : HopChebModulusStatement) : HopChebModulusStatement := h"
+   "snippet": "example : HopChebModulusStatement := OscInt.API.hopChebModulus"
   },
   "SPLIT-T": {
    "hypotheses": [
@@ -2069,7 +2069,7 @@
     "CHEB-R"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SplitWalkStatement) : SplitWalkStatement := h"
+   "snippet": "example : SplitWalkStatement := OscInt.API.splitWalk"
   },
   "SPLIT-G": {
    "hypotheses": [
@@ -2085,7 +2085,7 @@
     "PROP-R"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SplitGaussWalkStatement) : SplitGaussWalkStatement := h"
+   "snippet": "example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk"
   },
   "RES-M": {
    "hypotheses": [
@@ -2102,7 +2102,7 @@
     "HOP-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SplitMomentStatement) : SplitMomentStatement := h"
+   "snippet": "example : SplitMomentStatement := OscInt.API.splitMoment"
   }
  },
  "helpers": [
