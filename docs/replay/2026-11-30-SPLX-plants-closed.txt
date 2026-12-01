@@ -1,0 +1,39 @@
+# Batch SPLX: the plants not detected outright before the proofs, composed with the proofs (2026-11-30, after the full replay of 9668d7d).
+# The plant record docs/replay/plants/2026-11-30-SPLX (30 planted controls, written against the draft statements before the freeze) has 16 DETECTED
+# outright, 9 TRUE WEAKENINGS (M-f, M-h, B-f moreover equivalent) and 5 NOT DETECTED: M-c, V-f and K-a refuted only relative to an unproved SPLX
+# draft; M-b characterised (a refutation needs a bound on |κ| over [1/2, 1)); V-d a strengthening (≤ U ↦ < U).
+# Each file closed-<plant>.lean.txt in docs/replay/plants/2026-11-30-SPLX-closed is the witness file of that plant, unchanged except for one added
+# import (after the existing imports), followed by one theorem without a hypothesis and its #print axioms; the files were written by the lead with
+# make_closed.py.txt:
+#   M-c: closed_now : ¬ planted, witness_M_c applied to the proved OscInt.API.splKernelArgmax (SPLX-M);
+#   V-f: closed_now : ¬ planted, witness_V_f applied to the proved OscInt.API.splKernelMaxValue (SPLX-V);
+#   K-a: closed_now : ¬ planted, witness_K_a applied to the proved OscInt.API.splKernelMaxValue (SPLX-V);
+#   M-b: closed_now : ¬ planted, from the proved SPLX-M: a planted maximiser in (0, 1) has the value of the proved maximiser x₀ > a > 1, so by the
+#        proved iff it is x₀ or −x₀, both outside (0, 1). The four files import OscInt.Front.StationaryLeadingExtremumFinal;
+#   V-d: proved_now : planted. The strengthening is true, from SPLX-V and the non-pinned corollary OscInt.SPLXAux.splx_kernel_le_U_sub
+#        (|κ| ≤ U − 10⁻¹⁵, kernel-decided cell); no proof can refute it. Imports OscInt.Front.StationaryLeadingExtremumCorollaries.
+# Negative controls, which must fail: control-M-b-true-bracket is closed-M-b with the planted statement in closed_now replaced by the true
+# SplKernelArgmaxStatement (the same proof script must not refute the true bracket; it fails at linarith in the case xs = x₀).
+# control-V-d-below-max is closed-V-d with the planted bound < U replaced by < U − 3·10⁻¹⁵, below the numerically computed maximum U − 2.653·10⁻¹⁵
+# (proved_now fails with the unsolved goal False; witness_V_d fails as well, incidentally, because its one-line proof of planted → draft no longer
+# typechecks against the changed copy).
+# Run by the lead, one Lean process at a time (nice -n 10 lake env lean -DautoImplicit=false, from the repository root), by closed_splx.py.txt, which
+# writes 'exit code N' and then the output with the scratch work directory's prefix removed, as the plant generator plants_splx.py does;
+# 2026-11-30T10:37:39Z to 10:37:57Z, against the build that the replay of 9668d7d left (docs/replay/2026-11-30-session20-SPLX-verify-all.txt; nothing
+# built and no Lean file changed since). A first run of the same seven files at 10:36:28Z to 10:36:59Z, before the harness, gave the same exit codes
+# and, apart from the work directory's path, the same output; it is not kept. One line per file below (exit code; number of lines 'depends on
+# axioms: [propext, Classical.choice, Quot.sound]'; number of lines with 'error' or 'warning'); the .out files hold the output.
+closed-M-b rc=0 axioms-lines=2 error-or-warning-lines=0
+closed-M-c rc=0 axioms-lines=2 error-or-warning-lines=0
+closed-V-f rc=0 axioms-lines=2 error-or-warning-lines=0
+closed-K-a rc=0 axioms-lines=2 error-or-warning-lines=0
+closed-V-d rc=0 axioms-lines=2 error-or-warning-lines=0
+control-M-b-true-bracket rc=1 axioms-lines=1 error-or-warning-lines=1
+control-V-d-below-max rc=1 axioms-lines=0 error-or-warning-lines=2
+# Result: with the 16 plants detected outright before the proofs, 20 of the 30 planted mutations are now refuted by compiled theorems without a
+# hypothesis; the other 10 are true (the 9 weakenings, and V-d, a strengthening now proved), so no datum and no proof can refute them. This adds no
+# plant. The axiom lines of the two controls are of their declarations that still compile (witness_M_b in the first; none in the second, whose
+# compiled declarations depend on sorryAx after their errors).
+
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0

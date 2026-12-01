@@ -1,0 +1,151 @@
+ok-W-a: accepted (want accepted) [13.6 s]
+plant-W-a: rejected (want recorded) [25.0 s]
+    first error: plant-W-a.lean:1230:2: error: linarith failed to find a contradiction
+witness-W-a: accepted (want accepted) [17.6 s]
+  W-a [factor 2 dropped from the exponent (exp(|t| B_q))] (CONE-W): DETECTED (witness compiled: ¬ planted statement)
+ok-W-b: accepted (want accepted) [10.8 s]
+plant-W-b: rejected (want recorded) [28.1 s]
+    first error: plant-W-b.lean:1226:40: error: Application type mismatch: The argument
+witness-W-b: accepted (want accepted) [13.1 s]
+  W-b [weight centred at 0 (w_q(x) in place of w_q(x − y))] (CONE-W): DETECTED (witness compiled: ¬ planted statement)
+ok-W-c: accepted (want accepted) [10.5 s]
+plant-W-c: rejected (want recorded) [10.7 s]
+    first error: plant-W-c.lean:1213:49: error: Type mismatch
+witness-W-c: accepted (want accepted) [10.3 s]
+  W-c [q_j ≥ 0 in place of q_j > 0] (CONE-W): DETECTED (witness compiled: ¬ planted statement)
+ok-W-d: accepted (want accepted) [10.8 s]
+plant-W-d: rejected (want recorded) [10.8 s]
+    first error: plant-W-d.lean:1213:23: error: Application type mismatch: The argument
+witness-W-d: accepted (want accepted) [9.2 s]
+  W-d [IsHermitianHopping dropped] (CONE-W): DETECTED (witness compiled: ¬ planted statement)
+ok-W-e: accepted (want accepted) [11.3 s]
+plant-W-e: rejected (want recorded) [23.3 s]
+    first error: plant-W-e.lean:1226:40: error: Application type mismatch: The argument
+witness-W-e: accepted (want accepted) [11.1 s]
+  W-e [weight w_q in place of w_q²] (CONE-W): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-W-f: accepted (want accepted) [10.8 s]
+plant-W-f: rejected (want recorded) [11.0 s]
+    first error: plant-W-f.lean:1219:9: error: Application type mismatch: The argument
+witness-W-f: accepted (want accepted) [12.0 s]
+  W-f [rate B_q without its factor 1/2] (CONE-W): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-W-g: accepted (want accepted) [11.5 s]
+plant-W-g: rejected (want recorded) [22.3 s]
+    first error: plant-W-g.lean:1226:40: error: Application type mismatch: The argument
+witness-W-g: accepted (want accepted) [13.2 s]
+  W-g [mirrored centre w_q(y − x) in place of w_q(x − y)] (CONE-W): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-T-a: accepted (want accepted) [12.8 s]
+plant-T-a: rejected (want recorded) [13.6 s]
+    first error: plant-T-a.lean:1229:2: error: unsolved goals
+witness-T-a: accepted (want accepted) [13.8 s]
+  T-a [Q in place of Q²] (CONE-T): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-T-b: accepted (want accepted) [13.3 s]
+plant-T-b: rejected (want recorded) [15.3 s]
+    first error: plant-T-b.lean:1227:15: error: Application type mismatch: The argument
+witness-T-b: accepted (want accepted) [13.7 s]
+  T-b [cap min 1 dropped] (CONE-T): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-T-c: accepted (want accepted) [12.0 s]
+plant-T-c: rejected (want recorded) [12.4 s]
+    first error: plant-T-c.lean:1227:10: error: Application type mismatch: The argument
+witness-T-c: accepted (want accepted) [11.8 s]
+  T-c [event w_q(x − y) > Q in place of w_q(x − y) ≥ Q] (CONE-T): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-T-d: accepted (want accepted) [13.1 s]
+plant-T-d: rejected (want recorded) [13.6 s]
+    first error: plant-T-d.lean:1222:26: error: failed to prove strict positivity, but it would be possible to prove nonnegativity if desired
+witness-T-d: accepted (want accepted) [9.9 s]
+  T-d [Q ≥ 0 in place of Q > 0] (CONE-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-e: accepted (want accepted) [10.3 s]
+plant-T-e: rejected (want recorded) [10.1 s]
+    first error: plant-T-e.lean:1229:2: error: unsolved goals
+witness-T-e: accepted (want accepted) [9.2 s]
+  T-e [Q³ in place of Q²] (CONE-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-f: accepted (want accepted) [8.8 s]
+plant-T-f: rejected (want recorded) [9.8 s]
+    first error: plant-T-f.lean:1229:2: error: unsolved goals
+witness-T-f: accepted (want accepted) [10.0 s]
+  T-f [factor 2 dropped from the exponent (exp(|t| B_q)/Q²)] (CONE-T): DETECTED (witness compiled: ¬ planted statement)
+ok-A-a: accepted (want accepted) [8.9 s]
+plant-A-a: rejected (want recorded) [8.5 s]
+    first error: plant-A-a.lean:1215:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-A-a: accepted (want accepted) [8.4 s]
+  A-a [w_q² in place of w_q] (CONE-A): DETECTED (witness compiled: ¬ planted statement)
+ok-A-b: accepted (want accepted) [9.4 s]
+plant-A-b: rejected (want recorded) [9.8 s]
+    first error: plant-A-b.lean:1209:36: error: Application type mismatch: The argument
+witness-A-b: accepted (want accepted) [8.9 s]
+  A-b [q_j ≥ 0 in place of q_j > 0] (CONE-A): DETECTED (witness compiled: ¬ planted statement)
+ok-A-c: accepted (want accepted) [8.4 s]
+plant-A-c: rejected (want recorded) [9.2 s]
+    first error: plant-A-c.lean:1208:31: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+witness-A-c: accepted (want accepted) [8.6 s]
+  A-c [IsHermitianHopping dropped] (CONE-A): DETECTED (witness compiled: ¬ planted statement)
+ok-A-d: accepted (want accepted) [9.3 s]
+plant-A-d: rejected (want recorded) [8.3 s]
+    first error: plant-A-d.lean:1216:81: error: Application type mismatch: The argument
+witness-A-d: accepted (want accepted) [7.8 s]
+  A-d [t in place of |t|] (CONE-A): DETECTED (witness compiled: ¬ planted statement)
+ok-A-e: accepted (want accepted) [8.9 s]
+plant-A-e: rejected (want recorded) [10.0 s]
+    first error: plant-A-e.lean:1216:81: error: Application type mismatch: The argument
+witness-A-e: accepted (want accepted) [9.0 s]
+  A-e [exponent halved (exp(|t| B_q/2))] (CONE-A): DETECTED (witness compiled: ¬ planted statement)
+ok-X-a: accepted (want accepted) [9.6 s]
+plant-X-a: rejected (want recorded) [8.6 s]
+    first error: plant-X-a.lean:1221:29: error: Type mismatch: After simplification, term
+witness-X-a: accepted (want accepted) [9.2 s]
+  X-a [x/2^j ≤ n + 2 in place of x/2^j < n + 2] (CONE-X): DETECTED (witness compiled: ¬ planted statement)
+ok-X-b: accepted (want accepted) [9.8 s]
+plant-X-b: rejected (want recorded) [9.2 s]
+    first error: plant-X-b.lean:1213:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-X-b: accepted (want accepted) [10.1 s]
+  X-b [tail denominator 1 − x₀/(n + 1) in place of 1 − x₀/(n + 2)] (CONE-X): DETECTED (witness compiled: ¬ planted statement)
+ok-X-c: accepted (want accepted) [9.2 s]
+plant-X-c: rejected (want recorded) [8.9 s]
+    first error: plant-X-c.lean:1212:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-X-c: accepted (want accepted) [8.8 s]
+  X-c [tail term dropped (partial sum only)] (CONE-X): DETECTED (witness compiled: ¬ planted statement)
+ok-X-d: accepted (want accepted) [8.9 s]
+plant-X-d: rejected (want recorded) [9.3 s]
+    first error: plant-X-d.lean:1205:13: error: Function expected at
+witness-X-d: accepted (want accepted) [12.0 s]
+  X-d [hypothesis 0 ≤ x dropped] (CONE-X): DETECTED (witness compiled: ¬ planted statement)
+ok-X-e: accepted (want accepted) [12.4 s]
+plant-X-e: rejected (want recorded) [16.6 s]
+    first error: plant-X-e.lean:1213:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-X-e: accepted (want accepted) [11.7 s]
+  X-e [tail denominator 1 − x₀/(n + 3) in place of 1 − x₀/(n + 2)] (CONE-X): DETECTED (witness compiled: ¬ planted statement)
+ok-X-f: accepted (want accepted) [12.0 s]
+plant-X-f: rejected (want recorded) [12.4 s]
+    first error: plant-X-f.lean:1213:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-X-f: accepted (want accepted) [14.1 s]
+  X-f [tail factorial n! in place of (n + 1)!] (CONE-X): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-E-a: accepted (want accepted) [13.1 s]
+plant-E-a: rejected (want recorded) [11.7 s]
+    first error: plant-E-a.lean:1277:50: error: Application type mismatch: The argument
+witness-E-a: accepted (want accepted) [10.2 s]
+  E-a [tail bound E_{n,j}(|t| B′) in place of E_{n,j}(2|t| B′)] (CONE-E): DETECTED (witness compiled: ¬ planted statement)
+ok-E-b: accepted (want accepted) [12.3 s]
+plant-E-b: rejected (want recorded) [12.7 s]
+    first error: plant-E-b.lean:1222:35: error: Function expected at
+witness-E-b: accepted (want accepted) [13.8 s]
+  E-b [hypothesis 2|t| B′/2^j < n + 2 dropped] (CONE-E): DETECTED (witness compiled: ¬ planted statement)
+ok-E-c: accepted (want accepted) [11.9 s]
+plant-E-c: rejected (want recorded) [11.0 s]
+    first error: plant-E-c.lean:1223:62: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-E-c: accepted (want accepted) [11.3 s]
+  E-c [rate B_q in place of B′_q (|h| in place of (|Re c| + |Im c|)/D)] (CONE-E): NOT DETECTED: a STRENGTHENING (compiled: planted → draft); no counterexample found
+ok-E-d: accepted (want accepted) [10.2 s]
+plant-E-d: rejected (want recorded) [12.9 s]
+    first error: plant-E-d.lean:1222:78: error: Application type mismatch: The argument
+witness-E-d: accepted (want accepted) [9.7 s]
+  E-d [hypothesis 0 < D dropped] (CONE-E): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-E-e: accepted (want accepted) [9.9 s]
+plant-E-e: rejected (want recorded) [11.4 s]
+    first error: plant-E-e.lean:1222:78: error: Application type mismatch: The argument
+witness-E-e: accepted (want accepted) [10.6 s]
+  E-e [hypothesis h = c/D on S dropped] (CONE-E): DETECTED (witness compiled: ¬ planted statement)
+ok-E-f: accepted (want accepted) [11.3 s]
+plant-E-f: rejected (want recorded) [10.2 s]
+    first error: plant-E-f.lean:1222:89: error: Application type mismatch: The argument
+witness-E-f: accepted (want accepted) [10.6 s]
+  E-f [IsHermitianHopping dropped] (CONE-E): DETECTED (witness compiled: ¬ planted statement)
+generator run 2026-12-01T00:54:45Z to 2026-12-01T01:12:07Z UTC

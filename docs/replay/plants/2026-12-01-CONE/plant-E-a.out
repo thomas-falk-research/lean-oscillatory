@@ -1,0 +1,12 @@
+plant-E-a.lean:1277:50: error: Application type mismatch: The argument
+  hR
+has type
+  coneExpMajorant (2 * |1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 / 10000 ^ 2 < 572 / 1000000000
+but is expected to have type
+  coneExpMajorant (|1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 / 10000 ^ 2 < 572 / 1000000000
+in the application
+  LE.le.trans_lt
+    (LE.le.trans hle
+      (min_le_right 1 (coneExpMajorant (|1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 / 10000 ^ 2)))
+    hR
+exit code 1

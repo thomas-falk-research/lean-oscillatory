@@ -1,0 +1,20 @@
+exit code 1
+'OscInt.API.StationaryLeadingExtremumSanity.witness_M_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+control-M-b-true-bracket.lean:63:43: error: linarith failed to find a contradiction
+case inl
+xs : ℝ
+h0 : 446566817477 / 274877906944 < xs
+h1 : xs < 1116417043693 / 687194767360
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+x0 : ℝ
+ha : 446566817477 / 274877906944 < x0
+hmax : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel x0‖ ∧ (‖splKernel x‖ = ‖splKernel x0‖ ↔ x = x0 ∨ x = -x0)
+heq : ‖splKernel xs‖ = ‖splKernel x0‖
+ha1 : 1 < x0
+h : xs = x0
+⊢ False
+failed
+'OscInt.API.StationaryLeadingExtremumSanity.control_true_bracket' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

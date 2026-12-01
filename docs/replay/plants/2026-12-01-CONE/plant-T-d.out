@@ -1,0 +1,5 @@
+plant-T-d.lean:1222:26: error: failed to prove strict positivity, but it would be possible to prove nonnegativity if desired
+plant-T-d.lean:1223:34: error(lean.invalidField): Invalid field `le`: The environment does not contain `Real.le.le`, so it is not possible to project the field `le` from an expression
+  hQ
+of type `Real.le✝ 0 Q`
+exit code 1

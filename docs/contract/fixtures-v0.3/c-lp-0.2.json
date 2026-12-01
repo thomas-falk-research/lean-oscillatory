@@ -1,0 +1,22 @@
+{
+ "assumptions": [
+  "bessel-identification",
+  "single-site-datum"
+ ],
+ "claim": {
+  "hi": "1",
+  "lo": "0"
+ },
+ "format": "oscint-certificate/0.2",
+ "inputs": {
+  "n": 1,
+  "t": "1"
+ },
+ "kind": "lattice-population",
+ "producer": "SYNTHETIC fixture (docs/contract/fixtures-v0.3)",
+ "statement": {
+  "commitment": "50d7897f580873dbcb4d0f12300bdbf599aec479b485825991431f5bb33b620a",
+  "label": "LS-K",
+  "name": "OscInt.Statements.LatticeSchrodingerKernelStatement"
+ }
+}

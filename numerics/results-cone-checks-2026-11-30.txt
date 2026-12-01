@@ -1,0 +1,506 @@
+cone_checks.py: registered rigorous numeric test of batch CONE (drafts CONE-W, -T, -A, -X, -E)
+program sha256: 975588ab4ab006faac4a8d1fb9ecdcb98650ebec87810b046016061e39f0028a
+python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]
+constants: P_SQRT=128 KG=256 B_GRID=1e-40 EXP_BITS=256 R_TARGET=1e-30 N_MAX=150 SEED=20261130 cases=14
+CASE C01 [d=0, S empty, B=0] d=0 |S|=0 D=1 q=() t=3/2 y=() N=0 |R_N|=1 r'_N<=0 B_up=0 B'=0
+LINE W    C01 lower[sum w(x-y)^2 |u|^2]=1.00000000000e+00 <= upper[exp(2|t|B)]=1.00000000000e+00  PASS
+CONTROL NC-2 C01 lower[sum w(x-y)^2 |u|^2]=1.00000000000e+00 <= upper[exp(|t|B)]=1.00000000000e+00  check=PASS
+CONTROL NC-W C01 lower[sum w(x)^2 |u|^2]=1.00000000000e+00 <= upper[exp(2|t|B)]=1.00000000000e+00  check=PASS
+  T-detail C01 Q=1/1000 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C01 Q=1/2 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C01 Q=1 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C01 Q=3/2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.44444444445e-01  PASS
+  T-detail C01 Q=2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=2.50000000000e-01  PASS
+  T-detail C01 Q=5 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.00000000000e-02  PASS
+  T-detail C01 Q=10 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-02  PASS
+  T-detail C01 Q=100 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-04  PASS
+  T-detail C01 Q=10000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-08  PASS
+  T-detail C01 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-16  PASS
+LINE T    C01 10 levels Q, binding Q=1/1000: lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C01 max lower|u|=1.00000000000e+00 <= 1 ; max lower|u|*w(x-y)=1.00000000000e+00 <= upper[exp(|t|B)]=1.00000000000e+00  PASS
+LINE E    C01 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=1.00000000000e+00 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(0,0): lower[max |u|*w]=1.00000000000e+00 <= upper[E(|t|B')]=1.00000000000e+00 ; max lower|u|=1.00000000000e+00 <= 1  PASS
+TIMING case C01: 0.0 s (wall clock; not part of any verdict)
+CASE C02 [d=0, S={0}, onsite 5/3, t<0] d=0 |S|=1 D=3 q=() t=-7/2 y=() N=53 |R_N|=1 r'_N<=9.91262900978e-31 B_up=0 B'=0
+LINE W    C02 lower[sum w(x-y)^2 |u|^2]=9.99999999999e-01 <= upper[exp(2|t|B)]=1.00000000000e+00  PASS
+CONTROL NC-2 C02 lower[sum w(x-y)^2 |u|^2]=9.99999999999e-01 <= upper[exp(|t|B)]=1.00000000000e+00  check=PASS
+CONTROL NC-W C02 lower[sum w(x)^2 |u|^2]=9.99999999999e-01 <= upper[exp(2|t|B)]=1.00000000000e+00  check=PASS
+  T-detail C02 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C02 Q=1/2 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C02 Q=1 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C02 Q=3/2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.44444444445e-01  PASS
+  T-detail C02 Q=2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=2.50000000000e-01  PASS
+  T-detail C02 Q=5 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.00000000000e-02  PASS
+  T-detail C02 Q=10 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-02  PASS
+  T-detail C02 Q=100 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-04  PASS
+  T-detail C02 Q=10000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-08  PASS
+  T-detail C02 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-16  PASS
+LINE T    C02 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C02 max lower|u|=9.99999999999e-01 <= 1 ; max lower|u|*w(x-y)=9.99999999999e-01 <= upper[exp(|t|B)]=1.00000000000e+00  PASS
+LINE E    C02 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(0,0): lower[max |u|*w]=9.99999999999e-01 <= upper[E(|t|B')]=1.00000000000e+00 ; max lower|u|=9.99999999999e-01 <= 1  PASS
+TIMING case C02: 0.0 s (wall clock; not part of any verdict)
+CASE C03 [d=1 nn h=1, q=2, |t|B=7.5 (NC-2)] d=1 |S|=2 D=1 q=(2) t=5 y=(0,) N=69 |R_N|=139 r'_N<=8.34824073815e-31 B_up=1.50000000000e+00 B'=1.50000000000e+00
+LINE W    C03 lower[sum w(x-y)^2 |u|^2]=3.39649373297e+05 <= upper[exp(2|t|B)]=3.26901737248e+06  PASS
+CONTROL NC-2 C03 lower[sum w(x-y)^2 |u|^2]=3.39649373297e+05 <= upper[exp(|t|B)]=1.80804241446e+03  check=FAIL
+CONTROL NC-W C03 lower[sum w(x)^2 |u|^2]=3.39649373297e+05 <= upper[exp(2|t|B)]=3.26901737248e+06  check=PASS
+  T-detail C03 Q=1/1000 lower[tail sum]=9.36770634004e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=1/2 lower[tail sum]=5.32132079777e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=1 lower[tail sum]=5.30242200118e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=3/2 lower[tail sum]=4.69757799881e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=2 lower[tail sum]=4.69757799881e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=5 lower[tail sum]=4.03031323575e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=10 lower[tail sum]=3.99623171646e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=100 lower[tail sum]=2.96403974812e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C03 Q=10000 lower[tail sum]=1.66031219952e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=3.26901737248e-02  PASS
+  T-detail C03 Q=100000000 lower[tail sum]=7.89657370668e-20 <= upper[min(1,exp(2|t|B)/Q^2)]=3.26901737248e-10  PASS
+LINE T    C03 10 levels Q, binding Q=1/1000: lower[tail sum]=9.36770634004e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C03 max lower|u|=3.17854126843e-01 <= 1 ; max lower|u|*w(x-y)=2.59564564357e+02 <= upper[exp(|t|B)]=1.80804241446e+03  PASS
+LINE E    C03 96/117 pairs (n,j); T-part binding (n,j,Q)=(0,3,1/1000): lower=9.36770634004e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(6,8): lower[max |u|*w]=2.59564564357e+02 <= upper[E(|t|B')]=1.80804241446e+03 ; max lower|u|=3.17854126843e-01 <= 1  PASS
+TIMING case C03: 0.0 s (wall clock; not part of any verdict)
+CASE C04 [d=1 nn h=3/2, q=1/3, t<0, y=7, |t|B=8 (NC-2)] d=1 |S|=2 D=2 q=(1/3) t=-2 y=(7,) N=54 |R_N|=109 r'_N<=4.95037455766e-31 B_up=4.00000000000e+00 B'=4.00000000000e+00
+LINE W    C04 lower[sum w(x-y)^2 |u|^2]=8.93446227920e+05 <= upper[exp(2|t|B)]=8.88611052051e+06  PASS
+CONTROL NC-2 C04 lower[sum w(x-y)^2 |u|^2]=8.93446227920e+05 <= upper[exp(|t|B)]=2.98095798705e+03  check=FAIL
+CONTROL NC-W C04 lower[sum w(x)^2 |u|^2]=1.86797411381e-01 <= upper[exp(2|t|B)]=8.88611052051e+06  check=PASS
+  T-detail C04 Q=1/1000 lower[tail sum]=9.79510455891e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=1/2 lower[tail sum]=5.11346996766e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=1 lower[tail sum]=5.11346996766e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=3/2 lower[tail sum]=4.88653003233e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=2 lower[tail sum]=4.88653003233e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=5 lower[tail sum]=4.12099045885e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=10 lower[tail sum]=3.53111649769e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=100 lower[tail sum]=2.12032357297e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C04 Q=10000 lower[tail sum]=5.00977773900e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=8.88611052051e-02  PASS
+  T-detail C04 Q=100000000 lower[tail sum]=4.92796211265e-14 <= upper[min(1,exp(2|t|B)/Q^2)]=8.88611052051e-10  PASS
+LINE T    C04 10 levels Q, binding Q=1/1000: lower[tail sum]=9.79510455891e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C04 max lower|u|=3.62087074887e-01 <= 1 ; max lower|u|*w(x-y)=4.16597071867e+02 <= upper[exp(|t|B)]=2.98095798705e+03  PASS
+LINE E    C04 93/117 pairs (n,j); T-part binding (n,j,Q)=(0,4,1/1000): lower=9.79510455891e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(7,8): lower[max |u|*w]=4.16597071867e+02 <= upper[E(|t|B')]=2.98095798705e+03 ; max lower|u|=3.62087074887e-01 <= 1  PASS
+TIMING case C04: 0.0 s (wall clock; not part of any verdict)
+CASE C05 [d=1 complex h(1)=(1+2i)/3 + onsite, q=5/2, |t|B~7.83 (NC-2)] d=1 |S|=3 D=3 q=(5/2) t=5 y=(-2,) N=81 |R_N|=163 r'_N<=3.69785440809e-31 B_up=1.56524758425e+00 B'=2.10000000000e+00
+LINE W    C05 lower[sum w(x-y)^2 |u|^2]=6.38248352342e+05 <= upper[exp(2|t|B)]=6.27745902366e+06  PASS
+CONTROL NC-2 C05 lower[sum w(x-y)^2 |u|^2]=6.38248352342e+05 <= upper[exp(|t|B)]=2.50548578597e+03  check=FAIL
+CONTROL NC-W C05 lower[sum w(x)^2 |u|^2]=1.63391578199e+04 <= upper[exp(2|t|B)]=6.27745902366e+06  check=PASS
+  T-detail C05 Q=1/1000 lower[tail sum]=9.62143899724e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=1/2 lower[tail sum]=5.37087293510e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=1 lower[tail sum]=5.37087293510e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=3/2 lower[tail sum]=4.62912706489e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=2 lower[tail sum]=4.62912706489e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=5 lower[tail sum]=4.47650136254e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=10 lower[tail sum]=3.90433313722e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=100 lower[tail sum]=2.40969404691e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C05 Q=10000 lower[tail sum]=2.31505239551e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=6.27745902366e-02  PASS
+  T-detail C05 Q=100000000 lower[tail sum]=1.08777118532e-16 <= upper[min(1,exp(2|t|B)/Q^2)]=6.27745902366e-10  PASS
+LINE T    C05 10 levels Q, binding Q=1/1000: lower[tail sum]=9.62143899724e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C05 max lower|u|=3.53996265882e-01 <= 1 ; max lower|u|*w(x-y)=3.55824386958e+02 <= upper[exp(|t|B)]=2.50548578597e+03  PASS
+LINE E    C05 90/117 pairs (n,j); T-part binding (n,j,Q)=(0,4,1/1000): lower=9.62143899724e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(8,8): lower[max |u|*w]=3.55824386958e+02 <= upper[E(|t|B')]=3.63155026743e+04 ; max lower|u|=3.53996265882e-01 <= 1  PASS
+TIMING case C05: 0.0 s (wall clock; not part of any verdict)
+CASE C06 [d=1 range 2, complex 2nd neighbour, q=3/2, y=-3] d=1 |S|=4 D=4 q=(3/2) t=2 y=(-3,) N=45 |R_N|=181 r'_N<=8.99890999842e-31 B_up=1.05502695524e+00 B'=1.31944444445e+00
+LINE W    C06 lower[sum w(x-y)^2 |u|^2]=7.87888927281e+00 <= upper[exp(2|t|B)]=6.80408201199e+01  PASS
+CONTROL NC-2 C06 lower[sum w(x-y)^2 |u|^2]=7.87888927281e+00 <= upper[exp(|t|B)]=8.24868596323e+00  check=PASS
+CONTROL NC-W C06 lower[sum w(x)^2 |u|^2]=6.91699469767e-01 <= upper[exp(2|t|B)]=6.80408201199e+01  check=PASS
+  T-detail C06 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=1/2 lower[tail sum]=8.06010209959e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=1 lower[tail sum]=4.32587726867e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=3/2 lower[tail sum]=3.43059920026e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=2 lower[tail sum]=2.99924619925e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=5 lower[tail sum]=9.95570573916e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C06 Q=10 lower[tail sum]=1.27441394625e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=6.80408201199e-01  PASS
+  T-detail C06 Q=100 lower[tail sum]=6.89564413857e-07 <= upper[min(1,exp(2|t|B)/Q^2)]=6.80408201199e-03  PASS
+  T-detail C06 Q=10000 lower[tail sum]=4.03299678631e-18 <= upper[min(1,exp(2|t|B)/Q^2)]=6.80408201199e-07  PASS
+  T-detail C06 Q=100000000 lower[tail sum]=9.75808189294e-49 <= upper[min(1,exp(2|t|B)/Q^2)]=6.80408201199e-15  PASS
+LINE T    C06 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C06 max lower|u|=6.11083041077e-01 <= 1 ; max lower|u|*w(x-y)=1.27759508059e+00 <= upper[exp(|t|B)]=8.24868596323e+00  PASS
+LINE E    C06 112/117 pairs (n,j); T-part binding (n,j,Q)=(0,2,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(5,8): lower[max |u|*w]=1.27759508059e+00 <= upper[E(|t|B')]=1.39976420285e+01 ; max lower|u|=6.11083041077e-01 <= 1  PASS
+TIMING case C06: 0.0 s (wall clock; not part of any verdict)
+CASE C07 [d=1 nn h(1)=(3+4i)/5, q=1 (B=0)] d=1 |S|=2 D=5 q=(1) t=7/3 y=(0,) N=56 |R_N|=113 r'_N<=7.16046051911e-31 B_up=0 B'=0
+LINE W    C07 lower[sum w(x-y)^2 |u|^2]=9.99999999999e-01 <= upper[exp(2|t|B)]=1.00000000000e+00  PASS
+CONTROL NC-2 C07 lower[sum w(x-y)^2 |u|^2]=9.99999999999e-01 <= upper[exp(|t|B)]=1.00000000000e+00  check=PASS
+CONTROL NC-W C07 lower[sum w(x)^2 |u|^2]=9.99999999999e-01 <= upper[exp(2|t|B)]=1.00000000000e+00  check=PASS
+  T-detail C07 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C07 Q=1/2 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C07 Q=1 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C07 Q=3/2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.44444444445e-01  PASS
+  T-detail C07 Q=2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=2.50000000000e-01  PASS
+  T-detail C07 Q=5 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.00000000000e-02  PASS
+  T-detail C07 Q=10 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-02  PASS
+  T-detail C07 Q=100 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-04  PASS
+  T-detail C07 Q=10000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-08  PASS
+  T-detail C07 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-16  PASS
+LINE T    C07 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C07 max lower|u|=4.10751972663e-01 <= 1 ; max lower|u|*w(x-y)=4.10751972663e-01 <= upper[exp(|t|B)]=1.00000000000e+00  PASS
+LINE E    C07 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(0,0): lower[max |u|*w]=4.10751972663e-01 <= upper[E(|t|B')]=1.00000000000e+00 ; max lower|u|=4.10751972663e-01 <= 1  PASS
+TIMING case C07: 0.0 s (wall clock; not part of any verdict)
+CASE C08 [d=1 nn h=1, q=3/2, y=40 far from 0 (NC-W)] d=1 |S|=2 D=1 q=(3/2) t=1/3 y=(40,) N=25 |R_N|=51 r'_N<=6.54648591398e-32 B_up=8.33333333334e-01 B'=8.33333333334e-01
+LINE W    C08 lower[sum w(x-y)^2 |u|^2]=1.07866175194e+00 <= upper[exp(2|t|B)]=1.74290899864e+00  PASS
+CONTROL NC-2 C08 lower[sum w(x-y)^2 |u|^2]=1.07866175194e+00 <= upper[exp(|t|B)]=1.32019278844e+00  check=PASS
+CONTROL NC-W C08 lower[sum w(x)^2 |u|^2]=1.31882145539e+14 <= upper[exp(2|t|B)]=1.74290899864e+00  check=FAIL
+  T-detail C08 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C08 Q=1/2 lower[tail sum]=9.97098640759e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C08 Q=1 lower[tail sum]=8.97776223529e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C08 Q=3/2 lower[tail sum]=1.02223776470e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=7.74626221615e-01  PASS
+  T-detail C08 Q=2 lower[tail sum]=2.90135924022e-03 <= upper[min(1,exp(2|t|B)/Q^2)]=4.35727249659e-01  PASS
+  T-detail C08 Q=5 lower[tail sum]=2.54223620243e-07 <= upper[min(1,exp(2|t|B)/Q^2)]=6.97163599454e-02  PASS
+  T-detail C08 Q=10 lower[tail sum]=3.52426397912e-12 <= upper[min(1,exp(2|t|B)/Q^2)]=1.74290899864e-02  PASS
+  T-detail C08 Q=100 lower[tail sum]=1.51801409095e-29 <= upper[min(1,exp(2|t|B)/Q^2)]=1.74290899864e-04  PASS
+  T-detail C08 Q=10000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.74290899864e-08  PASS
+  T-detail C08 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.74290899864e-16  PASS
+LINE T    C08 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C08 max lower|u|=8.91937468132e-01 <= 1 ; max lower|u|*w(x-y)=8.91937468132e-01 <= upper[exp(|t|B)]=1.32019278844e+00  PASS
+LINE E    C08 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(12,8): lower[max |u|*w]=8.91937468132e-01 <= upper[E(|t|B')]=1.32019278844e+00 ; max lower|u|=8.91937468132e-01 <= 1  PASS
+TIMING case C08: 0.0 s (wall clock; not part of any verdict)
+CASE C09 [d=1 hops +-2 h=-1, q=2, t=0, y=-5] d=1 |S|=2 D=1 q=(2) t=0 y=(-5,) N=0 |R_N|=1 r'_N<=0 B_up=3.75000000000e+00 B'=3.75000000000e+00
+LINE W    C09 lower[sum w(x-y)^2 |u|^2]=1.00000000000e+00 <= upper[exp(2|t|B)]=1.00000000000e+00  PASS
+CONTROL NC-2 C09 lower[sum w(x-y)^2 |u|^2]=1.00000000000e+00 <= upper[exp(|t|B)]=1.00000000000e+00  check=PASS
+CONTROL NC-W C09 lower[sum w(x)^2 |u|^2]=9.76562500000e-04 <= upper[exp(2|t|B)]=1.00000000000e+00  check=PASS
+  T-detail C09 Q=1/1000 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C09 Q=1/2 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C09 Q=1 lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C09 Q=3/2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.44444444445e-01  PASS
+  T-detail C09 Q=2 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=2.50000000000e-01  PASS
+  T-detail C09 Q=5 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=4.00000000000e-02  PASS
+  T-detail C09 Q=10 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-02  PASS
+  T-detail C09 Q=100 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-04  PASS
+  T-detail C09 Q=10000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-08  PASS
+  T-detail C09 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e-16  PASS
+LINE T    C09 10 levels Q, binding Q=1/1000: lower[tail sum]=1.00000000000e+00 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C09 max lower|u|=1.00000000000e+00 <= 1 ; max lower|u|*w(x-y)=1.00000000000e+00 <= upper[exp(|t|B)]=1.00000000000e+00  PASS
+LINE E    C09 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=1.00000000000e+00 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(0,0): lower[max |u|*w]=1.00000000000e+00 <= upper[E(|t|B')]=1.00000000000e+00 ; max lower|u|=1.00000000000e+00 <= 1  PASS
+TIMING case C09: 0.0 s (wall clock; not part of any verdict)
+CASE C10 [d=1 imaginary h(1)=i/2 + onsite, q=3, t<0, |t|B=8 (NC-2)] d=1 |S|=3 D=2 q=(3) t=-6 y=(3,) N=66 |R_N|=133 r'_N<=2.35667199074e-31 B_up=1.33333333334e+00 B'=1.33333333334e+00
+LINE W    C10 lower[sum w(x-y)^2 |u|^2]=8.93446227920e+05 <= upper[exp(2|t|B)]=8.88611052051e+06  PASS
+CONTROL NC-2 C10 lower[sum w(x-y)^2 |u|^2]=8.93446227920e+05 <= upper[exp(|t|B)]=2.98095798705e+03  check=FAIL
+CONTROL NC-W C10 lower[sum w(x)^2 |u|^2]=6.51322300153e+08 <= upper[exp(2|t|B)]=8.88611052051e+06  check=FAIL
+  T-detail C10 Q=1/1000 lower[tail sum]=9.79510455891e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=1/2 lower[tail sum]=5.11346996766e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=1 lower[tail sum]=5.11346996766e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=3/2 lower[tail sum]=4.88653003233e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=2 lower[tail sum]=4.88653003233e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=5 lower[tail sum]=4.12099045885e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=10 lower[tail sum]=3.53111649769e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=100 lower[tail sum]=2.12032357297e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C10 Q=10000 lower[tail sum]=5.00977773900e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=8.88611052051e-02  PASS
+  T-detail C10 Q=100000000 lower[tail sum]=4.92796211265e-14 <= upper[min(1,exp(2|t|B)/Q^2)]=8.88611052051e-10  PASS
+LINE T    C10 10 levels Q, binding Q=1/1000: lower[tail sum]=9.79510455891e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C10 max lower|u|=3.62087074887e-01 <= 1 ; max lower|u|*w(x-y)=4.16597071867e+02 <= upper[exp(|t|B)]=2.98095798705e+03  PASS
+LINE E    C10 93/117 pairs (n,j); T-part binding (n,j,Q)=(0,4,1/1000): lower=9.79510455891e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(7,8): lower[max |u|*w]=4.16597071867e+02 <= upper[E(|t|B')]=2.98095798705e+03 ; max lower|u|=3.62087074887e-01 <= 1  PASS
+TIMING case C10: 0.0 s (wall clock; not part of any verdict)
+CASE C11 [d=2 nn + complex diagonal, q=(3/2,4/5), y=(2,-1)] d=2 |S|=6 D=2 q=(3/2,4/5) t=3/2 y=(2, -1) N=66 |R_N|=13267 r'_N<=2.35667199074e-31 B_up=1.54260581977e+00 B'=1.65000000000e+00
+LINE W    C11 lower[sum w(x-y)^2 |u|^2]=4.49491440254e+00 <= upper[exp(2|t|B)]=1.02290566979e+02  PASS
+CONTROL NC-2 C11 lower[sum w(x-y)^2 |u|^2]=4.49491440254e+00 <= upper[exp(|t|B)]=1.01138799172e+01  check=PASS
+CONTROL NC-W C11 lower[sum w(x)^2 |u|^2]=3.55554752544e+01 <= upper[exp(2|t|B)]=1.02290566979e+02  check=PASS
+  T-detail C11 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=1/2 lower[tail sum]=7.44981098842e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=1 lower[tail sum]=5.52607583857e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=3/2 lower[tail sum]=3.89871600819e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=2 lower[tail sum]=3.01879328325e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=5 lower[tail sum]=2.97064439054e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=10 lower[tail sum]=8.32215316849e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C11 Q=100 lower[tail sum]=1.08479664525e-11 <= upper[min(1,exp(2|t|B)/Q^2)]=1.02290566979e-02  PASS
+  T-detail C11 Q=10000 lower[tail sum]=3.08941113389e-34 <= upper[min(1,exp(2|t|B)/Q^2)]=1.02290566979e-06  PASS
+  T-detail C11 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=1.02290566979e-14  PASS
+LINE T    C11 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C11 max lower|u|=2.09204697940e-01 <= 1 ; max lower|u|*w(x-y)=5.22861691659e-01 <= upper[exp(|t|B)]=1.01138799172e+01  PASS
+LINE E    C11 113/117 pairs (n,j); T-part binding (n,j,Q)=(0,2,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(9,8): lower[max |u|*w]=5.22861691659e-01 <= upper[E(|t|B')]=1.18817071131e+01 ; max lower|u|=2.09204697940e-01 <= 1  PASS
+TIMING case C11: 1.6 s (wall clock; not part of any verdict)
+CASE C12 [d=2 nn, q=(2,2/3), t<0, y=(0,3)] d=2 |S|=4 D=1 q=(2,2/3) t=-1 y=(0, 3) N=45 |R_N|=4141 r'_N<=8.99890999842e-31 B_up=2.33333333334e+00 B'=2.33333333334e+00
+LINE W    C12 lower[sum w(x-y)^2 |u|^2]=8.90610735883e+00 <= upper[exp(2|t|B)]=1.06342675399e+02  PASS
+CONTROL NC-2 C12 lower[sum w(x-y)^2 |u|^2]=8.90610735883e+00 <= upper[exp(|t|B)]=1.03122585014e+01  check=PASS
+CONTROL NC-W C12 lower[sum w(x)^2 |u|^2]=7.81880481433e-01 <= upper[exp(2|t|B)]=1.06342675399e+02  check=PASS
+  T-detail C12 Q=1/1000 lower[tail sum]=9.99999999998e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=1/2 lower[tail sum]=7.09908181718e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=1 lower[tail sum]=5.01256362124e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=3/2 lower[tail sum]=3.44491230751e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=2 lower[tail sum]=3.06764662073e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=5 lower[tail sum]=8.05643418785e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=10 lower[tail sum]=1.15593642446e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C12 Q=100 lower[tail sum]=1.16564074980e-06 <= upper[min(1,exp(2|t|B)/Q^2)]=1.06342675399e-02  PASS
+  T-detail C12 Q=10000 lower[tail sum]=8.14663876944e-19 <= upper[min(1,exp(2|t|B)/Q^2)]=1.06342675399e-06  PASS
+  T-detail C12 Q=100000000 lower[tail sum]=6.22171713682e-52 <= upper[min(1,exp(2|t|B)/Q^2)]=1.06342675399e-14  PASS
+LINE T    C12 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999998e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C12 max lower|u|=3.32611503882e-01 <= 1 ; max lower|u|*w(x-y)=1.22092882394e+00 <= upper[exp(|t|B)]=1.03122585014e+01  PASS
+LINE E    C12 113/117 pairs (n,j); T-part binding (n,j,Q)=(0,2,1/1000): lower=9.99999999998e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(3,8): lower[max |u|*w]=1.22092882394e+00 <= upper[E(|t|B')]=1.03122585014e+01 ; max lower|u|=3.32611503882e-01 <= 1  PASS
+TIMING case C12: 0.2 s (wall clock; not part of any verdict)
+CASE C13 [d=3 nn, q=(2,1,1/2), y=(1,0,-1)] d=3 |S|=6 D=1 q=(2,1,1/2) t=1/5 y=(1, 0, -1) N=29 |R_N|=34279 r'_N<=8.94905766400e-31 B_up=3.00000000000e+00 B'=3.00000000000e+00
+LINE W    C13 lower[sum w(x-y)^2 |u|^2]=1.19256307772e+00 <= upper[exp(2|t|B)]=3.32011692274e+00  PASS
+CONTROL NC-2 C13 lower[sum w(x-y)^2 |u|^2]=1.19256307772e+00 <= upper[exp(|t|B)]=1.82211880040e+00  check=PASS
+CONTROL NC-W C13 lower[sum w(x)^2 |u|^2]=1.90810092436e+01 <= upper[exp(2|t|B)]=3.32011692274e+00  check=FAIL
+  T-detail C13 Q=1/1000 lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C13 Q=1/2 lower[tail sum]=9.97771392591e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C13 Q=1 lower[tail sum]=9.26855110876e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C13 Q=3/2 lower[tail sum]=7.31448891233e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C13 Q=2 lower[tail sum]=7.31448891233e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=8.30029230685e-01  PASS
+  T-detail C13 Q=5 lower[tail sum]=3.34411008284e-05 <= upper[min(1,exp(2|t|B)/Q^2)]=1.32804676910e-01  PASS
+  T-detail C13 Q=10 lower[tail sum]=2.95378391077e-07 <= upper[min(1,exp(2|t|B)/Q^2)]=3.32011692274e-02  PASS
+  T-detail C13 Q=100 lower[tail sum]=2.13711474067e-14 <= upper[min(1,exp(2|t|B)/Q^2)]=3.32011692274e-04  PASS
+  T-detail C13 Q=10000 lower[tail sum]=1.38895273975e-34 <= upper[min(1,exp(2|t|B)/Q^2)]=3.32011692274e-08  PASS
+  T-detail C13 Q=100000000 lower[tail sum]=0 <= upper[min(1,exp(2|t|B)/Q^2)]=3.32011692274e-16  PASS
+LINE T    C13 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999999999e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C13 max lower|u|=8.85837473854e-01 <= 1 ; max lower|u|*w(x-y)=8.85837473854e-01 <= upper[exp(|t|B)]=1.82211880040e+00  PASS
+LINE E    C13 117/117 pairs (n,j); T-part binding (n,j,Q)=(0,0,1/1000): lower=9.99999999999e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(6,8): lower[max |u|*w]=8.85837473854e-01 <= upper[E(|t|B')]=1.82211880040e+00 ; max lower|u|=8.85837473854e-01 <= 1  PASS
+TIMING case C13: 1.0 s (wall clock; not part of any verdict)
+CASE C14 [d=1 offsets +-1,+-3 complex, q=7/10, y=11] d=1 |S|=4 D=5 q=(7/10) t=9/4 y=(11,) N=44 |R_N|=263 r'_N<=9.03234824115e-32 B_up=1.23505187711e+00 B'=1.32040932945e+00
+LINE W    C14 lower[sum w(x-y)^2 |u|^2]=2.44908369032e+01 <= upper[exp(2|t|B)]=2.59234600974e+02  PASS
+CONTROL NC-2 C14 lower[sum w(x-y)^2 |u|^2]=2.44908369032e+01 <= upper[exp(|t|B)]=1.61007639873e+01  check=FAIL
+CONTROL NC-W C14 lower[sum w(x)^2 |u|^2]=9.57547896216e-03 <= upper[exp(2|t|B)]=2.59234600974e+02  check=PASS
+  T-detail C14 Q=1/1000 lower[tail sum]=9.99999983110e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=1/2 lower[tail sum]=5.82712878226e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=1 lower[tail sum]=5.16878322091e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=3/2 lower[tail sum]=4.17287121773e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=2 lower[tail sum]=4.17287121773e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=5 lower[tail sum]=9.62022014240e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=10 lower[tail sum]=4.03831621479e-02 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+  T-detail C14 Q=100 lower[tail sum]=1.95018856404e-04 <= upper[min(1,exp(2|t|B)/Q^2)]=2.59234600974e-02  PASS
+  T-detail C14 Q=10000 lower[tail sum]=3.37833845347e-12 <= upper[min(1,exp(2|t|B)/Q^2)]=2.59234600974e-06  PASS
+  T-detail C14 Q=100000000 lower[tail sum]=8.20922807236e-32 <= upper[min(1,exp(2|t|B)/Q^2)]=2.59234600974e-14  PASS
+LINE T    C14 10 levels Q, binding Q=1/1000: lower[tail sum]=9.99999983110e-01 <= upper[min(1,exp(2|t|B)/Q^2)]=1.00000000000e+00  PASS
+LINE A    C14 max lower|u|=3.70151538067e-01 <= 1 ; max lower|u|*w(x-y)=2.10244700203e+00 <= upper[exp(|t|B)]=1.61007639873e+01  PASS
+LINE E    C14 112/117 pairs (n,j); T-part binding (n,j,Q)=(0,2,1/1000): lower=9.99999983110e-01 <= upper[min(1,E(2|t|B')/Q^2)]=1.00000000000e+00 ; A-part binding (n,j)=(3,8): lower[max |u|*w]=2.10244700203e+00 <= upper[E(|t|B')]=1.95098797529e+01 ; max lower|u|=3.70151538067e-01 <= 1  PASS
+TIMING case C14: 0.0 s (wall clock; not part of any verdict)
+CONTROL NC-H H1 t=1 y=(0,) (guard G3 ok) lower[sum_{k<=60} t^2k/(k!)^2]=2.27958530233e+00 <= upper[exp(2|t|B)]=1.00000000000e+00  check=FAIL
+CONTROL NC-H H2 t=-1/3 y=(2,) (guard G3 ok) lower[sum_{k<=60} t^2k/(k!)^2]=1.11423590060e+00 <= upper[exp(2|t|B)]=1.00000000000e+00  check=FAIL
+TIMING NC-H: 0.0 s (wall clock; not part of any verdict)
+LINE X    n=0 j=0 points=22 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=0 check FAILs at 21 of 22 points; binding x=999/500: lower[T_K(x)]=7.37429275499e+00 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=1 points=28 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=1 check FAILs at 27 of 28 points; binding x=999/250: lower[T_K(x)]=5.43801936364e+01 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=2 points=35 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=2 check FAILs at 34 of 35 points; binding x=999/125: lower[T_K(x)]=2.95720545993e+03 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=3 points=42 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=3 check FAILs at 41 of 42 points; binding x=1998/125: lower[T_K(x)]=8.74506413226e+06 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=4 points=45 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=4 check FAILs at 44 of 45 points; binding x=3996/125: lower[T_K(x)]=7.64761466773e+13 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=5 points=51 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=0 j=5 check FAILs at 50 of 51 points; binding x=7992/125: lower[T_K(x)]=5.84860101062e+27 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=6 points=53 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=0 j=6 check FAILs at 52 of 53 points; binding x=15984/125: lower[T_K(x)]=3.42061337814e+55 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=7 points=58 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=0 j=7 check FAILs at 57 of 58 points; binding x=31968/125: lower[T_K(x)]=1.17005958827e+111 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=0 j=8 points=62 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=0 j=8 check FAILs at 61 of 62 points; binding x=63936/125: lower[T_K(x)]=1.36903944011e+222 <= upper[E_{n,j}(x) without tail]=1.00000000000e+00
+LINE X    n=1 j=0 points=25 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=0 check FAILs at 24 of 25 points; binding x=2997/1000: lower[T_K(x)]=2.00253706070e+01 <= upper[E_{n,j}(x) without tail]=3.99700000000e+00
+LINE X    n=1 j=1 points=33 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=1 check FAILs at 32 of 33 points; binding x=2997/500: lower[T_K(x)]=4.01015467948e+02 <= upper[E_{n,j}(x) without tail]=1.59760090000e+01
+LINE X    n=1 j=2 points=40 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=2 check FAILs at 39 of 40 points; binding x=2997/250: lower[T_K(x)]=1.60813405533e+05 <= upper[E_{n,j}(x) without tail]=2.55232863569e+02
+LINE X    n=1 j=3 points=44 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=3 check FAILs at 43 of 44 points; binding x=2997/125: lower[T_K(x)]=2.58609513993e+10 <= upper[E_{n,j}(x) without tail]=6.51438146452e+04
+LINE X    n=1 j=4 points=48 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=4 check FAILs at 47 of 48 points; binding x=5994/125: lower[T_K(x)]=6.68788807282e+20 <= upper[E_{n,j}(x) without tail]=4.24371658653e+09
+LINE X    n=1 j=5 points=52 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=5 check FAILs at 51 of 52 points; binding x=11988/125: lower[T_K(x)]=4.47278468745e+41 <= upper[E_{n,j}(x) without tail]=1.80091304668e+19
+LINE X    n=1 j=6 points=55 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=1 j=6 check FAILs at 54 of 55 points; binding x=23976/125: lower[T_K(x)]=2.00058028603e+83 <= upper[E_{n,j}(x) without tail]=3.24328780168e+38
+LINE X    n=1 j=7 points=61 binding x=0: lower[T_K(x)]=1.00000000000e+00 <= upper[E_{n,j}(x)]=1.00000000000e+00  PASS
+CONTROL NC-X n=1 j=7 check FAILs at 60 of 61 points; binding x=47952/125: lower[T_K(x)]=4.00232148087e+166 <= upper[E_{n,j}(x) without tail]=1.05189157646e+77
+LINE X    n=1 j=8 points=65 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=1 j=8 check FAILs at 64 of 65 points; binding x=95904/125: lower[T_K(x)]=1.60185772362e+333 <= upper[E_{n,j}(x) without tail]=1.10647588861e+154
+LINE X    n=2 j=0 points=28 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=0 check FAILs at 27 of 28 points; binding x=999/250: lower[T_K(x)]=5.43801936364e+01 <= upper[E_{n,j}(x) without tail]=1.29800080000e+01
+LINE X    n=2 j=1 points=35 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=1 check FAILs at 34 of 35 points; binding x=999/125: lower[T_K(x)]=2.95720545993e+03 <= upper[E_{n,j}(x) without tail]=1.68480607681e+02
+LINE X    n=2 j=2 points=42 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=2 check FAILs at 41 of 42 points; binding x=1998/125: lower[T_K(x)]=8.74506413226e+06 <= upper[E_{n,j}(x) without tail]=2.83857151643e+04
+LINE X    n=2 j=3 points=45 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=3 check FAILs at 44 of 45 points; binding x=3996/125: lower[T_K(x)]=7.64761466773e+13 <= upper[E_{n,j}(x) without tail]=8.05748825386e+08
+LINE X    n=2 j=4 points=51 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=4 check FAILs at 50 of 51 points; binding x=7992/125: lower[T_K(x)]=5.84860101062e+27 <= upper[E_{n,j}(x) without tail]=6.49231169611e+17
+LINE X    n=2 j=5 points=53 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=5 check FAILs at 52 of 53 points; binding x=15984/125: lower[T_K(x)]=3.42061337814e+55 <= upper[E_{n,j}(x) without tail]=4.21501111594e+35
+LINE X    n=2 j=6 points=58 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=6 check FAILs at 57 of 58 points; binding x=31968/125: lower[T_K(x)]=1.17005958827e+111 <= upper[E_{n,j}(x) without tail]=1.77663187075e+71
+LINE X    n=2 j=7 points=62 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=2 j=7 check FAILs at 61 of 62 points; binding x=63936/125: lower[T_K(x)]=1.36903944011e+222 <= upper[E_{n,j}(x) without tail]=3.15642080415e+142
+LINE X    n=2 j=8 points=67 binding x=3/5: lower[T_K(x)]=1.82211880039e+00 <= upper[E_{n,j}(x)]=1.82211880040e+00  PASS
+CONTROL NC-X n=2 j=8 check FAILs at 66 of 67 points; binding x=127872/125: lower[T_K(x)]=1.87426898857e+444 <= upper[E_{n,j}(x) without tail]=9.96299229286e+284
+LINE X    n=3 j=0 points=30 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=0 check FAILs at 29 of 30 points; binding x=999/200: lower[T_K(x)]=1.47672945383e+02 <= upper[E_{n,j}(x) without tail]=3.92409083125e+01
+LINE X    n=3 j=1 points=35 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=1 check FAILs at 34 of 35 points; binding x=999/100: lower[T_K(x)]=2.18072987982e+04 <= upper[E_{n,j}(x) without tail]=1.53984888520e+03
+LINE X    n=3 j=2 points=42 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=2 check FAILs at 41 of 42 points; binding x=999/50: lower[T_K(x)]=4.75558280875e+08 <= upper[E_{n,j}(x) without tail]=2.37113458923e+06
+LINE X    n=3 j=3 points=45 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=3 check FAILs at 44 of 45 points; binding x=999/25: lower[T_K(x)]=2.26155678509e+17 <= upper[E_{n,j}(x) without tail]=5.62227924021e+12
+LINE X    n=3 j=4 points=52 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=4 check FAILs at 51 of 52 points; binding x=1998/25: lower[T_K(x)]=5.11463909218e+34 <= upper[E_{n,j}(x) without tail]=3.16100238548e+25
+LINE X    n=3 j=5 points=55 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=3 j=5 check FAILs at 54 of 55 points; binding x=3996/25: lower[T_K(x)]=2.61595330433e+69 <= upper[E_{n,j}(x) without tail]=9.99193608101e+50
+LINE X    n=3 j=6 points=60 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=3 j=6 check FAILs at 59 of 60 points; binding x=7992/25: lower[T_K(x)]=6.84321169046e+138 <= upper[E_{n,j}(x) without tail]=9.98387866469e+101
+LINE X    n=3 j=7 points=62 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=3 j=7 check FAILs at 61 of 62 points; binding x=15984/25: lower[T_K(x)]=4.68295462404e+277 <= upper[E_{n,j}(x) without tail]=9.96778331911e+203
+LINE X    n=3 j=8 points=67 binding x=599/1000: lower[T_K(x)]=1.82029759234e+00 <= upper[E_{n,j}(x)]=1.82029759235e+00  PASS
+CONTROL NC-X n=3 j=8 check FAILs at 66 of 67 points; binding x=31968/25: lower[T_K(x)]=2.19300640108e+555 <= upper[E_{n,j}(x) without tail]=9.93567042967e+407
+LINE X    n=4 j=0 points=33 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=4 j=0 check FAILs at 32 of 33 points; binding x=2997/500: lower[T_K(x)]=4.01015467948e+02 <= upper[E_{n,j}(x) without tail]=1.14634449749e+02
+LINE X    n=4 j=1 points=40 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=4 j=1 check FAILs at 39 of 40 points; binding x=2997/250: lower[T_K(x)]=1.60813405533e+05 <= upper[E_{n,j}(x) without tail]=1.31410570691e+04
+LINE X    n=4 j=2 points=44 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=4 j=2 check FAILs at 43 of 44 points; binding x=2997/125: lower[T_K(x)]=2.58609513993e+10 <= upper[E_{n,j}(x) without tail]=1.72687380892e+08
+LINE X    n=4 j=3 points=48 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=4 j=3 check FAILs at 47 of 48 points; binding x=5994/125: lower[T_K(x)]=6.68788807282e+20 <= upper[E_{n,j}(x) without tail]=2.98209315193e+16
+LINE X    n=4 j=4 points=52 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=4 j=4 check FAILs at 51 of 52 points; binding x=11988/125: lower[T_K(x)]=4.47278468745e+41 <= upper[E_{n,j}(x) without tail]=8.89287956676e+32
+LINE X    n=4 j=5 points=55 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=4 j=5 check FAILs at 54 of 55 points; binding x=23976/125: lower[T_K(x)]=2.00058028603e+83 <= upper[E_{n,j}(x) without tail]=7.90833069889e+65
+LINE X    n=4 j=6 points=61 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=4 j=6 check FAILs at 60 of 61 points; binding x=47952/125: lower[T_K(x)]=4.00232148087e+166 <= upper[E_{n,j}(x) without tail]=6.25416944430e+131
+LINE X    n=4 j=7 points=65 binding x=997/500: lower[T_K(x)]=7.34485449973e+00 <= upper[E_{n,j}(x)]=7.34485449974e+00  PASS
+CONTROL NC-X n=4 j=7 check FAILs at 64 of 65 points; binding x=95904/125: lower[T_K(x)]=1.60185772362e+333 <= upper[E_{n,j}(x) without tail]=3.91146354380e+263
+LINE X    n=4 j=8 points=67 binding x=1/10: lower[T_K(x)]=1.10517091807e+00 <= upper[E_{n,j}(x)]=1.10517091808e+00  PASS
+CONTROL NC-X n=4 j=8 check FAILs at 66 of 67 points; binding x=191808/125: lower[T_K(x)]=2.56594816673e+666 <= upper[E_{n,j}(x) without tail]=1.52995470545e+527
+LINE X    n=5 j=0 points=35 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=5 j=0 check FAILs at 34 of 35 points; binding x=6993/1000: lower[T_K(x)]=1.08898353125e+03 <= upper[E_{n,j}(x) without tail]=3.28440903310e+02
+LINE X    n=5 j=1 points=41 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=5 j=1 check FAILs at 40 of 41 points; binding x=6993/500: lower[T_K(x)]=1.18588513133e+06 <= upper[E_{n,j}(x) without tail]=1.07873426967e+05
+LINE X    n=5 j=2 points=44 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=5 j=2 check FAILs at 43 of 44 points; binding x=6993/250: lower[T_K(x)]=1.40632354472e+12 <= upper[E_{n,j}(x) without tail]=1.16366762456e+10
+LINE X    n=5 j=3 points=50 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=5 j=3 check FAILs at 49 of 50 points; binding x=6993/125: lower[T_K(x)]=1.97774591243e+24 <= upper[E_{n,j}(x) without tail]=1.35412234044e+20
+LINE X    n=5 j=4 points=53 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=5 j=4 check FAILs at 52 of 53 points; binding x=13986/125: lower[T_K(x)]=3.91147889416e+48 <= upper[E_{n,j}(x) without tail]=1.83364731288e+40
+LINE X    n=5 j=5 points=57 binding x=67/250: lower[T_K(x)]=1.30734714001e+00 <= upper[E_{n,j}(x)]=1.30734714002e+00  PASS
+CONTROL NC-X n=5 j=5 check FAILs at 56 of 57 points; binding x=27972/125: lower[T_K(x)]=1.52996671394e+97 <= upper[E_{n,j}(x) without tail]=3.36226246803e+80
+LINE X    n=5 j=6 points=62 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=5 j=6 check FAILs at 61 of 62 points; binding x=55944/125: lower[T_K(x)]=2.34079814578e+194 <= upper[E_{n,j}(x) without tail]=1.13048089039e+161
+LINE X    n=5 j=7 points=67 binding x=3/5: lower[T_K(x)]=1.82211880039e+00 <= upper[E_{n,j}(x)]=1.82211880040e+00  PASS
+CONTROL NC-X n=5 j=7 check FAILs at 66 of 67 points; binding x=111888/125: lower[T_K(x)]=5.47933595931e+388 <= upper[E_{n,j}(x) without tail]=1.27798704354e+322
+LINE X    n=5 j=8 points=68 binding x=599/1000: lower[T_K(x)]=1.82029759234e+00 <= upper[E_{n,j}(x)]=1.82029759235e+00  PASS
+CONTROL NC-X n=5 j=8 check FAILs at 67 of 68 points; binding x=223776/125: lower[T_K(x)]=3.00231225550e+777 <= upper[E_{n,j}(x) without tail]=1.63325088345e+644
+LINE X    n=6 j=0 points=35 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=6 j=0 check FAILs at 34 of 35 points; binding x=999/125: lower[T_K(x)]=2.95720545993e+03 <= upper[E_{n,j}(x) without tail]=9.29604515449e+02
+LINE X    n=6 j=1 points=42 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=6 j=1 check FAILs at 41 of 42 points; binding x=1998/125: lower[T_K(x)]=8.74506413226e+06 <= upper[E_{n,j}(x) without tail]=8.64164555143e+05
+LINE X    n=6 j=2 points=45 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=6 j=2 check FAILs at 44 of 45 points; binding x=3996/125: lower[T_K(x)]=7.64761466773e+13 <= upper[E_{n,j}(x) without tail]=7.46780378366e+11
+LINE X    n=6 j=3 points=51 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=6 j=3 check FAILs at 50 of 51 points; binding x=7992/125: lower[T_K(x)]=5.84860101062e+27 <= upper[E_{n,j}(x) without tail]=5.57680933512e+23
+LINE X    n=6 j=4 points=53 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=6 j=4 check FAILs at 52 of 53 points; binding x=15984/125: lower[T_K(x)]=3.42061337814e+55 <= upper[E_{n,j}(x) without tail]=3.11008023602e+47
+LINE X    n=6 j=5 points=58 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=6 j=5 check FAILs at 57 of 58 points; binding x=31968/125: lower[T_K(x)]=1.17005958827e+111 <= upper[E_{n,j}(x) without tail]=9.67259907447e+94
+LINE X    n=6 j=6 points=62 binding x=68/125: lower[T_K(x)]=1.72288463601e+00 <= upper[E_{n,j}(x)]=1.72288463602e+00  PASS
+CONTROL NC-X n=6 j=6 check FAILs at 61 of 62 points; binding x=63936/125: lower[T_K(x)]=1.36903944011e+222 <= upper[E_{n,j}(x) without tail]=9.35591728555e+189
+LINE X    n=6 j=7 points=67 binding x=207/250: lower[T_K(x)]=2.28873668636e+00 <= upper[E_{n,j}(x)]=2.28873668637e+00  PASS
+CONTROL NC-X n=6 j=7 check FAILs at 66 of 67 points; binding x=127872/125: lower[T_K(x)]=1.87426898857e+444 <= upper[E_{n,j}(x) without tail]=8.75331882539e+379
+LINE X    n=6 j=8 points=69 binding x=3/5: lower[T_K(x)]=1.82211880039e+00 <= upper[E_{n,j}(x)]=1.82211880040e+00  PASS
+CONTROL NC-X n=6 j=8 check FAILs at 68 of 69 points; binding x=255744/125: lower[T_K(x)]=3.51288424154e+888 <= upper[E_{n,j}(x) without tail]=7.66205904589e+759
+LINE X    n=7 j=0 points=36 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=7 j=0 check FAILs at 35 of 36 points; binding x=8991/1000: lower[T_K(x)]=8.03048336481e+03 <= upper[E_{n,j}(x) without tail]=2.60952213588e+03
+LINE X    n=7 j=1 points=43 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=7 j=1 check FAILs at 42 of 43 points; binding x=8991/500: lower[T_K(x)]=6.44886630725e+07 <= upper[E_{n,j}(x) without tail]=6.80960577762e+06
+LINE X    n=7 j=2 points=46 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=7 j=2 check FAILs at 45 of 46 points; binding x=4496/125: lower[T_K(x)]=4.17545613024e+15 <= upper[E_{n,j}(x) without tail]=4.64893770340e+13
+LINE X    n=7 j=3 points=51 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=7 j=3 check FAILs at 50 of 51 points; binding x=8991/125: lower[T_K(x)]=1.72955148415e+31 <= upper[E_{n,j}(x) without tail]=2.15024467924e+27
+LINE X    n=7 j=4 points=54 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=7 j=4 check FAILs at 53 of 54 points; binding x=17982/125: lower[T_K(x)]=2.99134833635e+62 <= upper[E_{n,j}(x) without tail]=4.62355218060e+54
+LINE X    n=7 j=5 points=59 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=7 j=5 check FAILs at 58 of 59 points; binding x=35964/125: lower[T_K(x)]=8.94816486940e+124 <= upper[E_{n,j}(x) without tail]=2.13772347667e+109
+LINE X    n=7 j=6 points=62 binding x=319/500: lower[T_K(x)]=1.89269170798e+00 <= upper[E_{n,j}(x)]=1.89269170799e+00  PASS
+CONTROL NC-X n=7 j=6 check FAILs at 61 of 62 points; binding x=71928/125: lower[T_K(x)]=8.00696545300e+249 <= upper[E_{n,j}(x) without tail]=4.56986166269e+218
+LINE X    n=7 j=7 points=67 binding x=997/500: lower[T_K(x)]=7.34485449973e+00 <= upper[E_{n,j}(x)]=7.34485449974e+00  PASS
+CONTROL NC-X n=7 j=7 check FAILs at 66 of 67 points; binding x=143856/125: lower[T_K(x)]=6.41114957656e+499 <= upper[E_{n,j}(x) without tail]=2.08836356161e+437
+LINE X    n=7 j=8 points=69 binding x=429/125: lower[T_K(x)]=3.09384578296e+01 <= upper[E_{n,j}(x)]=3.09384578297e+01  PASS
+CONTROL NC-X n=7 j=8 check FAILs at 68 of 69 points; binding x=287712/125: lower[T_K(x)]=4.11028388931e+999 <= upper[E_{n,j}(x) without tail]=4.36126236544e+874
+LINE X    n=8 j=0 points=35 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=8 j=0 check FAILs at 34 of 35 points; binding x=999/100: lower[T_K(x)]=2.18072987982e+04 <= upper[E_{n,j}(x) without tail]=7.28247752622e+03
+LINE X    n=8 j=1 points=42 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=8 j=1 check FAILs at 41 of 42 points; binding x=999/50: lower[T_K(x)]=4.75558280875e+08 <= upper[E_{n,j}(x) without tail]=5.30344789198e+07
+LINE X    n=8 j=2 points=45 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=8 j=2 check FAILs at 44 of 45 points; binding x=999/25: lower[T_K(x)]=2.26155678509e+17 <= upper[E_{n,j}(x) without tail]=2.81265595430e+15
+LINE X    n=8 j=3 points=52 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=8 j=3 check FAILs at 51 of 52 points; binding x=1998/25: lower[T_K(x)]=5.11463909218e+34 <= upper[E_{n,j}(x) without tail]=7.91103351723e+30
+LINE X    n=8 j=4 points=55 binding x=67/250: lower[T_K(x)]=1.30734714001e+00 <= upper[E_{n,j}(x)]=1.30734714002e+00  PASS
+CONTROL NC-X n=8 j=4 check FAILs at 54 of 55 points; binding x=3996/25: lower[T_K(x)]=2.61595330433e+69 <= upper[E_{n,j}(x) without tail]=6.25844513107e+61
+LINE X    n=8 j=5 points=60 binding x=291/1000: lower[T_K(x)]=1.33776458395e+00 <= upper[E_{n,j}(x)]=1.33776458396e+00  PASS
+CONTROL NC-X n=8 j=5 check FAILs at 59 of 60 points; binding x=7992/25: lower[T_K(x)]=6.84321169046e+138 <= upper[E_{n,j}(x) without tail]=3.91681354586e+123
+LINE X    n=8 j=6 points=62 binding x=207/250: lower[T_K(x)]=2.28873668636e+00 <= upper[E_{n,j}(x)]=2.28873668637e+00  PASS
+CONTROL NC-X n=8 j=6 check FAILs at 61 of 62 points; binding x=15984/25: lower[T_K(x)]=4.68295462404e+277 <= upper[E_{n,j}(x) without tail]=1.53414283531e+247
+LINE X    n=8 j=7 points=67 binding x=68/125: lower[T_K(x)]=1.72288463601e+00 <= upper[E_{n,j}(x)]=1.72288463602e+00  PASS
+CONTROL NC-X n=8 j=7 check FAILs at 66 of 67 points; binding x=31968/25: lower[T_K(x)]=2.19300640108e+555 <= upper[E_{n,j}(x) without tail]=2.35359423911e+494
+LINE X    n=8 j=8 points=69 binding x=429/125: lower[T_K(x)]=3.09384578296e+01 <= upper[E_{n,j}(x)]=3.09384578297e+01  PASS
+CONTROL NC-X n=8 j=8 check FAILs at 68 of 69 points; binding x=63936/25: lower[T_K(x)]=4.80927707521e+1110 <= upper[E_{n,j}(x) without tail]=5.53940584236e+988
+LINE X    n=9 j=0 points=39 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=9 j=0 check FAILs at 38 of 39 points; binding x=10989/1000: lower[T_K(x)]=5.92191352962e+04 <= upper[E_{n,j}(x) without tail]=2.02355110966e+04
+LINE X    n=9 j=1 points=44 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=9 j=1 check FAILs at 43 of 44 points; binding x=10989/500: lower[T_K(x)]=3.50690598523e+09 <= upper[E_{n,j}(x) without tail]=4.09475909339e+08
+LINE X    n=9 j=2 points=46 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=9 j=2 check FAILs at 45 of 46 points; binding x=10989/250: lower[T_K(x)]=1.22983895892e+19 <= upper[E_{n,j}(x) without tail]=1.67670520329e+17
+LINE X    n=9 j=3 points=52 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=9 j=3 check FAILs at 51 of 52 points; binding x=10989/125: lower[T_K(x)]=1.51250386490e+38 <= upper[E_{n,j}(x) without tail]=2.81134033873e+34
+LINE X    n=9 j=4 points=55 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=9 j=4 check FAILs at 54 of 55 points; binding x=21978/125: lower[T_K(x)]=2.28766794134e+76 <= upper[E_{n,j}(x) without tail]=7.90363450016e+68
+LINE X    n=9 j=5 points=60 binding x=67/250: lower[T_K(x)]=1.30734714001e+00 <= upper[E_{n,j}(x)]=1.30734714002e+00  PASS
+CONTROL NC-X n=9 j=5 check FAILs at 59 of 60 points; binding x=43956/125: lower[T_K(x)]=5.23342460984e+152 <= upper[E_{n,j}(x) without tail]=6.24674383121e+137
+LINE X    n=9 j=6 points=64 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=9 j=6 check FAILs at 63 of 64 points; binding x=87912/125: lower[T_K(x)]=2.73887331468e+305 <= upper[E_{n,j}(x) without tail]=3.90218084927e+275
+LINE X    n=9 j=7 points=67 binding x=68/125: lower[T_K(x)]=1.72288463601e+00 <= upper[E_{n,j}(x)]=1.72288463602e+00  PASS
+CONTROL NC-X n=9 j=7 check FAILs at 66 of 67 points; binding x=175824/125: lower[T_K(x)]=7.50142703391e+610 <= upper[E_{n,j}(x) without tail]=1.52270153804e+551
+LINE X    n=9 j=8 points=69 binding x=599/1000: lower[T_K(x)]=1.82029759234e+00 <= upper[E_{n,j}(x)]=1.82029759235e+00  PASS
+CONTROL NC-X n=9 j=8 check FAILs at 68 of 69 points; binding x=351648/125: lower[T_K(x)]=5.62714075452e+1221 <= upper[E_{n,j}(x) without tail]=2.31861997394e+1102
+LINE X    n=10 j=0 points=40 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=10 j=0 check FAILs at 39 of 40 points; binding x=2997/250: lower[T_K(x)]=1.60813405533e+05 <= upper[E_{n,j}(x) without tail]=5.60416580801e+04
+LINE X    n=10 j=1 points=44 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=10 j=1 check FAILs at 43 of 44 points; binding x=2997/125: lower[T_K(x)]=2.58609513993e+10 <= upper[E_{n,j}(x) without tail]=3.14066744037e+09
+LINE X    n=10 j=2 points=48 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=10 j=2 check FAILs at 47 of 48 points; binding x=5994/125: lower[T_K(x)]=6.68788807282e+20 <= upper[E_{n,j}(x) without tail]=9.86379197098e+18
+LINE X    n=10 j=3 points=52 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=10 j=3 check FAILs at 51 of 52 points; binding x=11988/125: lower[T_K(x)]=4.47278468745e+41 <= upper[E_{n,j}(x) without tail]=9.72943920466e+37
+LINE X    n=10 j=4 points=55 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=10 j=4 check FAILs at 54 of 55 points; binding x=23976/125: lower[T_K(x)]=2.00058028603e+83 <= upper[E_{n,j}(x) without tail]=9.46619872372e+75
+LINE X    n=10 j=5 points=61 binding x=67/250: lower[T_K(x)]=1.30734714001e+00 <= upper[E_{n,j}(x)]=1.30734714002e+00  PASS
+CONTROL NC-X n=10 j=5 check FAILs at 60 of 61 points; binding x=47952/125: lower[T_K(x)]=4.00232148087e+166 <= upper[E_{n,j}(x) without tail]=8.96089182769e+151
+LINE X    n=10 j=6 points=65 binding x=453/500: lower[T_K(x)]=2.47440509135e+00 <= upper[E_{n,j}(x)]=2.47440509136e+00  PASS
+CONTROL NC-X n=10 j=6 check FAILs at 64 of 65 points; binding x=95904/125: lower[T_K(x)]=1.60185772362e+333 <= upper[E_{n,j}(x) without tail]=8.02975823476e+303
+LINE X    n=10 j=7 points=67 binding x=2204/125: lower[T_K(x)]=4.54443927890e+07 <= upper[E_{n,j}(x)]=4.54443927891e+07  PASS
+CONTROL NC-X n=10 j=7 check FAILs at 66 of 67 points; binding x=191808/125: lower[T_K(x)]=2.56594816673e+666 <= upper[E_{n,j}(x) without tail]=6.44770173087e+607
+LINE X    n=10 j=8 points=69 binding x=453/500: lower[T_K(x)]=2.47440509135e+00 <= upper[E_{n,j}(x)]=2.47440509136e+00  PASS
+CONTROL NC-X n=10 j=8 check FAILs at 68 of 69 points; binding x=383616/125: lower[T_K(x)]=6.58408999439e+1332 <= upper[E_{n,j}(x) without tail]=4.15728576102e+1215
+LINE X    n=11 j=0 points=41 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=11 j=0 check FAILs at 40 of 41 points; binding x=1624/125: lower[T_K(x)]=4.38888204424e+05 <= upper[E_{n,j}(x) without tail]=1.55356459561e+05
+LINE X    n=11 j=1 points=44 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=11 j=1 check FAILs at 43 of 44 points; binding x=12987/500: lower[T_K(x)]=1.90706226541e+11 <= upper[E_{n,j}(x) without tail]=2.39641424848e+10
+LINE X    n=11 j=2 points=49 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=11 j=2 check FAILs at 48 of 49 points; binding x=12987/250: lower[T_K(x)]=3.63688648418e+22 <= upper[E_{n,j}(x) without tail]=5.74280125030e+20
+LINE X    n=11 j=3 points=53 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=11 j=3 check FAILs at 52 of 53 points; binding x=12987/125: lower[T_K(x)]=1.32269432988e+45 <= upper[E_{n,j}(x) without tail]=3.29797662005e+41
+LINE X    n=11 j=4 points=56 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=11 j=4 check FAILs at 55 of 56 points; binding x=25974/125: lower[T_K(x)]=1.74952029031e+90 <= upper[E_{n,j}(x) without tail]=1.08766497864e+83
+LINE X    n=11 j=5 points=61 binding x=2204/125: lower[T_K(x)]=4.54443927890e+07 <= upper[E_{n,j}(x)]=4.54443927891e+07  PASS
+CONTROL NC-X n=11 j=5 check FAILs at 60 of 61 points; binding x=51948/125: lower[T_K(x)]=3.06082124621e+180 <= upper[E_{n,j}(x) without tail]=1.18301510575e+166
+LINE X    n=11 j=6 points=65 binding x=453/500: lower[T_K(x)]=2.47440509135e+00 <= upper[E_{n,j}(x)]=2.47440509136e+00  PASS
+CONTROL NC-X n=11 j=6 check FAILs at 64 of 65 points; binding x=103896/125: lower[T_K(x)]=9.36862670126e+360 <= upper[E_{n,j}(x) without tail]=1.39952474043e+332
+LINE X    n=11 j=7 points=67 binding x=429/125: lower[T_K(x)]=3.09384578296e+01 <= upper[E_{n,j}(x)]=3.09384578297e+01  PASS
+CONTROL NC-X n=11 j=7 check FAILs at 66 of 67 points; binding x=207792/125: lower[T_K(x)]=8.77711662676e+721 <= upper[E_{n,j}(x) without tail]=1.95866949907e+664
+LINE X    n=11 j=8 points=69 binding x=599/1000: lower[T_K(x)]=1.82029759234e+00 <= upper[E_{n,j}(x)]=1.82029759235e+00  PASS
+CONTROL NC-X n=11 j=8 check FAILs at 68 of 69 points; binding x=415584/125: lower[T_K(x)]=7.70377762799e+1443 <= upper[E_{n,j}(x) without tail]=3.83638620657e+1328
+LINE X    n=12 j=0 points=41 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=12 j=0 check FAILs at 40 of 41 points; binding x=6993/500: lower[T_K(x)]=1.18588513133e+06 <= upper[E_{n,j}(x) without tail]=4.26726121090e+05
+LINE X    n=12 j=1 points=44 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=12 j=1 check FAILs at 43 of 44 points; binding x=6993/250: lower[T_K(x)]=1.40632354472e+12 <= upper[E_{n,j}(x) without tail]=1.82095182421e+11
+LINE X    n=12 j=2 points=50 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=12 j=2 check FAILs at 49 of 50 points; binding x=6993/125: lower[T_K(x)]=1.97774591243e+24 <= upper[E_{n,j}(x) without tail]=3.31586554608e+22
+LINE X    n=12 j=3 points=53 binding x=119/250: lower[T_K(x)]=1.60962301595e+00 <= upper[E_{n,j}(x)]=1.60962301596e+00  PASS
+CONTROL NC-X n=12 j=3 check FAILs at 52 of 53 points; binding x=13986/125: lower[T_K(x)]=3.91147889416e+48 <= upper[E_{n,j}(x) without tail]=1.09949643197e+45
+LINE X    n=12 j=4 points=57 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=12 j=4 check FAILs at 56 of 57 points; binding x=27972/125: lower[T_K(x)]=1.52996671394e+97 <= upper[E_{n,j}(x) without tail]=1.20889240391e+90
+LINE X    n=12 j=5 points=62 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=12 j=5 check FAILs at 61 of 62 points; binding x=55944/125: lower[T_K(x)]=2.34079814578e+194 <= upper[E_{n,j}(x) without tail]=1.46142084422e+180
+LINE X    n=12 j=6 points=67 binding x=3/5: lower[T_K(x)]=1.82211880039e+00 <= upper[E_{n,j}(x)]=1.82211880040e+00  PASS
+CONTROL NC-X n=12 j=6 check FAILs at 66 of 67 points; binding x=111888/125: lower[T_K(x)]=5.47933595931e+388 <= upper[E_{n,j}(x) without tail]=2.13575088391e+360
+LINE X    n=12 j=7 points=68 binding x=1/1000: lower[T_K(x)]=1.00100050016e+00 <= upper[E_{n,j}(x)]=1.00100050017e+00  PASS
+CONTROL NC-X n=12 j=7 check FAILs at 67 of 68 points; binding x=223776/125: lower[T_K(x)]=3.00231225550e+777 <= upper[E_{n,j}(x) without tail]=4.56143183812e+720
+LINE X    n=12 j=8 points=69 binding x=429/125: lower[T_K(x)]=3.09384578296e+01 <= upper[E_{n,j}(x)]=3.09384578297e+01  PASS
+CONTROL NC-X n=12 j=8 check FAILs at 68 of 69 points; binding x=447552/125: lower[T_K(x)]=9.01387887955e+1554 <= upper[E_{n,j}(x) without tail]=2.08066604139e+1441
+LINE X    grid: 6119 instances (x, n, j), 195 distinct x
+TIMING line X and NC-X: 4.0 s (wall clock; not part of any verdict)
+SUMMARY LINE W: 14 cases, 14 PASS, 0 FAIL -> PASS
+SUMMARY LINE T: 14 cases, 14 PASS, 0 FAIL -> PASS
+SUMMARY LINE A: 14 cases, 14 PASS, 0 FAIL -> PASS
+SUMMARY LINE X: 117 cases, 117 PASS, 0 FAIL -> PASS
+SUMMARY LINE E: 14 cases, 14 PASS, 0 FAIL -> PASS
+SUMMARY CONTROL NC-2: check FAILs on 5 of 14 cases: C03 C04 C05 C10 C14 -> control fails as required
+SUMMARY CONTROL NC-H: check FAILs on 2 of 2 cases: H1 H2 -> control fails as required
+SUMMARY CONTROL NC-W: check FAILs on 3 of 14 cases: C08 C10 C13 -> control fails as required
+SUMMARY CONTROL NC-X: check FAILs on 6002 of 6119 cases: (n=0,j=0,x=1/1000) (n=0,j=0,x=1/10) (n=0,j=0,x=67/250) (n=0,j=0,x=291/1000) (n=0,j=0,x=1/3) (n=0,j=0,x=3/8) (n=0,j=0,x=119/250) (n=0,j=0,x=1/2) (n=0,j=0,x=68/125) (n=0,j=0,x=599/1000) (n=0,j=0,x=3/5) (n=0,j=0,x=307/500) (n=0,j=0,x=319/500) (n=0,j=0,x=207/250) (n=0,j=0,x=453/500) (n=0,j=0,x=1) (n=0,j=0,x=343/250) (n=0,j=0,x=3/2) (n=0,j=0,x=811/500) (n=0,j=0,x=997/500) ... (5982 more) -> control fails as required
+TIMING total: 6.9 s (wall clock; not part of any verdict)
+OVERALL PASS

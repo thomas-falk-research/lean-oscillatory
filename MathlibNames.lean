@@ -441,3 +441,56 @@ import Mathlib
 #check @ContinuousLinearMap.restrictScalars
 #check @ContinuousLinearMap.le_of_opNorm_le
 #check @Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+
+-- Batch SPLX: the route docs/proof-SPLX.md (2026-11-30, session 20); names already listed above are not repeated.
+#check @strictAntiOn_of_deriv_neg
+#check @strictMonoOn_of_deriv_pos
+#check @intermediate_value_Ioo'
+#check @norm_image_sub_le_of_norm_deriv_le_segment'
+#check @HasDerivAt.norm_sq
+#check @HasFDerivAt.comp_hasDerivAt
+#check @HasDerivAt.mul
+#check @lt_of_pow_lt_pow_left₀
+-- Batch SPLX: further names the parts use (X4, X5 and X6 by proof agents; checked at the pin by them and here).
+#check @convex_univ
+#check @norm_sub_le_norm_sub_add_norm_sub
+#check @Complex.sub_re
+#check @Complex.sub_im
+#check @abs_add_le
+#check @abs_two
+#check @lt_or_gt_of_ne
+
+-- Batch SPLIT: the route docs/proof-SPLIT.md (2026-11-30, session 20); names already listed above are not repeated.
+#check @lp.inner_single_left
+#check @lp.inner_single_right
+#check @tsum_eq_sum
+#check @norm_inner_le_norm
+#check @GaussianInt.toComplex_star
+#check @GaussianInt.toComplex_inj
+#check @Real.sqrt_eq_iff_mul_self_eq
+
+-- Batch CHEB: the route docs/proof-CHEB.md (2026-11-30, session 20); names already listed above are not repeated.
+#check @Polynomial.Chebyshev.T_mul_T
+#check @Polynomial.Chebyshev.T_neg
+#check @Polynomial.Chebyshev.T_natAbs
+#check @Polynomial.Chebyshev.T_add_two
+#check @Polynomial.Chebyshev.T_add_one
+#check @Polynomial.Chebyshev.T_zero
+#check @Polynomial.Chebyshev.T_one
+#check @Polynomial.Chebyshev.T_two
+#check @Polynomial.Chebyshev.aeval_T
+#check @Polynomial.Chebyshev.map_T
+#check @Polynomial.Chebyshev.complex_ofReal_eval_T
+#check @Polynomial.Chebyshev.abs_eval_T_real_le_one
+#check @Polynomial.Chebyshev.T_eq_U_sub_X_mul_U
+#check @Polynomial.Chebyshev.one_sub_X_sq_mul_U_eq_pol_in_T
+#check @Polynomial.Chebyshev.T_eq_X_mul_T_sub_pol_U
+#check @Polynomial.Chebyshev.U_neg_one
+#check @Polynomial.Chebyshev.U_zero
+#check @Polynomial.Chebyshev.U_add_two
+#check @Polynomial.eval_finsetSum
+#check @Polynomial.aeval_mul
+#check @Polynomial.aeval_C
+#check @Polynomial.aeval_X_pow
+#check @Polynomial.aeval_X
+#check @ContinuousLinearMap.opNorm_le_bound

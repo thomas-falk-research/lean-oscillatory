@@ -1,0 +1,37 @@
+exit code 1
+ok-A-a.lean:1361:52: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_chebApply = chebApply
+ok-A-a.lean:1363:49: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_chebPoly = chebPoly
+ok-A-a.lean:1365:97: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_ChebContractionStatement = ChebContractionStatement
+ok-A-a.lean:1367:97: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_ChebPropagationStatement = ChebPropagationStatement
+ok-A-a.lean:1369:91: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_ChebHalfDepthStatement = ChebHalfDepthStatement
+ok-A-a.lean:1371:94: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_ChebRecurrenceStatement = ChebRecurrenceStatement

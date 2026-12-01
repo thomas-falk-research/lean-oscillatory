@@ -1,0 +1,45 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- SPL-NL (proved, `splKernelLower`): `|κ(8123/5000)| > 72197399/10⁸`. -/
+theorem splx_kernel_lower : (72197399 / 100000000 : ℝ) < ‖splKernel (8123 / 5000)‖ := splKernelLower
+
+/-- **Bite** of the maximiser clause: `0` is not a maximiser of `|κ|` (`κ(0) = 0 < |κ(8123/5000)|`, SPL-NL). -/
+theorem splx_zero_not_maximiser : ¬ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel 0‖ := by
+  intro h
+  have h1 := h (8123 / 5000)
+  rw [splKernel_zero, norm_zero] at h1
+  have := splx_kernel_lower
+  linarith
+
+/-- Every maximiser `y` of `|κ|` has `y ≠ 0` and `|κ(y)| > 72197399/10⁸` (SPL-NL), and `−y` is a maximiser too
+(oddness). -/
+theorem splx_maximiser_facts (y : ℝ) (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    y ≠ 0 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel y‖ ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-y)‖ := by
+  refine ⟨?_, splx_kernel_lower.trans_le (hy _), fun x => (hy x).trans_eq (norm_splKernel_neg y).symm⟩
+  rintro rfl
+  exact splx_zero_not_maximiser hy
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the bracket dropped and ∃ ↦ ∃! (a unique maximiser over ℝ). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃! xs : ℝ,
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- Witness: with `xs`, also `−xs` satisfies the clause (`|κ|` is even), and `−xs ≠ xs` because a maximiser is
+nonzero (SPL-NL), so the maximiser is never unique over `ℝ`. -/
+theorem witness_M_g : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, hx, huniq⟩
+  have hne := (splx_maximiser_facts xs fun x => (hx x).1).1
+  have h1 : -xs = xs := huniq (-xs) fun x => by
+    rw [norm_splKernel_neg, neg_neg, or_comm]
+    exact hx x
+  exact hne (by linarith)
+
+#print axioms witness_M_g
+
+end OscInt.API.StationaryLeadingExtremumSanity

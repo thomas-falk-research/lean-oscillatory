@@ -1,0 +1,114 @@
+@Finset.image₂ : {α : Type u_1} →
+  {β : Type u_2} → {γ : Type u_3} → [DecidableEq γ] → (α → β → γ) → Finset α → Finset β → Finset γ
+@Finset.sum_insert : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} {a : ι} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι], a ∉ s → ∑ x ∈ insert a s, f x = f a + ∑ x ∈ s, f x
+@Finset.sum_singleton : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] (f : ι → M) (a : ι),
+  ∑ x ∈ {a}, f x = f a
+@Finset.sum_pair : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] {f : ι → M} [inst_1 : DecidableEq ι]
+  {a b : ι}, a ≠ b → ∑ x ∈ {a, b}, f x = f a + f b
+@Finset.sum_congr : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f g : ι → M},
+  s₁ = s₂ → (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g
+@Finset.sum_ite_eq' : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] [inst_1 : DecidableEq ι] (s : Finset ι)
+  (a : ι) (b : ι → M), (∑ x ∈ s, if x = a then b x else 0) = if a ∈ s then b a else 0
+@Finset.sum_nonneg : ∀ {ι : Type u_1} {N : Type u_2} [inst : AddCommMonoid N] [inst_1 : Preorder N] {f : ι → N}
+  {s : Finset ι} [AddLeftMono N], (∀ i ∈ s, 0 ≤ f i) → 0 ≤ ∑ i ∈ s, f i
+@Finset.sum_empty : ∀ {ι : Type u_1} {M : Type u_2} {f : ι → M} [inst : AddCommMonoid M], ∑ x ∈ ∅, f x = 0
+@Finset.sum_const_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M], ∑ _x ∈ s, 0 = 0
+@Finset.sum_subset : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f : ι → M},
+  s₁ ⊆ s₂ → (∀ x ∈ s₂, x ∉ s₁ → f x = 0) → ∑ x ∈ s₁, f x = ∑ x ∈ s₂, f x
+@Finset.eq_singleton_iff_unique_mem : ∀ {α : Type u_1} {s : Finset α} {a : α}, s = {a} ↔ a ∈ s ∧ ∀ x ∈ s, x = a
+@Finset.Subset.refl : ∀ {α : Type u_1} (s : Finset α), s ⊆ s
+@Finset.subset_union_left : ∀ {α : Type u_1} [inst : DecidableEq α] {s₁ s₂ : Finset α}, s₁ ⊆ s₁ ∪ s₂
+@Function.iterate_succ_apply' : ∀ {α : Type u_1} (f : α → α) (n : ℕ) (x : α), f^[n.succ] x = f (f^[n] x)
+@Function.iterate_one : ∀ {α : Type u_1} (f : α → α), f^[1] = f
+@Function.iterate_zero : ∀ {α : Type u_1} (f : α → α), f^[0] = id
+@Subsingleton.elim : ∀ {α : Sort u_1} [h : Subsingleton α] (a b : α), a = b
+Complex.I_sq : Complex.I ^ 2 = -1
+Complex.I_mul_I : Complex.I * Complex.I = -1
+Complex.conj_I : (starRingEnd ℂ) Complex.I = -Complex.I
+Complex.conj_mul' : ∀ (z : ℂ), (starRingEnd ℂ) z * z = ↑‖z‖ ^ 2
+Complex.exp_ofReal_mul_I_re : ∀ (x : ℝ), (Complex.exp (↑x * Complex.I)).re = Real.cos x
+Complex.exp_ofReal_mul_I_im : ∀ (x : ℝ), (Complex.exp (↑x * Complex.I)).im = Real.sin x
+Complex.abs_re_le_norm : ∀ (z : ℂ), |z.re| ≤ ‖z‖
+Complex.abs_im_le_norm : ∀ (z : ℂ), |z.im| ≤ ‖z‖
+Complex.norm_real : ∀ (r : ℝ), ‖↑r‖ = ‖r‖
+Complex.norm_I : ‖Complex.I‖ = 1
+Complex.ofReal_exp : ∀ (x : ℝ), ↑(Real.exp x) = Complex.exp ↑x
+Complex.ofReal_sub : ∀ (r s : ℝ), ↑(r - s) = ↑r - ↑s
+Complex.sub_re : ∀ (z w : ℂ), (z - w).re = z.re - w.re
+Complex.sub_im : ∀ (z w : ℂ), (z - w).im = z.im - w.im
+Complex.mul_re : ∀ (z w : ℂ), (z * w).re = z.re * w.re - z.im * w.im
+Complex.zero_re : Complex.re 0 = 0
+GaussianInt.toComplex_def' : ∀ (x y : ℤ), GaussianInt.toComplex { re := x, im := y } = ↑x + ↑y * Complex.I
+@Zsqrtd.norm_eq_mul_conj : ∀ {d : ℤ} (n : ℤ√d), ↑n.norm = n * star n
+@Zsqrtd.norm_nonneg : ∀ {d : ℤ}, d ≤ 0 → ∀ (n : ℤ√d), 0 ≤ n.norm
+@Zsqrtd.re_intCast : ∀ {d : ℤ} (n : ℤ), (↑n).re = n
+@Zsqrtd.im_intCast : ∀ {d : ℤ} (n : ℤ), (↑n).im = 0
+@Int.cast_sum : ∀ {R : Type u_1} {ι : Type u_2} [inst : AddCommGroupWithOne R] (s : Finset ι) (f : ι → ℤ),
+  ↑(∑ x ∈ s, f x) = ∑ x ∈ s, ↑(f x)
+@Real.sqrt_sq : ∀ {x : ℝ}, 0 ≤ x → √(x ^ 2) = x
+@Real.sq_sqrt : ∀ {x : ℝ}, 0 ≤ x → √x ^ 2 = x
+@Real.mul_self_sqrt : ∀ {x : ℝ}, 0 ≤ x → √x * √x = x
+Real.sqrt_zero : √0 = 0
+Real.sqrt_nonneg : ∀ (x : ℝ), 0 ≤ √x
+@Real.cos_bound : ∀ {x : ℝ}, |x| ≤ 1 → |Real.cos x - (1 - x ^ 2 / 2)| ≤ |x| ^ 4 * (5 / 96)
+Real.sin_le_one : ∀ (x : ℝ), Real.sin x ≤ 1
+Real.exp_one_gt_d9 : 2.7182818283 < Real.exp 1
+Real.norm_eq_abs : ∀ (r : ℝ), ‖r‖ = |r|
+@Even.pow_abs : ∀ {α : Type u_1} [inst : Ring α] [inst_1 : LinearOrder α] [IsOrderedRing α] {n : ℕ},
+  Even n → ∀ (a : α), |a| ^ n = a ^ n
+@abs_le : ∀ {G : Type u_1} [inst : AddCommGroup G] [inst_1 : LinearOrder G] [IsOrderedAddMonoid G] {a b : G},
+  |a| ≤ b ↔ -b ≤ a ∧ a ≤ b
+@abs_of_pos : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] {a : α} [AddLeftMono α], 0 < a → |a| = a
+@abs_nonneg : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] [AddLeftMono α] [AddRightMono α] (a : α),
+  0 ≤ |a|
+@neg_le_abs : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] (a : α), -a ≤ |a|
+@sq_abs : ∀ {α : Type u_1} [inst : Ring α] [inst_1 : LinearOrder α] (a : α), |a| ^ 2 = a ^ 2
+@sq_nonneg : ∀ {R : Type u_1} [inst : Semiring R] [inst_1 : LinearOrder R] [ExistsAddOfLE R] [PosMulMono R]
+  [AddLeftMono R] (a : R), 0 ≤ a ^ 2
+@map_div₀ : ∀ {G₀ : Type u_1} {G₀' : Type u_2} {F : Type u_3} [inst : GroupWithZero G₀] [inst_1 : GroupWithZero G₀']
+  [inst_2 : FunLike F G₀ G₀'] [MonoidWithZeroHomClass F G₀ G₀'] (f : F) (a b : G₀), f (a / b) = f a / f b
+@map_ofNat : ∀ {R : Type u_1} {S : Type u_2} {F : Type u_3} [inst : NonAssocSemiring R] [inst_1 : NonAssocSemiring S]
+  [inst_2 : FunLike F R S] [RingHomClass F R S] (f : F) (n : ℕ) [inst_4 : n.AtLeastTwo],
+  f (OfNat.ofNat n) = OfNat.ofNat n
+@map_one : ∀ {M : Type u_1} {N : Type u_2} {F : Type u_3} [inst : One M] [inst_1 : One N] [inst_2 : FunLike F M N]
+  [OneHomClass F M N] (f : F), f 1 = 1
+@map_zero : ∀ {M : Type u_1} {N : Type u_2} {F : Type u_3} [inst : Zero M] [inst_1 : Zero N] [inst_2 : FunLike F M N]
+  [ZeroHomClass F M N] (f : F), f 0 = 0
+@mul_ite : ∀ {α : Type u_1} (P : Prop) [inst : Decidable P] [inst_1 : Mul α] (a b c : α),
+  (a * if P then b else c) = if P then a * b else a * c
+@ite_eq_left : ∀ {c : Prop} {h : Decidable c}, c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c}, ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e
+@mul_pow : ∀ {M : Type u_1} [inst : CommMonoid M] (a b : M) (n : ℕ), (a * b) ^ n = a ^ n * b ^ n
+@div_pow : ∀ {α : Type u_1} [inst : DivisionCommMonoid α] (a b : α) (n : ℕ), (a / b) ^ n = a ^ n / b ^ n
+@pow_succ : ∀ {M : Type u_1} [inst : Monoid M] (a : M) (n : ℕ), a ^ (n + 1) = a ^ n * a
+@pow_nonneg : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] [inst_1 : Preorder M₀] {a : M₀} [ZeroLEOneClass M₀]
+  [PosMulMono M₀], 0 ≤ a → ∀ (n : ℕ), 0 ≤ a ^ n
+@pow_ne_zero : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] {a : M₀} [IsReduced M₀] (n : ℕ), a ≠ 0 → a ^ n ≠ 0
+@norm_pow : ∀ {α : Type u_1} [inst : SeminormedRing α] [NormOneClass α] [NormMulClass α] (a : α) (n : ℕ),
+  ‖a ^ n‖ = ‖a‖ ^ n
+@norm_neg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), ‖-a‖ = ‖a‖
+@norm_nonneg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), 0 ≤ ‖a‖
+@norm_zero : ∀ {E : Type u_1} [inst : SeminormedAddGroup E], ‖0‖ = 0
+@norm_le_zero_iff : ∀ {E : Type u_1} [inst : NormedAddGroup E] {a : E}, ‖a‖ ≤ 0 ↔ a = 0
+@zero_pow : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] {n : ℕ}, n ≠ 0 → 0 ^ n = 0
+@sub_eq_zero : ∀ {G : Type u_1} [inst : AddGroup G] {a b : G}, a - b = 0 ↔ a = b
+@div_ne_zero : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] {a b : G₀}, a ≠ 0 → b ≠ 0 → a / b ≠ 0
+@mul_eq_zero : ∀ {M₀ : Type u_1} [inst : MulZeroClass M₀] [NoZeroDivisors M₀] {a b : M₀}, a * b = 0 ↔ a = 0 ∨ b = 0
+@Or.resolve_left : ∀ {a b : Prop}, a ∨ b → ¬a → b
+@mul_le_mul_of_nonneg_right : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [MulPosMono α], b ≤ c → 0 ≤ a → b * a ≤ c * a
+@div_le_div_of_nonneg_left : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀]
+  [MulPosReflectLT G₀] {a b c : G₀}, 0 ≤ a → 0 < c → c ≤ b → a / b ≤ a / c
+Nat.factorial_pos : ∀ (n : ℕ), 0 < n.factorial
+@Nat.factorial_le : ∀ {m n : ℕ}, m ≤ n → m.factorial ≤ n.factorial
+Nat.add_comm : ∀ (n m : ℕ), n + m = m + n
+@not_le : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, ¬a ≤ b ↔ b < a
+@hasDerivAt_const : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {F : Type u_2} [inst_1 : NormedAddCommGroup F]
+  [inst_2 : NormedSpace 𝕜 F] (x : 𝕜) (c : F), HasDerivAt (fun x => c) 0 x
+@HasDerivAt.unique : ∀ {𝕜 : Type u_1} [inst : NontriviallyNormedField 𝕜] {F : Type u_2} [inst_1 : NormedAddCommGroup F]
+  [inst_2 : NormedSpace 𝕜 F] {f : 𝕜 → F} {f₀' f₁' : F} {x : 𝕜}, HasDerivAt f f₀' x → HasDerivAt f f₁' x → f₀' = f₁'
+@lp.single : {α : Type u_1} →
+  {E : α → Type u_2} →
+    [inst : (i : α) → NormedAddCommGroup (E i)] → [DecidableEq α] → (p : ENNReal) → (i : α) → E i → ↥(lp E p)
+exit code 0

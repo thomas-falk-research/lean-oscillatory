@@ -1,0 +1,7 @@
+exit code 0
+'OscInt.API.ChebPropagationSanity.wA_a_T1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.wA_a_T2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_A_a_N' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_A_a_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_A_a_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_A_a_E' depends on axioms: [propext, Classical.choice, Quot.sound]

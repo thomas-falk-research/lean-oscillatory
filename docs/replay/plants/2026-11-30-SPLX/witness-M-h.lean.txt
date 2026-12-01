@@ -1,0 +1,31 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the bracket (a, b) ↦ (−b, −a). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, -(1116417043693 / 687194767360 : ℝ) < xs ∧ xs < -(446566817477 / 274877906944) ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- Witness: `x* ↦ −x*` maps either form to the other (`|κ|` is even and the `iff` is symmetric in `±x*`). -/
+theorem witness_M_h (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  refine ⟨-xs, by linarith, by linarith, fun x => ?_⟩
+  rw [norm_splKernel_neg, neg_neg, or_comm]
+  exact hx x
+
+theorem witness_M_h_converse (h : P_SplKernelArgmaxStatement) : SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  refine ⟨-xs, by linarith, by linarith, fun x => ?_⟩
+  rw [norm_splKernel_neg, neg_neg, or_comm]
+  exact hx x
+
+#print axioms witness_M_h
+
+#print axioms witness_M_h_converse
+
+end OscInt.API.StationaryLeadingExtremumSanity

@@ -27,10 +27,13 @@ import Blueprint.HadamardWalk
 import Blueprint.SecondDerivSharp
 import Blueprint.StationaryLeading
 import Blueprint.StationaryLeadingSharp
+import Blueprint.StationaryLeadingExtremum
 import Blueprint.TorusLocalizationC2
 import Blueprint.TriangularCrossover
 import Blueprint.TriangularDecay
 import Blueprint.FiniteRange
 import Blueprint.FiniteRangePropagation
+import Blueprint.SplitTaylor
+import Blueprint.ChebPropagation
 
 /-! Root of the blueprint library: intermediate propositions (definitions only, no proofs). -/

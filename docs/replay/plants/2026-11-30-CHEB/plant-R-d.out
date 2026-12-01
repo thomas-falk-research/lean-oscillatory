@@ -1,0 +1,66 @@
+exit code 1
+plant-R-d.lean:1348:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ s ∈ hopReach 1 ({x ∈ pmS | x ≠ 0}) (pt 0) 1, ?F s
+in the target expression
+  chebApply 1 pmS imH (2 * 1 + 1) (siteDelta 1 (pt 1)) (pt 0) =
+    2 *
+        ∑ s ∈ hopReach 1 ({x ∈ pmS | x ≠ 0}) (pt 0) (1 - 1),
+          (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) s) *
+            chebApply 1 pmS imH (1 + 1) (siteDelta 1 (pt 1)) s -
+      chebStep 1 pmS imH (siteDelta 1 (pt 1)) (pt 0)
+
+hR : P_ChebHalfDepthStatement
+e :
+  chebApply 1 pmS imH (2 * 1 + 1) (siteDelta 1 (pt 1)) (pt 0) =
+    2 *
+        ∑ s ∈ hopReach 1 ({x ∈ pmS | x ≠ 0}) (pt 0) (1 - 1),
+          (starRingEnd ℂ) (chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) s) *
+            chebApply 1 pmS imH (1 + 1) (siteDelta 1 (pt 1)) s -
+      chebStep 1 pmS imH (siteDelta 1 (pt 1)) (pt 0)
+a0 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 0) = 0
+a1 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt 1) = Complex.I / 2
+a2 : chebApply 1 pmS imH 1 (siteDelta 1 (pt 0)) (pt (-1)) = -Complex.I / 2
+b0 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 0) = 0
+b1 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt 1) = 0
+b2 : chebApply 1 pmS imH 2 (siteDelta 1 (pt 1)) (pt (-1)) = -1 / 2
+⊢ chebApply 1 pmS imH 3 (siteDelta 1 (pt 1)) (pt 0) = 0
+plant-R-d.lean:1363:66: error: unsolved goals
+hX : ChebRecurrenceStatement
+hR : P_ChebHalfDepthStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hD : 0 < D
+hc : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+hh : IsHermitianHopping d S h
+hpos : 0 < gaussChebScale d S c
+x y : Fin d → ℤ
+m : ℕ
+hr : ↑(gaussChebScale d S c) ≠ 0
+e2 :
+  ∀ (s : Fin d → ℤ),
+    GaussianInt.toComplex (gaussCheb d S c y m s) / ↑(gaussChebScale d S c) ^ m *
+        ((starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m s)) / ↑(gaussChebScale d S c) ^ m) =
+      (starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m s)) * GaussianInt.toComplex (gaussCheb d S c y m s) /
+        ↑(gaussChebScale d S c) ^ (2 * m)
+e :
+  GaussianInt.toComplex (gaussCheb d S c y (2 * m) x) =
+    (2 *
+          ((∑ i ∈ hopReach d ({x ∈ S | x ≠ 0}) x (m - 1),
+              (starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m i)) *
+                GaussianInt.toComplex (gaussCheb d S c y m i)) /
+            ↑(gaussChebScale d S c) ^ (2 * m)) -
+        siteDelta d y x) *
+      ↑(gaussChebScale d S c) ^ (2 * m)
+⊢ 2 *
+        ∑ x_1 ∈ hopReach d ({x ∈ S | x ≠ 0}) x (m - 1),
+          (starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m x_1)) *
+            GaussianInt.toComplex (gaussCheb d S c y m x_1) -
+      ↑(gaussChebScale d S c) ^ (2 * m) * siteDelta d y x =
+    2 *
+        ∑ x_1 ∈ hopReach d ({x ∈ S | x ≠ 0}) x m,
+          (starRingEnd ℂ) (GaussianInt.toComplex (gaussCheb d S c x m x_1)) *
+            GaussianInt.toComplex (gaussCheb d S c y m x_1) -
+      ↑(gaussChebScale d S c) ^ (2 * m) * siteDelta d y x

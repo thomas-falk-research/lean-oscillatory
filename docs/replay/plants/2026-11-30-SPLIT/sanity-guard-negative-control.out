@@ -1,0 +1,4 @@
+guard: OscInt/Front/SplitTaylorSanity.lean:743: forbidden token `native_decide`
+guard: StatementTypes.lean: no `#assert_type_is OscInt.API.splitWalk …` for a declared theorem named in guardneg/comparator-SPLIT.json
+guard: FAIL: 2 violation(s) in 2 file(s)
+exit code 1

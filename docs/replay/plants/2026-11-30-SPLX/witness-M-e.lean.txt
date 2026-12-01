@@ -1,0 +1,47 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- SPL-NL (proved, `splKernelLower`): `|κ(8123/5000)| > 72197399/10⁸`. -/
+theorem splx_kernel_lower : (72197399 / 100000000 : ℝ) < ‖splKernel (8123 / 5000)‖ := splKernelLower
+
+/-- **Bite** of the maximiser clause: `0` is not a maximiser of `|κ|` (`κ(0) = 0 < |κ(8123/5000)|`, SPL-NL). -/
+theorem splx_zero_not_maximiser : ¬ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel 0‖ := by
+  intro h
+  have h1 := h (8123 / 5000)
+  rw [splKernel_zero, norm_zero] at h1
+  have := splx_kernel_lower
+  linarith
+
+/-- Every maximiser `y` of `|κ|` has `y ≠ 0` and `|κ(y)| > 72197399/10⁸` (SPL-NL), and `−y` is a maximiser too
+(oddness). -/
+theorem splx_maximiser_facts (y : ℝ) (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    y ≠ 0 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel y‖ ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-y)‖ := by
+  refine ⟨?_, splx_kernel_lower.trans_le (hy _), fun x => (hy x).trans_eq (norm_splKernel_neg y).symm⟩
+  rintro rfl
+  exact splx_zero_not_maximiser hy
+
+/-- **Bite** of the disjunct `x = −x*`: for every `xs ≠ 0` the `iff` with `x = xs` alone fails at `x = −xs`. -/
+theorem splx_iff_needs_neg (xs : ℝ) (hxs : xs ≠ 0) : ¬ ∀ x : ℝ, (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs) := by
+  intro h
+  have h1 := (h (-xs)).1 (norm_splKernel_neg xs)
+  exact hxs (by linarith)
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the disjunct x = −x* dropped from the iff. -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs)
+
+/-- Witness: at `x = −xs` the norms agree (`|κ|` is even) but `−xs ≠ xs`, since a maximiser is nonzero
+(`splx_iff_needs_neg`, `splx_maximiser_facts`). -/
+theorem witness_M_e : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, -, -, hx⟩
+  exact splx_iff_needs_neg xs (splx_maximiser_facts xs fun x => (hx x).1).1 fun x => (hx x).2
+
+#print axioms witness_M_e
+
+end OscInt.API.StationaryLeadingExtremumSanity

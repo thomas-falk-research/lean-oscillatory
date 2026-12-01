@@ -1,0 +1,50 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+import OscInt.Front.StationaryLeadingExtremumFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The bracket is not empty: `a < b`. -/
+theorem splx_bracket_lt : (446566817477 / 274877906944 : ℝ) < 1116417043693 / 687194767360 := by norm_num
+
+/-- The bracket lies in `(1/2, 4)`, the range of the 40 cells of SPL-N, at positive points. -/
+theorem splx_bracket_inside :
+    (0 : ℝ) < 446566817477 / 274877906944 ∧ (1 / 2 : ℝ) < 446566817477 / 274877906944 ∧
+      (1116417043693 / 687194767360 : ℝ) < 4 := by norm_num
+
+/-- SPLX-M: every positive maximiser of `|κ|` lies in the bracket. -/
+theorem splx_argmax_pos_in_bracket (h : SplKernelArgmaxStatement) (y : ℝ) (hy : 0 < y)
+    (hmy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    (446566817477 / 274877906944 : ℝ) < y ∧ y < 1116417043693 / 687194767360 := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  have hp := splx_bracket_inside.1
+  rcases (hx y).2.1 (le_antisymm (hx y).1 (hmy xs)) with e | e
+  · rw [e]
+    exact ⟨ha, hb⟩
+  · exact absurd hy (by linarith)
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the bracket (a, b) ↦ (b, 2b − a) (shifted right by its width). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, (1116417043693 / 687194767360 : ℝ) < xs ∧ xs < 2232834087387 / 1374389534720 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- Witness relative to the UNPROVED draft SPLX-M: a planted maximiser in `(b, 2b − a)` is a positive maximiser, so
+it lies in `(a, b)` (`splx_argmax_pos_in_bracket`), against `b < x`. -/
+theorem witness_M_c (hM : SplKernelArgmaxStatement) : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨ys, h1, -, hy⟩
+  have hp := splx_bracket_inside.1
+  have hb := splx_bracket_lt
+  have := (splx_argmax_pos_in_bracket hM ys (by linarith) fun x => (hy x).1).2
+  linarith
+
+#print axioms witness_M_c
+
+/-- Closed: the hypothesis of `witness_M_c` is the proved SPLX-M. -/
+theorem closed_now : ¬ P_SplKernelArgmaxStatement := witness_M_c OscInt.API.splKernelArgmax
+
+#print axioms closed_now
+
+end OscInt.API.StationaryLeadingExtremumSanity

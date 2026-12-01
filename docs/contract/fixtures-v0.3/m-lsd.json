@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "commitment": "c7b1f69b1f2313318626f3e728eb6554636424a47f551286041ba8eb297b16ef",
+      "label": "LS-D",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.LatticeSchrodingerDispersiveStatement",
+      "proved_by": "OscInt.API.latticeSchrodingerDispersive",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    }
+  ],
+  "format": "oscint-acceptance/1",
+  "registry_sha256": "af90bcd3c573b0e95b2e3560e1e5b499e03d0ed20641e2ed3e47af4911f73822",
+  "subject_commit": "5555555555555555555555555555555555555555"
+}

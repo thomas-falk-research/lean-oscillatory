@@ -1,0 +1,27 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The bracket lies in `(1/2, 4)`, the range of the 40 cells of SPL-N, at positive points. -/
+theorem splx_bracket_inside :
+    (0 : ℝ) < 446566817477 / 274877906944 ∧ (1 / 2 : ℝ) < 446566817477 / 274877906944 ∧
+      (1116417043693 / 687194767360 : ℝ) < 4 := by norm_num
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the bracket (a, b) ↦ (1/2, 4) (weakened). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, (1 / 2 : ℝ) < xs ∧ xs < 4 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- Witness: the draft implies the planted copy (`1/2 < a`, `b < 4`). -/
+theorem witness_M_j (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  have h := splx_bracket_inside
+  exact ⟨xs, by linarith [h.2.1], by linarith [h.2.2], hx⟩
+
+#print axioms witness_M_j
+
+end OscInt.API.StationaryLeadingExtremumSanity

@@ -1,0 +1,32 @@
+"""Collect every identifier used in the sanity layer and the witness texts that is not declared there, and write a
+`#check @name` file (rule 12). Pass 1 checks all candidates; pass 2 (argument `final OUT1`) keeps those that pass 1
+resolved, so the recorded output is the list of external names with their signatures at the pin."""
+import os, re, sys
+ROOT = os.path.abspath(sys.argv[1])
+sys.path.insert(0, os.path.join(ROOT, 'gen'))
+from plants_list import PLANTS
+san = open(os.path.join(ROOT, 'ChebPropagationSanity.lean')).read()
+body = san[san.index('namespace OscInt.API.ChebPropagationSanity'):]
+texts = [body] + [p[6] for p in PLANTS]
+local = set(re.findall(r"^(?:noncomputable )?(?:theorem|def) ([^\s:({\[]+)", '\n'.join(texts), re.M))
+# strip comments and docstrings
+src = '\n'.join(texts)
+src = re.sub(r'/-.*?-/', ' ', src, flags=re.S)
+src = re.sub(r'--[^\n]*', ' ', src)
+toks = set(re.findall(r"(?<![\w.'])([A-Za-z_][\w'₀-₉]*(?:\.[A-Za-z_][\w'₀-₉]*)*)", src))
+kw = set('''theorem def noncomputable fun by have show at with from obtain refine exact rw simp only norm_num linarith nlinarith
+ring ring_nf field_simp decide intro intros rintro rcases cases constructor funext unfold apply dsimp split_ifs by_cases
+congr positivity omega push_cast exact_mod_cast norm_cast rfl this let in if then else namespace end open sorry calc
+gcongr simpa use using left right trivial first done all_goals any_goals subst at_top Type Prop True False'''.split())
+cands = sorted(t for t in toks if t not in local and t not in kw and not t.startswith('P_') and not t.startswith('O_')
+               and len(t) > 2 and not re.fullmatch(r'[a-z][a-z0-9]?\d*|h\w*|hw\w*|hs\w*|[a-z]\d+|[a-z]', t))
+mode = sys.argv[2] if len(sys.argv) > 2 else 'pass1'
+if mode == 'final':
+    out1 = open(sys.argv[3]).read()
+    bad = set(re.findall(r"Unknown (?:constant|identifier) `([^`]+)`", out1))
+    cands = [c for c in cands if c not in bad]
+hdr = '\n'.join(l for l in san.split('\n') if l.startswith('import '))
+lines = [hdr, '', 'open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity',
+         '  OscInt.API.FiniteRangePropagationSanity', '']
+lines += [f'#check @{c}' for c in cands]
+print('\n'.join(lines))

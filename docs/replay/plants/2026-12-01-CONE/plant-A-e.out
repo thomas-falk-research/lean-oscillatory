@@ -1,0 +1,29 @@
+plant-A-e.lean:1216:81: error: Application type mismatch: The argument
+  h1
+has type
+  (‖↑(u t) x‖ * coneWeight d q (x - y)) ^ 2 ≤ Real.exp (|t| * coneRate d S h q) ^ 2
+but is expected to have type
+  (‖↑(u t) x‖ * coneWeight d q (x - y)) ^ 2 ≤ Real.exp (|t| * coneRate d S h q / 2) ^ 2
+in the application
+  (pow_le_pow_iff_left₀ ?m.147 (LT.lt.le (Real.exp_pos (|t| * coneRate d S h q / 2))) two_ne_zero).mp h1
+plant-A-e.lean:1233:4: error: linarith failed to find a contradiction
+case refine_1
+hA : P_ConeAmplitudeStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+he : Real.exp (1 / 50 * coneRate 1 pmS pmH fun x => 100) < 184726402492423994449 / 25000000000000000000
+h : ‖↑(u (1 / 50)) ![2]‖ * 10000 ≤ Real.exp ((1 / 50 * coneRate 1 pmS pmH fun x => 100) / 2)
+a✝ : 739 / 1000000 ≤ ‖↑(u (1 / 50)) ![2]‖
+⊢ False
+failed
+plant-A-e.lean:1252:2: error: linarith failed to find a contradiction
+hA : P_ConeAmplitudeStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u
+h1 : 1 / 200 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2
+h : ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ * 4 ≤ Real.exp (|1 / 4| * (√5 / 3 * |4 - 4⁻¹|) / 2)
+he : Real.exp (1 / 4 * (√5 / 3 * (15 / 4))) < 13591409143 / 5000000000
+a✝ : 7 / 10 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖
+⊢ False
+failed
+exit code 1

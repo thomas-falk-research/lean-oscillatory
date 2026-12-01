@@ -1,0 +1,60 @@
+exit code 1
+plant-M-k.lean:60:9: error: Invalid projection: Projections cannot be used on functions, and
+  (hx (8123 / 5000)).right
+has function type
+  8123 / 5000 = xs ∨ 8123 / 5000 = -xs → ‖splKernel (8123 / 5000)‖ = ‖splKernel xs‖
+plant-M-k.lean:60:40: error: Tactic `rcases` failed: `x✝ : ?m.109` is not an inductive datatype
+plant-M-k.lean:81:2: error: Type mismatch
+  hx x
+has type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖)
+but is expected to have type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+plant-M-k.lean:88:32: error: Invalid projection: Projections cannot be used on functions, and
+  (hx y).right
+has function type
+  y = xs ∨ y = -xs → ‖splKernel y‖ = ‖splKernel xs‖
+plant-M-k.lean:89:32: error: Invalid projection: Projections cannot be used on functions, and
+  (hx z).right
+has function type
+  z = xs ∨ z = -xs → ‖splKernel z‖ = ‖splKernel xs‖
+plant-M-k.lean:98:9: error: Invalid projection: Projections cannot be used on functions, and
+  (hx y).right
+has function type
+  y = xs ∨ y = -xs → ‖splKernel y‖ = ‖splKernel xs‖
+plant-M-k.lean:98:57: error: Tactic `rcases` failed: `x✝ : ?m.61` is not an inductive datatype
+plant-M-k.lean:112:10: error: Invalid projection: Projections cannot be used on functions, and
+  (hx x).right
+has function type
+  x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖
+plant-M-k.lean:130:9: error: Invalid projection: Projections cannot be used on functions, and
+  (hx x).right
+has function type
+  x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖
+plant-M-k.lean:130:28: error: Tactic `rcases` failed: `x✝ : ?m.76` is not an inductive datatype
+plant-M-k.lean:144:11: error: Invalid projection: Projections cannot be used on functions, and
+  (hx ys).right
+has function type
+  ys = xs ∨ ys = -xs → ‖splKernel ys‖ = ‖splKernel xs‖
+plant-M-k.lean:144:61: error: Tactic `rcases` failed: `x✝ : ?m.132` is not an inductive datatype
+plant-M-k.lean:148:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx
+plant-M-k.lean:160:11: error: Invalid projection: Projections cannot be used on functions, and
+  (hx ys).right
+has function type
+  ys = xs ∨ ys = -xs → ‖splKernel ys‖ = ‖splKernel xs‖
+plant-M-k.lean:160:61: error: Tactic `rcases` failed: `x✝ : ?m.146` is not an inductive datatype
+plant-M-k.lean:164:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx

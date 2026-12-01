@@ -2333,3 +2333,376 @@ S₂ are covered by taking S = S₁ ∪ S₂ (symmetric when both are) with the 
 changes neither `hopApply` nor `hopMass` of either. The phrase "no commutation assumed" in item 1 and in the PROP-U
 docstring says only that the route does not use commutation: on ℤ^d two scalar finite-range hoppings always commute
 (both act by convolution), so the remark adds nothing; it would matter for matrix-valued hopping, which is not stated.
+
+## Batch SPLX: where the kernel of the quadratic-phase remainder is largest, and the best constant to 10⁻¹⁴ (session 20, 2026-11-30)
+
+Order. As batch SPL-N: the statements in `OscInt/Statements/StationaryLeadingExtremum.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/StationaryLeadingExtremum.lean`) and a comparator
+(`comparator-SPLX.json`), frozen and stamped before the blind pre-proof reviews. What differs from "statement first",
+said plainly: a proof route on paper and an exact rational certificate predate the freeze, in the external research
+packet of 2026-11-30 (`review/2026-11-30-session20-packet-answers.md`); the lead re-ran the packet's certificate and
+three verifiers, and checked in exact arithmetic, before writing the statements, that every inequality the route needs
+holds with the 32 series terms of batch SPL-N (section 4 of that record). No Lean proof of these statements is in the
+repository history before the stamp of the answers to the blind reviews. The batch is the next proof tranche of the
+packet's schedule, which the owner's directive of 2026-11-30 asks this session to implement.
+
+Why. SPL-N puts the best constant of SPL-K, which is `sup_τ |κ(τ)|`, in `(0.72197399, 0.721974]`, and says nothing
+about where the supremum is or whether it is attained. SPLX says that it is attained, at exactly two points `±x*`,
+locates `x*` to within `10⁻¹²`, and narrows the value to an interval of width `10⁻¹⁴`, a factor 10⁶ narrower than SPL-N.
+
+Notation as in batch SPL: `κ = splKernel` (odd), `R(g, λ) = splRemainder g λ`, amplitudes `SplAmplitude`. Constants:
+`a = 446566817477/2³⁸ ≈ 1.6246006179317192`, `b = 1116417043693/(5·2³⁷) ≈ 1.6246006179324468`, `b − a = 1/1374389534720`;
+`L = 72197399899801/10¹⁴ = 0.72197399899801`, `U = 36098699949901/(5·10¹³) = 0.72197399899802`.
+
+**SPLX-M (the maximisers).** There is `x*` with `a < x* < b` such that for every real `x`, `|κ(x)| ≤ |κ(x*)|`, and
+`|κ(x)| = |κ(x*)|` holds if and only if `x = x*` or `x = −x*`.
+
+**SPLX-V (the maximum value).** There is `x*` with `a < x* < b`, `|κ(x)| ≤ |κ(x*)|` for every real `x`, and
+`L < |κ(x*)| ≤ U`.
+
+**SPLX-K (sharp remainder, constant U).** For every amplitude `(g, g₁, g₂, g₃)` of class `SplAmplitude` and every
+`λ > 0`, `|R(g, λ)| ≤ U ‖g₃‖₁ λ^{−3/2}`.
+
+**SPLX-B (the best constant).** There is `x*` with `a < x* < b` and `|κ(x)| ≤ |κ(x*)|` for every real `x`, such that
+`|κ(x*)|` is the least element of the set of real `c` for which `|R(g, λ)| ≤ c ‖g₃‖₁ λ^{−3/2}` holds for every
+amplitude of class `SplAmplitude` and every `λ > 0`.
+
+What the statements say and do not say (modelling choices and omissions, for the reviewer).
+1. **Attainment and uniqueness.** SPLX-M says the supremum of `|κ|` over the real line is a maximum, attained at
+   exactly two points, symmetric because κ is odd. In particular `x*` is the only positive maximiser and `0` is not a
+   maximiser. Nothing is said about other critical points or local maxima of `|κ|`.
+2. **Three existentials.** SPLX-V and SPLX-B each name a maximiser in `(a, b)`; by SPLX-M it is the same point, but
+   neither statement depends on SPLX-M. SPLX-V's lower bound is strict.
+3. **SPLX-B** is about the amplitude class `SplAmplitude` exactly as in SPL-K (same hypotheses, same norm, same power
+   of λ). `IsLeast` says both that the bound holds with `c = |κ(x*)|` and that no smaller `c` gives a true bound. It
+   does not say that some amplitude attains the constant (SPL-A gives only approximate extremisers), and it says
+   nothing about other variants of stationary phase. With SPLX-V it puts the best constant in `(L, U]`.
+4. **SPLX-K** has exactly the shape of SPL-K and SPL-NK; only the constant differs. Neither earlier statement is edited.
+   **Dependence (found by the sanity agent before the freeze).** Given the proved SPL-S and SPL-A, SPLX-K is
+   equivalent to `|κ| ≤ U` everywhere, and SPLX-B to "some maximiser of `|κ|` lies in `(a, b)`"; so SPLX-V implies
+   both, and also, with SPL-A, that no `c ≤ L` is a constant of SPL-K. SPLX-K and SPLX-B are stated so that a user of
+   the remainder bound finds it in the remainder's own terms, as SPL-NK and SPL-NC were stated beside SPL-NU and
+   SPL-NL; they are not independent evidence, and no record should count them as such.
+5. **Rational endpoints.** `a` has the denominator `2³⁸`; `b` is in lowest terms with the denominator `5·2³⁷` (its
+   numerator is odd and is 3 modulo 5), and `b = a + 1/(5·2³⁸)`; the width `1/1374389534720` is below `10⁻¹²`. The
+   bracket is not centred on the maximiser: by the registered test (`numerics/results-splx-checks-2026-11-30.txt`)
+   `x* − a ≈ 6.8·10⁻¹³` and `b − x* ≈ 4.6·10⁻¹⁴`. The value bounds are decimals with 14 digits.
+6. **Not stated:** the digits of `x*` or of the constant beyond these brackets; any closed form; any bound for the
+   remainder in terms of other norms; any statement about an algorithm or the certificate.
+
+Prior art. The identity behind SPL (Erdélyi) and error bounds for stationary-phase approximations (Olver 1974,
+`docs/prior_art.md`) are classical. The packet reports a targeted, non-exhaustive search that found no published
+location of the maximiser of this kernel or value of this constant to this precision; the session's own search is
+recorded in `docs/prior_art.md` when it is run. A negative search result is not a claim of novelty, and the human
+specialist review that the owner's policy requires before any such claim has not happened.
+
+Clarification SPLX-a (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-SPLX-preproof-answers.md`,
+findings A1 to A3). No statement changes. (1) Dependences, with the proved SPL-S and SPL-A: SPLX-M implies SPLX-B (its
+maximiser lies in `(a, b)`), and so does SPLX-V; SPLX-V implies SPLX-K; SPLX-B's clause "`|κ(x)| ≤ |κ(x*)|` for every
+`x`" is redundant, because `IsLeast` puts `|κ(x*)|` in the set and every element of the set bounds `|κ|` (plant B-f of
+`docs/replay/plants/2026-11-30-SPLX/README.md`). Only one implication among the batch's statements is compiled:
+SPLX-B and SPLX-V together imply SPLX-K (`splx_tight_of_best_value` in
+`OscInt/Front/StationaryLeadingExtremumSanity.lean`); the others are stated here, not machine-checked. Item 4 above
+named only SPLX-V. (2) The name `StationaryLeadingTightStatement` and the heading "sharp remainder, constant U" do not
+say that `U` is the best constant: `U` is an upper bound of it, larger by about `2.65·10⁻¹⁵` (numerically, both
+referees); the best constant is the one of SPLX-B. (3) SPLX-B alone carries no number beyond `(a, b)`: the window
+`(L, U]` of width `10⁻¹⁴` for the best constant needs SPLX-B together with SPLX-V (item 3 above). (4) The session's own
+prior-art search, announced in the paragraph above, has been run and is recorded in `docs/prior_art.md` (two queries,
+no relevant source; non-exhaustive).
+
+Clarification SPLX-b (2026-11-30, after the post-proof reviews, `review/2026-11-30-SPLX-post-proof-answers.md`,
+findings A-1, B2, C-M1, C-M2, C-N4). No statement changes. (1) Item (1) of SPLX-a is out of date: since the proofs,
+two implications are compiled and are the proofs of record: SPLX-M ⇒ SPLX-B (`stationaryLeadingBestConstant_of`, with
+SPL-S, SPL-A and SPL-N part N10, `splnThirdPos`) and SPLX-V ⇒ SPLX-K (`stationaryLeadingTight_of`, with SPL-S), both in
+`OscInt/Front/StationaryLeadingExtremumAssembly.lean`. SPLX-V ⇒ SPLX-B is still not compiled in the tree. SPLX-B
+depends on N10 as well as on SPL-S and SPL-A; SPLX-a named only the latter two. (2) Items (2) and (3) of SPLX-a are now
+machine-checked by two non-pinned corollaries in `OscInt/Front/StationaryLeadingExtremumCorollaries.lean`:
+`splx_kernel_le_U_sub` (`|κ| ≤ U − 10⁻¹⁵` on the real line, so `U` is not the best constant) and
+`splx_bestConstant_window` (the best constant is the least element of its set and lies in `(L₋, U − 10⁻¹⁵]`). Item
+(3) of SPLX-a, "needs SPLX-B together with SPLX-V", is imprecise: with SPL-S, SPL-A and N10, SPLX-V alone gives
+SPLX-B, and so the window. These corollaries are not statements of the batch, are not stamped, and add no claim to
+what SPLX-V and SPLX-B already imply.
+
+## Batch CHEB: Chebyshev propagation for the finite-range lattice group (session 20, 2026-11-30)
+
+Order. As batches FRG and PRP: the statements in `OscInt/Statements/ChebPropagation.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/ChebPropagation.lean`) and a comparator (`comparator-CHEB.json`), a
+registered numeric test (`docs/prereg/2026-11-30-CHEB.md`) before the freeze, frozen and stamped before the blind
+pre-proof reviews. What differs from "statement first", said plainly: a route on paper and exact Python prototypes
+predate the statements, in the external research packet of 2026-11-30 (work package WP-CHEB; intake
+`review/2026-11-30-session20-packet-answers.md`, amended in section 6 to take this batch up after the owner's
+decisions of 2026-11-30, `docs/decisions/2026-11-30-session20-owner-decisions.md`, decision 7). The prototypes are
+reference material, not a trust root. No Lean proof of these statements is in the repository before the stamp of
+the answers to the blind reviews.
+
+Why. The certificate kind `hop-entry` rests on Taylor polynomials (PROP-R, HOP-E), whose degree must grow like the
+time times the hopping mass before the radius is small. A Chebyshev expansion of `e^{itH}` reaches a given rigorous
+error with a much lower polynomial degree for large times (classical; see the prior-art paragraph), and its terms can
+be evaluated with walks of half the depth. CHEB states the scalar approximation, the operator bound it gives on
+`ℓ²(ℤ^d)` with the phase of the onsite term restored, the half-depth identities and the exact integer recurrence an
+algorithm evaluates, and composes them into one statement for a proposed certificate kind that claims only the
+modulus and the probability.
+
+Notation (batches FRG and PRP unchanged: `hopApply`, `IsHermitianHopping`, `IsFiniteRangeSolution`, `siteDelta`,
+`hopReach`). `T_n` is the Chebyshev polynomial of the first kind (`Polynomial.Chebyshev.T ℝ n`). For a hopping `h` on
+`S`: `c₀ = Re h(0)` if `0 ∈ S`, else `0` (`hopOnsite`); `R = Σ_{z ∈ S, z ≠ 0} (|Re h(z)| + |Im h(z)|)` (`chebScale`);
+`(𝒮 g)(x) = R⁻¹ Σ_{z ∈ S, z ≠ 0} h(z) g(x − z)` (`chebStep`; Lean's convention `R⁻¹ = 0` when `R = 0`); `T_0(𝒮) g = g`,
+`T_1(𝒮) g = 𝒮 g`, `T_{n+2}(𝒮) g = 2 𝒮 T_{n+1}(𝒮) g − T_n(𝒮) g` (`chebApply`). For real `a` and `M ∈ ℕ`:
+`c_n(a, M) = Σ_{n ≤ j ≤ M, j − n even} (i a)^j / j! · w_n · C(j, (j − n)/2) / 2^j`, `w_0 = 1`, `w_n = 2` for `n > 0`
+(`chebCoeff`; zero for `n > M`); `e_{N,M}(a) = |a|^{M+1}/(M+1)! + Σ_{N < n ≤ M} (|Re c_n| + |Im c_n|)`
+(`chebRadius`); `Q_N(𝒮) g = Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) g` (`chebPoly`). For Gaussian integers `c(z)`:
+`R' = Σ_{z ∈ S, z ≠ 0} (|Re c(z)| + |Im c(z)|)` (`gaussChebScale`), `(C g)(x) = Σ_{z ∈ S, z ≠ 0} c(z) g(x − z)`,
+`B_0 = δ_y`, `B_1 = C B_0`, `B_{n+2} = 2 C B_{n+1} − R'² B_n` (`gaussCheb`).
+
+**CHEB-C (coefficients).** For all real `a`, `x` and `M`: `Σ_{j ≤ M} (i a x)^j / j! = Σ_{n ≤ M} c_n(a, M) T_n(x)`;
+`c_n(a, M)` is real for even `n` and purely imaginary for odd `n`.
+
+**CHEB-P (scalar bound).** For real `a`, real `x` with `|x| ≤ 1`, and all `N`, `M`:
+`|e^{i a x} − Σ_{n ≤ N} c_n(a, M) T_n(x)| ≤ e_{N,M}(a)`.
+
+**CHEB-N (contraction).** For a Hermitian hopping, every `f ∈ ℓ²(ℤ^d)` and every `n`, the coordinate function
+`T_n(𝒮) f` is in `ℓ²` and has norm at most `‖f‖`.
+
+**CHEB-E (propagation bound).** For a Hermitian hopping and every solution `u` of `u′ = i H u`, `u(0) = f`, every real
+`t` and all `N`, `M`: the coordinate function `e^{i t c₀} Q_N(𝒮) f` is in `ℓ²` and
+`‖u(t) − e^{i t c₀} Q_N(𝒮) f‖ ≤ e_{N,M}(t R) ‖f‖`.
+
+**CHEB-R (half-depth identities).** For a Hermitian hopping, sites `x`, `y` and `m ∈ ℕ`, with the sums over the set
+of sites reachable from `x` in at most `m` hops of `S \ {0}`:
+`(T_{2m}(𝒮) δ_y)(x) = 2 Σ_s conj((T_m(𝒮) δ_x)(s)) (T_m(𝒮) δ_y)(s) − δ_y(x)` and
+`(T_{2m+1}(𝒮) δ_y)(x) = 2 Σ_s conj((T_m(𝒮) δ_x)(s)) (T_{m+1}(𝒮) δ_y)(s) − (𝒮 δ_y)(x)`.
+
+**CHEB-X (exact recurrence).** If `h(z) = c(z)/D` on `S` with Gaussian integers `c(z)`, `D > 0`, and `R' > 0`, then
+`(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and site `x`. No Hermitian hypothesis.
+
+**CHEB-M (composite, kind `hop-cheb-modulus`).** Under the hypotheses of CHEB-X without `R' > 0`, for a Hermitian
+hopping, `t = a/b` with `a ∈ ℤ`, `b > 0`, sites `x`, `y` and `N`, `M`: the datum `δ_y` has exactly one solution, and
+with `α = t R'/D`, `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n` and `e = e_{N,M}(α)`, every solution has
+`|P| − e ≤ |u(t, x)| ≤ min(1, |P| + e)` and `max(0, |P| − e)² ≤ |u(t, x)|² ≤ min(1, |P| + e)²`.
+
+What the statements say and do not say (modelling choices and omissions, for the reviewer).
+1. **Scale.** `R` bounds the norm of the off-diagonal part `A = H − c₀` (`‖A‖ ≤ Σ_{z ≠ 0} |h(z)| ≤ R`), so `𝒮 = A/R`
+   is a self-adjoint contraction when `h` is Hermitian. `R` uses `|Re| + |Im|` (rational for rational data) rather
+   than `|h(z)|`. For rational data `R = R'/D`, and the normalised coefficients `h(z)/R = c(z)/R'` have the integer
+   common denominator `R'`, which is why `B_n` needs no further denominator.
+2. **Gauge.** `H = c₀ I + A` (for Hermitian `h`, `h(0)` is real), so `e^{itH} = e^{itc₀} e^{itA}`. CHEB-E keeps the
+   factor `e^{itc₀}`. CHEB-M states only `|u(t, x)|` and `|u(t, x)|²`, which do not depend on it; no statement of the
+   batch gives real or imaginary parts of `u(t, x)` from the gauge-removed centre.
+3. **`R = 0`** (no off-diagonal hopping, `S ⊆ {0}`, or `d = 0`): `𝒮 = 0` by Lean's convention, `c_n(0, M) = 0` for
+   `n ≥ 1` and `c_0(0, M) = 1`, so `Q_N(𝒮) f = f`, the radius is `0`, and CHEB-E says `u(t) = e^{itc₀} f` exactly.
+   CHEB-X excludes `R' = 0`: its identity fails there for every even `n ≥ 2` (for odd `n` both sides are `0`; the
+   sanity agent's `recurrence_scale_zero`; this sentence first said "for `n ≥ 2`"). CHEB-M does not exclude it,
+   since the coefficients of the failing terms vanish.
+4. **All `N`, `M`.** `N > M` is allowed: then `c_n = 0` for `M < n ≤ N` and the radius is the Taylor term alone. The
+   radius is monotone in `N` for fixed `M`, not necessarily in `M`.
+5. **Route (not part of the statements).** The packet proves CHEB-E through the lattice Fourier transform. The lead's
+   intended route avoids Fourier analysis: the polynomial identity of CHEB-C carried to operators, the Taylor bound of
+   FRG-T for the off-diagonal part, and `‖T_n(𝒮)‖ ≤ 1` from the Pell identity `T_n² + (1 − X²) U_{n−1}² = 1` and
+   `‖𝒮‖ ≤ 1` (CHEB-N). The route is written after the answers to the blind reviews are stamped.
+6. **Found by the sanity agent before the freeze** (`docs/replay/plants/2026-11-30-CHEB/README.md`). CHEB-M's
+   hypotheses `0 < D` and `0 < b` are redundant (with `D = 0` the hypothesis `h = c/0` forces `h = 0` on `S`; with
+   `b = 0` the time is `0`; in both cases `α = 0`, the centre is `δ_y(x)`, the radius is `0`, and the conclusion
+   holds), unlike in HOP-E; they are kept so that the two composite statements read alike. CHEB-M's squared-modulus
+   clauses follow from its modulus clauses, and its uniqueness clause is FRG-E. CHEB-M states only the modulus, so
+   replacing the centre by its conjugate is invisible to it on real stencils and on stencils whose off-diagonal
+   part is one pair `{±e}`; on such data the modulus radius has about a factor 2 of slack at a single site. The
+   radius's `|Re c_n| + |Im c_n|` equals `|c_n|` by the parity part of CHEB-C.
+7. **Not stated:** any bound in other norms; the Bessel-function (Jacobi–Anger) coefficients `i^n J_n(a)`, which the
+   `c_n(a, M)` approximate but are not; a choice of `N` or `M`; finite devices or periodic boxes; real or imaginary
+   part claims; anything about a program, a checker or a contract.
+
+Prior art. Chebyshev expansion of the propagator `e^{-iHt}` is classical in computational quantum dynamics
+(Tal-Ezer and Kosloff, J. Chem. Phys. 81, 3967 (1984)), with the Jacobi–Anger expansion supplying the exact
+coefficients; the coefficients here are those of the degree-`M` Taylor polynomial re-expanded in the Chebyshev basis,
+chosen because they are exact rationals for rational data. The packet's `SOURCES.md` lists its sources; the session's
+own search is recorded in `docs/prior_art.md` before the freeze. Nothing is claimed as new, and the human specialist
+review that the owner's policy requires before any such claim has not happened.
+
+Clarification CS-a (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-CHEB-SPLIT-preproof-answers.md`,
+findings A1, A3 to A7 and B3). No statement changes. (1) Item 6's "about a factor 2 of slack at a single site" on
+one-pair stencils is an approximation, not a bound: on `S = {±e}`, `h(±e) = (1 ± i)/4`, `y = 0`, `x = −e`, `t = 1/8`,
+`N = 2`, `M = 16`, the site error is `(|u| − |P|)/e = 0.5220681…` of CHEB-M's radius (referee A, exact; reproduced by
+the lead), so a halved radius fails on a one-pair stencil as well; the sanity layer's header said such a halving was
+"invisible" there (corrected) and the plant record's paragraph on M-b said the same (a dated correction is appended to
+it). (2) The module docstring's "for `R = 0` the radius is 0 and the centre is `δ_y(x)`" describes CHEB-M at `R' = 0`
+(unit datum, no gauge factor); CHEB-E's centre at `R = 0` is `e^{itc₀} f` (item 3). (3) The labels' letters do not carry
+their meaning in batches FRG and PRP: CHEB-R is the half-depth identity and CHEB-X the recurrence (PROP-R is PRP's
+recurrence), CHEB-E is an error bound (FRG-E is existence, HOP-E the entry kind), CHEB-N a contraction (FRG-N is norm
+conservation); RES-M belongs to batch SPLIT. (4) CHEB-N and CHEB-R assume `IsHermitianHopping` on `S`, which also makes
+`h(0)` real although `𝒮` ignores `h(0)`; applied to `S \ {0}` they give the same scale, step, recurrence and reach, so
+the condition on `h(0)` costs nothing (read from the definitions, not compiled). (5) Item 3's failure of CHEB-X at
+`R' = 0` "for every even `n ≥ 2`" is at `x = y`; at `x ≠ y` both sides are `0`. (6) Sign convention: the batch states
+`u′ = iHu` with the hopping operator `H` of batch FRG, so `u(t) = e^{itH} f` and the gauge factor is `e^{+itc₀}`; the
+Chebyshev propagator in the cited literature is written `e^{−iHt}` with the physical Hamiltonian, the opposite sign.
+(7) `2 * ∑ s ∈ X, A * B - C` (CHEB-R, `gaussCheb`) elaborates as `(2 · Σ A · B) − C` (checked by the lead at the pin
+with `pp.notation false`; referee B finding B3).
+
+Clarification CS-c (2026-11-30, after the post-proof reviews, `review/2026-11-30-CHEB-SPLIT-post-proof-answers.md`,
+findings A-F1, A-F3, C-M3, C-N2). No statement changes. (1) The heading "CHEB-M (composite, kind `hop-cheb-modulus`)"
+above names a PROPOSED kind: no checker implements `hop-cheb-modulus`, and CHEB-M is the statement such a kind would
+rest on. (2) The module docstring of `OscInt/Statements/ChebPropagation.lean` says every statement reuses the frozen
+definitions of batches FRG and PRP; CHEB-C and CHEB-P use none of them (the frozen text stays). (3) Item 6's sentence on
+the conjugate centre: replacing the centre `P` by its conjugate cannot change a modulus at all; what is meant is the
+sign of `i` in the coefficients, or the orientation of the numerators (`c_n → conj c_n`), which leaves CHEB-M's
+modulus unchanged on every real stencil and every bipartite stencil and is visible only on non-bipartite complex
+stencils (referee C measured `||P| − |P′|| = 0` exactly on complex `{±e₁, ±e₂}` and `{±e₁, ±(e₁ + e₂)}` against `0.144`
+on `{±e₁, ±2e₁}`; the sanity layer's header says "real or bipartite"). (4) "Much lower polynomial degree" in "Why":
+for a target error `10⁻⁸`, referee C found walk depths `N = 17, 39, 75` against Taylor depths `25, 68, 150` at
+`|tR| = 5, 20, 50`, a factor of about 1.5 to 2; the coefficients themselves still need `M` at least the Taylor depth.
+
+## Batch SPLIT: half-depth walks and the moment radius for the finite-range lattice group (session 20, 2026-11-30)
+
+Order. As batch CHEB, with which it is frozen and reviewed: the statements in `OscInt/Statements/SplitTaylor.lean`,
+sanity theorems with planted controls, a challenge file (`Challenge/SplitTaylor.lean`) and a comparator
+(`comparator-SPLIT.json`), a registered numeric test (`docs/prereg/2026-11-30-SPLIT.md`) before the freeze. What
+differs from "statement first", said plainly: the identities and the bound are in the external research packet of
+2026-11-30 (work packages WP-SPLIT and WP-RESIDUAL; intake amended in section 6), and two exact implementations of the
+walk identity exist in the checkers (commit 46901ac) as an identical-result backend that no verdict uses; making it a
+backend of verdicts waits for this batch.
+
+Why. HOP-E's centre needs walks of depth `N` from the source; SPLIT-T and SPLIT-G say that walks of depth about `N/2`
+from the source and the target give the same numbers exactly, which is what the checkers' half-depth backend computes.
+RES-M is a remainder bound that uses those half-depth walks: it replaces FRG-T's `(|t| M)^{K+1}/(K+1)!` by
+`|t|^{K+1}/(K+1)!` times two `ℓ²` norms of walks, never larger at the same order `K = N + M + 1`, since `‖H^n δ‖ ≤ M^n`; at a single site (`d = 0`) the two radii are equal, so the gain needs more than one offset.
+
+Notation (batches FRG and PRP, unchanged). `H^k` is the `k`-fold application of `hopApply`, `δ_y` the unit datum,
+`R_m(x)` (`hopReach`) the sites reachable from `x` in at most `m` hops of `S`, `p_K` the Taylor polynomial
+(`hopTaylor`), `W` the Gaussian-integer walks (`gaussWalk`).
+
+**SPLIT-T (half-depth walks).** For a Hermitian hopping, sites `x`, `y` and all `p`, `q ∈ ℕ`:
+`(H^{p+q} δ_y)(x) = Σ_{s ∈ R_p(x)} conj((H^p δ_x)(s)) · (H^q δ_y)(s)`.
+
+**SPLIT-G (integer form).** For Gaussian integers `c` on `S` with `S = −S` and `c(−z) = conj c(z)` on `S`, sites `x`,
+`y` and all `p`, `q`: `W^{(y)}_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(W^{(x)}_p(s)) · W^{(y)}_q(s)`.
+
+**RES-M (moment radius).** For a Hermitian hopping, every solution `u` with `u(0) = δ_y`, real `t`, all `N`, `M` and
+sites `x`: `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖`, the norms written as
+square roots of finite sums over `R_{N+1}(y)` and `R_{M+1}(x)`.
+
+What the statements say and do not say.
+1. **Hermitian** is needed: for a non-Hermitian hopping the first slot would need the adjoint walk (the plants test
+   this). SPLIT-G states the Hermitian condition on the numerators directly, which for `h = c/D`, `D > 0`, is
+   IsHermitianHopping of `h`.
+2. **The sums** run over `R_p(x)`, which contains the support of `H^p δ_x`; any `p`, `q` are allowed, not only the
+   halves `⌊k/2⌋`, `⌈k/2⌉` an algorithm uses.
+3. **RES-M** is for unit data at sites (the certificate case); it implies nothing for other data, and it is not a
+   certificate statement: a kind using it is later work, with its own composite statement and contract.
+4. **Sanity findings** (the sanity agent, before the freeze; `OscInt/Front/SplitTaylorSanity.lean` and
+   `docs/replay/plants/2026-11-30-SPLIT/`): at `p = 0` SPLIT-T and SPLIT-G are tautologies, so their content is at
+   `p ≥ 1`; summing over any set that contains `R_p(x)` gives an equivalent statement (for a Hermitian hopping
+   `H^p δ_x` vanishes outside `R_p(x)`), so only a set that is too small or centred wrongly is visible; RES-M's Taylor
+   order `N + M + 1` is at least 1 (there is no order 0, unlike FRG-T) and is tied to the depths of the two norms;
+   exchanging `N` and `M` between the two norms gives the same statement; `(N + M + 1)!` in place of `(N + M + 2)!` is
+   a true weakening; the constant 1 is sharp (attained to within 1% at one site), and at `x = y`, `N = M` the radius,
+   given SPLIT-T, equals the size of the next Taylor term.
+5. **Not stated:** the packet's identity that the dual correction of a Taylor centre equals a longer Taylor
+   polynomial (WP-SPLIT item 2), which needs integrals of polynomials and is deferred; finite devices; anything about a
+   program.
+
+Prior art. The identity `⟨δ_x, H^{p+q} δ_y⟩ = ⟨H^p δ_x, H^q δ_y⟩` is the definition of self-adjointness applied `p`
+times; the moment bound is the integral form of Taylor's remainder with the Cauchy–Schwarz inequality. Both are
+classical; nothing is claimed as new.
+
+Clarification CS-b (2026-11-30, after the blind pre-proof reviews, `review/2026-11-30-CHEB-SPLIT-preproof-answers.md`,
+findings A2, C1 to C3). No statement changes. (1) In "Why" above, `M` in `(|t| M)^{K+1}` and in `M^n` is the hopping
+mass of FRG-T (`hopMass`), while in RES-M `M` is a depth (`K = N + M + 1`): read the mass as `M_h`. (2) The `star` of
+SPLIT-G on `GaussianInt` is Mathlib's conjugation `Zsqrtd.instStar` (`star ⟨1, 2⟩ = ⟨1, −2⟩` by `decide`, checked by the
+lead at the pin); SPLIT-G would also hold for a trivial `star` with the hypothesis read accordingly, so this is a
+fidelity point, not one a proof or numerics could catch. (3) RES-M has no slack: the ratio of error to radius tends to
+1 as `t → 0` at `x = y`, `N = M` (referee C, `1 − 1.6·10⁻²¹`); a kind that uses it must round its radius up.
+
+## Batch CONE: weighted propagation envelopes for the finite-range lattice group (session 20, 2026-11-30)
+
+**Not in the Lean tree of release 0.8.0.** On 2026-12-01, by the owner's decision, the four Lean files of this batch
+(`OscInt/Statements/FiniteRangeCone.lean`, `OscInt/Front/FiniteRangeConeSanity.lean`, `Challenge/FiniteRangeCone.lean`,
+`comparator-CONE.json`) were taken out of the tree before release 0.8.0: the repository's checks, and the downstream
+checker, require every statement file to be stamped and pinned and every comparator configuration to have a pin, and
+these statements are not frozen. The files are in the history at commit 01d8042, unchanged, and return to the tree
+after the release, before the freeze. Until then this section, the registration of the numeric test and its result,
+and the plant record are documentation; nothing here is a claim of the repository.
+
+Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
+planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
+registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
+said plainly: the bounds, a proof route and an exact prototype are in the external research packet of 2026-11-30
+(work package WP-CONE; intake amended in section 7 before this batch was committed). The lead drafted the statements
+from the packet's text and changed them as listed under "What the statements say and do not say".
+
+Why. HOP-E encloses one amplitude at one site; a consumer who asks "how much of the walker is beyond a surface" needs a
+bound over infinitely many sites at once. The exponentially weighted norm gives one with a single number per weight
+`q`, and a rational form of it (CONE-E) is checkable in exact arithmetic, as the proposed kind `hop-tail` would do.
+
+Notation (batches FRG and PRP, unchanged, plus the following). For `q : Fin d → ℝ` with every `q_j > 0`, the weight
+`w_q(z) = ∏_j q_j^{z_j}` (integer powers; `w_q(0) = 1`, `w_q(a + b) = w_q(a) w_q(b)`, `w_q(−z) = w_q(z)⁻¹`) and the rate
+`B_q = (1/2) Σ_{z ∈ S} |h(z)| · |w_q(z) − w_q(z)⁻¹|`. For Gaussian-integer numerators `c` and `D > 0`, the rational
+rate `B′_q` is the same sum with `|h(z)|` replaced by `(|Re c(z)| + |Im c(z)|)/D`. The majorant
+`E_{n,j}(x) = (Σ_{k ≤ n} x₀^k/k! + x₀^{n+1}/((n+1)! (1 − x₀/(n+2))))^{2^j}` with `x₀ = x/2^j`. `u` is a solution of
+`u′ = i H u` with `u(0) = δ_y` (FRG-E gives exactly one).
+
+**CONE-W (weighted norm).** For a Hermitian hopping, positive `q`, every such `u` and real `t`: the series
+`Σ_x w_q(x − y)² |u(t, x)|²` converges and is at most `exp(2|t| B_q)`.
+
+**CONE-T (tail).** In addition, for every `Q > 0`: `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² ≤ min(1, exp(2|t| B_q)/Q²)`, the
+series converging.
+
+**CONE-A (amplitude).** At every site: `|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))`.
+
+**CONE-X (exponential majorant).** For real `x ≥ 0` and `n`, `j ∈ ℕ` with `x/2^j < n + 2`: `exp x ≤ E_{n,j}(x)`.
+
+**CONE-E (composite, proposed kind `hop-tail`).** For `h = c/D` on `S` Hermitian, positive `q`, real `t` and `n`, `j`
+with `2|t| B′_q/2^j < n + 2`: the unit datum at `y` has exactly one solution, and every solution satisfies CONE-T for
+every `Q > 0` with `exp(2|t| B_q)` replaced by `E_{n,j}(2|t| B′_q)`, and CONE-A with `exp(|t| B_q)` replaced by
+`E_{n,j}(|t| B′_q)`.
+
+What the statements say and do not say.
+1. **Hermitian** is needed: for the shift `h(1) = 1`, `h(−1) = 0` on `ℤ` and `q = 1` (so `B_q = 0`), the solution is
+   `(it)^x/x!` for `x ≥ 0`, whose weighted norm is `I₀(2|t|) > 1` (`I₀` the modified Bessel function). The cap `1`
+   uses FRG-N and `‖δ_y‖ = 1`.
+2. **Sharp in the rate, not in the constant.** For `d = 1`, `h(±1) = 1`, `u(t, x) = i^x J_x(2t)`, and Graf's addition
+   theorem gives `Σ_x q^{2x} J_x(2t)² = I₀(2|t| · |q − q⁻¹|) = I₀(2|t| B_q)`, which grows like
+   `exp(2|t| B_q)/(4π|t| B_q)^{1/2}`: the factor `2` in the exponent cannot be lowered, and a polynomial factor is lost.
+   `B_q` is not the propagation velocity; the packet's Fourier-multiplier rate `sup_k |Im P_q(k)|` can be smaller in
+   `d ≥ 2` and is not stated.
+3. **Only one weight at a time.** The bounds hold for each `q`; a consumer who optimises `q` must use the `q` it
+   reports. Tail events for several `q` (several faces) are not combined here; a union bound is the consumer's.
+4. **Onsite terms cancel** (`w_q(0) = 1`); `q_j = 1` for every `j` gives `B_q = 0` and only the trivial bound; `q` and
+   `q⁻¹` give the same rate. `d = 0` and `S = ∅` are included (for `S = ∅`, `B_q = 0`; for `d = 0`, also `w_q ≡ 1`).
+5. **CONE-X** is a statement about real numbers: no rounding, no program. `x/2^j < n + 2` is what the geometric tail
+   needs; the packet's reduction to `x₀ ≤ 1` is a choice of the checker, not of the statement.
+6. **CONE-E** is a statement about the mathematics of a kind, as HOP-E is: real `t`, `q`, `Q` (a checker's rationals
+   are a special case); it says nothing about any program, contract, budget or rounding. No checker implements
+   `hop-tail`, and freezing CONE-E activates nothing (owner decisions 5 and 6).
+7. **Not stated:** finite devices (open compression `P H P`, for which the packet claims the same bound) and periodic
+   boxes (the weight does not descend to a quotient); data other than `δ_y`; the Fourier-multiplier rate; matrix
+   hopping.
+8. **Sanity findings** (the sanity agent, before the freeze; `OscInt/Front/FiniteRangeConeSanity.lean`, 94 theorems,
+   and `docs/replay/plants/2026-12-01-CONE/`, 30 plants: 21 detected, 5 true weakenings, 3 equivalent, 1
+   strengthening). (a) CONE-T and CONE-A follow from CONE-W and the proved FRG-N in a few lines (Chebyshev's
+   inequality with the cap `‖u(t)‖ = 1`, and one term of the series); both derivations are compiled in the sanity layer
+   (`tail_of_weighted`, `amplitude_of_weighted`), at the lead's request, before the freeze. So CONE-T and CONE-A carry
+   no analytic content beyond CONE-W, and for them "statement before proof" holds only relative to CONE-W, whose proof
+   is the work of the batch. (b) CONE-E's hypothesis `0 < D` does no work: at `D = 0` Lean's division makes `h = 0` on
+   `S`, the solution is constant and both conclusions hold (compiled, `hopTail_D_zero`); it is kept to match HOP-E.
+   (c) The factor `2` in CONE-W's exponent bites already at small `t` with a large weight (`q = 100`, `t = 1/50`: three
+   sites of the PROP-P enclosure give a weighted sum above `e²`), as do CONE-T's factor `2` and CONE-A's constant `1`.
+   (d) `q_j > 0` bites for CONE-W only from `d = 2` (in `d = 1`, `q = 0` reduces it to `|u(t, y)|² ≤ 1`), for CONE-A and
+   CONE-E already in `d = 1`. (e) Equivalent plants: the event `Q < w` in place of `Q ≤ w` (by a limit in `Q`), and
+   `w_q(y − x)` in place of `w_q(x − y)` (by `q ↔ q⁻¹`, over all `q`). (f) CONE-E with `B_q` in place of `B′_q` is a
+   strengthening and true (`B_q ≤ B′_q`); the rational rate is a convenience for a checker. (g) The majorant is loose
+   near the edge of CONE-E's hypothesis (`E_{1,2}(10) ≈ 2.4·10⁵` against `e¹⁰ ≈ 2.2·10⁴`) and tight inside it.
+
+Prior art (searched 2026-11-30 with the alphaXiv index; the papers named were read at the passages cited). The
+method is classical. Conjugating the evolution by an exponential weight and bounding the conjugated generator is the
+argument of Cedzich, Joye, A. H. Werner and R. F. Werner, *Exponential tail estimates for quantum lattice dynamics*
+(arXiv:2408.02108; Ann. Henri Poincaré 2025, doi:10.1007/s00023-025-01598-4, the packet's source), eq. (3.6) and
+Lemma 3.2, for translation-invariant dynamics with internal degrees of freedom (their time convention is
+`e^{−itH}`); their exponent `R(λ) = sup_p 2 Im spec H(p + iλ/2)` is the Fourier-multiplier rate, which for scalar
+Hermitian hopping and `q_j = e^{λ_j/2}` is at most `2 B_q`, the rate of CONE-W's exponent (pair the offsets `z`,
+`−z`: `|Im(a e^{−s} + conj(a) e^{s})| ≤ 2|a| |sinh s|`), and they derive large-deviation rate functions from it. Exponential off-diagonal decay of resolvents goes back to Combes and
+Thomas (Comm. Math. Phys. 34, 251–270, 1973; see Aizenman and Warzel, *Random Operators*, 2015, chapter 10), and the
+finite group velocity of quantum spin systems to Lieb and Robinson (Comm. Math. Phys. 28, 251–257, 1972); a recent
+proof of the latter from the former is Braester, Luo, Peykanu and Solomakha (arXiv:2610.28927). What this batch adds
+is only a finite-time form with the explicit constant `1`, the rate `B_q` read off the stencil, and an exact rational
+majorant, proved in Lean. The Bessel identity of item 2 is Graf's addition theorem with order `0` (DLMF §10.23),
+continued to a complex angle; the lead checked it numerically at 60 digits (6 cases, `mpmath`), which is not a proof.
+Nothing is claimed as new.

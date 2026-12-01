@@ -1,0 +1,111 @@
+exit code 1
+plant-K-e.lean:46:7: warning: Variable name `g₁` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g₁
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+plant-K-e.lean:46:10: warning: Variable name `g₂` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g₂
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+plant-K-e.lean:54:2: error: Type mismatch
+  Iff.rfl
+has type
+  ?m.53 ↔ ?m.53
+but is expected to have type
+  P_StationaryLeadingTightStatement ↔
+    36098699949901 / 50000000000000 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+plant-K-e.lean:59:50: error: Application type mismatch: The argument
+  h
+has type
+  P_StationaryLeadingTightStatement
+but is expected to have type
+  36098699949901 / 50000000000000 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+in the application
+  splx_set_upward (36098699949901 / 50000000000000) (360987 / 500000) (LT.lt.le splx_upper_lt_spln) h
+plant-K-e.lean:64:27: error: Application type mismatch: The argument
+  h
+has type
+  P_StationaryLeadingTightStatement
+but is expected to have type
+  ?m.13 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+in the application
+  splx_set_bounds_kernel ?m.13 h
+plant-K-e.lean:70:62: error: Application type mismatch: The argument
+  gauss_splAmplitude s hs
+has type
+  SplAmplitude (gauss s) (gauss1 s) (gauss2 s) (gauss3 s)
+but is expected to have type
+  0 < lam
+in the application
+  h (gauss s) (gauss1 s) (gauss2 s) (gauss3 s) lam (gauss_splAmplitude s hs)
+plant-K-e.lean:69:106: error: unsolved goals
+h : P_StationaryLeadingTightStatement
+s lam : ℝ
+hs : 0 < s
+hlam : 0 < lam
+⊢ ‖gaussRoot s lam - splLead lam‖ ≤
+    36098699949901 / 50000000000000 * (s ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * lam ^ (-3 / 2)
+plant-K-e.lean:77:60: error: Application type mismatch: The argument
+  gauss_splAmplitude 1 one_pos
+has type
+  SplAmplitude (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1)
+but is expected to have type
+  0 < 4
+in the application
+  h (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 4 (gauss_splAmplitude 1 one_pos)
+plant-K-e.lean:76:110: error: unsolved goals
+h : P_StationaryLeadingTightStatement
+⊢ ‖splRemainder (gauss 1) 4‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 8)
+plant-K-e.lean:86:4: error: Application type mismatch: The argument
+  gauss_splAmplitude (1 / 2) ?m.134
+has type
+  SplAmplitude (gauss (1 / 2)) (gauss1 (1 / 2)) (gauss2 (1 / 2)) (gauss3 (1 / 2))
+but is expected to have type
+  0 < 1 / 16
+in the application
+  h (gauss (1 / 2)) (gauss1 (1 / 2)) (gauss2 (1 / 2)) (gauss3 (1 / 2)) (1 / 16) (gauss_splAmplitude (1 / 2) ?m.134)
+plant-K-e.lean:84:94: error: unsolved goals
+h : P_StationaryLeadingTightStatement
+⊢ ‖splRemainder (gauss (1 / 2)) (1 / 16)‖ ≤
+    36098699949901 / 50000000000000 * ((1 / 2) ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 64
+plant-K-e.lean:93:62: error: Application type mismatch: The argument
+  gauss_splAmplitude 1 one_pos
+has type
+  SplAmplitude (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1)
+but is expected to have type
+  0 < 100
+in the application
+  h (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 100 (gauss_splAmplitude 1 one_pos)
+plant-K-e.lean:92:115: error: unsolved goals
+h : P_StationaryLeadingTightStatement
+⊢ ‖splRemainder (gauss 1) 100‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 1000)
+plant-K-e.lean:104:59: error: Application type mismatch: The argument
+  hA
+has type
+  SplAmplitude g g₁ g₂ g₃
+but is expected to have type
+  0 < lam
+in the application
+  h g g₁ g₂ g₃ lam hA
+plant-K-e.lean:111:2: error: Type mismatch
+  splx_set_upward ‖splKernel xs‖ (36098699949901 / 50000000000000) (splx_value_cap hV xs) hI.left
+has type
+  36098699949901 / 50000000000000 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+but is expected to have type
+  P_StationaryLeadingTightStatement

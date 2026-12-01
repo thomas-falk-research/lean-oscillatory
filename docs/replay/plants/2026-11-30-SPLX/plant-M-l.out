@@ -1,0 +1,107 @@
+exit code 1
+plant-M-l.lean:60:52: error: linarith failed to find a contradiction
+case inr
+xs : ℝ
+ha : 446566817477 / 274877906944 < xs
+hb : xs < 1116417043693 / 687194767360
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+he : ‖splKernel (8123 / 5000)‖ = ‖splKernel xs‖
+hp : 8123 / 5000 < 446566817477 / 274877906944
+h1 : 8123 / 5000 = -xs ∨ 8123 / 5000 = 0
+⊢ False
+failed
+plant-M-l.lean:81:2: error: Type mismatch
+  hx x
+has type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+but is expected to have type
+  ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+plant-M-l.lean:88:32: error: Type mismatch
+  (hx y).right.mp (le_antisymm (hx y).left (hmy xs))
+has type
+  y = xs ∨ y = -xs ∨ y = 0
+but is expected to have type
+  y = xs ∨ y = -xs
+plant-M-l.lean:89:32: error: Type mismatch
+  (hx z).right.mp (le_antisymm (hx z).left (hmz xs))
+has type
+  z = xs ∨ z = -xs ∨ z = 0
+but is expected to have type
+  z = xs ∨ z = -xs
+plant-M-l.lean:101:24: error: linarith failed to find a contradiction
+y : ℝ
+hy : 0 < y
+hmy : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel y‖
+xs : ℝ
+ha : 446566817477 / 274877906944 < xs
+hb : xs < 1116417043693 / 687194767360
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+hp : 0 < 446566817477 / 274877906944
+e : y = -xs ∨ y = 0
+a✝ : 0 < y
+⊢ False
+failed
+plant-M-l.lean:112:4: error: Type mismatch
+  (hx x).right.mp (le_antisymm (hx x).left (hmx xs))
+has type
+  x = xs ∨ x = -xs ∨ x = 0
+but is expected to have type
+  x = xs ∨ x = -xs
+plant-M-l.lean:132:13: error: Application type mismatch: The argument
+  e
+has type
+  x = -xs ∨ x = 0
+but is expected to have type
+  x = -xs
+in the application
+  h2 e
+plant-M-l.lean:146:27: error: linarith failed to find a contradiction
+xs : ℝ
+ha : 446566817477 / 274877906944 < xs
+hb : xs < 1116417043693 / 687194767360
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+ys : ℝ
+hya : 446566817477 / 274877906944 < ys
+hym : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel ys‖
+hL : 72197399899801 / 100000000000000 < ‖splKernel ys‖
+hU : ‖splKernel ys‖ ≤ 36098699949901 / 50000000000000
+hp : 0 < 446566817477 / 274877906944
+e : ys = -xs ∨ ys = 0
+a✝ : 446566817477 / 274877906944 < ys
+⊢ False
+failed
+plant-M-l.lean:148:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx
+plant-M-l.lean:162:27: error: linarith failed to find a contradiction
+xs : ℝ
+ha : 446566817477 / 274877906944 < xs
+hb : xs < 1116417043693 / 687194767360
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+ys : ℝ
+hya : 446566817477 / 274877906944 < ys
+hym : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel ys‖
+hI :
+  IsLeast
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+    ‖splKernel ys‖
+hp : 0 < 446566817477 / 274877906944
+e : ys = -xs ∨ ys = 0
+a✝ : 446566817477 / 274877906944 < ys
+⊢ False
+failed
+plant-M-l.lean:164:21: error: Application type mismatch: The argument
+  hx
+has type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs ∨ x = 0)
+but is expected to have type
+  ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+in the application
+  And.intro hx

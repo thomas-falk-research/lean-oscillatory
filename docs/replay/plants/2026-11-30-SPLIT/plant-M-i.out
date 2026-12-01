@@ -1,0 +1,14 @@
+plant-M-i.lean:963:2: error: Type mismatch
+  hM 0 {0} (fun x => ↑r) (isHermitian_dim0 r) 0 (expSol (fun x => ↑r) (lp.single 2 0 1))
+    (expSol_solution (fun x => ↑r) (lp.single 2 0 1)) t N M 0
+has type
+  ‖↑(expSol (fun x => ↑r) (lp.single 2 0 1) t) 0 - hopTaylor 0 {0} (fun x => ↑r) (siteDelta 0 0) t (N + M + 1) 0‖ ≤
+    |t| ^ (N + M + 2) / ↑(N + M + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (M + 1), ‖(hopApply 0 {0} fun x => ↑r)^[M + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (N + 1), ‖(hopApply 0 {0} fun x => ↑r)^[N + 1] (siteDelta 0 0) s‖ ^ 2)
+but is expected to have type
+  ‖↑(expSol (fun x => ↑r) (lp.single 2 0 1) t) 0 - hopTaylor 0 {0} (fun x => ↑r) (siteDelta 0 0) t (N + M + 1) 0‖ ≤
+    |t| ^ (N + M + 2) / ↑(N + M + 2).factorial *
+        √(∑ s ∈ hopReach 0 {0} 0 (N + 1), ‖(hopApply 0 {0} fun x => ↑r)^[N + 1] (siteDelta 0 0) s‖ ^ 2) *
+      √(∑ s ∈ hopReach 0 {0} 0 (M + 1), ‖(hopApply 0 {0} fun x => ↑r)^[M + 1] (siteDelta 0 0) s‖ ^ 2)
+exit code 1

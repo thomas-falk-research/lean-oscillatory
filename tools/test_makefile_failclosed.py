@@ -58,16 +58,26 @@ def main():
         # the inherited value (or none) reaches it unchanged. The fake replay prints what it received.
         (t / "fake" / "replay").write_text('#!/bin/sh\necho "fake replay jobs=[${OSCINT_REPLAY_JOBS-unset}] $*"\n')
         (t / "fake" / "replay").chmod(0o755)
-        for name, args, inherited, want in [
-            ("no JOBS, none inherited: unset (replay uses 1)", [], None, "unset"),
-            ("JOBS=4", ["JOBS=4"], None, "4"),
-            ("no JOBS: the inherited value", [], "2", "2"),
-            ("JOBS=3 over an inherited 2", ["JOBS=3"], "2", "3"),
-            ("an invalid JOBS is passed on unchanged (replay rejects it)", ["JOBS=x"], None, "x"),
+        # Session 20 (findings L3, N2 of review/2026-11-29-hop-entry-repb-review-answers.md): only JOBS on the make
+        # command line counts; a JOBS in the environment (a generic name) is ignored; the value reaches the replay as
+        # an environment variable, never as shell text, so a quote in it is literal; `JOBS=` is passed empty, which the
+        # replay rejects, never read as "no JOBS".
+        for name, args, inherited, want, env_jobs in [
+            ("no JOBS, none inherited: unset (replay uses 1)", [], None, "unset", None),
+            ("JOBS=4", ["JOBS=4"], None, "4", None),
+            ("no JOBS: the inherited value", [], "2", "2", None),
+            ("JOBS=3 over an inherited 2", ["JOBS=3"], "2", "3", None),
+            ("an invalid JOBS is passed on unchanged (replay rejects it)", ["JOBS=x"], None, "x", None),
+            ("JOBS in the environment is ignored: the inherited value", [], "2", "2", "8"),
+            ("JOBS in the environment is ignored: none inherited, unset", [], None, "unset", "8"),
+            ("a quote in JOBS reaches the replay literally (no shell text)", ["JOBS=4'x"], None, "4'x", None),
+            ("JOBS= on the command line is passed empty (replay rejects it)", ["JOBS="], "2", "", None),
         ]:
             env = {k: v for k, v in os.environ.items() if k not in ("OSCINT_REPLAY_JOBS", "JOBS", "MAKEFLAGS")}
             if inherited is not None:
                 env["OSCINT_REPLAY_JOBS"] = inherited
+            if env_jobs is not None:
+                env["JOBS"] = env_jobs
             r = subprocess.run(["make", "--no-print-directory", "-o", "tools", "-o", "build/lean.ok", "lean-replay",
                                 "T=fake"] + args, cwd=t, env=env, capture_output=True, text=True, timeout=60)
             ok = r.returncode == 0 and f"fake replay jobs=[{want}] . build/audited.txt build/replay" in r.stdout

@@ -1,0 +1,28 @@
+exit code 1
+plant-E-d.lean:1329:35: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 * ?a
+in the target expression
+  ‖u t - w‖ ≤ 0 / 2 * ‖f‖
+
+hE : P_ChebPropagationStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+hR : chebScale d S h = 0
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+w : ↥(LatticeL2 d)
+hw : ∀ (x : Fin d → ℤ), ↑w x = Complex.exp (Complex.I * ↑(t * hopOnsite d S h)) * chebPoly d S h t 0 0 (fun y => ↑f y) x
+hn : ‖u t - w‖ ≤ 0 / 2 * ‖f‖
+⊢ u t = Complex.exp (Complex.I * ↑(t * hopOnsite d S h)) • f
+plant-E-d.lean:1344:17: error: Application type mismatch: The argument
+  hn
+has type
+  ‖u t - w‖ ≤ chebRadius (t * chebScale d S h) N M / 2 * ‖f‖
+but is expected to have type
+  ‖u t - w‖ ≤ chebRadius (t * chebScale d S h) N M * ‖f‖
+in the application
+  LE.le.trans h1 hn

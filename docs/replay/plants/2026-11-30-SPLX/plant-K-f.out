@@ -1,0 +1,90 @@
+exit code 1
+plant-K-f.lean:54:2: error: Type mismatch
+  Iff.rfl
+has type
+  ?m.53 ↔ ?m.53
+but is expected to have type
+  P_StationaryLeadingTightStatement ↔
+    36098699949901 / 50000000000000 ∈
+      {c |
+        ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+          SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+plant-K-f.lean:59:50: error: Application type mismatch: The argument
+  h
+has type
+  P_StationaryLeadingTightStatement
+but is expected to have type
+  36098699949901 / 50000000000000 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+in the application
+  splx_set_upward (36098699949901 / 50000000000000) (360987 / 500000) (LT.lt.le splx_upper_lt_spln) h
+plant-K-f.lean:64:27: error: Application type mismatch: The argument
+  h
+has type
+  P_StationaryLeadingTightStatement
+but is expected to have type
+  ?m.13 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+in the application
+  splx_set_bounds_kernel ?m.13 h
+plant-K-f.lean:72:2: error: Type mismatch
+  h1
+has type
+  ‖gaussRoot s lam - splLead lam‖ ≤
+    36098699949901 / 50000000000000 * (s ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * lam ^ (-1 / 2)
+but is expected to have type
+  ‖gaussRoot s lam - splLead lam‖ ≤
+    36098699949901 / 50000000000000 * (s ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * lam ^ (-3 / 2)
+plant-K-f.lean:78:38: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  4 ^ (-3 / 2)
+in the target expression
+  ‖splRemainder (gauss 1) 4‖ ≤ 36098699949901 / 50000000000000 * (1 ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 4 ^ (-1 / 2)
+
+h : P_StationaryLeadingTightStatement
+h1 :
+  ‖splRemainder (gauss 1) 4‖ ≤ 36098699949901 / 50000000000000 * (1 ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 4 ^ (-1 / 2)
+⊢ ‖splRemainder (gauss 1) 4‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 8)
+plant-K-f.lean:87:50: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (1 / 16) ^ (-3 / 2)
+in the target expression
+  ‖splRemainder (gauss (1 / 2)) (1 / 16)‖ ≤
+    36098699949901 / 50000000000000 * ((1 / 2) ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * (1 / 16) ^ (-1 / 2)
+
+h : P_StationaryLeadingTightStatement
+h1 :
+  ‖splRemainder (gauss (1 / 2)) (1 / 16)‖ ≤
+    36098699949901 / 50000000000000 * ((1 / 2) ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * (1 / 16) ^ (-1 / 2)
+⊢ ‖splRemainder (gauss (1 / 2)) (1 / 16)‖ ≤
+    36098699949901 / 50000000000000 * ((1 / 2) ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 64
+plant-K-f.lean:94:38: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  100 ^ (-3 / 2)
+in the target expression
+  ‖splRemainder (gauss 1) 100‖ ≤
+    36098699949901 / 50000000000000 * (1 ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 100 ^ (-1 / 2)
+
+h : P_StationaryLeadingTightStatement
+h1 :
+  ‖splRemainder (gauss 1) 100‖ ≤
+    36098699949901 / 50000000000000 * (1 ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 100 ^ (-1 / 2)
+⊢ ‖splRemainder (gauss 1) 100‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 1000)
+plant-K-f.lean:104:42: error: Application type mismatch: The argument
+  h g g₁ g₂ g₃ lam hA hl
+has type
+  ‖splRemainder g lam‖ ≤ (36098699949901 / 50000000000000 * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-1 / 2)
+but is expected to have type
+  ‖splRemainder g lam‖ ≤ (36098699949901 / 50000000000000 * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)
+in the application
+  ⟨hlt, h g g₁ g₂ g₃ lam hA hl⟩
+plant-K-f.lean:111:2: error: Type mismatch
+  splx_set_upward ‖splKernel xs‖ (36098699949901 / 50000000000000) (splx_value_cap hV xs) hI.left
+has type
+  36098699949901 / 50000000000000 ∈
+    {c |
+      ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ),
+        SplAmplitude g g₁ g₂ g₃ → 0 < lam → ‖splRemainder g lam‖ ≤ (c * ∫ (t : ℝ), ‖g₃ t‖) * lam ^ (-3 / 2)}
+but is expected to have type
+  P_StationaryLeadingTightStatement

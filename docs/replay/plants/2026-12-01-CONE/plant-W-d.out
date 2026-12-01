@@ -1,0 +1,78 @@
+plant-W-d.lean:1213:23: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℝ
+of sort `Type` in the application
+  hW d S h hh
+plant-W-d.lean:1213:49: error: Type mismatch
+  one_pos
+has type
+  0 < 1
+of sort `Prop` but is expected to have type
+  ℤ
+of sort `Type`
+plant-W-d.lean:1225:35: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  Fin 1 → ℝ
+of sort `Type` in the application
+  hW 1 pmS pmH isHermitian_pm
+plant-W-d.lean:1225:75: error: unsolved goals
+hW : P_ConeWeightedStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+x✝ : Fin 1
+⊢ ℤ
+plant-W-d.lean:1225:9: error: Tactic `rcases` failed: `x✝ : ?m.227` is not an inductive datatype
+plant-W-d.lean:1236:31: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℝ
+of sort `Type` in the application
+  hW d S h hh
+plant-W-d.lean:1236:9: error: Tactic `rcases` failed: `x✝ : ?m.31` is not an inductive datatype
+plant-W-d.lean:1265:22: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℝ
+of sort `Type` in the application
+  hW d S h hh
+plant-W-d.lean:1265:54: error: Type mismatch
+  inv_pos.mpr (hq j)
+has type
+  0 < (q j)⁻¹
+of sort `Prop` but is expected to have type
+  ℤ
+of sort `Type`
+plant-W-d.lean:1264:108: error: unsolved goals
+hW : P_ConeWeightedStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+q : Fin d → ℝ
+hq : ∀ (j : Fin d), 0 < q j
+y : Fin d → ℤ
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 y 1) u
+t : ℝ
+⊢ (Summable fun x => coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+plant-W-d.lean:1273:31: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  Fin d → ℝ
+of sort `Type` in the application
+  hW d S h hh
+plant-W-d.lean:1273:9: error: Tactic `rcases` failed: `x✝ : ?m.29` is not an inductive datatype
+exit code 1

@@ -467,4 +467,60 @@ example : FiniteRangeRecurrenceStatement := OscInt.API.finiteRangeRecurrence
 
 example : HopEntryStatement := OscInt.API.hopEntry
 
+/-! ### SPLX-M: `|κ|` has exactly two maximisers on the real line, `x*` and `−x*`, with `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`, an interval of width `1/1374389534720 < 10⁻¹²`. -/
+
+example : SplKernelArgmaxStatement := OscInt.API.splKernelArgmax
+
+/-! ### SPLX-V: The largest value of `|κ|` is attained at some `x*` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))` and lies in `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`. -/
+
+example : SplKernelMaxValueStatement := OscInt.API.splKernelMaxValue
+
+/-! ### SPLX-K: The leading term of the quadratic-phase integral with remainder at most `(36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}`. -/
+
+example : StationaryLeadingTightStatement := OscInt.API.stationaryLeadingTight
+
+/-! ### SPLX-B: The best constant of SPL-K is `|κ(x*)|` for a maximiser `x*` of `|κ|` in `(446566817477/2³⁸, 1116417043693/(5·2³⁷))`: it is the least `c` such that `|R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2}` for every amplitude and every `λ > 0`. -/
+
+example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant
+
+/-! ### CHEB-C: The truncated exponential series is a Chebyshev sum with the coefficients `c_n(a, M)`, and `c_n` is real for even `n` and purely imaginary for odd `n`. -/
+
+example : ChebCoeffStatement := OscInt.API.chebCoeffIdentity
+
+/-! ### CHEB-P: Scalar Chebyshev approximation of `e^{i a x}` on `[−1, 1]` with the radius `e_{N,M}(a)`. -/
+
+example : ChebScalarStatement := OscInt.API.chebScalarBound
+
+/-! ### CHEB-N: For a Hermitian hopping, `T_n(𝒮)` maps every `ℓ²` datum to an `ℓ²` function of no larger norm. -/
+
+example : ChebContractionStatement := OscInt.API.chebContraction
+
+/-! ### CHEB-E: For a Hermitian hopping, every solution is within `e_{N,M}(t R) ‖f‖` in `ℓ²` of the gauge-restored Chebyshev sum `e^{i t c₀} Σ_{n ≤ N} c_n(t R, M) T_n(𝒮) f`, for all real `t` and all `N`, `M`. -/
+
+example : ChebPropagationStatement := OscInt.API.chebPropagation
+
+/-! ### CHEB-R: Half-depth identities for unit data, for a Hermitian hopping: `T_{2m}` and `T_{2m+1}` at the pair of sites `(x, y)` from `T_m` at `x` and `T_m`, `T_{m+1}` at `y`, summed over the sites reachable from `x` in at most `m` off-diagonal hops. -/
+
+example : ChebHalfDepthStatement := OscInt.API.chebHalfDepth
+
+/-! ### CHEB-X: The exact Gaussian-integer Chebyshev recurrence: if `h(z) = c(z)/D` on `S`, `D > 0`, and the integer scale `R'` is positive, then `(T_n(𝒮) δ_y)(x) = B_n(x)/R'^n` for every `n` and `x`. -/
+
+example : ChebRecurrenceStatement := OscInt.API.chebRecurrence
+
+/-! ### CHEB-M: The composite statement of the proposed certificate kind `hop-cheb-modulus`: under the hypotheses of CHEB-X without `R' > 0` and for a Hermitian hopping, the unit datum at `y` has exactly one solution, and every solution satisfies at `t = a/b` and the site `x` the modulus and squared-modulus enclosures with centre `P = Σ_{n ≤ N} c_n(α, M) B_n(x)/R'^n`, `α = (a/b) R'/D`, and radius `e = e_{N,M}(α)`. -/
+
+example : HopChebModulusStatement := OscInt.API.hopChebModulus
+
+/-! ### SPLIT-T: Half-depth walks for a Hermitian hopping: `(H^{p+q} δ_y)(x)` is the inner product of `H^p δ_x` and `H^q δ_y`, summed over the sites reachable from `x` in at most `p` hops. -/
+
+example : SplitWalkStatement := OscInt.API.splitWalk
+
+/-! ### SPLIT-G: Half-depth walks for the Gaussian-integer numerators of PROP-R: if `S = −S` and `c(−z) = conj c(z)` on `S`, then `W_{p+q}(x) = Σ_{s ∈ R_p(x)} conj(V_p(s)) U_q(s)`, with `V` the walk from `x` and `U` the walk from `y`. -/
+
+example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk
+
+/-! ### RES-M: The moment radius: for a Hermitian hopping and every solution `u` with `u(0) = δ_y`, `|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ · ‖H^{M+1} δ_x‖` for all real `t`, `N`, `M` and sites `x`. -/
+
+example : SplitMomentStatement := OscInt.API.splitMoment
+
 end OscIntSnippets

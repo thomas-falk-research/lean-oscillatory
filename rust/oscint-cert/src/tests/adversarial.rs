@@ -268,7 +268,7 @@ fn wrong_format_kind_assumptions_producer() {
             assert_eq!(v["format"], json!(VERDICT_FORMAT));
         }
         for bad in [
-            json!("oscint-certificate/0.3"),
+            json!("oscint-certificate/0.4"),
             json!("oscint-certificate/0.20"),
             json!("oscint-certificate/1"),
             json!(""),

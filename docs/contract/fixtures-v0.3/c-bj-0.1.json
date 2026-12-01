@@ -1,0 +1,15 @@
+{
+ "assumptions": [],
+ "claim": {
+  "hi": "1",
+  "lo": "0"
+ },
+ "format": "oscint-certificate/0.1",
+ "inputs": {
+  "n": 0,
+  "x": "1"
+ },
+ "kind": "bessel-j",
+ "producer": "SYNTHETIC fixture (docs/contract/fixtures-v0.3)",
+ "statement": null
+}

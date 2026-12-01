@@ -10,7 +10,15 @@ Versions follow semantic versioning from v0.3.0 (`docs/policy.md`): before 1.0.0
 statements and says so under "Statement changes"; a patch (0.y.Z) changes no statement, commitment, statement file
 or `proved_by` name. Every release lists its statement changes, even when there are none.
 
-## Unreleased (development branch)
+## v0.8.0 — 2026-12-02
+
+A minor release (prepared; the owner publishes). Before 1.0.0 a minor release may change statements; this one changes no
+existing statement's text, commitment or stamp. It adds 43 statements (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG, PRP,
+SPLX, CHEB and SPLIT), all proved and machine-checked as stated, so all 129 statements are. It also carries the
+experimental certificate checkers 0.5.0 (unpublished; `hop-entry` gated), an experimental workflow facade for the Python
+checker, audited citation metadata, and the documentation of batch CONE (its draft Lean files are in the history at
+01d8042, not in this release's tree; no claim). Statement fidelity has been reviewed by AI referees, not yet by a human
+expert. Release notes: `docs/release-notes/v0.8.0.md`.
 
 ### Statement changes
 
@@ -120,6 +128,173 @@ replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-all.txt`), on th
 
 No existing statement's text, commitment or stamp changes. Classical mathematics; nothing is claimed as new. Scalar
 hopping on the infinite lattice only: no matrix-valued hopping, no finite device, no phase classification.
+
+Batch SPLX (`OscInt/Statements/StationaryLeadingExtremum.lean`, stamp `stamps/20261130T015014Z-4e8624a6180c`;
+pre-proof answers stamped `stamps/20261130T050335Z-c71b293f3409`): four new entries, proved in Lean on 2026-11-30;
+post-proof reviews answered; machine-checked as stated by the full replay of 9668d7d
+(`docs/replay/2026-11-30-session20-SPLX-verify-all.txt`):
+- SPLX-M `SplKernelArgmaxStatement` (`proved_by` `OscInt.API.splKernelArgmax`): `|κ|` has exactly two maximisers
+  `±x*` on the real line, with `x*` in an interval of width `1/(5·2³⁸) < 10⁻¹²`;
+- SPLX-V `SplKernelMaxValueStatement` (`proved_by` `OscInt.API.splKernelMaxValue`): the maximum lies in
+  `(72197399899801/10¹⁴, 36098699949901/(5·10¹³)]`, an interval of width `10⁻¹⁴`;
+- SPLX-K `StationaryLeadingTightStatement` (`proved_by` `OscInt.API.stationaryLeadingTight`): the remainder bound of
+  SPL-K with the constant `36098699949901/(5·10¹³)`, an upper bound of the best constant, not the best constant (the
+  non-pinned corollary `OscInt.SPLXAux.splx_kernel_le_U_sub` gives `|κ| ≤ U − 10⁻¹⁵`);
+- SPLX-B `StationaryLeadingBestConstantStatement` (`proved_by` `OscInt.API.stationaryLeadingBestConstant`): the best
+  constant of that bound is `|κ(x*)|` (`IsLeast`).
+
+No existing statement's text, commitment or stamp changes. SPLX-K follows from SPLX-V with the proved SPL-S, and SPLX-B
+from SPLX-M with the proved SPL-S, SPL-A and SPL-N part N10 (clarifications SPLX-a and SPLX-b; both implications
+compiled); they are not independent evidence. Post-proof reviews answered (`review/2026-11-30-SPLX-post-proof-answers.md`:
+FAITHFUL, SOUND, no failing regime found; findings against the records only). Planted controls composed with the proofs
+(`docs/replay/2026-11-30-SPLX-plants-closed.txt`): 20 of the 30 refuted without a hypothesis, the other 10 true.
+The route and its exact rational certificate come from the external research packet of 2026-11-30
+(`review/2026-11-30-session20-packet-answers.md`). A targeted search found no source for this maximiser or this
+constant (`docs/prior_art.md`); it is not exhaustive, and nothing is claimed as new.
+
+Batches CHEB (`OscInt/Statements/ChebPropagation.lean`) and SPLIT (`OscInt/Statements/SplitTaylor.lean`), stamp
+`stamps/20261130T140411Z-2ca5fddf5271`: ten new entries, stated, blind-reviewed (FAITHFUL ×10, TRUE ×10; answers
+stamped `stamps/20261130T161335Z-485d68e7c3d1`), route-reviewed (all parts SOUND; the parts were drafted in scratch while the route referee ran and integrated after
+its answers) and proved in Lean on 2026-11-30, post-proof reviews answered (FAITHFUL, SOUND, no failing regime;
+answers stamped `stamps/20261130T191339Z-c55759b63726`), and machine-checked as stated by the full replay of f3a2d6d
+(`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`: RESULT PASS, six kernels, 129 of 129 statements; one
+watcher sample of 245 saw stub scripts named `lake` from an agent's cargo test, not Lean, as the record says):
+- CHEB-C `ChebCoeffStatement` (`proved_by` `OscInt.API.chebCoeffIdentity`): the truncated exponential series as a
+  Chebyshev sum with coefficients `c_n(a, M)`;
+- CHEB-P `ChebScalarStatement` (`OscInt.API.chebScalarBound`): the scalar radius `e_{N,M}(a)` on `[−1, 1]`;
+- CHEB-N `ChebContractionStatement` (`OscInt.API.chebContraction`): `T_n(𝒮)` is a contraction of `ℓ²`;
+- CHEB-E `ChebPropagationStatement` (`OscInt.API.chebPropagation`): Chebyshev propagation with radius
+  `e_{N,M}(tR) ‖f‖`;
+- CHEB-R `ChebHalfDepthStatement` (`OscInt.API.chebHalfDepth`): the half-depth identities at a site;
+- CHEB-X `ChebRecurrenceStatement` (`OscInt.API.chebRecurrence`): the exact Gaussian-integer recurrence;
+- CHEB-M `HopChebModulusStatement` (`OscInt.API.hopChebModulus`): the composite statement of the proposed kind
+  `hop-cheb-modulus` (no checker implements it; it is not a certificate kind);
+- SPLIT-T `SplitWalkStatement` (`OscInt.API.splitWalk`), SPLIT-G `SplitGaussWalkStatement`
+  (`OscInt.API.splitGaussWalk`): the half-depth walk identities;
+- RES-M `SplitMomentStatement` (`OscInt.API.splitMoment`): the moment radius.
+
+No existing statement's text, commitment or stamp changes. Everything is classical; nothing is claimed as new
+(`docs/prior_art.md`).
+
+### Citation and archive metadata (2026-12-01)
+
+- Metadata audit; no version, date, release or statement changes. Every DOI and arXiv identifier in `CITATION.cff`,
+  `.zenodo.json`, `codemeta.json`, `docs/references.bib` and `docs/prior_art.md` was fetched again on 2026-12-01
+  (Crossref, arXiv, doi.org) and compared field by field: all resolve and agree, except one record that has moved on
+  (Akramov et al., Phys. Lett. A: now volume 601, issue date January 2027; corrected). `docs/references.bib` gains
+  19 works that `docs/prior_art.md` cites and the file lacked (for batches SPL, SPLX, CHEB and SPLIT, and the 2011
+  paper that "Ikromov–Müller" may mean), each checked the same way (two say NOT VERIFIED: Erdélyi's 1956 book and the
+  external Lean file); `.zenodo.json` cites them (it lists classes A, B and D of that file, now said in its notes),
+  and `CITATION.cff` and `codemeta.json` add Erdélyi's 1955 report, whose remainder representation SPL-I is a case
+  of (they list class A and the Lean 4 and Mathlib papers; `codemeta.json` also gains the Mathlib pull request that
+  `CITATION.cff` already cited). The
+  abstract of `CITATION.cff` and the descriptions of `.zenodo.json` and `codemeta.json` are one text again (the
+  abstract read "non- stationary"), and gain a paragraph on the 43 statements and the certificate checkers 0.5.0 of
+  the development branch, to be folded into the first paragraph at the next release. Keywords: six terms and seven
+  MSC2020 codes for that content, and the titles of the nine existing codes as msc2020.org gives them (35Q41 had lost
+  "and Dirac equations"). The README's first screen, `llms.txt` and `docs/README.md` now name the audience, the
+  strongest machine-checked results and all 43 unreleased statements (the README had the checkers at 0.4.1 and
+  listed only SPLX as development-only; `llms.txt` stopped at batch LOC2; `docs/README.md` at batch HW), and the
+  README gives the v0.7.0 version DOI and a BibTeX example for it.
+
+### Process and tooling (session 20)
+
+- The v0.7.0 version DOI `10.5281/zenodo.24396533` (read from the Zenodo API on 2026-11-30 at 23:57Z: version 0.7.0, published
+  2026-11-20, concept DOI `10.5281/zenodo.24021328`) was never recorded; it is now in `CITATION.cff` and the README.
+- `make lean-replay JOBS=N` (and `make verify-all JOBS=N`): only a `JOBS` given on the make command line sets the
+  replay's worker count; a `JOBS` in the environment is ignored; the value reaches the replay as an exported variable,
+  never as shell text (a quote in it no longer breaks the command), and `JOBS=` is passed empty, which the replay
+  rejects (findings L3, N2 of `review/2026-11-29-hop-entry-repb-review-answers.md`). Controls: four new cases in
+  `tools/test_makefile_failclosed.py`, each failing on the old Makefile.
+- Certificate checkers 0.4.1 (Python and Rust; contract unchanged; `hop-entry` stays gated). The gate's reason now
+  reads "hop-entry is gated (contract 0.2, section 8): the owner has not lifted the gate" in both checkers: the old
+  text said HOP-E had not passed the acceptance protocol, which the project's records no longer support. Python only:
+  the conformance envelope of section 8 item 4' is decided exactly, with `|R_N(y)| <= 2000` computed from the offsets
+  (also those with coefficient 0) by a bounded frontier search before the recurrence, instead of from the live support
+  during it; outside the envelope a site-work budget `|R_N(y)| * max(1, |S|) * max(1, N) <= 2*10^7` is checked
+  before any dictionary is built, so every dictionary of the recurrence is bounded by `|R_N(y)|` in advance; powers
+  of `ia` are formed incrementally. Every input in the envelope is decided as before; 22 inputs outside it that 0.4.0
+  decided are now UNRESOLVED by the new budget (permitted by item 4'), none the other way. Differential: 1562
+  certificates, 0 disagreements, 1055 expected statuses, 0 wrong (`python/tests/differential-2026-11-30-hop-entry.txt`).
+- README landing section and the consumer guide `docs/consumer/README.md` (session-20 overlay, reconciled; the body
+  of the README is unchanged but for one stale phrase). Both checker READMEs now say that the byte limits bound
+  bytes, not time: a stalled pipe or a FIFO with no writer blocks either checker (reproduced; no behaviour change).
+- Experimental examples (packet ADOPT, milestone M0; not part of either checker's interface):
+  `examples/python/entry_workflow.py` and `rust/oscint-cert/examples/entry_workflow.rs` run the consumer guide's
+  workflow end to end (a CERTIFIED `lattice-envelope`, the gated `hop-entry` answered UNRESOLVED, and the refusals of
+  a non-Hermitian stencil, a float input and a wrong pin), keep the raw bytes with their SHA-256 sums, and check the
+  same certificates with the other language's checker. Correction to the consumer guide, step 4: the two checkers'
+  recomputed enclosures differ in their end points by design (each computes its own); what must agree is the status,
+  the certificate digest and the statement, and the enclosures must intersect.
+- Workflow facade, experimental (packet ADOPT, milestone M1, first slice, with the decisions of its review rounds 2
+  and 3; owner decision 8 of 2026-11-30; Python only, not exported from `oscint_cert`, no existing signature changed,
+  standard library only): `python/oscint_cert/model.py` (exact, validated, immutable model types: `ExactRational`
+  with no float, bool or Decimal input and three caps, in this order: a numeral given as text of more than 100
+  characters is refused before any integer is built, a numerator or denominator of more than 100 digits is refused
+  by comparison before any conversion to text, and a value whose canonical numeral has more than 100 characters, the
+  contract's input budget, is refused at construction; `Site`; a Hermitian `InfiniteStencil` whose missing opposite
+  is refused and never completed; the distinct boundaries `Infinite`, `Periodic` and `OpenBox` of which only the first
+  reaches the producer; and the explicit sign conversion `from_physical_hamiltonian`, h = −h_phys, the only way to
+  record the label "negated-physical") and `python/oscint_cert/workflow.py` (`prepare_entry`, a `TrustContext` made
+  only by `PinnedRegistry.from_bytes` with an expected SHA-256 and `PinnedAcceptance.from_bytes`, `execute_entry`
+  running the producer and then the checker on the identical bytes, which must be a certificate of the request, in
+  process or behind `worker.check_in_worker` without re-running the check in the parent; a disjoint outcome type of
+  which only `Verdict` carries a status, with bindings that only the facade derives and outcome and binding types
+  that cannot be subclassed; a worker verdict must also name the request's kind and, under contract 0.3, have an
+  `accepted` coherent with its status; the sequential `execute_many` with budgets, `NotRun` and `FacadeError`, which
+  never loses an item; the advisory `plan_entry`; and the evidence capsule `oscint-run/1` with `write_capsule`,
+  which derives a `Verdict`'s binding again from its own result and checks its certificate digest and verdict bytes
+  against that result, and `verify_capsule`, which binds a capsule's certificate to its request, validates every key
+  of `run.json`, reports a recorded transport-failure whose certificate replays in process to a verdict (a recorded
+  worker-limit, which depends on the worker's resources, stays a claim checked for form), and reads the directory
+  through one descriptor). Tests `python/tests/test_workflow.py` (in CI's unittest line), example
+  `examples/python/workflow_capsule.py`, section "Workflow facade (experimental)" of `python/README.md`. Nothing
+  published, tagged or released; the Rust side waits for acceptance.
+- `python/oscint_cert/worker.py` (additive: no field or parameter removed or renamed). Every behaviour change of
+  `check_in_worker`: the child sets its own address-space and CPU limits by a bootstrap (`python -I -c`) instead of a
+  `preexec_fn` in the parent, which is unsafe in a multi-threaded parent; so RLIMIT_AS is now set after the interpreter
+  has started (its start-up can no longer fail on the limit; the limit still counts the memory the interpreter already
+  holds, and applies from the import of the checker on), and the parent no longer imports `resource`; limits that cannot
+  be set end the child with exit code 71, reported as `crash`, where the `preexec_fn` raised `SubprocessError` in the
+  parent; a `float` `memory_bytes` is accepted (truncated to an int), where the `preexec_fn` raised; standard output and
+  standard error are read with a bound while the child runs (the child is killed once its output passes `STDOUT_CAP`,
+  reported as `crash` with `stdout` None, instead of the cap being checked after everything was read; of standard error
+  only the last 64 KiB are kept while it runs); a printed verdict counts only with the exit code of its status (else
+  `memory` when standard error names a MemoryError, else `crash`); a MemoryError while the child imports the checker
+  (exit code 72) is `memory`, no longer `crash`; an exit code 3 whose standard error names a MemoryError is `memory`, no
+  longer `transport`; the CPU-time limit (SIGXCPU) is `timeout`, no longer `crash`; `WorkerOutcome` has a new field
+  `stdout`, the raw standard output (default None; also kept for a timeout). `python/oscint_cert/api.py`:
+  `make_certificate` now finds a Python float in every `Mapping` and every non-text `Sequence` of its inputs
+  (`FloatInputError`, a `ProducerError`, as documented), not only in dicts, lists and tuples; the search is bounded
+  (more than 2^20 values is a `ProducerError`), and any exception raised while the inputs are traversed (by a custom
+  container, a key's repr, ...) is a `ProducerError` naming its type, never the raw exception.
+- Certificate checkers 0.5.0 (Python `oscint_cert`, Rust `oscint-cert`; development versions, not published):
+  certificate contract 0.3 revision 1 (`docs/contract/certificate-v0.3.md`, frozen at 5494117), opt-in. The verdict
+  format follows the certificate's `format` alone; `--acceptance`, `--expect-acceptance-sha256` and `--require-format
+  0.3` bind a pinned acceptance manifest to the pinned registry (rules 6 to 8: pinned registry, acceptance for
+  theorem-bearing kinds, the activation gate); `hop-entry`'s activation is a source constant, false in both. The two
+  implementations were written independently from the frozen page and its 136-row fixture matrix
+  (`docs/contract/certificate-v0.3-fixtures.tsv`, fixtures by a deterministic generator): the 126 rows that both
+  command lines take agree with the matrix and with each other (`python/tests/differential_v03.py`, PASS). Contracts
+  0.1 and 0.2 behave as in 0.4.1 apart from the version (legacy differential: 1562 certificates, 0 disagreements).
+- The half-depth backend `taylor_numerator_split` in both checkers (identical numbers to the direct recurrence on
+  every test; used by no verdict, which waits for batch SPLIT to be proved and accepted), and
+  `python/oscint_cert/worker.py`: `check_in_worker` runs the checker in a child process with a deadline and an
+  address-space limit outside the core (kinds of outcome: verdict, transport, timeout, memory, crash).
+- Target-cone recurrence for `hop-entry` outside the conformance envelope, both checkers (study ADOPT-R22, reviewed by
+  a fresh context, ADOPT-R22R: 0 BLOCKER, 0 MAJOR). The Gaussian-integer walks are formed in full for the first
+  `⌈N/2⌉` steps and then only on the sites from which the target is reachable in the remaining steps; this gives the
+  same numerator `A_N(x)` by the defining recurrence alone (no Hermitian condition, no SPLIT identity). The site
+  budget is now `ρ_⌊N/2⌋ · max(1, |S|) · max(1, N)` with `ρ_j` the number of sites within `j` live hops of the
+  target, checked before anything is built, outside the envelope only; the constants are unchanged (Python 2·10^7,
+  Rust 4.096·10^7). Every input decided before is decided with the same numbers; the 22 outside-envelope inputs that
+  0.4.1 left UNRESOLVED are decided again; on the 218-input sweep of session 20 Python decides 130 (was 77) and Rust
+  141 (was 87). The envelope path is unchanged; both differentials are unchanged.
+- `tools/acceptance.py` (producer side only; no manifest committed and nothing in force; `docs/acceptance/README.md`).
+- Bitcoin anchors (`docs/lessons.md` rule 21): the 23 stamps from 2026-11-19 to 2026-11-30 had no upgraded
+  OpenTimestamps proofs; `make anchors` anchored all of them (`anchors/ots/`; 108 of 108 proofs checked at two
+  explorers, 0 pending). The three stamps made later on 2026-11-30 were anchored on 2026-12-01 (114 of 114 checked,
+  0 pending). The stamp directories are unchanged.
 
 ### Process and tooling (session 18)
 

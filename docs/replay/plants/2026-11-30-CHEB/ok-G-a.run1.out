@@ -1,0 +1,19 @@
+exit code 1
+ok-G-a.lean:1345:52: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_gaussCheb = gaussCheb
+ok-G-a.lean:1347:94: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_ChebRecurrenceStatement = ChebRecurrenceStatement
+ok-G-a.lean:1349:94: error: Type mismatch
+  rfl
+has type
+  ?m.3 = ?m.3
+but is expected to have type
+  O_HopChebModulusStatement = HopChebModulusStatement

@@ -1,0 +1,63 @@
+{
+ "assumptions": [
+  "single-site-datum-zd",
+  "sign-convention"
+ ],
+ "claim": {
+  "amplitude": {
+   "hi": "1",
+   "lo": "0"
+  },
+  "im": {
+   "hi": "1",
+   "lo": "-1"
+  },
+  "probability": {
+   "hi": "1",
+   "lo": "0"
+  },
+  "re": {
+   "hi": "1",
+   "lo": "-1"
+  }
+ },
+ "format": "oscint-certificate/0.2",
+ "inputs": {
+  "d": 1,
+  "degree": 12,
+  "digits": 20,
+  "domain": {
+   "type": "infinite"
+  },
+  "hops": [
+   {
+    "im": "0",
+    "re": "1/2",
+    "z": [
+     1
+    ]
+   },
+   {
+    "im": "0",
+    "re": "1/2",
+    "z": [
+     -1
+    ]
+   }
+  ],
+  "source": [
+   0
+  ],
+  "t": "1/2",
+  "target": [
+   1
+  ]
+ },
+ "kind": "hop-entry",
+ "producer": "SYNTHETIC fixture (docs/contract/fixtures-v0.3)",
+ "statement": {
+  "commitment": "bc0876fe4c3feae609036f028263079ba8b9fbdb64e5babc62b2a1268ee22d75",
+  "label": "HOP-E",
+  "name": "OscInt.Statements.HopEntryStatement"
+ }
+}

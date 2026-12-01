@@ -1,0 +1,4 @@
+guard: OscInt/Front/FiniteRangeConeSanity.lean:1248: forbidden token `native_decide`
+guard: OscInt/Front/FiniteRangeConeSanity.lean:1250: forbidden token `attribute`
+guard: FAIL: 2 violation(s) in 2 file(s)
+exit code 1

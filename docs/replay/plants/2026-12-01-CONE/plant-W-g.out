@@ -1,0 +1,51 @@
+plant-W-g.lean:1226:40: error: Application type mismatch: The argument
+  hs
+has type
+  Summable fun x => coneWeight 1 (fun x => 100) (0 - x) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+but is expected to have type
+  Summable fun x => coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+in the application
+  pm_weighted_lower u hu hs
+plant-W-g.lean:1230:2: error: linarith failed to find a contradiction
+hW : P_ConeWeightedStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+hs : Summable fun x => coneWeight 1 (fun x => 100) (0 - x) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+hle :
+  ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (0 - x) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2 ≤
+    Real.exp (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100)
+he :
+  Real.exp (1 / 25 * coneRate 1 pmS pmH fun x => 100) <
+    34123843777793029748544875305108782813601 / 625000000000000000000000000000000000000
+a✝ : 546 / 10 ≤ ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+⊢ False
+failed
+plant-W-g.lean:1254:92: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+plant-W-g.lean:1254:19: error: (deterministic) timeout at `«synthesize pending MVars»`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+plant-W-g.lean:1267:2: error: Type mismatch
+  h1
+has type
+  (Summable fun x => coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+but is expected to have type
+  (Summable fun x => coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+plant-W-g.lean:1278:4: error: Type mismatch
+  LE.le.trans
+    (Summable.le_tsum hs x fun x_1 x =>
+      mul_nonneg (Even.pow_nonneg (even_two_mul 1) (coneWeight d q (y - x_1)))
+        (Even.pow_nonneg (even_two_mul 1) ‖↑(u t) x_1‖))
+    hle
+has type
+  coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+but is expected to have type
+  coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+exit code 1

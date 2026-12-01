@@ -1,0 +1,166 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The bracket lies in `(1/2, 4)`, the range of the 40 cells of SPL-N, at positive points. -/
+theorem splx_bracket_inside :
+    (0 : ℝ) < 446566817477 / 274877906944 ∧ (1 / 2 : ℝ) < 446566817477 / 274877906944 ∧
+      (1116417043693 / 687194767360 : ℝ) < 4 := by norm_num
+
+/-- The point `8123/5000` of SPL-NL lies to the left of the bracket, within `10⁻⁶` of `a`. -/
+theorem splx_spln_point_left :
+    (8123 / 5000 : ℝ) < 446566817477 / 274877906944 ∧
+      (446566817477 / 274877906944 : ℝ) - 8123 / 5000 < 1 / 1000000 := by norm_num
+
+/-- SPL-NU (proved, `splKernelCap`): `|κ(τ)| ≤ 360987/500000` for every real `τ`. -/
+theorem splx_kernel_cap (τ : ℝ) : ‖splKernel τ‖ ≤ 360987 / 500000 := splKernelCap τ
+
+/-- SPL-NL (proved, `splKernelLower`): `|κ(8123/5000)| > 72197399/10⁸`. -/
+theorem splx_kernel_lower : (72197399 / 100000000 : ℝ) < ‖splKernel (8123 / 5000)‖ := splKernelLower
+
+/-- **Bite** of the maximiser clause: `0` is not a maximiser of `|κ|` (`κ(0) = 0 < |κ(8123/5000)|`, SPL-NL). -/
+theorem splx_zero_not_maximiser : ¬ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel 0‖ := by
+  intro h
+  have h1 := h (8123 / 5000)
+  rw [splKernel_zero, norm_zero] at h1
+  have := splx_kernel_lower
+  linarith
+
+/-- Every maximiser `y` of `|κ|` has `y ≠ 0` and `|κ(y)| > 72197399/10⁸` (SPL-NL), and `−y` is a maximiser too
+(oddness). -/
+theorem splx_maximiser_facts (y : ℝ) (hy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    y ≠ 0 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel y‖ ∧ ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-y)‖ := by
+  refine ⟨?_, splx_kernel_lower.trans_le (hy _), fun x => (hy x).trans_eq (norm_splKernel_neg y).symm⟩
+  rintro rfl
+  exact splx_zero_not_maximiser hy
+
+/-- The reverse implication of SPLX-M's `iff` holds at every datum (`|κ|` is even): it carries no information. -/
+theorem splx_iff_reverse (xs x : ℝ) (h : x = xs ∨ x = -xs) : ‖splKernel x‖ = ‖splKernel xs‖ := by
+  rcases h with h | h
+  · rw [h]
+  · rw [h, norm_splKernel_neg]
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the bracket (a, b) ↦ (0, 1/2). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, (0 : ℝ) < xs ∧ xs < 1 / 2 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- SPLX-M at the point of SPL-NL: `|κ(8123/5000)| ≤ |κ(x*)|`, and strictly, because `8123/5000 < a` is neither `x*`
+nor `−x*`. -/
+theorem P_splx_argmax_spln_point (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ‖splKernel (8123 / 5000)‖ ≤ ‖splKernel xs‖ ∧ ‖splKernel (8123 / 5000)‖ < ‖splKernel xs‖ := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  refine ⟨xs, ha, hb, (hx _).1, lt_of_le_of_ne (hx _).1 fun he => ?_⟩
+  have hp := splx_spln_point_left.1
+  rcases (hx (8123 / 5000)).2.1 he with h1 | h1 <;> linarith
+
+/-- SPLX-M: `x* ≠ 0`, `−x* ≠ x*` and `κ(x*) ≠ 0` (from the maximiser clause and SPL-NL, not from the bracket). -/
+theorem P_splx_argmax_ne_zero (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      xs ≠ 0 ∧ -xs ≠ xs ∧ splKernel xs ≠ 0 := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  obtain ⟨hne, hgt, -⟩ := splx_maximiser_facts xs fun x => (hx x).1
+  refine ⟨xs, ha, hb, hne, fun h' => hne (by linarith), fun h0 => ?_⟩
+  rw [h0, norm_zero] at hgt
+  norm_num at hgt
+
+/-- SPLX-M: `−x*` satisfies the same clause (on the negative branch), with the roles of `x*` and `−x*` exchanged. -/
+theorem P_splx_argmax_neg (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧ -xs < 0 ∧
+      ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel (-xs)‖ ∧
+        (‖splKernel x‖ = ‖splKernel (-xs)‖ ↔ x = -xs ∨ x = -(-xs)) := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  have hp := splx_bracket_inside.1
+  refine ⟨xs, ha, hb, by linarith, fun x => ?_⟩
+  rw [norm_splKernel_neg, neg_neg, or_comm]
+  exact hx x
+
+/-- SPLX-M: a positive maximiser of `|κ|` is unique. -/
+theorem P_splx_argmax_pos_unique (h : P_SplKernelArgmaxStatement) (y z : ℝ) (hy : 0 < y) (hz : 0 < z)
+    (hmy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) (hmz : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel z‖) : y = z := by
+  obtain ⟨xs, ha, -, hx⟩ := h
+  have hp := splx_bracket_inside.1
+  have e1 : y = xs ∨ y = -xs := (hx y).2.1 (le_antisymm (hx y).1 (hmy xs))
+  have e2 : z = xs ∨ z = -xs := (hx z).2.1 (le_antisymm (hx z).1 (hmz xs))
+  rcases e1 with e1 | e1 <;> rcases e2 with e2 | e2 <;> linarith
+
+/-- SPLX-M: every positive maximiser of `|κ|` lies in the bracket. -/
+theorem P_splx_argmax_pos_in_bracket (h : P_SplKernelArgmaxStatement) (y : ℝ) (hy : 0 < y)
+    (hmy : ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel y‖) :
+    (446566817477 / 274877906944 : ℝ) < y ∧ y < 1116417043693 / 687194767360 := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  have hp := splx_bracket_inside.1
+  rcases (hx y).2.1 (le_antisymm (hx y).1 (hmy xs)) with e | e
+  · rw [e]
+    exact ⟨ha, hb⟩
+  · exact absurd hy (by linarith)
+
+/-- SPLX-M: the set of maximisers of `|κ|` is exactly `{x*, −x*}`. -/
+theorem P_splx_argmax_set (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      {x : ℝ | ∀ y : ℝ, ‖splKernel y‖ ≤ ‖splKernel x‖} = {xs, -xs} := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  refine ⟨xs, ha, hb, Set.ext fun x => ?_⟩
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · intro hmx
+    exact (hx x).2.1 (le_antisymm (hx x).1 (hmx xs))
+  · intro hx' y
+    rw [splx_iff_reverse xs x hx']
+    exact (hx y).1
+
+/-- SPLX-M with SPL-NL and SPL-NU: `72197399/10⁸ < |κ(x*)| ≤ 360987/500000`. -/
+theorem P_splx_argmax_value (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (72197399 / 100000000 : ℝ) < ‖splKernel xs‖ ∧ ‖splKernel xs‖ ≤ 360987 / 500000 := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  exact ⟨xs, ha, hb, (splx_maximiser_facts xs fun x => (hx x).1).2.1, splx_kernel_cap xs⟩
+
+/-- SPLX-M: the maximum is strict off `±x*`. -/
+theorem P_splx_argmax_strict (h : P_SplKernelArgmaxStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ∀ x : ℝ, x ≠ xs → x ≠ -xs → ‖splKernel x‖ < ‖splKernel xs‖ := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  refine ⟨xs, ha, hb, fun x h1 h2 => lt_of_le_of_ne (hx x).1 fun he => ?_⟩
+  rcases (hx x).2.1 he with e | e
+  · exact h1 e
+  · exact h2 e
+
+/-- **Consistency of SPLX-M with SPLX-V**: the two existentials name the same point (SPLX-V's point is a positive
+maximiser, so it is SPLX-M's by the `iff`), which carries both clauses. -/
+theorem P_splx_argmax_and_value (hM : P_SplKernelArgmaxStatement) (hV : SplKernelMaxValueStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) ∧
+      (72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖ ∧ ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000 := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  obtain ⟨ys, hya, -, hym, hL, hU⟩ := hV
+  have hp := splx_bracket_inside.1
+  have e : ys = xs := by
+    rcases (hx ys).2.1 (le_antisymm (hx ys).1 (hym xs)) with e | e
+    · exact e
+    · exact absurd hya (by linarith)
+  rw [e] at hL hU
+  exact ⟨xs, ha, hb, hx, hL, hU⟩
+
+/-- **Consistency of SPLX-M with SPLX-B**: the two existentials name the same point, which carries both clauses. -/
+theorem P_splx_argmax_and_best (hM : P_SplKernelArgmaxStatement) (hB : StationaryLeadingBestConstantStatement) :
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      (∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)) ∧
+      IsLeast {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖ := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  obtain ⟨ys, hya, -, hym, hI⟩ := hB
+  have hp := splx_bracket_inside.1
+  have e : ys = xs := by
+    rcases (hx ys).2.1 (le_antisymm (hx ys).1 (hym xs)) with e | e
+    · exact e
+    · exact absurd hya (by linarith)
+  rw [e] at hI
+  exact ⟨xs, ha, hb, hx, hI⟩
+
+end OscInt.API.StationaryLeadingExtremumSanity

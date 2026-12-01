@@ -1,0 +1,28 @@
+exit code 1
+plant-K-a.lean:1374:65: error: unsolved goals
+a : ℝ
+⊢ False
+plant-K-a.lean:1380:2: error: unsolved goals
+M : ℕ
+⊢ False
+plant-K-a.lean:1398:64: error: unsolved goals
+a : ℝ
+⊢ False
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-a.lean:1402:82: error: unsolved goals
+a : ℝ
+⊢ 2 + ↑a ^ 2 * (-1 / 2) = 1 + ↑a ^ 2 * (-1 / 4)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+plant-K-a.lean:1420:84: error: unsolved goals
+a : ℝ
+⊢ 2 + ↑a ^ 2 * (-1 / 2) = 1 + ↑a ^ 2 * (-1 / 4)

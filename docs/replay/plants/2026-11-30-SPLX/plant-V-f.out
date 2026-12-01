@@ -1,0 +1,49 @@
+exit code 1
+plant-V-f.lean:62:46: error: Application type mismatch: The argument
+  hL
+has type
+  36098699949901 / 50000000000000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-f.lean:62:50: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ ≤ 72197399899803 / 100000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  And.intro hU
+plant-V-f.lean:68:21: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ ≤ 72197399899803 / 100000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  LE.le.trans (hm τ) hU
+plant-V-f.lean:91:9: error: Application type mismatch: The argument
+  hL
+has type
+  36098699949901 / 50000000000000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-f.lean:113:13: error: Application type mismatch: The argument
+  hL
+has type
+  36098699949901 / 50000000000000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL
+plant-V-f.lean:129:25: error: Application type mismatch: The argument
+  hL
+has type
+  36098699949901 / 50000000000000 < ‖splKernel xs‖
+but is expected to have type
+  72197399899801 / 100000000000000 < ‖splKernel xs‖
+in the application
+  And.intro hL

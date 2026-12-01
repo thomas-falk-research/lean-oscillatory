@@ -69,9 +69,12 @@ jobs:
       - name: Certificate checkers (experimental, docs/contract/), Rust crate tests, Python unit tests, differential
         run: |
           (cd rust/oscint-cert && cargo test --release --locked --quiet && cargo build --release --locked --quiet)
-          (cd python && python3 -m unittest -q tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2 tests.test_hop_entry)
+          (cd python && python3 -m unittest -q tests.test_cert tests.test_api tests.test_contract_v02 tests.test_contract_v03 tests.test_review_round2 tests.test_hop_entry tests.test_hop_split tests.test_hop_cone tests.test_worker tests.test_workflow)
           if ! (cd python && python3 tests/differential.py . ../rust/oscint-cert/target/release/oscint-cert ../stamps/statements.json "$RUNNER_TEMP/corpus" > "$RUNNER_TEMP/differential.txt"); then
             cat "$RUNNER_TEMP/differential.txt"; exit 1
+          fi
+          if ! python3 -I python/tests/differential_v03.py rust/oscint-cert/target/release/oscint-cert > "$RUNNER_TEMP/differential-v03.txt"; then
+            cat "$RUNNER_TEMP/differential-v03.txt"; exit 1
           fi
       - name: Attribution blocks (tools/attribution_blocks.py) self-test
         run: python3 -I tools/attribution_blocks.py --self-test

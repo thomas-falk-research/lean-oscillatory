@@ -1,0 +1,39 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The reverse implication of SPLX-M's `iff` holds at every datum (`|κ|` is even): it carries no information. -/
+theorem splx_iff_reverse (xs x : ℝ) (h : x = xs ∨ x = -xs) : ‖splKernel x‖ = ‖splKernel xs‖ := by
+  rcases h with h | h
+  · rw [h]
+  · rw [h, norm_splKernel_neg]
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: the iff ↦ its reverse implication only. -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖)
+
+/-- Witness: the draft implies the planted copy; and the planted copy says only that a maximiser lies in the bracket,
+since the reverse implication holds at every datum (`splx_iff_reverse`). -/
+theorem witness_M_k (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  exact ⟨xs, ha, hb, fun x => ⟨(hx x).1, (hx x).2.2⟩⟩
+
+theorem witness_M_k_char : P_SplKernelArgmaxStatement ↔
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ := by
+  constructor
+  · rintro ⟨xs, ha, hb, hx⟩
+    exact ⟨xs, ha, hb, fun x => (hx x).1⟩
+  · rintro ⟨xs, ha, hb, hx⟩
+    exact ⟨xs, ha, hb, fun x => ⟨hx x, splx_iff_reverse xs x⟩⟩
+
+#print axioms witness_M_k
+
+#print axioms witness_M_k_char
+
+end OscInt.API.StationaryLeadingExtremumSanity

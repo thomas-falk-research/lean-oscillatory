@@ -1,0 +1,8 @@
+# Batch PRP: the five statements, the isolated replay of c9a7bda404554670b8f15af25ce67b0696ca4a5d and the pre-proof and post-proof answers
+# with their stamps as named by docs/HANDOFF.md and docs/STATUS.md at ffb623e (route answers not mapped).
+# label	replay_commit	record_path	reviews
+PROP-P	c9a7bda404554670b8f15af25ce67b0696ca4a5d	docs/replay/2026-11-29-session18-PRP-verify-all.txt	review/2026-11-29-PRP-preproof-answers.md@stamps/20261129T131153Z-865ea680ab04;review/2026-11-29-PRP-post-proof-answers.md@stamps/20261129T142232Z-97eaf991f6a7
+PROP-S	c9a7bda404554670b8f15af25ce67b0696ca4a5d	docs/replay/2026-11-29-session18-PRP-verify-all.txt	review/2026-11-29-PRP-preproof-answers.md@stamps/20261129T131153Z-865ea680ab04;review/2026-11-29-PRP-post-proof-answers.md@stamps/20261129T142232Z-97eaf991f6a7
+PROP-U	c9a7bda404554670b8f15af25ce67b0696ca4a5d	docs/replay/2026-11-29-session18-PRP-verify-all.txt	review/2026-11-29-PRP-preproof-answers.md@stamps/20261129T131153Z-865ea680ab04;review/2026-11-29-PRP-post-proof-answers.md@stamps/20261129T142232Z-97eaf991f6a7
+PROP-R	c9a7bda404554670b8f15af25ce67b0696ca4a5d	docs/replay/2026-11-29-session18-PRP-verify-all.txt	review/2026-11-29-PRP-preproof-answers.md@stamps/20261129T131153Z-865ea680ab04;review/2026-11-29-PRP-post-proof-answers.md@stamps/20261129T142232Z-97eaf991f6a7
+HOP-E	c9a7bda404554670b8f15af25ce67b0696ca4a5d	docs/replay/2026-11-29-session18-PRP-verify-all.txt	review/2026-11-29-PRP-preproof-answers.md@stamps/20261129T131153Z-865ea680ab04;review/2026-11-29-PRP-post-proof-answers.md@stamps/20261129T142232Z-97eaf991f6a7

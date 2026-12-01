@@ -1,0 +1,21 @@
+ok-A-a: accepted (want accepted) [23.4 s]
+plant-A-a: rejected (want recorded) [21.2 s]
+    first error: plant-A-a.lean:1365:2: error: 'show' tactic failed, pattern
+witness-A-a: accepted (want accepted) [16.8 s]
+  A-a CHEB-N [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-E [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-R [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+  A-a CHEB-X [recurrence T_{n+2} = 2 𝒮 T_{n+1} + T_n (sign of T_n)]: DETECTED (witness compiled: ¬ planted statement)
+ok-G-a: accepted (want accepted) [18.5 s]
+plant-G-a: rejected (want recorded) [22.4 s]
+    first error: plant-G-a.lean:1347:30: error: Tactic `decide` proved that the proposition
+witness-G-a: accepted (want accepted) [17.7 s]
+  G-a CHEB-X [recurrence B_{n+2} = 2 C B_{n+1} − R' B_n (R' for R'²)]: DETECTED (witness compiled: ¬ planted statement)
+  G-a CHEB-M [recurrence B_{n+2} = 2 C B_{n+1} − R' B_n (R' for R'²)]: DETECTED (witness compiled: ¬ planted statement)
+ok-G-b: accepted (want accepted) [18.6 s]
+plant-G-b: rejected (want recorded) [18.9 s]
+    first error: plant-G-b.lean:1351:30: error: Tactic `decide` proved that the proposition
+witness-G-b: accepted (want accepted) [16.1 s]
+  G-b CHEB-X [walk orientation x − z ↦ x + z in the numerators B_n]: DETECTED (witness compiled: ¬ planted statement)
+  G-b CHEB-M [walk orientation x − z ↦ x + z in the numerators B_n]: DETECTED (witness compiled: ¬ planted statement)
+generator run 2026-11-30T13:22:48Z to 2026-11-30T13:25:42Z UTC

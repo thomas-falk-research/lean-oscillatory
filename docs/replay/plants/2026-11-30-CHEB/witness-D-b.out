@@ -1,0 +1,3 @@
+exit code 0
+'OscInt.API.ChebPropagationSanity.witness_D_b_P' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.ChebPropagationSanity.witness_D_b_E' depends on axioms: [propext, Classical.choice, Quot.sound]

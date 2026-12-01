@@ -1,0 +1,27 @@
+exit code 1
+plant-V-j.lean:61:13: error: Application type mismatch: The argument
+  ha
+has type
+  4 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-V-j.lean:61:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 5
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-V-j.lean:110:17: error: linarith failed to find a contradiction
+xs : ℝ
+ha : 4 < xs
+hb : xs < 5
+hm : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖
+hL : 72197399899801 / 100000000000000 < ‖splKernel xs‖
+hU : ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+a✝ : -xs ≤ -(1116417043693 / 687194767360)
+⊢ False
+failed

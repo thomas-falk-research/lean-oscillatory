@@ -1873,6 +1873,236 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : HopEntryStatement := OscInt.API.hopEntry"
+  },
+  "SPLX-M": {
+   "hypotheses": [
+    "none (a statement about the odd kernel κ = splKernel of batch SPL)"
+   ],
+   "conclusion": "some x* with 446566817477/2³⁸ < x* < 1116417043693/(5·2³⁷) (width 1/1374389534720 < 10⁻¹²) has |κ(x)| ≤ |κ(x*)| for every real x, with equality exactly at x = x* and x = −x*",
+   "rate": "— (location of the maximum)",
+   "uniform_over": "every real x",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-NU",
+    "SPL-NL"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SplKernelArgmaxStatement := OscInt.API.splKernelArgmax"
+  },
+  "SPLX-V": {
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has 72197399899801/10¹⁴ < |κ(x*)| ≤ 36098699949901/(5·10¹³) (width 10⁻¹⁴)",
+   "rate": "— (value of the maximum)",
+   "uniform_over": "—",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-M",
+    "SPLX-B",
+    "SPL-NU"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SplKernelMaxValueStatement := OscInt.API.splKernelMaxValue"
+  },
+  "SPLX-K": {
+   "hypotheses": [
+    "g, g₁, g₂, g₃ : ℝ → ℂ with HasDerivAt chain everywhere, all four integrable (SplAmplitude)",
+    "λ > 0"
+   ],
+   "conclusion": "|∫ g e^{iλu²/2} du − g(0)√(2π/λ)e^{iπ/4}| ≤ (36098699949901/(5·10¹³)) ‖g‴‖₁ λ^{−3/2}",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "three derivatives (no continuity of g‴ asked)",
+   "see_also": [
+    "SPL-K",
+    "SPL-NK",
+    "SPLX-B"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : StationaryLeadingTightStatement := OscInt.API.stationaryLeadingTight"
+  },
+  "SPLX-B": {
+   "hypotheses": [
+    "none"
+   ],
+   "conclusion": "some maximiser x* of |κ| in the bracket of SPLX-M has |κ(x*)| = the least c with |R(g, λ)| ≤ c ‖g‴‖₁ λ^{−3/2} for every SplAmplitude and every λ > 0 (IsLeast); with SPLX-V the best constant of SPL-K lies in (0.72197399899801, 0.72197399899802]",
+   "rate": "λ^{−3/2}",
+   "uniform_over": "every amplitude of the class and every λ > 0",
+   "smoothness": "—",
+   "see_also": [
+    "SPLX-V",
+    "SPL-A",
+    "SPL-K"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : StationaryLeadingBestConstantStatement := OscInt.API.stationaryLeadingBestConstant"
+  },
+  "CHEB-C": {
+   "hypotheses": [
+    "none (a, x real, M ∈ ℕ)"
+   ],
+   "conclusion": "Σ_{j≤M} (iax)^j/j! = Σ_{n≤M} c_n(a, M) T_n(x) (chebCoeff, Polynomial.Chebyshev.T ℝ), with c_n real for even n and purely imaginary for odd n",
+   "rate": "— (exact identity)",
+   "uniform_over": "a, x, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-P",
+    "CHEB-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebCoeffStatement := OscInt.API.chebCoeffIdentity"
+  },
+  "CHEB-P": {
+   "hypotheses": [
+    "a, x real, |x| ≤ 1; N, M ∈ ℕ"
+   ],
+   "conclusion": "|e^{iax} − Σ_{n≤N} c_n(a, M) T_n(x)| ≤ e_{N,M}(a) (chebRadius)",
+   "rate": "e_{N,M}(a)",
+   "uniform_over": "a, |x| ≤ 1, N, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-C",
+    "CHEB-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebScalarStatement := OscInt.API.chebScalarBound"
+  },
+  "CHEB-N": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "f ∈ ℓ²(ℤ^d), n ∈ ℕ"
+   ],
+   "conclusion": "T_n(𝒮) f (chebApply: the Chebyshev recurrence in the normalised off-diagonal hopping 𝒮) is in ℓ² with norm at most ‖f‖",
+   "rate": "— (contraction)",
+   "uniform_over": "d, S, h, f, n",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-E",
+    "CHEB-R"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebContractionStatement := OscInt.API.chebContraction"
+  },
+  "CHEB-E": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "u a solution with u(0) = f ∈ ℓ² (IsFiniteRangeSolution); t real; N, M ∈ ℕ"
+   ],
+   "conclusion": "some w ∈ ℓ² with w(x) = e^{itc₀} Σ_{n≤N} c_n(tR, M) (T_n(𝒮) f)(x) (c₀ = hopOnsite, R = chebScale, chebPoly) has ‖u(t) − w‖ ≤ e_{N,M}(tR) ‖f‖",
+   "rate": "e_{N,M}(tR)",
+   "uniform_over": "d, S, h, f, u, t, N, M",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-P",
+    "CHEB-N",
+    "CHEB-M",
+    "FRG-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebPropagationStatement := OscInt.API.chebPropagation"
+  },
+  "CHEB-R": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "sites x, y; m ∈ ℕ"
+   ],
+   "conclusion": "(T_{2m}(𝒮)δ_y)(x) = 2 Σ_{s∈R_m(x)} conj((T_m(𝒮)δ_x)(s)) (T_m(𝒮)δ_y)(s) − δ_y(x) and (T_{2m+1}(𝒮)δ_y)(x) = 2 Σ_{s∈R_m(x)} conj((T_m(𝒮)δ_x)(s)) (T_{m+1}(𝒮)δ_y)(s) − (𝒮δ_y)(x), R_m over the nonzero offsets of S",
+   "rate": "— (exact identities)",
+   "uniform_over": "d, S, h, x, y, m",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-X",
+    "SPLIT-T"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebHalfDepthStatement := OscInt.API.chebHalfDepth"
+  },
+  "CHEB-X": {
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i], D ∈ ℕ, D > 0, h(z) = c(z)/D on S (no Hermitian hypothesis)",
+    "R' = gaussChebScale > 0"
+   ],
+   "conclusion": "(T_n(𝒮)δ_y)(x) = B_n(x)/R'^n with B_n the Gaussian-integer Chebyshev recurrence (gaussCheb)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, c, D, y, n, x",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-R",
+    "CHEB-M",
+    "PROP-R"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ChebRecurrenceStatement := OscInt.API.chebRecurrence"
+  },
+  "CHEB-M": {
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i], D > 0, h(z) = c(z)/D on S, h Hermitian on S (IsHermitianHopping)",
+    "t = a/b, a ∈ ℤ, b ∈ ℕ, b > 0; y, x sites; N, M ∈ ℕ",
+    "α = (a/b) R'/D, P = Σ_{n≤N} c_n(α, M) B_n(x)/R'^n, e = e_{N,M}(α)"
+   ],
+   "conclusion": "δ_y has exactly one solution; every solution u satisfies at t = a/b: |P| − e ≤ |u(t, x)| ≤ min(1, |P| + e) and max(0, |P| − e)² ≤ |u(t, x)|² ≤ min(1, |P| + e)² (the statement of the proposed certificate kind hop-cheb-modulus)",
+   "rate": "e_{N,M}(α)",
+   "uniform_over": "d, S, c, D, a, b, y, N, M, x",
+   "smoothness": "—",
+   "see_also": [
+    "CHEB-E",
+    "CHEB-X",
+    "HOP-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : HopChebModulusStatement := OscInt.API.hopChebModulus"
+  },
+  "SPLIT-T": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "sites x, y; p, q ∈ ℕ"
+   ],
+   "conclusion": "(H^{p+q}δ_y)(x) = Σ_{s∈R_p(x)} conj((H^pδ_x)(s)) (H^qδ_y)(s) (H = hopApply, R_p = hopReach)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, h, x, y, p, q",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-G",
+    "RES-M",
+    "CHEB-R"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SplitWalkStatement := OscInt.API.splitWalk"
+  },
+  "SPLIT-G": {
+   "hypotheses": [
+    "c : ℤ^d → ℤ[i] with S = −S and c(−z) = conj c(z) on S",
+    "sites x, y; p, q ∈ ℕ"
+   ],
+   "conclusion": "W^{(y)}_{p+q}(x) = Σ_{s∈R_p(x)} conj(W^{(x)}_p(s)) W^{(y)}_q(s) (W = gaussWalk of PROP-R)",
+   "rate": "— (exact identity)",
+   "uniform_over": "d, S, c, x, y, p, q",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-T",
+    "PROP-R"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk"
+  },
+  "RES-M": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "u a solution with u(0) = δ_y; t real; N, M ∈ ℕ; site x"
+   ],
+   "conclusion": "|u(t, x) − p_{N+M+1}(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1}δ_y‖ · ‖H^{M+1}δ_x‖ (p_K = hopTaylor; norms as square roots of finite sums over R_{N+1}(y), R_{M+1}(x))",
+   "rate": "|t|^{N+M+2}/(N+M+2)!",
+   "uniform_over": "d, S, h, u, y, t, N, M, x",
+   "smoothness": "—",
+   "see_also": [
+    "SPLIT-T",
+    "FRG-T",
+    "HOP-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SplitMomentStatement := OscInt.API.splitMoment"
   }
  },
  "helpers": [

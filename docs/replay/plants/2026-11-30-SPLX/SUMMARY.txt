@@ -1,0 +1,152 @@
+generator start 2026-11-30T01:14:37Z
+ok-M-a: accepted (want accepted) [2.4 s]
+plant-M-a: rejected (want recorded) [2.4 s]
+    first error: plant-M-a.lean:58:14: error: Application type mismatch: The argument
+witness-M-a: accepted (want accepted) [2.4 s]
+  M-a [SplKernelArgmaxStatement: the bracket (a, b) ↦ (0, 1/2)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-M-b: accepted (want accepted) [2.5 s]
+plant-M-b: rejected (want recorded) [2.4 s]
+    first error: plant-M-b.lean:58:14: error: Application type mismatch: The argument
+witness-M-b: accepted (want accepted) [2.1 s]
+  M-b [SplKernelArgmaxStatement: the bracket (a, b) ↦ (0, 1)]: NOT DETECTED (compiled characterisation of what a detection would have to refute; no refutation)
+ok-M-c: accepted (want accepted) [2.5 s]
+plant-M-c: rejected (want recorded) [2.8 s]
+    first error: plant-M-c.lean:58:14: error: Application type mismatch: The argument
+witness-M-c: accepted (want accepted) [2.7 s]
+  M-c [SplKernelArgmaxStatement: the bracket (a, b) ↦ (b, 2b − a) (shifted right by its width)]: NOT DETECTED (refuted only relative to an UNPROVED SPLX draft: witness compiled, draft → ¬ planted)
+ok-M-e: accepted (want accepted) [2.6 s]
+plant-M-e: rejected (want recorded) [2.8 s]
+    first error: plant-M-e.lean:81:2: error: Type mismatch
+witness-M-e: accepted (want accepted) [2.3 s]
+  M-e [SplKernelArgmaxStatement: the disjunct x = −x* dropped from the iff]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-M-f: accepted (want accepted) [2.8 s]
+plant-M-f: rejected (want recorded) [2.6 s]
+    first error: plant-M-f.lean:57:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+witness-M-f: accepted (want accepted) [2.5 s]
+  M-f [SplKernelArgmaxStatement: ∃ x* ↦ ∃! x* (bracket and iff kept)]: TRUE WEAKENING, EQUIVALENT (compiled: draft → planted and planted → draft); not detectable
+ok-M-g: accepted (want accepted) [2.6 s]
+plant-M-g: rejected (want recorded) [2.4 s]
+    first error: plant-M-g.lean:57:9: error: Tactic `rcases` failed: `right✝ : ∀ (y : ℝ),
+witness-M-g: accepted (want accepted) [2.6 s]
+  M-g [SplKernelArgmaxStatement: the bracket dropped and ∃ ↦ ∃! (a unique maximiser over ℝ)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-M-h: accepted (want accepted) [3.2 s]
+plant-M-h: rejected (want recorded) [3.2 s]
+    first error: plant-M-h.lean:58:14: error: Application type mismatch: The argument
+witness-M-h: accepted (want accepted) [2.6 s]
+  M-h [SplKernelArgmaxStatement: the bracket (a, b) ↦ (−b, −a)]: TRUE WEAKENING, EQUIVALENT (compiled: draft → planted and planted → draft); not detectable
+ok-M-j: accepted (want accepted) [3.1 s]
+plant-M-j: rejected (want recorded) [2.9 s]
+    first error: plant-M-j.lean:58:14: error: Application type mismatch: The argument
+witness-M-j: accepted (want accepted) [2.4 s]
+  M-j [SplKernelArgmaxStatement: the bracket (a, b) ↦ (1/2, 4) (weakened)]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-M-k: accepted (want accepted) [3.0 s]
+plant-M-k: rejected (want recorded) [3.1 s]
+    first error: plant-M-k.lean:60:9: error: Invalid projection: Projections cannot be used on functions, and
+witness-M-k: accepted (want accepted) [2.4 s]
+  M-k [SplKernelArgmaxStatement: the iff ↦ its reverse implication only]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-M-l: accepted (want accepted) [3.1 s]
+plant-M-l: rejected (want recorded) [3.2 s]
+    first error: plant-M-l.lean:60:52: error: linarith failed to find a contradiction
+witness-M-l: accepted (want accepted) [2.6 s]
+  M-l [SplKernelArgmaxStatement: a third maximiser x = 0 added to the iff]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-V-a: accepted (want accepted) [2.4 s]
+plant-V-a: rejected (want recorded) [2.8 s]
+    first error: plant-V-a.lean:61:50: error: Application type mismatch: The argument
+witness-V-a: accepted (want accepted) [2.2 s]
+  V-a [SplKernelMaxValueStatement: the upper value U ↦ 72197399/10⁸ (below SPL-NL)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-V-b: accepted (want accepted) [2.9 s]
+plant-V-b: rejected (want recorded) [2.9 s]
+    first error: plant-V-b.lean:61:46: error: Application type mismatch: The argument
+witness-V-b: accepted (want accepted) [2.3 s]
+  V-b [SplKernelMaxValueStatement: the lower value L ↦ 360987/500000 (SPL-NU's cap), strict]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-V-c: accepted (want accepted) [2.6 s]
+plant-V-c: rejected (want recorded) [2.4 s]
+    first error: plant-V-c.lean:61:46: error: Application type mismatch: The argument
+witness-V-c: accepted (want accepted) [2.0 s]
+  V-c [SplKernelMaxValueStatement: the strict lower bound < ↦ ≤]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-V-d: accepted (want accepted) [2.6 s]
+plant-V-d: rejected (want recorded) [2.3 s]
+    first error: plant-V-d.lean:61:50: error: Application type mismatch: The argument
+witness-V-d: accepted (want accepted) [2.0 s]
+  V-d [SplKernelMaxValueStatement: the upper bound ≤ U ↦ < U]: NOT DETECTED (a strengthening: compiled planted → draft; no refutation)
+ok-V-f: accepted (want accepted) [2.3 s]
+plant-V-f: rejected (want recorded) [2.5 s]
+    first error: plant-V-f.lean:62:46: error: Application type mismatch: The argument
+witness-V-f: accepted (want accepted) [2.4 s]
+  V-f [SplKernelMaxValueStatement: the value window (L, U] ↦ (U, U + 10⁻¹⁴] (shifted up by its width)]: NOT DETECTED (refuted only relative to an UNPROVED SPLX draft: witness compiled, draft → ¬ planted)
+ok-V-i: accepted (want accepted) [2.7 s]
+plant-V-i: rejected (want recorded) [2.6 s]
+    first error: plant-V-i.lean:59:9: error: Tactic `rcases` failed: `right✝ : Real.le✝ ‖splKernel xs‖
+witness-V-i: accepted (want accepted) [2.2 s]
+  V-i [SplKernelMaxValueStatement: the maximiser clause dropped]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-V-j: accepted (want accepted) [2.7 s]
+plant-V-j: rejected (want recorded) [2.7 s]
+    first error: plant-V-j.lean:61:13: error: Application type mismatch: The argument
+witness-V-j: accepted (want accepted) [2.7 s]
+  V-j [SplKernelMaxValueStatement: the bracket (a, b) ↦ (4, 5)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-K-a: accepted (want accepted) [2.4 s]
+plant-K-a: rejected (want recorded) [2.5 s]
+    first error: plant-K-a.lean:54:2: error: Type mismatch
+witness-K-a: accepted (want accepted) [2.4 s]
+  K-a [StationaryLeadingTightStatement: the constant U ↦ L (below the supremum)]: NOT DETECTED (refuted only relative to an UNPROVED SPLX draft: witness compiled, draft → ¬ planted)
+ok-K-b: accepted (want accepted) [2.5 s]
+plant-K-b: rejected (want recorded) [2.5 s]
+    first error: plant-K-b.lean:54:2: error: Type mismatch
+witness-K-b: accepted (want accepted) [2.0 s]
+  K-b [StationaryLeadingTightStatement: the constant U ↦ 72197399/10⁸ (SPL-NL's value)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-K-c: accepted (want accepted) [2.6 s]
+plant-K-c: rejected (want recorded) [2.7 s]
+    first error: plant-K-c.lean:54:2: error: Type mismatch
+witness-K-c: accepted (want accepted) [2.3 s]
+  K-c [StationaryLeadingTightStatement: the hypothesis 0 < λ ↦ 0 ≤ λ]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-K-d: accepted (want accepted) [2.6 s]
+plant-K-d: rejected (want recorded) [2.7 s]
+    first error: plant-K-d.lean:54:2: error: Type mismatch
+witness-K-d: accepted (want accepted) [2.4 s]
+  K-d [StationaryLeadingTightStatement: the constant U ↦ 360987/500000 (SPL-NK)]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-K-e: accepted (want accepted) [2.6 s]
+plant-K-e: rejected (want recorded) [2.5 s]
+    first error: plant-K-e.lean:54:2: error: Type mismatch
+witness-K-e: accepted (want accepted) [2.3 s]
+  K-e [StationaryLeadingTightStatement: the hypothesis SplAmplitude dropped]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-K-f: accepted (want accepted) [2.5 s]
+plant-K-f: rejected (want recorded) [2.7 s]
+    first error: plant-K-f.lean:54:2: error: Type mismatch
+witness-K-f: accepted (want accepted) [2.6 s]
+  K-f [StationaryLeadingTightStatement: the power λ^{−3/2} ↦ λ^{−1/2}]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-B-a: accepted (want accepted) [2.6 s]
+plant-B-a: rejected (want recorded) [2.6 s]
+    first error: plant-B-a.lean:93:33: error: Type mismatch
+witness-B-a: accepted (want accepted) [2.6 s]
+  B-a [StationaryLeadingBestConstantStatement: IsLeast ↦ IsGreatest]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-B-b: accepted (want accepted) [2.9 s]
+plant-B-b: rejected (want recorded) [2.6 s]
+    first error: plant-B-b.lean:85:25: error: Application type mismatch: The argument
+witness-B-b: accepted (want accepted) [2.3 s]
+  B-b [StationaryLeadingBestConstantStatement: the hypothesis 0 < λ ↦ 0 ≤ λ inside the set]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-B-c: accepted (want accepted) [2.6 s]
+plant-B-c: rejected (want recorded) [2.6 s]
+    first error: plant-B-c.lean:85:25: error: Invalid projection: Projections cannot be used on functions, and
+witness-B-c: accepted (want accepted) [2.0 s]
+  B-c [StationaryLeadingBestConstantStatement: IsLeast ↦ lowerBounds (membership dropped)]: TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it
+ok-B-e: accepted (want accepted) [2.3 s]
+plant-B-e: rejected (want recorded) [2.4 s]
+    first error: plant-B-e.lean:85:25: error: Application type mismatch: The argument
+witness-B-e: accepted (want accepted) [2.2 s]
+  B-e [StationaryLeadingBestConstantStatement: the power λ^{−3/2} ↦ λ^{−1/2} inside the set]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-B-f: accepted (want accepted) [2.3 s]
+plant-B-f: rejected (want recorded) [2.5 s]
+    first error: plant-B-f.lean:84:21: error: Application type mismatch: The argument
+witness-B-f: accepted (want accepted) [2.1 s]
+  B-f [StationaryLeadingBestConstantStatement: the maximiser clause dropped]: TRUE WEAKENING, EQUIVALENT (compiled: draft → planted and planted → draft); not detectable
+ok-B-h: accepted (want accepted) [2.4 s]
+plant-B-h: rejected (want recorded) [2.7 s]
+    first error: plant-B-h.lean:85:25: error: Application type mismatch: The argument
+witness-B-h: accepted (want accepted) [2.1 s]
+  B-h [StationaryLeadingBestConstantStatement: the hypothesis SplAmplitude dropped inside the set]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+ok-B-k: accepted (want accepted) [2.3 s]
+plant-B-k: rejected (want recorded) [2.3 s]
+    first error: plant-B-k.lean:85:25: error: Application type mismatch: The argument
+witness-B-k: accepted (want accepted) [2.1 s]
+  B-k [StationaryLeadingBestConstantStatement: the least element |κ(x*)| ↦ 7/8 (SPL-K's constant)]: DETECTED (witness compiled: ¬ planted statement, from proved facts)
+generator end 2026-11-30T01:18:25Z

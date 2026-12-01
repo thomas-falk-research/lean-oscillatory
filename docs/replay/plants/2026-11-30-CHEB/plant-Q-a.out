@@ -1,0 +1,61 @@
+exit code 1
+plant-Q-a.lean:1332:18: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  chebScale d S h
+in the target expression
+  ∑ n ∈ Finset.range (N + 1), chebCoeff t M n * chebApply d S h n g x = g x
+
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hR : chebScale d S h = 0
+t : ℝ
+N M : ℕ
+g : (Fin d → ℤ) → ℂ
+x : Fin d → ℤ
+⊢ ∑ n ∈ Finset.range (N + 1), chebCoeff t M n * chebApply d S h n g x = g x
+plant-Q-a.lean:1439:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  1 * chebApply 1 hermS1 hermH1 0 (siteDelta 1 (pt 0)) (pt 1) + Complex.I * ↑(1 / 4 * 2) * ((1 + 2 * Complex.I) / 6)
+in the target expression
+  ‖↑(u (1 / 4)) (pt 1) -
+        Complex.exp (Complex.I * ↑(1 / 4 * (1 / 5))) *
+          (1 * chebApply 1 hermS1 hermH1 0 (siteDelta 1 (pt 0)) (pt 1) +
+            Complex.I * ↑(1 / 4) * ((1 + 2 * Complex.I) / 6))‖ ≤
+    |1 / 4 * 2| ^ (1 + 1) / ↑(1 + 1).factorial
+
+hE : P_ChebPropagationStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 (pt 0) 1) u
+h :
+  ‖↑(u (1 / 4)) (pt 1) -
+        Complex.exp (Complex.I * ↑(1 / 4 * (1 / 5))) *
+          (1 * chebApply 1 hermS1 hermH1 0 (siteDelta 1 (pt 0)) (pt 1) +
+            Complex.I * ↑(1 / 4) * ((1 + 2 * Complex.I) / 6))‖ ≤
+    |1 / 4 * 2| ^ (1 + 1) / ↑(1 + 1).factorial
+hc : chebApply 1 hermS1 hermH1 0 (siteDelta 1 (pt 0)) (pt 1) = 0
+e1 :
+  1 * chebApply 1 hermS1 hermH1 0 (siteDelta 1 (pt 0)) (pt 1) + Complex.I * ↑(1 / 4 * 2) * ((1 + 2 * Complex.I) / 6) =
+    (-2 + Complex.I) / 12
+e2 : ↑(1 / 4 * (1 / 5)) = ↑(1 / 20)
+⊢ ∃ u,
+    IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 (pt 0) 1) u ∧
+      ‖↑(u (1 / 4)) (pt 1) - Complex.exp (Complex.I * ↑(1 / 20)) * ((-2 + Complex.I) / 12)‖ ≤ 1 / 8 ∧
+        ↑(u (1 / 4)) (pt 1) ≠ 0
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    fun x => x ∈ lp (fun x => ℂ) 2
+  has type
+    (PreLp fun x => ℂ) → Prop
+  but is expected to have type
+    ((Fin 1 → ℤ) → ℂ) → Prop
+  in the application
+    @Subtype.val ((Fin 1 → ℤ) → ℂ) fun x => x ∈ lp (fun x => ℂ) 2
+plant-Q-a.lean:1427:81: warning: This simp argument is unused:
+  chebScale_herm1
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [P_chebPoly, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, chebCoeff_one_zero,
+    chebCoeff_one_one, herm1_T1.2.1] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

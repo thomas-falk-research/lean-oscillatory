@@ -1,0 +1,49 @@
+plant-W-e.lean:1214:29: warning: This simp argument is unused:
+  one_pow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coneWeight_one, one_mul, coneRate_one, mul_zero, Real.exp_zero] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-e.lean:1226:40: error: Application type mismatch: The argument
+  hs
+has type
+  Summable fun x => coneWeight 1 (fun x => 100) (x - 0) * ‖↑(u (1 / 50)) x‖ ^ 2
+but is expected to have type
+  Summable fun x => coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+in the application
+  pm_weighted_lower u hu hs
+plant-W-e.lean:1230:2: error: linarith failed to find a contradiction
+hW : P_ConeWeightedStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+hs : Summable fun x => coneWeight 1 (fun x => 100) (x - 0) * ‖↑(u (1 / 50)) x‖ ^ 2
+hle :
+  ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (x - 0) * ‖↑(u (1 / 50)) x‖ ^ 2 ≤
+    Real.exp (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100)
+he :
+  Real.exp (1 / 25 * coneRate 1 pmS pmH fun x => 100) <
+    34123843777793029748544875305108782813601 / 625000000000000000000000000000000000000
+a✝ : 546 / 10 ≤ ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+⊢ False
+failed
+plant-W-e.lean:1254:92: error: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+plant-W-e.lean:1254:19: error: (deterministic) timeout at `«synthesize pending MVars»`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+plant-W-e.lean:1267:2: error: Type mismatch
+  h1
+has type
+  (Summable fun x => coneWeight d q (y - x) * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+but is expected to have type
+  (Summable fun x => coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+plant-W-e.lean:1278:38: error: failed to prove positivity/nonnegativity/nonzeroness
+exit code 1

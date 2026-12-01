@@ -1,0 +1,126 @@
+ok-T-a: accepted (want accepted) [16.2 s]
+plant-T-a: rejected (want recorded) [20.6 s]
+    first error: plant-T-a.lean:878:21: error: Application type mismatch: The argument
+witness-T-a: accepted (want accepted) [16.7 s]
+  T-a [IsHermitianHopping dropped] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-b: accepted (want accepted) [15.1 s]
+plant-T-b: rejected (want recorded) [13.0 s]
+    first error: plant-T-b.lean:882:8: error: typeclass instance problem is stuck
+witness-T-b: accepted (want accepted) [11.6 s]
+  T-b [conjugation dropped] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-c: accepted (want accepted) [14.2 s]
+plant-T-c: rejected (want recorded) [13.7 s]
+    first error: plant-T-c.lean:882:8: error: typeclass instance problem is stuck
+witness-T-c: accepted (want accepted) [13.7 s]
+  T-c [conjugation moved to the second factor] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-d: accepted (want accepted) [14.9 s]
+plant-T-d: rejected (want recorded) [18.3 s]
+    first error: plant-T-d.lean:882:8: error: typeclass instance problem is stuck
+witness-T-d: accepted (want accepted) [17.5 s]
+  T-d [sum over R_{p−1}(x) instead of R_p(x)] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-e: accepted (want accepted) [17.7 s]
+plant-T-e: rejected (want recorded) [16.4 s]
+    first error: plant-T-e.lean:882:8: error: typeclass instance problem is stuck
+witness-T-e: accepted (want accepted) [18.6 s]
+  T-e [sum over R_p(y) instead of R_p(x)] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-f: accepted (want accepted) [16.1 s]
+plant-T-f: rejected (want recorded) [15.6 s]
+    first error: plant-T-f.lean:880:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-T-f: accepted (want accepted) [15.1 s]
+  T-f [depth p + q replaced by p + q + 1] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-g: accepted (want accepted) [16.1 s]
+plant-T-g: rejected (want recorded) [21.9 s]
+    first error: plant-T-g.lean:882:8: error: typeclass instance problem is stuck
+witness-T-g: accepted (want accepted) [15.9 s]
+  T-g [first factor started at y instead of x (δ_x ↦ δ_y)] (SPLIT-T): DETECTED (witness compiled: ¬ planted statement)
+ok-T-h: accepted (want accepted) [15.9 s]
+plant-T-h: rejected (want recorded) [16.3 s]
+    first error: plant-T-h.lean:905:25: error: Application type mismatch: The argument
+witness-T-h: accepted (want accepted) [13.8 s]
+  T-h [sum over the larger R_{p+q}(x) instead of R_p(x)] (SPLIT-T): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-G-a: accepted (want accepted) [14.5 s]
+plant-G-a: rejected (want recorded) [12.0 s]
+    first error: plant-G-a.lean:879:17: error: Application type mismatch: The argument
+witness-G-a: accepted (want accepted) [10.9 s]
+  G-a [hypothesis S = −S, c(−z) = conj c(z) dropped] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-b: accepted (want accepted) [13.1 s]
+plant-G-b: rejected (want recorded) [12.9 s]
+    first error: plant-G-b.lean:899:69: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-b: accepted (want accepted) [12.4 s]
+  G-b [star moved to the second factor] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-c: accepted (want accepted) [13.5 s]
+plant-G-c: rejected (want recorded) [13.7 s]
+    first error: plant-G-c.lean:880:42: error: unsolved goals
+witness-G-c: accepted (want accepted) [11.9 s]
+  G-c [star dropped] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-d: accepted (want accepted) [11.4 s]
+plant-G-d: rejected (want recorded) [10.5 s]
+    first error: plant-G-d.lean:880:27: error: Application type mismatch: The argument
+witness-G-d: accepted (want accepted) [9.1 s]
+  G-d [sum over R_{p−1}(x) instead of R_p(x)] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-e: accepted (want accepted) [9.5 s]
+plant-G-e: rejected (want recorded) [8.8 s]
+    first error: plant-G-e.lean:879:17: error: Application type mismatch: The argument
+witness-G-e: accepted (want accepted) [8.9 s]
+  G-e [half S = −S of the hypothesis dropped] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-f: accepted (want accepted) [12.0 s]
+plant-G-f: rejected (want recorded) [11.6 s]
+    first error: plant-G-f.lean:879:17: error: Application type mismatch: The argument
+witness-G-f: accepted (want accepted) [13.0 s]
+  G-f [conjugation half of the hypothesis dropped] (SPLIT-G): DETECTED (witness compiled: ¬ planted statement)
+ok-M-a: accepted (want accepted) [14.4 s]
+plant-M-a: rejected (want recorded) [13.1 s]
+    first error: plant-M-a.lean:885:29: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-a: accepted (want accepted) [11.8 s]
+  M-a [Taylor order p_{N+M+1} replaced by p_{N+M}] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-b: accepted (want accepted) [10.7 s]
+plant-M-b: rejected (want recorded) [10.5 s]
+    first error: plant-M-b.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-b: accepted (want accepted) [9.5 s]
+  M-b [exponent N + M + 2 replaced by N + M + 1] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-c: accepted (want accepted) [12.0 s]
+plant-M-c: rejected (want recorded) [9.3 s]
+    first error: plant-M-c.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-c: accepted (want accepted) [9.6 s]
+  M-c [factorial (N + M + 2)! replaced by (N + M + 1)!] (RES-M): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-M-d: accepted (want accepted) [11.2 s]
+plant-M-d: rejected (want recorded) [9.5 s]
+    first error: plant-M-d.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-d: accepted (want accepted) [9.1 s]
+  M-d [factorial (N + M + 2)! replaced by (N + M + 3)!] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-e: accepted (want accepted) [9.6 s]
+plant-M-e: rejected (want recorded) [9.6 s]
+    first error: plant-M-e.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-e: accepted (want accepted) [10.3 s]
+  M-e [first norm squared (square root dropped)] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-f: accepted (want accepted) [10.7 s]
+plant-M-f: rejected (want recorded) [12.3 s]
+    first error: plant-M-f.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-f: accepted (want accepted) [11.9 s]
+  M-f [first norm at depth N instead of N + 1 (H^N δ_y over R_N(y))] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-g: accepted (want accepted) [11.3 s]
+plant-M-g: rejected (want recorded) [10.8 s]
+    first error: plant-M-g.lean:883:32: error: Application type mismatch: The argument
+witness-M-g: accepted (want accepted) [9.8 s]
+  M-g [IsHermitianHopping dropped] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-h: accepted (want accepted) [10.6 s]
+plant-M-h: rejected (want recorded) [9.8 s]
+    first error: plant-M-h.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-h: accepted (want accepted) [10.7 s]
+  M-h [constant 1 lowered to 99/100] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-i: accepted (want accepted) [9.9 s]
+plant-M-i: rejected (want recorded) [13.4 s]
+    first error: plant-M-i.lean:963:2: error: Type mismatch
+witness-M-i: accepted (want accepted) [12.2 s]
+  M-i [depths N + 1 and M + 1 exchanged between the two norms] (RES-M): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-M-j: accepted (want accepted) [12.1 s]
+plant-M-j: rejected (want recorded) [9.7 s]
+    first error: plant-M-j.lean:885:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-M-j: accepted (want accepted) [9.8 s]
+  M-j [absolute value |t| replaced by t] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+ok-M-k: accepted (want accepted) [10.0 s]
+plant-M-k: rejected (want recorded) [10.8 s]
+    first error: plant-M-k.lean:972:49: error: Application type mismatch: The argument
+witness-M-k: accepted (want accepted) [8.9 s]
+  M-k [solution datum δ_y replaced by δ_0 (Taylor datum and norms unchanged)] (RES-M): DETECTED (witness compiled: ¬ planted statement)
+generator run 2026-11-30T13:19:07Z to 2026-11-30T13:34:57Z UTC

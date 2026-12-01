@@ -24,13 +24,27 @@ Before any of this, the bytes are bounded (contract 0.2, section 5): a certifica
 list of more than 8 MiB is a `TransportError`, which is not a verdict; the nesting depth (at most 32) is checked on
 the text before the JSON parser builds any value; every string and key must be a sequence of Unicode scalar values
 (contract 0.2, section 1).
+
+Contract 0.3 (docs/contract/certificate-v0.3.md, revision 1; new in 0.5.0). The verdict format is chosen from the
+certificate's bytes alone (`is_format_03`, section 1): a 0.3 verdict exactly when the bytes parse to an object whose
+`format` is `oscint-certificate/0.3`, a 0.2 verdict otherwise, and then everything is as in 0.2 (the legacy path,
+unchanged). A format-0.3 certificate goes through the same rules 1 to 5 (`_check_object` with a `_Contract03`, whose
+verdict builder applies rules 6 to 8 wherever rules 1 to 5 would certify, and replaces the 0.2 gate of `hop-entry`
+by the activation gate, rule 8). An acceptance manifest is validated by `_validate_acceptance` (section 2, steps
+4 to 8; section 3) before any certificate is read; with a manifest or a required format 0.3, a certificate that does
+not parse to format 0.3 is an `AcceptanceError` (step 9), never a verdict. The activation of `hop-entry` under 0.3 is
+the source constant `HOP_ENTRY_ACTIVATED` (section 8), False in 0.5.0; only a value passed explicitly to the internal
+`_check_bytes` (by the test suite's private module, never by the command line or the public API) overrides it, and
+every verdict computed so carries `+activation-test` in `checker`.
 """
 import copy
 import hashlib
 import json
 import re
+from collections import namedtuple
 
-from . import CERT_FORMAT, CERT_FORMATS, VERDICT_FORMAT, __version__, hop, kernels, phase
+from . import CERT_FORMAT, CERT_FORMAT_03, CERT_FORMATS, VERDICT_FORMAT, VERDICT_FORMAT_03, __version__, hop, kernels, \
+    phase
 from . import rational as R
 
 PRODUCER = f"oscint-cert {__version__}"
@@ -59,8 +73,25 @@ KINDS = {
     "hop-entry": ("HOP-E", ["single-site-datum-zd", "sign-convention"]),
 }
 GATED = {"hop-entry": hop.GATE}  # a constant, not an option: where rules 1 to 5 give CERTIFIED, UNRESOLVED instead
-FORMAT_REQUIRED = {"hop-entry": "oscint-certificate/0.2"}
+FORMAT_REQUIRED = {"hop-entry": "oscint-certificate/0.2"}  # among the legacy formats (hop-entry also takes 0.3)
 TOP_KEYS = {"format", "kind", "statement", "inputs", "claim", "assumptions", "producer"}
+
+# ---- contract 0.3 (docs/contract/certificate-v0.3.md, revision 1) ----
+
+# Section 8: the activation of `hop-entry` under format 0.3. A constant of this source, False in version 0.5.0. No
+# command-line option, API parameter, environment variable, import, certificate or manifest sets it; turning it on is a
+# separate change of both checkers, made only on the owner's activation decision and recorded in the contract page.
+HOP_ENTRY_ACTIVATED = False
+ACTIVATION_TEST_SUFFIX = "+activation-test"  # appended to `checker` in every verdict of the test-only path
+ACTIVATION_GATE = ("hop-entry is gated (contract 0.3, rule 8): the kind is not activated in this checker build "
+                   "(an owner's decision, section 8)")
+CONTRACT_VERSIONS = ("0.2", "0.3")  # what `make --contract` / `contract_version=` accept, exactly these strings
+# a kind is theorem-bearing if its table names a statement (contract 0.3, section 5); today only bessel-j is not
+THEOREM_FREE = frozenset(k for k, (label, _asm) in KINDS.items() if label is None)
+RULE_6 = ("the statement list is not pinned (contract 0.3, rule 6): a format-0.3 certificate is certified only "
+          "against a statement list whose expected SHA-256 was given")
+RULE_7_NO_MANIFEST = ("no acceptance manifest was given (contract 0.3, rule 7): a theorem-bearing kind is certified "
+                      "only with a pinned manifest that lists the cited statement")
 
 
 def kinds_table():
@@ -76,6 +107,18 @@ class CertError(ValueError):
 class TransportError(Exception):
     """The input was not read completely, or it is longer than its limit (contract 0.2, section 5). Not a verdict:
     the checker did not examine the input. The command line reports it with exit code 3."""
+
+
+class AcceptanceError(TransportError):
+    """Contract 0.3, section 2, steps 4 to 9: the acceptance manifest could not be read, exceeds 8 MiB, does not have
+    the expected SHA-256, is not exactly of the schema of section 3, names another statement list, or disagrees with
+    the statement list; or (step 9) acceptance pins or a required format 0.3 were given and the certificate does not
+    parse to format 0.3. A transport error: no verdict (command line: exit code 3)."""
+
+
+class UsageError03(ValueError):
+    """Contract 0.3, section 2, steps 2 and 3, on the command line: a manifest without its expected SHA-256 or the
+    reverse, or a manifest with a statement list that is not pinned. Exit code 3, no verdict."""
 
 
 # ---- transport limits (contract 0.2, section 5) ----
@@ -307,6 +350,288 @@ def load_statements(path):
     return parse_statements(read_file_limited(path, STATEMENTS_LIMIT, "statement list"))
 
 
+# ---- contract 0.3, section 1: "parse", and the choice of the verdict format ----
+
+class _JsonNumber:
+    """A JSON number token kept as its text: section 1 accepts every number of the grammar, whatever its magnitude or
+    length (`1e400`, a 301-digit integer), so none is converted."""
+    __slots__ = ("text",)
+
+    def __init__(self, text):
+        self.text = text
+
+
+def _unique_members(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:  # names compared after unescaping (the parser has unescaped them)
+            raise CertError(f"duplicate member name {R.show(k)}")
+        d[k] = v
+    return d
+
+
+def _no_literal(name):
+    raise CertError(f"{name} is not a JSON literal")
+
+
+def _deeper_than(text, limit):
+    """True if the JSON text opens a bracket at depth limit + 1 (the scan of `depth_error`, kept separate so that the
+    choice of the verdict format depends on no function of the legacy path)."""
+    d = 0
+    for m in _DEPTH_TOKENS.finditer(text):
+        c = m.group()
+        if c[0] == '"':
+            if len(c) == 1:
+                break
+            continue
+        if c in "[{":
+            d += 1
+            if d > limit:
+                return True
+        elif d > 0:
+            d -= 1
+    return False
+
+
+def _not_scalar_values(value):
+    """True if some string or member name of the parsed value holds a surrogate (a lone surrogate escape; raw ones
+    cannot pass strict UTF-8 decoding). Iterative; the value has depth at most 32 here."""
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, str):
+            if not v.isascii() and _SURROGATE.search(v):
+                return True
+        elif isinstance(v, dict):
+            for k, x in v.items():
+                if not k.isascii() and _SURROGATE.search(k):
+                    return True
+                stack.append(x)
+        elif isinstance(v, list):
+            stack.extend(v)
+    return False
+
+
+def parse_json_03(raw):
+    """Contract 0.3, section 1, "parse": the value of the bytes `raw`, or CertError if they do not parse. They parse
+    if they are a JSON text by RFC 8259, decoded as UTF-8 without byte-order mark, every string (names and values) a
+    sequence of Unicode scalar values (no lone surrogate, also not through an escape), no duplicate member name in any
+    object (after unescaping), nesting depth at most 32 (checked on the text before any value is built), no `NaN` or
+    `Infinity`. Numbers are accepted whatever their magnitude or length and kept as `_JsonNumber` (their text)."""
+    try:
+        text = bytes(raw).decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise CertError(f"not UTF-8: {e}") from None
+    if text.startswith("﻿"):
+        raise CertError("a byte-order mark")
+    if _deeper_than(text, MAX_DEPTH):
+        raise CertError(f"nested deeper than {MAX_DEPTH} levels")
+    try:
+        value = json.loads(text, object_pairs_hook=_unique_members, parse_constant=_no_literal,
+                           parse_int=_JsonNumber, parse_float=_JsonNumber)
+    except json.JSONDecodeError as e:
+        raise CertError(f"not a JSON text: {e}") from None
+    if _not_scalar_values(value):
+        raise CertError("a string is not a sequence of Unicode scalar values (a lone surrogate escape)")
+    return value
+
+
+def is_format_03(raw):
+    """Contract 0.3, section 1: True if and only if the bytes parse to a JSON object that has a member named `format`
+    whose value is a string equal to `oscint-certificate/0.3` (after unescaping, code point by code point); then the
+    verdict has format `oscint-verdict/0.3`, otherwise `oscint-verdict/0.2`. The caller has measured the bytes."""
+    try:
+        value = parse_json_03(raw)
+    except CertError:
+        return False
+    return isinstance(value, dict) and isinstance(value.get("format"), str) and value["format"] == CERT_FORMAT_03
+
+
+# ---- contract 0.3, sections 2 and 3: the acceptance manifest ----
+
+ACCEPTANCE_LIMIT = 8388608  # bytes of an acceptance manifest (8 MiB; read with the bound 8 MiB + 1)
+ACCEPTANCE_FORMAT = "oscint-acceptance/1"
+MANIFEST_KEYS = frozenset({"format", "subject_commit", "registry_sha256", "entries"})
+ENTRY_KEYS = frozenset({"label", "name", "proved_by", "commitment", "record_sha256", "log_sha256", "replay_commit",
+                        "record_path", "reviews"})
+REVIEW_KEYS = frozenset({"path", "sha256", "stamp"})
+MAX_ENTRIES = 4096
+MAX_REVIEWS = 32
+_HEX40 = re.compile("[0-9a-f]{40}")
+_HEX64 = re.compile("[0-9a-f]{64}")
+_EXPECTED_HEX64 = re.compile("[0-9a-fA-F]{64}")  # the expected digest of step 5 may be in either case
+_PATH_COMPONENT = re.compile("[A-Za-z0-9._+-]+")
+_STAMP_EXCLUDED = frozenset({"roots", "pins.txt", "statements.json"})
+
+# A validated manifest (internal; immutable): its SHA-256 (lower case), its subject commit, the SHA-256 of the
+# statement list it names, and the set of its (label, name, commitment, proved_by) tuples.
+Acceptance = namedtuple("Acceptance", ("sha256", "subject_commit", "registry_sha256", "tuples"))
+
+
+def _step(n, text):
+    return f"acceptance manifest (contract 0.3, section 2, step {n}): {text}"
+
+
+def _path_defect(s, top, name):
+    """None, or why `s` is not a path under `top` (section 3): at most 1024 characters, all ASCII; split at `/`,
+    every component matches [A-Za-z0-9._+-]+ and is neither `.` nor `..`; the first components spell `top`, and at
+    least one component follows them."""
+    if not isinstance(s, str):
+        return f"{name}: a string is required"
+    if len(s) > 1024:
+        return f"{name}: longer than 1024 characters"
+    if not s.isascii():
+        return f"{name}: not ASCII"
+    parts = s.split("/")
+    for p in parts:
+        if not _PATH_COMPONENT.fullmatch(p) or p in (".", ".."):
+            return (f"{name}: the component {R.show(p)} is empty, '.' or '..', or has a character outside "
+                    f"[A-Za-z0-9._+-]")
+    if parts[:len(top)] != list(top) or len(parts) <= len(top):
+        return f"{name}: not a path under {'/'.join(top)} (with at least one component after it)"
+    return None
+
+
+def _stamp_defect(s, name):
+    """None, or why `s` is not a stamp path: a path under `stamps` with exactly two components, the second not
+    `roots`, `pins.txt` or `statements.json`."""
+    f = _path_defect(s, ("stamps",), name)
+    if f:
+        return f
+    parts = s.split("/")
+    if len(parts) != 2:
+        return f"{name}: a stamp path has exactly two components"
+    if parts[1] in _STAMP_EXCLUDED:
+        return f"{name}: {R.show(parts[1])} is not a stamp"
+    return None
+
+
+def _string_defect(s, name, hi):
+    if not isinstance(s, str):
+        return f"{name}: a string is required"
+    if not 1 <= len(s) <= hi:  # Unicode scalar values (the parse admits no surrogate)
+        return f"{name}: a string of 1 to {hi} Unicode scalar values is required"
+    return None
+
+
+def _hex_defect(s, name, rx, n):
+    if not isinstance(s, str) or not rx.fullmatch(s):
+        return f"{name}: {n} characters [0-9a-f] are required (upper case is a defect)"
+    return None
+
+
+def _entry_defect(e, name):
+    if not isinstance(e, dict) or set(e) != ENTRY_KEYS:
+        return f"{name}: an object with exactly the members {', '.join(sorted(ENTRY_KEYS))} is required"
+    f = (_string_defect(e["label"], name + ".label", 128) or _string_defect(e["name"], name + ".name", 1024) or
+         _string_defect(e["proved_by"], name + ".proved_by", 1024))
+    for k in ("commitment", "record_sha256", "log_sha256"):
+        f = f or _hex_defect(e[k], f"{name}.{k}", _HEX64, 64)
+    f = f or _hex_defect(e["replay_commit"], name + ".replay_commit", _HEX40, 40)
+    f = f or _path_defect(e["record_path"], ("docs", "replay"), name + ".record_path")
+    if f:
+        return f
+    reviews = e["reviews"]
+    if not isinstance(reviews, list) or not 1 <= len(reviews) <= MAX_REVIEWS:
+        return f"{name}.reviews: an array of 1 to {MAX_REVIEWS} objects is required"
+    paths = set()
+    for j, r in enumerate(reviews):
+        rn = f"{name}.reviews[{j}]"
+        if not isinstance(r, dict) or set(r) != REVIEW_KEYS:
+            return f"{rn}: an object with exactly the members path, sha256, stamp is required"
+        f = (_path_defect(r["path"], ("review",), rn + ".path") or _hex_defect(r["sha256"], rn + ".sha256", _HEX64, 64)
+             or _stamp_defect(r["stamp"], rn + ".stamp"))
+        if f:
+            return f
+        if r["path"] in paths:
+            return f"{rn}.path: the review path {R.show(r['path'])} occurs twice in one entry"
+        paths.add(r["path"])
+    return None
+
+
+def manifest_defect(m):
+    """None, or the first defect of the parsed manifest `m` against the schema of contract 0.3, section 3. Any defect
+    anywhere is a defect, also in an entry that no certificate cites."""
+    stack = [(m, "manifest")]
+    while stack:  # nothing but strings, arrays and objects
+        v, where = stack.pop()
+        if isinstance(v, _JsonNumber):
+            return f"{where}: a number (only strings, arrays and objects may occur)"
+        if v is True or v is False:
+            return f"{where}: true or false (only strings, arrays and objects may occur)"
+        if v is None:
+            return f"{where}: null (only strings, arrays and objects may occur)"
+        if isinstance(v, dict):
+            stack.extend((x, f"{where}.{k}") for k, x in v.items())
+        elif isinstance(v, list):
+            stack.extend((x, f"{where}[{i}]") for i, x in enumerate(v))
+    if not isinstance(m, dict):
+        return "the manifest is not a JSON object"
+    if set(m) != MANIFEST_KEYS:
+        return f"the manifest must have exactly the members {', '.join(sorted(MANIFEST_KEYS))}"
+    if not isinstance(m["format"], str) or m["format"] != ACCEPTANCE_FORMAT:
+        return f"format: must be {ACCEPTANCE_FORMAT!r}, not {R.show(m['format'])}"
+    f = _hex_defect(m["subject_commit"], "subject_commit", _HEX40, 40) or \
+        _hex_defect(m["registry_sha256"], "registry_sha256", _HEX64, 64)
+    if f:
+        return f
+    entries = m["entries"]
+    if not isinstance(entries, list) or not 1 <= len(entries) <= MAX_ENTRIES:
+        return f"entries: an array of 1 to {MAX_ENTRIES} objects is required"
+    labels = set()
+    for i, e in enumerate(entries):
+        f = _entry_defect(e, f"entries[{i}]")
+        if f:
+            return f
+        if e["label"] in labels:
+            return f"entries[{i}].label: the label {R.show(e['label'])} occurs twice"
+        labels.add(e["label"])
+    return None
+
+
+def _validate_acceptance(raw, expected_sha256, statements, statements_sha256):
+    """Contract 0.3, section 2, steps 4 (of bytes in memory: more than 8 MiB) to 8, in that order, for the manifest
+    whose bytes are `raw`, its expected SHA-256 and the statement list (`statements`, {label: entry}) whose SHA-256 is
+    `statements_sha256`. Returns an `Acceptance`; every failure is an AcceptanceError. Steps 1 to 3 (the statement
+    list read, pinned, the pair given) are the caller's. The evidence the manifest names is not examined (section 3)."""
+    if len(raw) > ACCEPTANCE_LIMIT:
+        raise AcceptanceError(_step(4, f"longer than {ACCEPTANCE_LIMIT} bytes; it was not examined"))
+    if not isinstance(expected_sha256, str) or not _EXPECTED_HEX64.fullmatch(expected_sha256):
+        raise AcceptanceError(_step(5, "the expected SHA-256 must be exactly 64 hexadecimal characters"))
+    sha = hashlib.sha256(raw).hexdigest()
+    if expected_sha256.lower() != sha:
+        raise AcceptanceError(_step(5, f"the manifest has SHA-256 {sha}, not the expected {expected_sha256}"))
+    try:
+        m = parse_json_03(raw)
+    except CertError as e:
+        raise AcceptanceError(_step(6, f"the manifest does not parse: {e}")) from None
+    f = manifest_defect(m)
+    if f:
+        raise AcceptanceError(_step(6, f))
+    if m["registry_sha256"] != statements_sha256:
+        raise AcceptanceError(_step(7, f"registry_sha256 is {m['registry_sha256']}, but the statement list given has "
+                                       f"SHA-256 {statements_sha256}"))
+    tuples = set()
+    for i, e in enumerate(m["entries"]):
+        row = statements.get(e["label"])
+        if row is None:
+            raise AcceptanceError(_step(8, f"entries[{i}]: label {R.show(e['label'])} is not a label of the "
+                                           f"statement list"))
+        for k in ("name", "commitment"):
+            if e[k] != row.get(k):
+                raise AcceptanceError(_step(8, f"entries[{i}] ({e['label']}): its {k} differs from the statement "
+                                               f"list's"))
+        pb = row.get("proved_by")
+        if not (isinstance(pb, str) and pb != ""):
+            raise AcceptanceError(_step(8, f"entries[{i}] ({e['label']}): the statement list has no proved_by (a "
+                                           f"non-empty string) for it"))
+        if e["proved_by"] != pb:
+            raise AcceptanceError(_step(8, f"entries[{i}] ({e['label']}): its proved_by differs from the statement "
+                                           f"list's"))
+        tuples.add((e["label"], e["name"], e["commitment"], e["proved_by"]))
+    return Acceptance(sha, m["subject_commit"], m["registry_sha256"], frozenset(tuples))
+
+
 INPUT_LEN = 100  # input numerals longer than this are beyond the computation budget (UNRESOLVED)
 
 
@@ -519,10 +844,11 @@ def _statement_finding(label, st, statements):
     return None
 
 
-def _structure(cert, statements):
+def _structure(cert, statements, formats=CERT_FORMATS):
     """Every structural defect of a certificate object (contract section 5, rule 1), in a fixed order; [] if none.
     Each part is examined even when another part is defective; a part that depends on the kind is examined only
-    when the kind is known."""
+    when the kind is known. `formats`: the legacy formats, or (contract 0.3) the format 0.3 alone, whose schema is
+    that of format 0.2 with only the value of `format` changed (contract 0.3, section 1)."""
     found = []
 
     def note(f):
@@ -531,8 +857,8 @@ def _structure(cert, statements):
 
     if set(cert) != TOP_KEYS:
         note(f"top-level keys must be exactly {sorted(TOP_KEYS)}")
-    if "format" in cert and not (isinstance(cert["format"], str) and cert["format"] in CERT_FORMATS):
-        note(f"format must be one of {', '.join(repr(f) for f in CERT_FORMATS)}")
+    if "format" in cert and not (isinstance(cert["format"], str) and cert["format"] in formats):
+        note(f"format must be one of {', '.join(repr(f) for f in formats)}")
     if "producer" in cert and not isinstance(cert["producer"], str):
         note("producer must be a string")
     kind = cert.get("kind")
@@ -630,10 +956,15 @@ def _enc(i, digits=80):
     return {"lo": R.fmt(r[0]), "hi": R.fmt(r[1])}
 
 
-def make(kind, inputs, statements, digits=30):
+def make(kind, inputs, statements, digits=30, contract_version="0.2"):
     """Produce a certificate. The producer is not trusted; `check` decides. Raises CertError for inputs in the
     REJECTED column of contract section 4 (or an unknown kind), R.Unresolved for inputs in the UNRESOLVED column or
-    beyond the budget, and CertError when the hypothesis of vdc-hypothesis is not established."""
+    beyond the budget, and CertError when the hypothesis of vdc-hypothesis is not established. `contract_version`:
+    exactly "0.2" (the default: format `oscint-certificate/0.2`) or "0.3" (format `oscint-certificate/0.3`, contract
+    0.3, section 1; the same certificate with only `format` changed); any other value is a CertError."""
+    if not (isinstance(contract_version, str) and contract_version in CONTRACT_VERSIONS):
+        raise CertError(f"contract version must be exactly '0.2' or '0.3', not {R.show(contract_version)}")
+    fmt03 = contract_version == "0.3"
     if not isinstance(kind, str) or kind not in KINDS:
         raise CertError(f"unknown kind {R.show(kind)}")
     label, assumptions = KINDS[kind]
@@ -649,16 +980,17 @@ def make(kind, inputs, statements, digits=30):
         stmt = {"label": label, "name": s["name"], "commitment": s["commitment"]}
     if kind == "hop-entry":
         claim = _hop_claim(_values(kind, inputs))
-        return {"format": FORMAT_REQUIRED[kind], "kind": kind, "statement": stmt, "inputs": copy.deepcopy(inputs),
-                "claim": claim, "assumptions": list(assumptions), "producer": PRODUCER}
+        return {"format": CERT_FORMAT_03 if fmt03 else FORMAT_REQUIRED[kind], "kind": kind, "statement": stmt,
+                "inputs": copy.deepcopy(inputs), "claim": claim, "assumptions": list(assumptions),
+                "producer": PRODUCER}
     res = _compute(kind, _values(kind, inputs), digits)
     claim = dict(_enc(res["enclosure"], digits))
     if kind == "vdc-hypothesis":
         if res["hypothesis"] != "PASS":
             raise CertError(f"hypothesis not established: {res['hypothesis']} {json.dumps(res['detail'])}")
         claim = {"holds": True, "bound": _enc(res["enclosure"], digits)}
-    return {"format": CERT_FORMAT, "kind": kind, "statement": stmt, "inputs": copy.deepcopy(inputs), "claim": claim,
-            "assumptions": list(assumptions), "producer": PRODUCER}
+    return {"format": CERT_FORMAT_03 if fmt03 else CERT_FORMAT, "kind": kind, "statement": stmt,
+            "inputs": copy.deepcopy(inputs), "claim": claim, "assumptions": list(assumptions), "producer": PRODUCER}
 
 
 def _hop_claim(v):
@@ -681,9 +1013,12 @@ def _hop_claim(v):
     return claim
 
 
-def _check_hop(cert, extra, unproved):
+def _check_hop(cert, extra, unproved, ctx=None):
     """Rules 2 to 6 for hop-entry (contract 0.2, section 8), for a certificate that passed rule 1. The gate is
-    applied last: where rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with the gate's reason."""
+    applied last: where rules 1 to 5 would give CERTIFIED, the verdict is UNRESOLVED with the gate's reason. Under
+    format 0.3 (`ctx`, contract 0.3) the 0.2 gate does not apply: where rules 1 to 5 would certify, the verdict
+    builder of `ctx` applies rules 6 to 8 (rule 8 is the activation gate)."""
+    V = _verdict if ctx is None else ctx.verdict
     try:
         _hop_inputs_range(cert["inputs"])
         _claim_range("hop-entry", cert["claim"])
@@ -691,34 +1026,37 @@ def _check_hop(cert, extra, unproved):
                    for k in HOP_CLAIM_KEYS}
         v = _hop_values(cert["inputs"])
     except R.Unresolved as e:
-        return _verdict("UNRESOLVED", cert, [str(e)], extra)
+        return V("UNRESOLVED", cert, [str(e)], extra)
     except Exception as e:  # noqa: BLE001 -- well-formed: a limit of the checker (contract 0.2, section 4)
-        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+        return V("UNRESOLVED", cert, [_failed(e)], extra)
     digits = v["digits"]
     try:
         pr, pi, r = hop.centre_and_radius(v)
     except R.Unresolved as e:
-        return _verdict("UNRESOLVED", cert, [str(e)], extra)
+        return V("UNRESOLVED", cert, [str(e)], extra)
     except Exception as e:  # noqa: BLE001
-        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+        return V("UNRESOLVED", cert, [_failed(e)], extra)
     for dg in (digits, hop.recompute_digits(digits)):
         try:
             enc = hop.enclosures(pr, pi, r, dg)
             extra["recomputed"] = {k: _enc(enc[k]) for k in HOP_CLAIM_KEYS}
         except R.Unresolved as e:
-            return _verdict("UNRESOLVED", cert, [str(e)], extra)
+            return V("UNRESOLVED", cert, [str(e)], extra)
         except Exception as e:  # noqa: BLE001
-            return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+            return V("UNRESOLVED", cert, [_failed(e)], extra)
         disjoint = [k for k in HOP_CLAIM_KEYS if R.disjoint(claimed[k], enc[k])]
         if disjoint:
-            return _verdict("REJECTED", cert, [f"the claimed {k} enclosure is disjoint from the recomputed one"
-                                               for k in disjoint], extra)
+            return V("REJECTED", cert, [f"the claimed {k} enclosure is disjoint from the recomputed one"
+                                        for k in disjoint], extra)
         if all(R.contains(claimed[k], enc[k]) for k in HOP_CLAIM_KEYS):
-            # rule 5 before the gate (revision 2, item 2): an unproved statement is the reason; else the gate's
-            return _verdict("UNRESOLVED", cert, [unproved] if unproved else [GATED["hop-entry"]], extra)
+            if ctx is None:
+                # rule 5 before the gate (revision 2, item 2): an unproved statement is the reason; else the gate's
+                return _verdict("UNRESOLVED", cert, [unproved] if unproved else [GATED["hop-entry"]], extra)
+            # contract 0.3: rule 5, then rules 6 to 8 in the verdict builder (no 0.2 gate)
+            return V("UNRESOLVED", cert, [unproved], extra) if unproved else V("CERTIFIED", cert, [], extra)
     narrow = [k for k in HOP_CLAIM_KEYS if not R.contains(claimed[k], enc[k])]
-    return _verdict("UNRESOLVED", cert, [f"the claimed {k} enclosure neither contains nor is disjoint from the "
-                                         "recomputed one" for k in narrow], extra)
+    return V("UNRESOLVED", cert, [f"the claimed {k} enclosure neither contains nor is disjoint from the "
+                                  "recomputed one" for k in narrow], extra)
 
 
 def _known_kind(cert):
@@ -731,12 +1069,70 @@ def _verdict(status, cert, reasons, extra=None):
     kind = _known_kind(cert)
     if status == "CERTIFIED" and kind in GATED:  # second guard of the gate (the first is in _check_hop)
         status, reasons = "UNRESOLVED", list(reasons) + [GATED[kind]]
-    v = {"format": VERDICT_FORMAT, "status": status, "kind": _known_kind(cert),
+    return _verdict_fields(VERDICT_FORMAT, status, cert, reasons, extra)
+
+
+def _verdict_fields(fmt, status, cert, reasons, extra):
+    """The keys of the 0.2 verdict (contract section 5), with `format` `fmt`; no gate is applied here."""
+    v = {"format": fmt, "status": status, "kind": _known_kind(cert),
          "reasons": cap_reasons(reasons), "checker": PRODUCER, "statements_sha256": None, "statement": None,
          "numeric_rung": None, "assumptions": None, "recomputed": None, "hypothesis": None,
          "certificate_sha256": None, "statements_pinned": False}
     v.update(extra or {})
     return v
+
+
+class _Contract03:
+    """One check of a certificate that parses to format 0.3 (contract 0.3, sections 4 and 5). `verdict` is the only
+    builder of 0.3 verdicts: it has the keys of the 0.2 verdict, format `oscint-verdict/0.3`, and `accepted`,
+    `acceptance_sha256`, `acceptance_pinned`, `acceptance_subject`; where rules 1 to 5 would give CERTIFIED it applies
+    rule 6 (pinned list), rule 7 (accepted, theorem-bearing kinds) and rule 8 (activation, hop-entry), in this order.
+    `accepted` stays null until rule 1 has passed (`rule_1_passed`), and is null again after an internal failure."""
+    __slots__ = ("pinned", "acceptance", "activated", "accepted")
+
+    def __init__(self, pinned, acceptance, activated):
+        self.pinned = bool(pinned)
+        self.acceptance = acceptance  # an Acceptance, or None when no pair was given
+        self.activated = activated is True
+        self.accepted = None
+
+    def rule_1_passed(self, cert, statements):
+        """Section 4: once rule 1 has passed, `accepted` is true or false for a theorem-bearing kind when a pair was
+        given: true if the manifest has an entry whose (label, name, commitment, proved_by) equals the cited
+        statement's label, name and commitment from the certificate (which rule 1 matched to the list) and proved_by
+        from the list."""
+        label = KINDS[cert["kind"]][0]
+        if self.acceptance is None or label is None:
+            self.accepted = None
+            return
+        st = cert["statement"]
+        pb = statements[label].get("proved_by")
+        self.accepted = isinstance(pb, str) and (st["label"], st["name"], st["commitment"], pb) in \
+            self.acceptance.tuples
+
+    def verdict(self, status, cert, reasons, extra=None):
+        kind = _known_kind(cert)
+        if status == "CERTIFIED":  # rules 6 to 8: the first that decides, decides
+            if not self.pinned:
+                status, reasons = "UNRESOLVED", [RULE_6]
+            elif kind not in THEOREM_FREE and self.accepted is not True:
+                status, reasons = "UNRESOLVED", [RULE_7_NO_MANIFEST if self.acceptance is None else
+                                                 f"statement {KINDS[kind][0] if kind else None} is not listed in "
+                                                 f"the pinned acceptance manifest (contract 0.3, rule 7)"]
+            elif kind == "hop-entry" and not self.activated:
+                status, reasons = "UNRESOLVED", [ACTIVATION_GATE]
+        v = _verdict_fields(VERDICT_FORMAT_03, status, cert, reasons, extra)
+        a = self.acceptance
+        v["accepted"] = self.accepted
+        v["acceptance_sha256"] = None if a is None else a.sha256
+        v["acceptance_pinned"] = a is not None
+        v["acceptance_subject"] = None if a is None else a.subject_commit
+        return v
+
+    def internal(self, cert, e, statements_sha256):
+        """An internal failure of the checker: UNRESOLVED with `accepted` null, in the 0.3 verdict (section 4)."""
+        self.accepted = None
+        return self.verdict("UNRESOLVED", cert, [_internal(e)], {"statements_sha256": statements_sha256})
 
 
 def _failed(e):
@@ -749,32 +1145,40 @@ def _internal(e):
             f"{type(e).__name__}: {e}")
 
 
-def _check(cert, statements, statements_sha256, digits=30):
+def _check(cert, statements, statements_sha256, digits=30, *, ctx=None):
     """The checker on a parsed certificate, against a statement mapping whose hash the CALLER vouches for: internal
     (the command line and `oscint_cert.api` pass the hash of the bytes they parsed). Returns a verdict whose status
     is CERTIFIED, REJECTED or UNRESOLVED; an internal failure outside the computation is UNRESOLVED (contract 0.2,
-    section 4, erratum L-7), never REJECTED, CERTIFIED or an exception."""
+    section 4, erratum L-7), never REJECTED, CERTIFIED or an exception. Without `ctx` this is the checker of formats
+    0.1 and 0.2 (a 0.2 verdict; format 0.3 is then an unknown format); with a `_Contract03` (given only by
+    `_check_bytes`, for bytes that parse to format 0.3) it gives the 0.3 verdict."""
     try:
-        return _check_object(cert, statements, statements_sha256, digits)
+        return _check_object(cert, statements, statements_sha256, digits, ctx)
     except Exception as e:  # noqa: BLE001 -- a defect of the checker: never CERTIFIED, never REJECTED
         try:  # echo a known kind only for a value that is a JSON value under contract 0.2 (section 3)
             safe = cert if isinstance(cert, dict) and text_defect(cert) is None else {}
         except Exception:  # noqa: BLE001
             safe = {}
+        if ctx is not None:  # contract 0.3, section 4: accepted null, in the verdict format already chosen
+            return ctx.internal(safe, e, statements_sha256)
         return _verdict("UNRESOLVED", safe, [_internal(e)], {"statements_sha256": statements_sha256})
 
 
-def _check_object(cert, statements, statements_sha256, digits):
+def _check_object(cert, statements, statements_sha256, digits, ctx=None):
+    V = _verdict if ctx is None else ctx.verdict
     if not isinstance(cert, dict):
-        return _verdict("REJECTED", {}, ["certificate is not an object"], {"statements_sha256": statements_sha256})
+        return V("REJECTED", {}, ["certificate is not an object"], {"statements_sha256": statements_sha256})
     # phase 1: structure. Nothing below runs unless the whole certificate is well-formed.
     text = text_defect(cert)  # depth and Unicode scalar values (contract 0.2, sections 1 and 5)
     if text is not None:  # not a JSON value under contract 0.2: kind null (section 3, erratum L-2)
-        return _verdict("REJECTED", {}, [f"malformed certificate: {text}"], {"statements_sha256": statements_sha256})
-    found = _structure(cert, statements)  # an exception here is an internal failure (UNRESOLVED), see _check
+        return V("REJECTED", {}, [f"malformed certificate: {text}"], {"statements_sha256": statements_sha256})
+    # an exception here is an internal failure (UNRESOLVED), see _check
+    found = _structure(cert, statements) if ctx is None else _structure(cert, statements, (CERT_FORMAT_03,))
     if found:
-        return _verdict("REJECTED", cert, [f"malformed certificate: {f}" for f in found],
-                        {"statements_sha256": statements_sha256})
+        return V("REJECTED", cert, [f"malformed certificate: {f}" for f in found],
+                 {"statements_sha256": statements_sha256})
+    if ctx is not None:  # rule 1 passed: `accepted` is decided now (contract 0.3, section 4)
+        ctx.rule_1_passed(cert, statements)
     kind = cert["kind"]
     label, assumptions = KINDS[kind]
     extra = {"statements_sha256": statements_sha256, "numeric_rung": "L2 (exact rational arithmetic)",
@@ -793,7 +1197,7 @@ def _check_object(cert, statements, statements_sha256, digits):
         if not proved:
             unproved = f"statement {label} has no machine-checked proof in this statement list"
     if kind == "hop-entry":
-        return _check_hop(cert, extra, unproved)
+        return _check_hop(cert, extra, unproved, ctx)
     # phase 2: supported range. Nothing is compared, nothing is computed.
     try:
         _inputs_range(kind, cert["inputs"])
@@ -802,9 +1206,9 @@ def _check_object(cert, statements, statements_sha256, digits):
         claimed = (R.parse_rational(box["lo"]), R.parse_rational(box["hi"]))
         values = _values(kind, cert["inputs"])
     except R.Unresolved as e:
-        return _verdict("UNRESOLVED", cert, [str(e)], extra)
+        return V("UNRESOLVED", cert, [str(e)], extra)
     except Exception as e:  # noqa: BLE001 -- well-formed (rule 1 passed): a limit of the checker (contract 0.2, s. 4)
-        return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+        return V("UNRESOLVED", cert, [_failed(e)], extra)
     # phase 3: recompute, then the rules 3 to 6 of contract section 5.
     last = None
     for dg in (digits, 2 * digits):
@@ -815,48 +1219,77 @@ def _check_object(cert, statements, statements_sha256, digits):
                 hyp = {"status": res["hypothesis"], "detail": res["detail"]}
                 json.dumps(hyp, allow_nan=False)  # a detail that cannot be printed is a limit of the checker
         except R.Unresolved as e:
-            return _verdict("UNRESOLVED", cert, [str(e)], extra)
+            return V("UNRESOLVED", cert, [str(e)], extra)
         except RecursionError:
-            return _verdict("UNRESOLVED", cert, ["computation budget exceeded"], extra)
+            return V("UNRESOLVED", cert, ["computation budget exceeded"], extra)
         except Exception as e:  # noqa: BLE001 -- the certificate is well-formed: a limit of the checker, not of it
-            return _verdict("UNRESOLVED", cert, [_failed(e)], extra)
+            return V("UNRESOLVED", cert, [_failed(e)], extra)
         if kind == "vdc-hypothesis":
             extra["hypothesis"] = hyp
             if res["hypothesis"] == "FAIL":
-                return _verdict("REJECTED", cert, ["the hypothesis fails at an exhibited point"], extra)
+                return V("REJECTED", cert, ["the hypothesis fails at an exhibited point"], extra)
             if res["hypothesis"] != "PASS":
                 why = res["detail"].get("reason", "no reason recorded")
-                return _verdict("UNRESOLVED", cert, [f"the hypothesis could not be decided: {why}"], extra)
+                return V("UNRESOLVED", cert, [f"the hypothesis could not be decided: {why}"], extra)
         extra["recomputed"] = recomputed
         if R.contains(claimed, res["enclosure"]):
             if unproved:
-                return _verdict("UNRESOLVED", cert, [unproved], extra)
-            return _verdict("CERTIFIED", cert, [], extra)
+                return V("UNRESOLVED", cert, [unproved], extra)
+            return V("CERTIFIED", cert, [], extra)
         if R.disjoint(claimed, res["enclosure"]):
-            return _verdict("REJECTED", cert, ["the claimed enclosure is disjoint from the recomputed one"], extra)
+            return V("REJECTED", cert, ["the claimed enclosure is disjoint from the recomputed one"], extra)
         last = "the claimed enclosure neither contains nor is disjoint from the recomputed one"
     # the claim cuts through the true value's enclosure at both precisions: it is too narrow to be confirmed
-    return _verdict("UNRESOLVED", cert, [last], extra)
+    return V("UNRESOLVED", cert, [last], extra)
 
 
-def _check_bytes(raw, statements, statements_sha256, digits=30, pinned=False):
+def _check_bytes(raw, statements, statements_sha256, digits=30, pinned=False, *, acceptance=None, require_03=False,
+                 activation=None):
     """Internal: the checker on the bytes of a certificate, against a statement mapping whose hash and pin the CALLER
     vouches for; the one function behind `python -m oscint_cert check`, `oscint_cert.api.verify_bytes` and the public
     `check_bytes`, each of which hashes the list it parsed. More than 1 MiB is a TransportError, raised before
     anything is parsed or hashed (no verdict). Bytes that are not a JSON value under contract 0.2 (invalid UTF-8, a
     lone surrogate, depth over 32, a duplicate key, a grammar error) give REJECTED with kind null; `pinned` is
-    recorded as `statements_pinned`, and `certificate_sha256` is the SHA-256 of `raw`."""
+    recorded as `statements_pinned`, and `certificate_sha256` is the SHA-256 of `raw`.
+
+    Contract 0.3: the verdict format is chosen from the bytes (`is_format_03`). `acceptance` (an `Acceptance` made by
+    `_validate_acceptance` against this statement list, or None) and `require_03` are the caller's trust inputs; with
+    either, bytes that do not parse to format 0.3 raise AcceptanceError (section 2, step 9), never a verdict.
+    `activation`: None (the command line and the public API: the source constant `HOP_ENTRY_ACTIVATED` decides rule
+    8) or a bool passed explicitly by the test suite's private module only (contract 0.3, section 8); every verdict
+    computed with an explicit value has `checker` ending in `+activation-test`, also a 0.2 verdict, whose gate stays
+    the 0.2 gate whatever the value."""
     check_size(raw, CERT_LIMIT, "certificate")
+    pins = acceptance is not None or bool(require_03)
     try:
-        cert = loads_certificate(raw.decode("utf-8"))
-    except (json.JSONDecodeError, UnicodeDecodeError, CertError) as e:
-        v = _verdict("REJECTED", {}, [f"not strict JSON in UTF-8: {e}"], {"statements_sha256": statements_sha256})
-    except Exception as e:  # noqa: BLE001 -- not a property of the text: a defect of the checker (erratum L-7)
+        fmt03 = is_format_03(raw)
+    except Exception as e:  # noqa: BLE001 -- a defect of the checker while choosing the verdict format
+        if pins:  # no verdict of format 0.3 can be given, and a legacy verdict must not be (section 2, step 9)
+            raise AcceptanceError(f"certificate (contract 0.3, section 2, step 9): the verdict format could not be "
+                                  f"chosen (internal failure of the checker: {type(e).__name__}: {e})") from None
         v = _verdict("UNRESOLVED", {}, [_internal(e)], {"statements_sha256": statements_sha256})
     else:
-        v = _check(cert, statements, statements_sha256, digits)
+        if not fmt03 and pins:
+            raise AcceptanceError("certificate (contract 0.3, section 2, step 9): acceptance pins or a required "
+                                  "format 0.3 were given, and the certificate does not parse to format "
+                                  f"{CERT_FORMAT_03!r}; no verdict")
+        ctx = None
+        if fmt03:
+            ctx = _Contract03(pinned, acceptance, HOP_ENTRY_ACTIVATED if activation is None else activation is True)
+        V = _verdict if ctx is None else ctx.verdict
+        try:
+            cert = loads_certificate(raw.decode("utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError, CertError) as e:
+            v = V("REJECTED", {}, [f"not strict JSON in UTF-8: {e}"], {"statements_sha256": statements_sha256})
+        except Exception as e:  # noqa: BLE001 -- not a property of the text: a defect of the checker (erratum L-7)
+            v = _verdict("UNRESOLVED", {}, [_internal(e)], {"statements_sha256": statements_sha256}) if ctx is None \
+                else ctx.internal({}, e, statements_sha256)
+        else:
+            v = _check(cert, statements, statements_sha256, digits, ctx=ctx)
     v["statements_pinned"] = bool(pinned)
     v["certificate_sha256"] = hashlib.sha256(raw).hexdigest()
+    if activation is not None:  # the test-only path of contract 0.3, section 8
+        v["checker"] = v["checker"] + ACTIVATION_TEST_SUFFIX
     return v
 
 
@@ -867,7 +1300,9 @@ def check_bytes(raw, statement_list, *, digits=30, expected_sha256=None):
     or a `oscint_cert.api.PinnedRegistry` (which carries its own pin; `expected_sha256` must then be None). No
     statement mapping, hash or pin flag is taken from the caller. More than 1 MiB of certificate or 8 MiB of list is
     a TransportError; an unusable list, or one without the expected hash, is a CertError; bad certificate content is
-    a REJECTED verdict."""
+    a REJECTED verdict. A certificate that parses to format 0.3 gets a 0.3 verdict without acceptance pins (contract
+    0.3: `accepted` null, so UNRESOLVED for a theorem-bearing kind); pins are taken by `oscint_cert.api.verify_bytes`
+    and `verify_file` only."""
     from .api import PinnedRegistry  # imported here: api imports this module
     if not isinstance(raw, (bytes, bytearray, memoryview)):
         raise TypeError(f"raw must be bytes, not {type(raw).__name__}")

@@ -1,0 +1,485 @@
+#!/usr/bin/env python3
+"""Generate and compile planted copies of the draft batch-SPLX statements against copies of their sanity theorems.
+
+As the batch-SPL-N generator (docs/replay/plants/2026-11-28-SPLN/plants_spln.py.txt), with one change of harness:
+the sanity layer is NOT compiled into a library. Every generated file imports only the three repository modules the
+sanity layer imports (built .olean files of the repository) and carries, in the namespace of the sanity layer, verbatim
+copies of exactly the unconditional sanity declarations it needs (the dependency closure of what it uses), so every
+file compiles with the command of the brief:
+    cd /home/user/lean-oscillatory && nice -n 10 lake env lean -DautoImplicit=false FILE
+The draft statement module (OscInt/Statements/StationaryLeadingExtremum.lean, not frozen, already built in the
+repository) is read from a copy (stmt/StationaryLeadingExtremum.lean). For each plant, under the prefix P_:
+  ok-      : a copy of ONE statement constant (no mutation), then renamed copies of every sanity theorem that names
+             that constant (P_..., so that they go through the copy), after their unconditional dependencies;
+  plant-   : the same with exactly one textual replacement in the statement copy; whether the copied scripts reject
+             it is recorded and never counted as a detection;
+  witness- : the planted copy and compiled theorem(s) of one kind, each followed by #print axioms:
+    not    : ¬ planted, from proved repository theorems and unconditional sanity data      -> DETECTED
+    rel    : unproved SPLX draft → ¬ planted                                             -> NOT DETECTED (relative)
+    weak   : draft → planted                                                             -> TRUE WEAKENING
+    equiv  : draft → planted and planted → draft                                         -> TRUE WEAKENING (EQUIVALENT)
+    strong : planted → draft                                                             -> NOT DETECTED (STRENGTHENING)
+    char   : planted → (what a detection would have to refute)                           -> NOT DETECTED (characterised)
+A witness counts only if it compiles (exit 0) and every theorem in it depends on a subset of propext,
+Classical.choice, Quot.sound. No file proves, or uses a proof of, a batch-SPLX statement. Compiler output is recorded
+with the scratch directory removed from the paths.
+Usage: plants_splx.py WORK OUTDIR GENDIR SANITY_FILE   (ONLY=id,id,... restricts to some plants)
+"""
+import os, re, subprocess, sys, textwrap, time
+
+WORK, OUT, GEN, SANF = [os.path.abspath(a) for a in sys.argv[1:5]]
+REPO = '/home/user/lean-oscillatory'
+SCR = os.path.dirname(WORK)
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(GEN, exist_ok=True)
+STMT = open(os.path.join(WORK, 'stmt/StationaryLeadingExtremum.lean')).read().split('\n')
+SAN_ALL = open(SANF).read()
+NS = 'namespace OscInt.API.StationaryLeadingExtremumSanity'
+SAN = SAN_ALL[SAN_ALL.index(NS):SAN_ALL.index('end OscInt.API.StationaryLeadingExtremumSanity')].split('\n')
+M, V, K, B = ('SplKernelArgmaxStatement', 'SplKernelMaxValueStatement', 'StationaryLeadingTightStatement',
+              'StationaryLeadingBestConstantStatement')
+STATEMENTS = [M, V, K, B]
+DECL = re.compile(r"^(?:noncomputable )?(theorem|def) ([A-Za-z_0-9']+)")
+WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9']*")
+IMPORTS = ('import OscInt.Statements.StationaryLeadingExtremum\nimport OscInt.Front.StationaryLeadingSharpSanity\n'
+           'import OscInt.Front.StationaryLeadingSharpFinal\n')
+OPEN = 'open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory'
+assert OPEN in SAN_ALL and all(l in SAN_ALL for l in IMPORTS.strip().split('\n'))
+HEAD = NS + '\n\n' + OPEN + '\n'
+CLOSE = '\n\nend OscInt.API.StationaryLeadingExtremumSanity\n'
+
+
+def stmt_block(name):
+    for i, l in enumerate(STMT):
+        m = DECL.match(l)
+        if m and m.group(2) == name:
+            j = i
+            while j < len(STMT) and STMT[j].strip() != '':
+                j += 1
+            return '\n'.join(STMT[i:j])
+    raise SystemExit(f'not found: {name}')
+
+
+def data_blocks():
+    res, cur = {}, []
+    for l in SAN[1:] + ['']:
+        if l.strip() == '':
+            for c in cur:
+                m = DECL.match(c)
+                if m:
+                    res[m.group(2)] = (len(res), '\n'.join(cur))
+                    break
+            cur = []
+        else:
+            cur.append(l)
+    return res
+
+
+DATA = data_blocks()
+ORDER = sorted(DATA, key=lambda n: DATA[n][0])
+
+
+def body_words(t):
+    ls = t.split('\n')
+    k = next((i for i, l in enumerate(ls) if DECL.match(l)), 0)
+    return set(WORD.findall('\n'.join(ls[k:])))
+
+
+DEPS = {n: {w for w in body_words(t) if w in DATA and w != n} for n, (_, t) in DATA.items()}
+THROUGH = {st: [n for n in ORDER if st in body_words(DATA[n][1])] for st in STATEMENTS}
+for st in STATEMENTS:
+    assert THROUGH[st], st
+
+
+def closure(names):
+    seen, todo = set(), list(names)
+    while todo:
+        n = todo.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        todo += DEPS[n]
+    return seen
+
+
+def wrap(s):
+    return '\n'.join(textwrap.wrap('/-- ' + s + ' -/', 118))
+
+
+def rename(text, names):
+    ls = text.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    doc, decl = '\n'.join(ls[:k]), '\n'.join(ls[k:])
+    for n in sorted(names, key=len, reverse=True):
+        decl = re.sub(r"(?<![\w.'])" + re.escape(n) + r"(?![\w'])", 'P_' + n, decl)
+    return (doc + '\n' if doc else '') + decl
+
+
+def make(stmt, mut, planted, note, witness=None):
+    old, new, count = mut
+    t = stmt_block(stmt)
+    if planted:
+        assert t.count(old) == count, (stmt, old, t.count(old))
+        t = t.replace(old, new)
+    doc = f'PLANTED copy of `{stmt}`: {note}.' if planted else f'Unplanted copy of `{stmt}`.'
+    copy = rename(wrap(doc) + '\n' + t, [stmt])
+    if witness is None:
+        through = THROUGH[stmt]
+        deps = closure(through) - set(through)
+        # an unconditional dependency never uses a copied (renamed) theorem
+        assert all(not (DEPS[d] & set(through)) for d in deps), stmt
+        parts = [DATA[n][1] for n in ORDER if n in deps] + [copy]
+        parts += [rename(DATA[n][1], [stmt] + through) for n in through]
+    else:
+        used = {w for w in WORD.findall(witness) if w in DATA}
+        deps = closure(used)
+        parts = [DATA[n][1] for n in ORDER if n in deps] + [copy, witness.strip('\n')]
+        for n in re.findall(r'^theorem ([A-Za-z_0-9]+)', witness, re.M):
+            parts.append(f'#print axioms {n}')
+    return IMPORTS + '\n' + HEAD + '\n' + '\n\n'.join(parts) + CLOSE
+
+
+def compile_text(tag, text):
+    src = os.path.join(GEN, tag + '.lean')
+    open(src, 'w').write(text)
+    t0 = time.time()
+    env = dict(os.environ)
+    env['PATH'] = os.path.expanduser('~/.elan/bin') + ':' + env['PATH']
+    r = subprocess.run(['nice', '-n', '10', 'lake', 'env', 'lean', '-DautoImplicit=false', src], cwd=REPO, env=env,
+                       capture_output=True, text=True, timeout=1800)
+    out = (r.stdout + r.stderr).replace(GEN + os.sep, '').replace(SCR + os.sep, '')
+    return r.returncode, out, time.time() - t0
+
+
+BR = '(446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360'
+LV = '(72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖'
+UV = '‖splKernel xs‖ ≤ 36098699949901 / 50000000000000'
+UC = '(36098699949901 / 50000000000000 : ℝ)'
+MAXC = '(∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖) ∧\n    '
+SETB = ('{c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →\n'
+        '      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}')
+
+PLANTS = [
+    # id, statement, (old, new, count), note, witness kind, witness text
+    ('M-a', M, (BR, '(0 : ℝ) < xs ∧ xs < 1 / 2', 1), 'the bracket (a, b) ↦ (0, 1/2)', 'not', r'''
+/-- Witness: no maximiser of `|κ|` lies in `(0, 1/2)` (proved branch fact `|κ₊| ≤ 11/16` there, with SPL-NL;
+`splx_no_maximiser_small`). -/
+theorem witness_M_a : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, h0, h1, hx⟩
+  exact splx_no_maximiser_small ⟨xs, h0, h1, fun x => (hx x).1⟩
+'''),
+    ('M-b', M, (BR, '(0 : ℝ) < xs ∧ xs < 1', 1), 'the bracket (a, b) ↦ (0, 1)', 'char', r'''
+/-- Characterisation: the planted copy puts a maximiser in `[1/2, 1)` (the branch fact excludes `(0, 1/2)`), where it
+has `|κ| > 72197399/10⁸`. A detection must bound `|κ|` by `72197399/10⁸` on `[1/2, 1)`: a cell bound on `[1/2, 4]`
+below SPL-NL's value, which no proved fact gives and which this layer does not prove. -/
+theorem witness_M_b (h : P_SplKernelArgmaxStatement) :
+    ∃ x : ℝ, 1 / 2 ≤ x ∧ x < 1 ∧ (72197399 / 100000000 : ℝ) < ‖splKernel x‖ := by
+  obtain ⟨xs, h0, h1, hx⟩ := h
+  refine ⟨xs, ?_, h1, (splx_maximiser_facts xs fun x => (hx x).1).2.1⟩
+  rcases le_or_gt (1 / 2) xs with h2 | h2
+  · exact h2
+  · exact absurd ⟨xs, h0, h2, fun x => (hx x).1⟩ splx_no_maximiser_small
+'''),
+    ('M-c', M, (BR, '(1116417043693 / 687194767360 : ℝ) < xs ∧ xs < 2232834087387 / 1374389534720', 1),
+     'the bracket (a, b) ↦ (b, 2b − a) (shifted right by its width)', 'rel', r'''
+/-- Witness relative to the UNPROVED draft SPLX-M: a planted maximiser in `(b, 2b − a)` is a positive maximiser, so
+it lies in `(a, b)` (`splx_argmax_pos_in_bracket`), against `b < x`. -/
+theorem witness_M_c (hM : SplKernelArgmaxStatement) : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨ys, h1, -, hy⟩
+  have hp := splx_bracket_inside.1
+  have hb := splx_bracket_lt
+  have := (splx_argmax_pos_in_bracket hM ys (by linarith) fun x => (hy x).1).2
+  linarith
+'''),
+    ('M-e', M, ('↔ x = xs ∨ x = -xs)', '↔ x = xs)', 1), 'the disjunct x = −x* dropped from the iff', 'not', r'''
+/-- Witness: at `x = −xs` the norms agree (`|κ|` is even) but `−xs ≠ xs`, since a maximiser is nonzero
+(`splx_iff_needs_neg`, `splx_maximiser_facts`). -/
+theorem witness_M_e : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, -, -, hx⟩
+  exact splx_iff_needs_neg xs (splx_maximiser_facts xs fun x => (hx x).1).1 fun x => (hx x).2
+'''),
+    ('M-f', M, ('∃ xs : ℝ,', '∃! xs : ℝ,', 1), '∃ x* ↦ ∃! x* (bracket and iff kept)', 'equiv', r'''
+/-- Witness: the draft implies the planted copy (a second point with the clause is a positive maximiser, so it is
+`x*` by the `iff`), and conversely (`ExistsUnique.exists`): the mutation is invisible. -/
+theorem witness_M_f (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  have hp := splx_bracket_inside.1
+  refine ⟨xs, ⟨ha, hb, hx⟩, fun y hy => ?_⟩
+  rcases (hx y).2.1 (le_antisymm (hx y).1 (hy.2.2 xs).1) with e | e
+  · exact e
+  · exact absurd hy.1 (by linarith)
+
+theorem witness_M_f_converse (h : P_SplKernelArgmaxStatement) : SplKernelArgmaxStatement :=
+  h.exists
+'''),
+    ('M-g', M, ('∃ xs : ℝ, ' + BR + ' ∧', '∃! xs : ℝ,', 1),
+     'the bracket dropped and ∃ ↦ ∃! (a unique maximiser over ℝ)', 'not', r'''
+/-- Witness: with `xs`, also `−xs` satisfies the clause (`|κ|` is even), and `−xs ≠ xs` because a maximiser is
+nonzero (SPL-NL), so the maximiser is never unique over `ℝ`. -/
+theorem witness_M_g : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, hx, huniq⟩
+  have hne := (splx_maximiser_facts xs fun x => (hx x).1).1
+  have h1 : -xs = xs := huniq (-xs) fun x => by
+    rw [norm_splKernel_neg, neg_neg, or_comm]
+    exact hx x
+  exact hne (by linarith)
+'''),
+    ('M-h', M, (BR, '-(1116417043693 / 687194767360 : ℝ) < xs ∧ xs < -(446566817477 / 274877906944)', 1),
+     'the bracket (a, b) ↦ (−b, −a)', 'equiv', r'''
+/-- Witness: `x* ↦ −x*` maps either form to the other (`|κ|` is even and the `iff` is symmetric in `±x*`). -/
+theorem witness_M_h (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  refine ⟨-xs, by linarith, by linarith, fun x => ?_⟩
+  rw [norm_splKernel_neg, neg_neg, or_comm]
+  exact hx x
+
+theorem witness_M_h_converse (h : P_SplKernelArgmaxStatement) : SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := h
+  refine ⟨-xs, by linarith, by linarith, fun x => ?_⟩
+  rw [norm_splKernel_neg, neg_neg, or_comm]
+  exact hx x
+'''),
+    ('M-j', M, (BR, '(1 / 2 : ℝ) < xs ∧ xs < 4', 1), 'the bracket (a, b) ↦ (1/2, 4) (weakened)', 'weak', r'''
+/-- Witness: the draft implies the planted copy (`1/2 < a`, `b < 4`). -/
+theorem witness_M_j (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  have h := splx_bracket_inside
+  exact ⟨xs, by linarith [h.2.1], by linarith [h.2.2], hx⟩
+'''),
+    ('M-k', M, ('(‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)',
+                '(x = xs ∨ x = -xs → ‖splKernel x‖ = ‖splKernel xs‖)', 1),
+     'the iff ↦ its reverse implication only', 'weak', r'''
+/-- Witness: the draft implies the planted copy; and the planted copy says only that a maximiser lies in the bracket,
+since the reverse implication holds at every datum (`splx_iff_reverse`). -/
+theorem witness_M_k (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  exact ⟨xs, ha, hb, fun x => ⟨(hx x).1, (hx x).2.2⟩⟩
+
+theorem witness_M_k_char : P_SplKernelArgmaxStatement ↔
+    ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+      ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ := by
+  constructor
+  · rintro ⟨xs, ha, hb, hx⟩
+    exact ⟨xs, ha, hb, fun x => (hx x).1⟩
+  · rintro ⟨xs, ha, hb, hx⟩
+    exact ⟨xs, ha, hb, fun x => ⟨hx x, splx_iff_reverse xs x⟩⟩
+'''),
+    ('M-l', M, ('↔ x = xs ∨ x = -xs)', '↔ x = xs ∨ x = -xs ∨ x = 0)', 1), 'a third maximiser x = 0 added to the iff',
+     'not', r'''
+/-- Witness: the planted `iff` at `x = 0` gives `|κ(x*)| = |κ(0)| = 0`, against `|κ(x*)| > 72197399/10⁸` (SPL-NL). -/
+theorem witness_M_l : ¬ P_SplKernelArgmaxStatement := by
+  rintro ⟨xs, -, -, hx⟩
+  have h1 := (hx 0).2.2 (Or.inr (Or.inr rfl))
+  have h2 := (splx_maximiser_facts xs fun x => (hx x).1).2.1
+  rw [← h1, (splx_kernel_zero_even 0).1] at h2
+  norm_num at h2
+'''),
+    ('V-a', V, (UV, '‖splKernel xs‖ ≤ 72197399 / 100000000', 1), 'the upper value U ↦ 72197399/10⁸ (below SPL-NL)',
+     'not', r'''
+/-- Witness: a maximiser has `|κ| > 72197399/10⁸` (SPL-NL; `splx_value_window_bite`). -/
+theorem witness_V_a : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨xs, -, -, hm, -, hU⟩
+  exact splx_value_window_bite.1 ⟨xs, hm, hU⟩
+'''),
+    ('V-b', V, (LV, '(360987 / 500000 : ℝ) < ‖splKernel xs‖', 1),
+     'the lower value L ↦ 360987/500000 (SPL-NU\'s cap), strict', 'not', r'''
+/-- Witness: no point has `|κ| > 360987/500000` (proved SPL-NU; `splx_value_window_bite`). (The planted window
+`(360987/500000, U]` is also empty, because `U < 360987/500000`.) -/
+theorem witness_V_b : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨xs, -, -, -, hL, -⟩
+  exact splx_value_window_bite.2 ⟨xs, hL⟩
+'''),
+    ('V-c', V, (LV, '(72197399899801 / 100000000000000 : ℝ) ≤ ‖splKernel xs‖', 1), 'the strict lower bound < ↦ ≤',
+     'weak', r'''
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_V_c (h : SplKernelMaxValueStatement) : P_SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, hm, hL, hU⟩ := h
+  exact ⟨xs, ha, hb, hm, hL.le, hU⟩
+'''),
+    ('V-d', V, (UV, '‖splKernel xs‖ < 36098699949901 / 50000000000000', 1), 'the upper bound ≤ U ↦ < U', 'strong',
+     r'''
+/-- Witness: the planted copy implies the draft (a strengthening); refuting it needs `|κ(x*)| = U` exactly. -/
+theorem witness_V_d (h : P_SplKernelMaxValueStatement) : SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, hm, hL, hU⟩ := h
+  exact ⟨xs, ha, hb, hm, hL, hU.le⟩
+'''),
+    ('V-f', V, (LV + ' ∧\n    ' + UV, '(36098699949901 / 50000000000000 : ℝ) < ‖splKernel xs‖ ∧\n    '
+                '‖splKernel xs‖ ≤ 72197399899803 / 100000000000000', 1),
+     'the value window (L, U] ↦ (U, U + 10⁻¹⁴] (shifted up by its width)', 'rel', r'''
+/-- Witness relative to the UNPROVED draft SPLX-V: every maximiser has `|κ| ≤ U` (`splx_value_every_maximiser`). -/
+theorem witness_V_f (hV : SplKernelMaxValueStatement) : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨ys, -, -, hym, hL, -⟩
+  have := (splx_value_every_maximiser hV ys hym).2
+  linarith
+'''),
+    ('V-i', V, (MAXC, '', 1), 'the maximiser clause dropped', 'weak', r'''
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_V_i (h : SplKernelMaxValueStatement) : P_SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, -, hL, hU⟩ := h
+  exact ⟨xs, ha, hb, hL, hU⟩
+'''),
+    ('V-j', V, (BR, '(4 : ℝ) < xs ∧ xs < 5', 1), 'the bracket (a, b) ↦ (4, 5)', 'not', r'''
+/-- Witness: no maximiser of `|κ|` lies in `(4, 5)` (proved tail fact `|κ₊| ≤ 277/400` on `[4, ∞)`, with SPL-NL;
+`splx_no_maximiser_tail`). -/
+theorem witness_V_j : ¬ P_SplKernelMaxValueStatement := by
+  rintro ⟨xs, h4, h5, hm, -, -⟩
+  exact splx_no_maximiser_tail ⟨xs, h4, h5, hm⟩
+'''),
+    ('K-a', K, (UC, '(72197399899801 / 100000000000000 : ℝ)', 1), 'the constant U ↦ L (below the supremum)', 'rel', r'''
+/-- Witness relative to the UNPROVED draft SPLX-V: with the proved SPL-A the planted bound gives `|κ| ≤ L`
+everywhere (`splx_set_bounds_kernel`), against `L < |κ(x*)|`. -/
+theorem witness_K_a (hV : SplKernelMaxValueStatement) : ¬ P_StationaryLeadingTightStatement := by
+  intro h
+  obtain ⟨xs, -, -, -, hL, -⟩ := hV
+  have := splx_set_bounds_kernel (72197399899801 / 100000000000000) h xs
+  linarith
+'''),
+    ('K-b', K, (UC, '(72197399 / 100000000 : ℝ)', 1), 'the constant U ↦ 72197399/10⁸ (SPL-NL\'s value)', 'not', r'''
+/-- Witness: the proved SPL-NC at `c = 72197399/10⁸` (`splx_tight_constant_bite`). -/
+theorem witness_K_b : ¬ P_StationaryLeadingTightStatement := splx_tight_constant_bite _ le_rfl
+'''),
+    ('K-c', K, ('0 < lam →', '0 ≤ lam →', 1), 'the hypothesis 0 < λ ↦ 0 ≤ λ', 'not', r'''
+/-- Witness: at `λ = 0` the conclusion fails for `G_1` (`splx_tight_conclusion_fails_lam_zero`). -/
+theorem witness_K_c : ¬ P_StationaryLeadingTightStatement := fun h =>
+  splx_tight_conclusion_fails_lam_zero
+    (h (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 0 (gauss_splAmplitude 1 one_pos) le_rfl)
+'''),
+    ('K-d', K, (UC, '(360987 / 500000 : ℝ)', 1), 'the constant U ↦ 360987/500000 (SPL-NK)', 'weak', r'''
+/-- Witness: the draft implies the planted copy (`splx_tight_sharp`); the planted copy is moreover the proved SPL-NK. -/
+theorem witness_K_d (h : StationaryLeadingTightStatement) : P_StationaryLeadingTightStatement :=
+  splx_tight_sharp h
+
+theorem witness_K_d_proved : P_StationaryLeadingTightStatement := stationaryLeadingSharp
+'''),
+    ('K-e', K, ('SplAmplitude g g₁ g₂ g₃ → 0 < lam →', '0 < lam →', 1), 'the hypothesis SplAmplitude dropped', 'not',
+     r'''
+/-- Witness: the constant `1` with zero derivatives at `λ = 1` (`splx_tight_amplitude_bite`). -/
+theorem witness_K_e : ¬ P_StationaryLeadingTightStatement := fun h =>
+  splx_tight_amplitude_bite.2 (h (fun _ => 1) (fun _ => 0) (fun _ => 0) (fun _ => 0) 1 one_pos)
+'''),
+    ('K-f', K, ('lam ^ (-(3 : ℝ) / 2)', 'lam ^ (-(1 : ℝ) / 2)', 1), 'the power λ^{−3/2} ↦ λ^{−1/2}', 'not', r'''
+/-- Witness: at `G_{1/2}`, `λ = 1/16` the planted bound is `U (1/4)(2 + 8e^{−3/2}) · 4 ≤ 2.74`, but `|R| ≥ 4.8`
+(`spln_remainder_gauss_small_lower`). -/
+theorem witness_K_f : ¬ P_StationaryLeadingTightStatement := by
+  intro h
+  have h1 := h (gauss (1 / 2)) (gauss1 (1 / 2)) (gauss2 (1 / 2)) (gauss3 (1 / 2)) (1 / 16)
+    (gauss_splAmplitude (1 / 2) (by norm_num)) (by norm_num)
+  rw [integral_norm_gauss3 (1 / 2) (by norm_num), spln_rpow_sixteenth_half] at h1
+  have h2 := spln_remainder_gauss_small_lower
+  have h3 := normThree_le
+  nlinarith
+'''),
+    ('B-a', B, ('IsLeast', 'IsGreatest', 1), 'IsLeast ↦ IsGreatest', 'not', r'''
+/-- Witness: the set is closed upwards, so it has no greatest element (`splx_set_not_isGreatest`). -/
+theorem witness_B_a : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_set_not_isGreatest _ hI
+'''),
+    ('B-b', B, ('0 < lam →', '0 ≤ lam →', 1), 'the hypothesis 0 < λ ↦ 0 ≤ λ inside the set', 'not', r'''
+/-- Witness: the planted set is empty: at `λ = 0`, `|R(G_1, 0)| = √(2π) > c ‖G_1‴‖₁ · 0^{−3/2} = 0`. -/
+theorem witness_B_b : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  have h1 := hI.1 (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 0 (gauss_splAmplitude 1 one_pos) le_rfl
+  rw [Real.zero_rpow (by norm_num), mul_zero, norm_splRemainder_gauss_zero] at h1
+  exact absurd h1 (not_le.2 (Real.sqrt_pos.2 (by positivity)))
+'''),
+    ('B-c', B, ('IsLeast ' + SETB + ' ‖splKernel xs‖', '‖splKernel xs‖ ∈ lowerBounds ' + SETB, 1),
+     'IsLeast ↦ lowerBounds (membership dropped)', 'weak', r'''
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_B_c (h : StationaryLeadingBestConstantStatement) : P_StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, hm, hI⟩ := h
+  exact ⟨xs, ha, hb, hm, hI.2⟩
+'''),
+    ('B-e', B, ('lam ^ (-(3 : ℝ) / 2)}', 'lam ^ (-(1 : ℝ) / 2)}', 1), 'the power λ^{−3/2} ↦ λ^{−1/2} inside the set',
+     'not', r'''
+/-- Witness: `|κ(x*)| ≤ 360987/500000` (proved SPL-NU), and at `G_{1/2}`, `λ = 1/16` the planted bound with that
+constant is at most `2.74 < 4.8 ≤ |R|`, so `|κ(x*)|` is not in the planted set. -/
+theorem witness_B_e : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  have h1 := hI.1 (gauss (1 / 2)) (gauss1 (1 / 2)) (gauss2 (1 / 2)) (gauss3 (1 / 2)) (1 / 16)
+    (gauss_splAmplitude (1 / 2) (by norm_num)) (by norm_num)
+  rw [integral_norm_gauss3 (1 / 2) (by norm_num), spln_rpow_sixteenth_half] at h1
+  have h2 := spln_remainder_gauss_small_lower
+  have h3 := normThree_le
+  have h4 := splx_kernel_cap xs
+  have h5 := norm_nonneg (splKernel xs)
+  have h6 := normThree_pos
+  nlinarith
+'''),
+    ('B-f', B, (MAXC, '', 1), 'the maximiser clause dropped', 'equiv', r'''
+/-- Witness: the draft implies the planted copy; conversely `IsLeast` puts `|κ(x*)|` in the set, and every element
+of the set bounds `|κ|` (proved SPL-A, `splx_set_bounds_kernel`), so `x*` is a maximiser: the clause is redundant. -/
+theorem witness_B_f (h : StationaryLeadingBestConstantStatement) : P_StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, -, hI⟩ := h
+  exact ⟨xs, ha, hb, hI⟩
+
+theorem witness_B_f_converse (h : P_StationaryLeadingBestConstantStatement) :
+    StationaryLeadingBestConstantStatement := by
+  obtain ⟨xs, ha, hb, hI⟩ := h
+  exact ⟨xs, ha, hb, splx_set_bounds_kernel _ hI.1, hI⟩
+'''),
+    ('B-h', B, ('SplAmplitude g g₁ g₂ g₃ → 0 < lam →', '0 < lam →', 1), 'the hypothesis SplAmplitude dropped inside the set',
+     'not', r'''
+/-- Witness: the planted set is empty (the constant `1`, zero derivatives, `λ = 1`; `splx_set_needs_amplitude`). -/
+theorem witness_B_h : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_set_needs_amplitude _ hI
+'''),
+    ('B-k', B, ('lam ^ (-(3 : ℝ) / 2)} ‖splKernel xs‖', 'lam ^ (-(3 : ℝ) / 2)} (7 / 8)', 1),
+     'the least element |κ(x*)| ↦ 7/8 (SPL-K\'s constant)', 'not', r'''
+/-- Witness: `7/8` is in the set but not least, since `360987/500000` is in it (proved SPL-NK; `splx_isLeast_bite`). -/
+theorem witness_B_k : ¬ P_StationaryLeadingBestConstantStatement := by
+  rintro ⟨xs, -, -, -, hI⟩
+  exact splx_isLeast_bite.2 hI
+'''),
+]
+
+VERDICT = {
+    'not': 'DETECTED (witness compiled: ¬ planted statement, from proved facts)',
+    'rel': 'NOT DETECTED (refuted only relative to an UNPROVED SPLX draft: witness compiled, draft → ¬ planted)',
+    'weak': 'TRUE WEAKENING (compiled: draft statement → planted statement); no datum can refute it',
+    'equiv': 'TRUE WEAKENING, EQUIVALENT (compiled: draft → planted and planted → draft); not detectable',
+    'strong': 'NOT DETECTED (a strengthening: compiled planted → draft; no refutation)',
+    'char': 'NOT DETECTED (compiled characterisation of what a detection would have to refute; no refutation)',
+}
+ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
+
+only = set(os.environ.get('ONLY', '').split(',')) - {''}
+assert len({p[0] for p in PLANTS}) == len(PLANTS)
+log = [f'generator start {time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}']
+print(log[0], flush=True)
+for pid, st, mut, note, kind, wit in PLANTS:
+    if only and pid not in only:
+        continue
+    for tag, planted, w in (('ok-' + pid, False, None), ('plant-' + pid, True, None), ('witness-' + pid, True, wit)):
+        text = make(st, mut, planted, note, w)
+        rc, out, dt = compile_text(tag, text)
+        want = 'recorded' if tag.startswith('plant-') else 'accepted'
+        got = 'accepted' if rc == 0 else 'rejected'
+        if w is not None and rc == 0:
+            names = re.findall(r'^theorem ([A-Za-z_0-9]+)', w, re.M)
+            ok = True
+            for n in names:
+                m1 = re.search(r"'[\w.]*\." + n + r"' depends on axioms: \[([^\]]*)\]", out)
+                m0 = re.search(r"'[\w.]*\." + n + r"' does not depend on any axioms", out)
+                if m1:
+                    ax = {a.strip() for a in m1.group(1).split(',')}
+                    ok = ok and ax <= ALLOWED
+                elif not m0:
+                    ok = False
+            if not ok:
+                got = 'rejected (axioms)'
+        open(os.path.join(OUT, tag + '.lean.txt'), 'w').write(text)
+        open(os.path.join(OUT, tag + '.out'), 'w').write(f'exit code {rc}\n' + out)
+        line = f'{tag}: {got} (want {want}) [{dt:.1f} s]'
+        if rc != 0:
+            first = next((l for l in out.split('\n') if 'error' in l), '')
+            line += '\n    first error: ' + first[:110]
+        log.append(line)
+        print(line, flush=True)
+        if tag.startswith('witness-'):
+            v = VERDICT[kind] if got == 'accepted' else 'NOT DETECTED (witness did not compile)'
+            log.append(f'  {pid} [{st}: {note}]: {v}')
+            print(log[-1], flush=True)
+log.append(f'generator end {time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}')
+open(os.path.join(OUT, 'SUMMARY.txt' if not only else 'SUMMARY-partial.txt'), 'w').write('\n'.join(log) + '\n')

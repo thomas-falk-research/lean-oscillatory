@@ -12,10 +12,12 @@ search can miss work, notably Lean Zulip threads (the archive was not searchable
 repositories.
 
 The works cited on this page, with identifiers and published versions checked against Crossref, arXiv and zbMATH
-Open on 2026-11-19, are collected in `docs/references.bib` (its "annote" fields repeat how each was used). Exception, found by a
-post-proof referee on 2026-11-20: the works cited in the section on batch SPL (Erdélyi's report of 1955 and book of
-1956, Olver 1974, Ali Mehmeti and Dewez, the external Lean file) are not yet in that file, and their identifiers
-have not been checked in that way. Published
+Open on 2026-11-19, are collected in `docs/references.bib` (its "annote" fields repeat how each was used). A post-proof referee found on
+2026-11-20 that the works cited in the section on batch SPL (Erdélyi's report of 1955 and book of 1956, Olver 1974,
+Ali Mehmeti and Dewez, the external Lean file) were missing from that file; they, and the works cited for batches
+SPLX, CHEB and SPLIT, were added by the metadata audit of 2026-12-01, which checked their identifiers against
+Crossref and arXiv (Erdélyi's book of 1956 and the external Lean file have no identifier that could be checked;
+their entries say so). Published
 versions found there for preprints cited below: Hiary–Patel–Yang, J. Number Theory 256 (2024) 195–217; Maeda et al.
 (arXiv:1808.05714), J. Math. Soc. Japan 74(1) (2022) 217–246; Sunada–Tate, J. Funct. Anal. 262(6) (2012) 2608–2645;
 Chou (arXiv:2008.03698), Phys. Lett. A 386 (2021) 126986; Akramov et al. (arXiv:2411.14397), EPL 147(6) (2024) 62001.
@@ -417,3 +419,54 @@ Not in those sections: a kernel for the two-sided integral, the folding of the t
 the supremum. Limits of this reading: it is the report, which catalogue records give as the source of the Dover
 book, not the printed book; the text layer garbles formulas, and only two pages were read as images. Still
 unread in the original: Olver (1974) and Erdélyi's article of 1955 (J. SIAM 3, 17–27).
+
+## Batch SPLX: the maximiser of the SPL kernel and the best constant (targeted search, 2026-11-30, session 20)
+
+Before the freeze of batch SPLX the lead ran two targeted queries of the alphaXiv index (arXiv only; full text of
+arXiv papers; no zbMATH Open, MathSciNet, Crossref or library catalogue in this pass):
+1. "Explicit or sharp constants in the error bound of the stationary phase approximation for a quadratic phase
+   (one-dimensional, third derivative of the amplitude), including where the remainder kernel attains its maximum";
+   keywords stationary phase, remainder, sharp constant, Fresnel.
+2. "Optimal or best constant in an explicit error bound for the leading term of stationary phase ... bounded by a
+   constant times the L1 norm of g‴ times λ^{−3/2}"; keywords Erdélyi, stationary phase, error bound, explicit
+   constant.
+
+Results: thirteen hits, none on this remainder or this kernel. The closest, M. Greenblatt, "A method for bounding
+oscillatory integrals in terms of non-oscillatory integrals" (arXiv:2210.09093v3), was read in its theorem
+statements and proofs (pages 1 to 24 as served): its one-dimensional bounds (Theorems 1.1, 1.2) carry unspecified
+constants `B_{A,k}`, `B` in terms of `‖φ‖_∞ + ‖φ′‖₁` and a sublevel-set integral; no remainder kernel, no explicit
+or best constant for the quadratic-phase leading term. The other hits (Airy turning-point error bounds, Jacobi and
+Hartman–Watson expansions, exponential sums, piecewise polynomial approximation, cubic-phase operators) concern other
+problems. Together with the sixteen queries of session 13 (`numerics/results-spl-prior-art-search-2026-11-19.txt`) and
+the reading of Erdélyi's report recorded above, no source was found that locates the maximiser of `|κ|` or states the
+best constant of SPL-K beyond SPL-N's bracket. This is a negative result of a narrow search, not evidence of novelty;
+Olver (1974) and Erdélyi (1955) remain unread in the original, and the human specialist review that the owner's policy
+requires before any novelty claim (`docs/policy.md`) has not happened.
+
+## Batches CHEB and SPLIT: prior art found before the freeze (2026-11-30, session 20)
+
+Batch CHEB. Search by the lead on 2026-11-30 (alphaXiv `discover_papers`, two queries: rigorous error bounds for Chebyshev
+approximation of `exp(−iHt)` with exact rational coefficients or certified computation for tight-binding lattices; and
+Chebyshev/Jacobi–Anger expansion of the time-evolution operator with truncation bounds and half-depth evaluation of
+matrix elements by `T_{2m} = 2T_m² − 1`). Found: the Chebyshev expansion method for unitary time evolution described as
+well established (arXiv:2510.10643, which extends it to non-unitary evolution); Jacobi–Anger expansions of the
+propagator as the standard input of quantum signal processing (arXiv:2608.02734); nothing on an exact-rational
+Chebyshev re-expansion of a truncated Taylor polynomial with a checkable certificate, and nothing formalised in a
+proof assistant. Recalled, not re-read in this session: Tal-Ezer and Kosloff, J. Chem. Phys. 81, 3967 (1984) (the
+Chebyshev propagator); the kernel polynomial method (Weiße, Wellein, Alvermann, Fehske, Rev. Mod. Phys. 78, 275
+(2006)), whose moment doubling `μ_{2n} = 2⟨φ_n|φ_n⟩ − μ_0`, `μ_{2n+1} = 2⟨φ_{n+1}|φ_n⟩ − μ_1` is the identity CHEB-R
+states for matrix elements. Conclusion: every mathematical ingredient of the batch is classical; the batch states them
+for this repository's lattice group and an exact certificate. A negative search is not a claim of novelty; nothing is
+claimed as new, and the human specialist review that the owner's policy requires before any such claim has not
+happened.
+
+Batch SPLIT. Search by the lead on 2026-11-30 (alphaXiv `discover_papers`, one query: rigorous bounds for the
+truncated Taylor series of `exp(−iHt)` on a lattice where the remainder of a matrix element is bounded by
+`|t|^{K+1}/(K+1)!` times norms of `H^{N+1}` applied to the two site vectors, and splitting `⟨x|H^{p+q}|y⟩` as
+`⟨H^p x, H^q y⟩` for exact computation). Found, from titles and abstracts only (none read in full): error bounds for
+splitting, Zassenhaus, Baker–Campbell–Hausdorff and Fer expansions in unitary problems (arXiv:2604.01026,
+arXiv:2607.07692, arXiv:2609.28302, arXiv:2611.09571) and a Lean 4 formalisation of commutator-scaling Trotter error
+bounds (arXiv:2611.27359); none is about the Taylor remainder of a single matrix element or the half-depth walk
+identity. Recalled, not re-read: SPLIT-T and SPLIT-G are self-adjointness applied `p` times; RES-M is Taylor's
+remainder in integral form with the Cauchy–Schwarz inequality and unitarity. Conclusion: classical; nothing is claimed
+as new.

@@ -1,0 +1,148 @@
+exit code 1
+plant-M-j.lean:58:14: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:58:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:60:52: error: linarith failed to find a contradiction
+case inl
+xs : ℝ
+ha : 1 / 2 < xs
+hb : xs < 4
+hx : ∀ (x : ℝ), ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+he : ‖splKernel (8123 / 5000)‖ = ‖splKernel xs‖
+hp : 8123 / 5000 < 446566817477 / 274877906944
+h1 : 8123 / 5000 = xs
+⊢ False
+failed
+plant-M-j.lean:68:14: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:68:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:79:14: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:79:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:100:11: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:108:14: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:108:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:122:13: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:122:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:129:14: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:129:18: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:148:13: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:148:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb
+plant-M-j.lean:164:13: error: Application type mismatch: The argument
+  ha
+has type
+  1 / 2 < xs
+but is expected to have type
+  446566817477 / 274877906944 < xs
+in the application
+  And.intro ha
+plant-M-j.lean:164:17: error: Application type mismatch: The argument
+  hb
+has type
+  xs < 4
+but is expected to have type
+  xs < 1116417043693 / 687194767360
+in the application
+  And.intro hb

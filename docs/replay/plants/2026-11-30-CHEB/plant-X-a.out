@@ -1,0 +1,73 @@
+exit code 1
+plant-X-a.lean:1328:50: error: Application type mismatch: The argument
+  hpos
+has type
+  0 < gaussChebScale 1 oneS oneC
+of sort `Prop` but is expected to have type
+  Fin 1 → ℤ
+of sort `Type` in the application
+  hX 1 oneS oneH oneC 3 ?m.87 oneH_eq hpos
+plant-X-a.lean:1325:88: error: unsolved goals
+hX : P_ChebRecurrenceStatement
+r : gaussChebScale 1 oneS oneC = 3
+b0 : gaussCheb 1 oneS oneC (pt 0) 2 (pt 0) = -9
+b2 : gaussCheb 1 oneS oneC (pt 0) 2 (pt 2) = { re := -6, im := 8 }
+hpos : 0 < gaussChebScale 1 oneS oneC
+⊢ chebApply 1 oneS oneH 2 (siteDelta 1 (pt 0)) (pt 0) = -1 ∧
+    chebApply 1 oneS oneH 2 (siteDelta 1 (pt 0)) (pt 2) = (-6 + 8 * Complex.I) / 9
+plant-X-a.lean:1340:25: error: Application type mismatch: The argument
+  hpos
+has type
+  0 < gaussChebScale d S c
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hX d S h c D hD hc hpos
+plant-X-a.lean:1338:121: error: unsolved goals
+hX : P_ChebRecurrenceStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hD : 0 < D
+hc : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+hpos : 0 < gaussChebScale d S c
+y : Fin d → ℤ
+n : ℕ
+x : Fin d → ℤ
+⊢ ↑(gaussChebScale d S c) ^ n * chebApply d S h n (siteDelta d y) x = GaussianInt.toComplex (gaussCheb d S c y n x)
+plant-X-a.lean:1352:25: error: Application type mismatch: The argument
+  hpos
+has type
+  0 < gaussChebScale d S c
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hX d S h c D hD hc hpos
+plant-X-a.lean:1350:88: error: unsolved goals
+hX : P_ChebRecurrenceStatement
+hN : ChebContractionStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hD : 0 < D
+hc : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+hh : IsHermitianHopping d S h
+hpos : 0 < gaussChebScale d S c
+y : Fin d → ℤ
+n : ℕ
+x : Fin d → ℤ
+h1 : ‖chebApply d S h n (siteDelta d y) x‖ ≤ 1
+⊢ ‖GaussianInt.toComplex (gaussCheb d S c y n x)‖ ≤ ↑(gaussChebScale d S c) ^ n
+plant-X-a.lean:1373:32: error: Application type mismatch: The argument
+  hpos
+has type
+  0 < gaussChebScale d S c
+of sort `Prop` but is expected to have type
+  Fin d → ℤ
+of sort `Type` in the application
+  hX d S h c D hD hc hpos
+plant-X-a.lean:1373:2: error: `simp` made no progress

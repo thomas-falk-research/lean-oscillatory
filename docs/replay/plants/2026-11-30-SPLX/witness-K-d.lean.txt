@@ -1,0 +1,44 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- `U` is below the cap of SPL-NU: `U < 360987/500000`. -/
+theorem splx_upper_lt_spln : (36098699949901 / 50000000000000 : ℝ) < 360987 / 500000 := by norm_num
+
+/-- `S` is closed upwards (`‖g₃‖₁ λ^{−3/2} ≥ 0`). -/
+theorem splx_set_upward (c c' : ℝ) (hcc : c ≤ c')
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) :
+    c' ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  intro g g₁ g₂ g₃ lam hA hl
+  refine (hc g g₁ g₂ g₃ lam hA hl).trans ?_
+  have h0 : 0 ≤ ∫ t, ‖g₃ t‖ := integral_nonneg fun _ => norm_nonneg _
+  have h1 : 0 ≤ lam ^ (-(3 : ℝ) / 2) := Real.rpow_nonneg hl.le _
+  gcongr
+
+/-- SPLX-K implies SPL-NK (`U ≤ 360987/500000`). -/
+theorem splx_tight_sharp (h : StationaryLeadingTightStatement) : StationaryLeadingSharpStatement := by
+  intro g g₁ g₂ g₃ lam hA hl
+  exact splx_set_upward _ _ splx_upper_lt_spln.le h g g₁ g₂ g₃ lam hA hl
+
+/-- PLANTED copy of `StationaryLeadingTightStatement`: the constant U ↦ 360987/500000 (SPL-NK). -/
+def P_StationaryLeadingTightStatement : Prop :=
+  ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+    ‖splRemainder g lam‖ ≤ (360987 / 500000 : ℝ) * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)
+
+/-- Witness: the draft implies the planted copy (`splx_tight_sharp`); the planted copy is moreover the proved SPL-NK. -/
+theorem witness_K_d (h : StationaryLeadingTightStatement) : P_StationaryLeadingTightStatement :=
+  splx_tight_sharp h
+
+theorem witness_K_d_proved : P_StationaryLeadingTightStatement := stationaryLeadingSharp
+
+#print axioms witness_K_d
+
+#print axioms witness_K_d_proved
+
+end OscInt.API.StationaryLeadingExtremumSanity

@@ -1,0 +1,5 @@
+exit code 0
+'OscInt.API.StationaryLeadingExtremumSanity.witness_M_h' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.StationaryLeadingExtremumSanity.witness_M_h_converse' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

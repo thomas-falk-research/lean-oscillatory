@@ -3,15 +3,17 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 
 SPDX-License-Identifier: CC-BY-4.0
 -->
-# oscint_cert (experimental, version 0.4.0; not released, not published)
+# oscint_cert (experimental, version 0.5.0; not released, not published)
 
 OscInt is a Lean 4 library of machine-checked estimates for oscillatory integrals; a *statement* is one of its frozen,
 proved propositions. This package evaluates a few of those statements at given numbers and writes the result as a
 *certificate*; its `check` command is the one program that may call a certificate CERTIFIED. The contract, with every
 definition, is `docs/contract/certificate-v0.md` (version 0.1, revision 3) with the amendments of
 `docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implemented; version 0.4.0
-adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below). Standard library only;
-Python 3.11 or later.
+adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below); version 0.5.0 adds the
+opt-in strict format `oscint-certificate/0.3` of `docs/contract/certificate-v0.3.md` (version 0.3, revision 1: a
+pinned statement list and a pinned acceptance manifest; last section below). Standard library only; Python 3.11 or
+later.
 
 ```bash
 cd python
@@ -20,7 +22,7 @@ python3 -m oscint_cert make lattice-envelope --inputs '{"d": 1, "t": "2"}' --sta
 python3 -m oscint_cert check cert.json --statements ../stamps/statements.json \
   --expect-statements-sha256 "$(sha256sum ../stamps/statements.json | cut -d' ' -f1)"
 python3 -m unittest -v tests.test_cert tests.test_api tests.test_contract_v02 tests.test_review_round2 \
-  tests.test_hop_entry
+  tests.test_hop_entry tests.test_contract_v03   # or isolated: python3 -I -m unittest (also -O)
 # (the Arb tests in tests.test_cert need python-flint)
 ```
 
@@ -41,7 +43,11 @@ precision of `make` and `check`; use the same value for both.
   have format `oscint-verdict/0.2`, with the same keys as before.
 - **Limits.** A certificate may have at most 1 MiB (1048576 bytes), a statement list at most 8 MiB (8388608 bytes).
   The checker reads at most one byte more than the limit from a file, a pipe, a device or standard input and then
-  stops, so a source that never ends cannot hang it or exhaust its memory. More is a *transport error*: exit code 3,
+  stops, so a source that keeps producing bytes (`/dev/zero`, an endless pipe) cannot exhaust its memory and ends at
+  once. The limit bounds bytes, not time: a source that stalls (a pipe whose writer neither writes nor closes, a FIFO
+  with no writer) blocks the read and the checker waits (observed 2026-11-30 for both checkers, each stopped by a
+  5-second `timeout`). For untrusted input pass a finite regular file or bytes in memory, and impose a deadline from
+  outside the checker (`timeout`, a supervised worker process). More is a *transport error*: exit code 3,
   a message on standard error, nothing on standard output (no verdict, no hash), for `check` and `make` alike. A
   file that cannot be read is a transport error too. Nesting deeper than 32 (the top-level value has depth 1) is
   refused on the text, before the JSON parser builds anything: a REJECTED verdict for a certificate, exit code 3 for
@@ -156,16 +162,16 @@ stated by the replay of c9a7bda (`docs/replay/2026-11-29-session18-PRP-verify-al
 owner's decision, open together with the design of acceptance provenance; this version does not lift it. **The kind
 is gated**: where
 rules 1 to 5 would give CERTIFIED, `check`
-answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated: statement HOP-E has not passed the acceptance
-protocol`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a verdict
-is built), not an option; lifting it needs a later revision of the contract and a new version of this package. The
-gate applies after rule 5: with a statement list in which HOP-E has no proof, rule 5 already gives UNRESOLVED and
+answers UNRESOLVED (exit code 2) with the reason `hop-entry is gated (contract 0.2, section 8): the owner has not
+lifted the gate`. The gate is a constant in the code (applied twice: in the check of the kind, and again wherever a
+verdict is built), not an option; lifting it needs a later revision of the contract and a new version of this package.
+The gate applies after rule 5: with a statement list in which HOP-E has no proof, rule 5 already gives UNRESOLVED and
 its reason (no machine-checked proof) is the one reported; with the shipped statement list, where HOP-E has a proof,
-rules 1 to 5 pass for a correct certificate and **the gate alone** keeps it from CERTIFIED. Every other
-outcome is as specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not
-exactly Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100,
-a statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four
-keys; UNRESOLVED for the UNRESOLVED column of section 8 and beyond the checker's budget.
+rules 1 to 5 pass for a correct certificate and **the gate alone** keeps it from CERTIFIED. Every other outcome is as
+specified: REJECTED for malformed inputs (also format `oscint-certificate/0.1`, a hop list that is not exactly
+Hermitian, two entries with one offset, a domain other than `{"type": "infinite"}`, `digits` outside 1…100, a
+statement that does not match the list) and for a claim disjoint from the checker's enclosure in any of its four keys;
+UNRESOLVED for the UNRESOLVED column of section 8 and beyond the checker's budget.
 
 ```bash
 python3 -m oscint_cert make hop-entry --statements ../stamps/statements.json --inputs '{"d": 1,
@@ -186,12 +192,20 @@ of the reduced denominators. The `--digits` option does not apply to this kind: 
 
 **The conformance envelope** (revision 2, item 4′): at most 16 entries, N ≤ 32, at most 2000 sites in `R_N(y)`, and D
 (the least common multiple of the reduced coefficient denominators), the reduced time's numerator and denominator,
-and every reduced coefficient numerator at most 10⁶ in modulus. Every input in it is decided, by exact arithmetic
-only (there is no approximate evaluation path), and its claims stay far below the 4000-character numeral limit
-(the radius has at most about 410 digits). Its corners take well under a second each on one machine (4 virtual
-cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶, about 0.3 s for
-`make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6 below 0.03 s.
-Beyond the envelope the checker may answer UNRESOLVED by its budget: more than 4·10⁶ site-hop products, each
+and every reduced coefficient numerator at most 10⁶ in modulus. `R_N(y)` is the reachable set of statement HOP-E
+(`R_0 = {y}`, `R_{k+1} = R_k ∪ (R_k + S)`, S the offsets of every entry, also of those with coefficient 0); since
+0.4.1 it is computed from the offsets before the recurrence (0.4.0 counted the live support of the recurrence, which
+entries with coefficient 0 can keep far smaller). Every input in the envelope is decided, by exact arithmetic only
+(there is no approximate evaluation path) and with no budget, and its claims stay far below the 4000-character
+numeral limit (the radius has at most about 410 digits). Its corners take well under a second each on one machine
+(4 virtual cores): 1D with 16 entries, N = 32 and 1921 sites, at D = 999983 or with coefficients and time 10⁶,
+about 0.3 s for `make` and as much for `check`; 2D at N = 31 with 1985 sites 0.08 s; 3D at N = 10 and 4D at N = 6
+below 0.03 s.
+Beyond the envelope the checker uses the target-cone recurrence (the walks in full for the first `⌈N/2⌉` steps, then
+only on the sites from which the target is reachable in the remaining steps; the same exact numbers) and may answer
+UNRESOLVED by its budget: before the recurrence, when `ρ_⌊N/2⌋ · max(1, |S|) · max(1, N)` exceeds 2·10⁷, `ρ_j` the
+number of sites within `j` live hops of the target (0.4.1 used `|R_N(y)|` here; the search that counts it makes at most
+`(cap + 1)` times the number of live entries site additions, `cap` the budget divided by `|S| · N`); during it, more than 4·10⁶ site-hop products, each
 weighted by the size of its two numbers in units of 2048 bits, or more than 4·10⁸ bits held.
 
 **What a CERTIFIED verdict would mean once the gate is lifted, and no more:** that HOP-E is machine-checked as stated
@@ -211,3 +225,177 @@ nothing on standard output. `make`: 0 with a certificate, otherwise 3 with a mes
 more than 8 MiB). UNRESOLVED means the checker could not decide within its limits (contract,
 section 4); it is never a rounded answer. The slowest inputs the limits allow (a Bessel argument near 400 written with
 100 digits) took 32 s to 76 s in the lead's test; ordinary inputs take well under a second.
+
+## Contract 0.3 (new in 0.5.0)
+
+`docs/contract/certificate-v0.3.md`, revision 1 (frozen at 5494117), with its fixtures and expected-status matrix
+(`docs/contract/fixtures-v0.3/`, `docs/contract/certificate-v0.3-fixtures.tsv`). Opt-in: certificates of formats
+`oscint-certificate/0.1` and `/0.2`, checked without the new options, get exactly the verdicts, exit codes and verdict
+keys of 0.4.1 (only `checker` names the new version).
+
+- **Verdict format, from the certificate alone.** A 0.3 verdict (`oscint-verdict/0.3`) if and only if the bytes parse
+  (strict JSON: UTF-8 without byte-order mark, Unicode scalar values, no duplicate member name after unescaping,
+  depth at most 32, numbers of any size) to an object whose `format` is the string `oscint-certificate/0.3` after
+  unescaping; a 0.2 verdict otherwise (an unknown format such as `/0.4` is REJECTED, never read as another version).
+  There is no option that selects it. `hop-entry` takes formats 0.2 and 0.3 (0.1 is REJECTED).
+- **Rules for format 0.3.** Rules 1 to 5 as in 0.2 (the 0.2 gate of `hop-entry` excepted), then: 6, the statement
+  list must be pinned (`--expect-statements-sha256`), for every kind; 7, for a kind that cites a statement (all but
+  `bessel-j`), a pinned acceptance manifest must list the cited statement with its exact (label, name, commitment,
+  `proved_by`); 8, `hop-entry` only in a build whose activation constant is true. Each failing rule is UNRESOLVED.
+- **The 0.3 verdict** has the keys of the 0.2 verdict and `accepted` (true, false, or null without a manifest, for
+  `bessel-j`, when rule 1 decided, or after an internal failure), `acceptance_sha256` (the manifest's SHA-256 in lower
+  case, or null), `acceptance_pinned` and `acceptance_subject` (the manifest's `subject_commit`, or null). `false`
+  means only "not listed in the pinned manifest".
+- **Trust inputs** (`check`): `--acceptance MANIFEST --expect-acceptance-sha256 HEX` (both or neither, and only with a
+  pinned statement list) and `--require-format 0.3`. They are checked before the certificate is read, in the order of
+  section 2: the list; the pair; the pin; the manifest read with the bound 8 MiB + 1; its SHA-256 (64 hexadecimal
+  characters, either case); its schema (`oscint-acceptance/1`, section 3, strict: any defect anywhere, also in an
+  entry no certificate cites); its `registry_sha256`; every entry against the list. With a manifest or
+  `--require-format 0.3`, a certificate that does not parse to format 0.3 gives no verdict: so a certificate edited
+  from 0.3 to 0.2 cannot obtain a legacy CERTIFIED from a consumer who pins acceptance. Every failure is exit code 3,
+  nothing on standard output. The checker does not examine the manifest's evidence: that is the producer's
+  `tools/acceptance.py check`, and the expected SHA-256 vouches for it; take it from a source you trust.
+- **Command-line grammar.** Options in full (abbreviations are refused: `allow_abbrev=False`), as `--name value` or
+  `--name=value`, each at most once (a repeated option is refused); an empty value counts as given; `-` is standard
+  input only for the certificate of `check` (`--acceptance -` and `--statements -` name a file called `-`).
+- **`make --contract 0.3`** (exactly `0.2`, the default, or `0.3`) writes the same certificate with format
+  `oscint-certificate/0.3`; `check` certifies it only with a pinned list and, for a kind that cites a statement, a
+  pinned manifest that lists it (and, for `hop-entry`, an activated build, which this version is not).
+- **API.** `PinnedAcceptance.from_bytes(raw, expected_sha256, registry)` is the only way a manifest enters: it runs
+  the checks above against a pinned `PinnedRegistry` (`UsageError` for `expected_sha256=None`, a registry that is not
+  pinned, or arguments of the wrong type; `AcceptanceError`, a `TransportError`, for every other failure), holds the
+  manifest's bytes and the registry's SHA-256 (`sha256`, `registry_sha256`), validates them again at every use, cannot
+  be constructed otherwise, changed, subclassed or pickled. `verify_bytes` and `verify_file` take
+  `acceptance=` and `require_format="0.3"` (a registry other than the one the acceptance was checked against, or an
+  unpinned one, is a `UsageError`; a certificate that does not parse to format 0.3 with either is an
+  `AcceptanceError`); `make_certificate` takes `contract_version="0.2"` or `"0.3"`. New constants:
+  `CERT_FORMAT_03`, `VERDICT_FORMAT_03`, `api.ACCEPTANCE_LIMIT`.
+- **Activation of `hop-entry` under 0.3** is the constant `HOP_ENTRY_ACTIVATED = False` in `oscint_cert/cert.py`; no
+  option, API parameter, environment variable, certificate or manifest sets it, and turning it on is a separate change
+  of both checkers on the owner's decision. The matrix rows that need it on run only through a private module of the
+  tests (`tests/_activation.py`), which passes the value to the internal `cert._check_bytes`; their verdicts have
+  `checker` ending in `+activation-test`. No activated package is built.
+
+Tests: `tests/test_contract_v03.py` runs every row of the matrix through the API and through `python3 -I -m
+oscint_cert check` (the two must agree), checks every fixture's SHA-256 (deriving the five large ones of
+`DERIVED.txt` in a temporary directory), and holds the API-only and command-line-only cases of the page's section 9
+and its mutation controls (copies of the package with one deliberate defect each, every one caught by its rows).
+
+## Workflow facade (experimental)
+
+`oscint_cert.model` and `oscint_cert.workflow` (packet ADOPT, milestone M1, first slice, with the decisions of its
+review rounds 2 and 3; not released) put a typed, exact front end over the producer and the checker. They are
+additive and may change or go away until accepted: no existing signature changes, nothing is exported from
+`oscint_cert` (import the two modules by name), standard library only. There is no Rust counterpart yet.
+
+```python
+from oscint_cert import model as M, workflow as W
+raw = open("../stamps/statements.json", "rb").read()
+trust = W.TrustContext.from_bytes(raw, "<hex from the release notes>")      # PinnedRegistry.from_bytes inside
+lap = M.from_physical_hamiltonian(1, [([1], "-1", "0"), ([-1], "-1", "0"), ([0], "2", "0")])  # H_phys = -Δ, h = Δ
+req = W.prepare_entry(lap, [0], [3], "2", algorithm=W.ALGORITHM_LATTICE_ENVELOPE, degree=None,
+                      boundary=M.Infinite())
+out = W.execute_entry(req, trust)     # make_certificate, then verify_bytes on the identical bytes
+type(out).__name__, out.status        # ("Verdict", "CERTIFIED")
+W.write_capsule("run-1", out, req, trust)          # a new directory; never overwrites
+W.verify_capsule("run-1", trust).consistent        # True: bound to its request, replayed, equal byte for byte
+```
+
+- **Model** (`oscint_cert.model`, frozen dataclasses with tuple fields, validated by every constructor and by
+  `dataclasses.replace`). `ExactRational` from a numeral string of the contract, a built-in `int` or, explicitly, a
+  `Fraction`; a `float`, a `bool` or a `Decimal` is refused (`InexactNumberError`). Three caps, in this order: a
+  numeral given as text of more than 100 characters is refused before it is scanned or any integer is built; a
+  numerator or denominator of more than 100 digits is refused by comparison, before it is converted to text (an `int`
+  or a `Fraction` given by the caller is already built); and at construction a value whose canonical numeral has more
+  than 100 characters is refused, since that is the contract's input budget and the producer would refuse it (so
+  `"0."` and 98 digits, 198 characters once canonical, is refused with a message: give it in canonical form). `Site`:
+  exactly d integers, 1 ≤ d ≤ 4. `InfiniteStencil`: unique offsets; every entry, also one with coefficient 0, needs
+  its opposite with the conjugate coefficient, checked before anything uses the stencil; a missing opposite is
+  refused, never completed, and no entry is pruned. `Infinite`, `Periodic` and `OpenBox` are distinct boundaries; the
+  last two are refused (`UnsupportedBoundary`) before the producer, since no kind covers them, and `prepare_entry` has
+  no default boundary. The sign is explicit: `InfiniteStencil.of`, the constructor and `dataclasses.replace` take h
+  of `u′ = iHu` as given (`sign` "checker"); only `from_physical_hamiltonian` converts `iψ′ = H_phys ψ` by
+  `h = −h_phys` and records `sign` "negated-physical" (through a private token: `sign` is no constructor argument);
+  nothing else changes a sign.
+- **Requests and algorithms.** `prepare_entry(model, source, target, time, *, algorithm, degree, boundary, digits=30,
+  tolerance=None)`. `"hop-entry/taylor"` asks for the kind `hop-entry` (gated in this build: UNRESOLVED where it
+  would otherwise certify). `"lattice-envelope/ls-d"` asks for the kind `lattice-envelope`, the LS-D bound on
+  `|u(t, x)|` at every site for `u(0) = δ_source`; only for a model whose operator is the Laplacian of LS-D (h(±e_j)
+  = 1, h(0) = −2d), with `degree=None`. `tolerance` is a goal of the planner only, never given to the producer or
+  the checker.
+- **Trust.** `TrustContext.from_bytes(registry_raw, expected_sha256, acceptance_raw=..., expected_acceptance_sha256=...)`
+  calls `PinnedRegistry.from_bytes` and `PinnedAcceptance.from_bytes`; an expected SHA-256 is required (no unpinned
+  registry, no digest map, no network). `TrustContext.local_self_pin(raw)` pins the bytes to their own hash: byte
+  identity, not trust. The checker's verdict cannot show the difference (the registry is pinned, so the verdict says
+  `statements_pinned` true, and with an acceptance rule 6 of contract 0.3 is met); the label "local-self-pin" is
+  recorded only in a capsule's `run.json` (`pin_origin`), which `verify_capsule` checks for form and reports as a
+  recorded claim (no evidence in the capsule can confirm it). With an
+  acceptance the facade asks the producer for format 0.3 (contract 0.3), else 0.2.
+- **Outcomes and bindings.** `execute_entry(req, trust, *, worker_limits=None)` returns exactly one of `Verdict` (a
+  `CheckResult` made by the checker, the raw certificate and verdict bytes), `TransportFailure` (exit code 3, no
+  verdict), `WorkerLimit` (`timeout`, `memory` or `crash`: the worker gave no verdict, or its checker reported an
+  exception under the limits, an internal failure or a MemoryError), `ProducerFailure` (no certificate), `NotRun` (a
+  batch budget or a cancellation) or `FacadeError` (an exception in this process, recorded by `execute_many`). Only
+  `Verdict` has a `status`; no outcome, request, binding, batch item, plan, report or trust context has a truth
+  value; the facade's code contains no status string, it passes on what the checker returned. Every outcome carries a
+  `RunBinding` that only the facade makes (calling `RunBinding(...)` or `Verdict(...)`, or `dataclasses.replace` on
+  either, raises `TypeError`, and so does a subclass of `RunBinding` or of any outcome type): the request's digest
+  from the request, the pins from the trust context, and for a `Verdict` the format and acceptance digest from the
+  `CheckResult`, which must agree with the trust context (else `WorkflowDefect`). The checker always receives the
+  bytes the producer wrote, which must be a certificate of the request (its kind and producer inputs, the trust
+  context's format) and whose SHA-256 must be the verdict's `certificate_sha256`, else `WorkflowDefect` (explicit
+  tests, kept under `python -O`).
+- **The worker route.** With `worker_limits` (POSIX), `check` runs in `worker.check_in_worker` on files holding
+  those bytes, and `verify_bytes` does not run in this process: the worker's printed verdict becomes the
+  `CheckResult` (by the checker's own internal constructor) once the facade has checked that it is in the checker's
+  verdict format (exactly as `check` prints it), is about these bytes, names the request's kind and the trust
+  context's statement list, pin, acceptance manifest and format, has the exit code of its status and, under contract
+  0.3, an `accepted` coherent with its status (null, true or false, and true for CERTIFIED: both kinds the facade
+  requests are theorem-bearing). The worker sets its own address-space and CPU limits in the child (no
+  `preexec_fn`), reads the child's output with a bound while it runs, and reports as `memory` a MemoryError at
+  start-up and one that the checker reports as a transport error (exit 3 with a MemoryError named on standard
+  error; under contract 0.3 pins, a MemoryError while the checker chooses the verdict format is reported so). A
+  memory limit is an int between 1 MiB and 2^63 − 1. The deadline and the memory limit bound the worker only: the
+  producer runs in this process, under the checker's algorithmic budgets but with no deadline.
+- **Batches.** `execute_many(requests, trust, *, max_items, per_item_deadline, total_deadline, total_output_cap)`
+  runs sequentially, every check in a worker, keeps input order and index and never loses an item: an exception
+  while an item runs (no file descriptor left, a `WorkflowDefect`, any other `Exception`) becomes a `FacadeError` at
+  its index, and the worker's temporary files are removed in every case. Once a budget is exhausted, or `cancel()`
+  returns a truthy value or raises (the exception is named in the detail), every remaining item is `NotRun`. What
+  the deadlines bound: `per_item_deadline` is the worker's deadline (the check only, not the producer's time);
+  `total_deadline` is checked between items, so a batch can end later by one item's producer time and its worker
+  deadline. The item that crosses the output cap is kept.
+- **Planner.** `plan_entry(req, tolerance, budget)` is advice only: the smallest degree N ≤ `budget` whose radius
+  `(|t| M′)^{N+1}/(N+1)!` (contract 0.2, section 8, computed exactly) is at most the tolerance, with whether the
+  planned request lies in the conformance envelope; else `NoFeasiblePlan`. The checker knows nothing of it.
+- **Evidence capsule `oscint-run/1`.** `write_capsule(directory, outcome, request, trust)` refuses an outcome computed
+  for another request or trust context (the binding is derived again from the request, the trust context and, for a
+  `Verdict`, its own `CheckResult`, which must agree with the trust context), a `Verdict` whose certificate is not the
+  bytes its result is about (SHA-256) or whose verdict bytes are not its result's text, and certificate bytes that are
+  not a certificate of `request`, then creates the new directory and writes, each file created exclusively relative to
+  it, `request.json`, the raw `certificate.json` and `verdict.json` (when there are any), then `run.json` with the keys
+  of the packet's list (hashes, the pins given, `pin_origin`, checker, contract, check, exit code, outcome, `elapsed_ms`
+  labelled as observed and not evidence, assumptions, units, toolchain, algorithm, limits). A failure after the
+  directory was made raises `CapsuleWriteError`, which names the partial directory and leaves it in place (incomplete:
+  no `run.json`). `verify_capsule(directory, trust)` opens the directory once without following a link and reads
+  everything relative to it, lists at most 16 entries (more is one problem), reads only regular files with the fixed
+  names, rebuilds the request from `request.json` (whose bytes must be its canonical serialisation), requires the
+  certificate to be one of that request, validates every key of `run.json` (types, the outcome's tag and what it
+  implies, the pins equal to the replayer's own `trust`, never used as pins, the contract and check, and the fields
+  derived from the request), re-runs the checker on the saved certificate bytes and compares the result with
+  `verdict.json` byte for byte. A capsule that records a `transport-failure` (the checker did not examine the
+  certificate, which does not depend on resources) whose certificate replays in process (no `worker_limits`), under the
+  same pins, to a verdict is inconsistent: the replay contradicts the recorded outcome. A recorded `worker-limit` is not
+  compared with the replay: a worker limit depends on the worker's resources, so a replay without limits (or with other
+  limits) that completes to a verdict does not contradict it. The replay's own outcome is reported separately;
+  `recorded_outcome` and `pin_origin` are reported only for a consistent capsule, and both are recorded claims checked
+  for form, not facts the capsule can prove: the recorded outcome is compared with the replay only as just described (a
+  recorded verdict must be the replayed one, a recorded transport-failure must not replay in process to a verdict), and
+  a recorded `worker-limit`, like an outcome without a certificate (`producer-failure`, `not-run`, `facade-error`), is
+  not compared at all. A capsule certifies nothing, and what `run.json` records that cannot be derived (elapsed time,
+  the worker's limits, the toolchain, whose `python` and `implementation` are never empty, `pin_origin`) is checked for
+  form and consistency only; likewise a request's sign label is a description that anyone writing files can choose.
+
+Tests: `tests/test_workflow.py` and `tests/test_worker.py` (in CI's unittest line; they also pass under
+`python3 -O`), with negative controls for the invariants listed above (worker limits exercised with real limits);
+`examples/python/workflow_capsule.py` runs the facade end to end.

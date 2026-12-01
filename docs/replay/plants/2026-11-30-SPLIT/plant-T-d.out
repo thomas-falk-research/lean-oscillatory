@@ -1,0 +1,27 @@
+plant-T-d.lean:882:8: error: typeclass instance problem is stuck
+  DecidableEq ?m.30
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `DecidableEq` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+plant-T-d.lean:905:25: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.45 = ?m.45
+but is expected to have type
+  hopReach d S y (k - 1) = hopReach d S y k
+in the application
+  Finset.sum_congr rfl
+plant-T-d.lean:924:2: error: Type mismatch
+  walk_instance_one_two.right
+has type
+  ∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) 1,
+      (starRingEnd ℂ) ((hopApply 1 hermS1 hermH1)^[1] (siteDelta 1 (latticeUnit 1 0)) s) *
+        (hopApply 1 hermS1 hermH1)^[2] (siteDelta 1 (-latticeUnit 1 0)) s =
+    (-3 + 4 * Complex.I) / 15
+but is expected to have type
+  ∑ s ∈ hopReach 1 hermS1 (latticeUnit 1 0) (1 - 1),
+      (starRingEnd ℂ) ((hopApply 1 hermS1 hermH1)^[1] (siteDelta 1 (latticeUnit 1 0)) s) *
+        (hopApply 1 hermS1 hermH1)^[2] (siteDelta 1 (-latticeUnit 1 0)) s =
+    (-3 + 4 * Complex.I) / 15
+exit code 1

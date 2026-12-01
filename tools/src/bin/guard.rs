@@ -21,6 +21,9 @@ pub const FORBIDDEN: &[&str] = &[
     "macro_rules", "macro", "notation", "infix", "infixl", "infixr", "prefix", "postfix", "syntax", "elab",
     "run_cmd", "run_meta", "run_elab", "run_tac", "by_elab", "#eval", "initialize", "debug.skipKernelTC",
     "withOptions", "addDecl", "addAndCompile", "attribute",
+    // Whole-word matching misses these longer commands that run or register code (adversarial review ACCEPT-R5,
+    // finding B6, 2026-11-30): `elab_rules` is not the word `elab`, nor `builtin_initialize` the word `initialize`.
+    "builtin_initialize", "elab_rules", "declare_syntax_cat", "simproc", "dsimproc", "simproc_decl", "dsimproc_decl",
 ];
 
 /// Every `.lean` file under `root`, recursively, sorted per directory. A directory or entry that cannot be read is
@@ -208,6 +211,22 @@ pub fn check_source(rel: &str, src: &str) -> Vec<String> {
         }
         if toks.iter().any(|t| t.trim_start_matches(['(', '@', '`', '!']).starts_with("Lean.")) && toks.first() != Some(&"import") {
             v.push(format!("{rel}:{}: forbidden `Lean.`-qualified identifier", ln + 1));
+        }
+        // ACCEPT-R5, finding B6 (2026-11-30, reproduced by the lead): `import Mathlib`, `namespace Lean` and an
+        // attribute `@[command_elab Parser.Command.check]` registered an elaborator that ran arbitrary code while the
+        // file was elaborated, and none of the rules above saw it. So: no `@[…]` attribute syntax at all (no file
+        // used one), and no bare `Lean` token (`namespace Lean`, `export Lean`, `open … Lean`) or `_root_.Lean`
+        // anywhere but an import line.
+        if line.contains("@[") {
+            v.push(format!("{rel}:{}: forbidden attribute syntax `@[…]` (an attribute can register an elaborator)", ln + 1));
+        }
+        if toks.first() != Some(&"import")
+            && toks.iter().any(|t| {
+                let u = t.trim_start_matches(['(', '@', '`', '!']).trim_end_matches([')', ',']);
+                u == "Lean" || u.contains("_root_.Lean")
+            })
+        {
+            v.push(format!("{rel}:{}: forbidden `Lean` namespace token (`namespace Lean`, `export Lean`, `_root_.Lean`)", ln + 1));
         }
         for (i, t) in toks.iter().enumerate() {
             if *t == "set_option" {
@@ -406,6 +425,17 @@ mod tests {
             "theorem t (h : ContDiffOn ℝ ⊤ f s) : True := trivial",
             "run_meta pure ()",
             "@[implemented_by f] def g := 1",
+            // ACCEPT-R5 B6: the construction that ran code under the old rules, and its variants
+            "import Mathlib\nnamespace Lean\n@[command_elab Parser.Command.check]\ndef probe : Elab.Command.CommandElab := fun _ => do\n  IO.println \"x\"\nend Lean\n#check Nat",
+            "@[simp] theorem t : True := trivial",
+            "namespace Lean\nend Lean",
+            "export Lean (Elab)",
+            "open _root_.Lean in\ntheorem t : True := trivial",
+            "theorem t : True := by exact (_root_.Lean.Elab.x)",
+            "builtin_initialize foo : Nat ← pure 1",
+            "elab_rules : term | _ => pure default",
+            "declare_syntax_cat foo",
+            "simproc s (x) := fun _ => pure .continue",
         ] {
             assert!(!check_source("OscInt/X.lean", bad).is_empty(), "missed: {bad}");
         }
@@ -417,6 +447,8 @@ mod tests {
             "/- axiom -/ def s := \"sorry\"",
             "theorem sorryFree' : True := trivial",
             "set_option maxHeartbeats 400000 in\ntheorem t : True := trivial",
+            "-- @[simp] and namespace Lean in a comment\ntheorem leanFree : True := trivial",
+            "theorem t : True := by simp",
         ] {
             assert!(check_source("OscInt/X.lean", ok).is_empty(), "false positive: {ok}");
         }

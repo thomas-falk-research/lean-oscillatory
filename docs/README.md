@@ -63,8 +63,33 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 - **HW-R, HW-K, HW-D, HW-L** (batch HW): the Hadamard walk on the line in terms of a scalar kernel, the kernel bound,
   the decay t^{−1/3} from a point state, and the dispersive estimate ℓ¹ → ℓ^∞.
 - The 21 statements of batches PA, KL, FR, VC2 and HW are new in release v0.7.0.
-- **Batch labels:** **API1–API3** are the front-end batches; **GD, LE, LE2, VT, HC, A3, LS, D4U, PA, KL, FR, VC2, HW**
-  are the batches named after their statements.
+- **SPL-I, SPL-S, SPL-K, SPL-A** (batch SPL): the leading term of a quadratic-phase integral, its remainder as an
+  integral against a kernel κ, the bound with the supremum of κ and with 7/8, and that the supremum is the best constant.
+- **SPL-NU, SPL-NL, SPL-NK, SPL-NC** (batch SPL-N): a cap and a lower point value of |κ|, the remainder with the
+  constant 360987/500000, and no constant at most 72197399/10⁸ (the best constant lies in (0.72197399, 0.721974]).
+- **SPLX-M, SPLX-V, SPLX-K, SPLX-B** (batch SPLX): the two maximisers of |κ| in an interval of width less than 10⁻¹²,
+  the maximum in an interval of width 10⁻¹⁴, the remainder with its upper end, and the best constant as |κ(x*)|.
+- **TRI-K, TRI-X, TRI-W, TRI-Q** (batch TRI): the singularity types of the anisotropic triangular lattice phase
+  cos k₁ + cos k₂ + α cos(k₁ + k₂), the A5 locus, the A5 witness, and a jet invariant.
+- **K2-L, K2-MA, K2-ML, K2-F, K2-U, K2-D** (batch K2): the local bound of order m, monomial asymptotics and lower
+  bound, Fourier localisation, and the fixed-coupling upper and lower bounds of the triangular lattice kernel (rate
+  2/3 at α ∈ {0, ±1/(2√2)}, 3/4 otherwise).
+- **A5U** (batch A5U): an upper bound on the triangular lattice kernel uniform near the couplings ±1/(2√2).
+  **K2-FQ** (batch LOC2): Fourier localisation for C² cutoffs with an explicit constant.
+- **FRG-E, FRG-N, FRG-T, FRG-K** (batch FRG): for u′ = iHu on ℓ²(ℤ^d) with finite-range hopping, existence and
+  uniqueness, conservation of the norm, the Taylor bound, and the kernel.
+- **PROP-P, PROP-S, PROP-U, PROP-R** (batch PRP): enclosures from the Taylor polynomial, the support bound, the
+  perturbation bound, and the exact Gaussian-integer recurrence; **HOP-E**: the statement of the certificate kind
+  `hop-entry`.
+- **CHEB-C, CHEB-P, CHEB-N, CHEB-E, CHEB-R, CHEB-X, CHEB-M** (batch CHEB): Chebyshev coefficients, the scalar radius,
+  the contraction, Chebyshev propagation, half-depth identities, the exact recurrence, and the composite statement of
+  the proposed kind `hop-cheb-modulus`.
+- **SPLIT-T, SPLIT-G** (batch SPLIT): half-depth walk identities; **RES-M**: the moment radius.
+- The 43 statements of batches SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB and SPLIT are machine-checked as
+  stated and new in v0.8.0.
+- **Batch labels:** **API1–API3** are the front-end batches; **GD, LE, LE2, VT, HC, A3, LS, D4U, PA, KL, FR, VC2, HW,
+  SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT** are the other batches, most named after their
+  statements.
 
 ## Reference
 
@@ -91,7 +116,9 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 `proof-S2S3.md`, `proof-S4.md`, `proof-S42.md`, `proof-S43.md`, `proof-S44.md`, `proof-API2.md`, `proof-API3.md`,
 `proof-GD.md`, `proof-LE.md`, `proof-VT.md`, `proof-LE2.md`, `proof-HC.md`, `proof-A3.md`, `proof-LS.md` (route
 refereed; parts proved, replayed and reviewed 2026-11-14; machine-checked as stated), `proof-D4U.md`, `proof-PA.md`,
-`proof-KL.md`, `proof-FR.md`, `proof-VC2.md`, `proof-HW.md`.
+`proof-KL.md`, `proof-FR.md`, `proof-VC2.md`, `proof-HW.md`, `proof-SPL.md`, `proof-TRI.md`, `proof-K2.md`,
+`proof-SPLN.md`, `proof-A5U.md`, `proof-LOC2.md`, `proof-FRG.md`, `proof-PRP.md`, `proof-SPLX.md`, `proof-CHEB.md`,
+`proof-SPLIT.md`.
 
 ## Process and history
 

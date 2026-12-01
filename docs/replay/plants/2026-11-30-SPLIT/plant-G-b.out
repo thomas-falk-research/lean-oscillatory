@@ -1,0 +1,28 @@
+plant-G-b.lean:899:69: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ s ∈ hopReach d S x 1, gaussWalk d S c x 1 s * star (gaussWalk d S c y 1 s)
+in the target expression
+  GaussianInt.toComplex (gaussTaylorNum d S c D a b y 2 x) / (↑(b * D) ^ 2 * ↑(Nat.factorial 2)) =
+    GaussianInt.toComplex
+        (↑(b * D * 2) * ((↑(b * D * 1) * if x = y then 1 else 0) + { re := 0, im := a } ^ 1 * gaussWalk d S c y 1 x) +
+          { re := 0, im := a } ^ 2 * ∑ s ∈ hopReach d S x 1, star (gaussWalk d S c x 1 s) * gaussWalk d S c y 1 s) /
+      (↑(b * D) ^ 2 * ↑(Nat.factorial 2))
+
+hG : P_SplitGaussWalkStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+c : (Fin d → ℤ) → GaussianInt
+D : ℕ
+hD : 0 < D
+hh : ∀ z ∈ S, h z = GaussianInt.toComplex (c z) / ↑D
+hc : ∀ z ∈ S, -z ∈ S ∧ c (-z) = star (c z)
+a : ℤ
+b : ℕ
+hb : 0 < b
+y x : Fin d → ℤ
+⊢ GaussianInt.toComplex (gaussTaylorNum d S c D a b y 2 x) / (↑(b * D) ^ 2 * ↑(Nat.factorial 2)) =
+    GaussianInt.toComplex
+        (↑(b * D * 2) * ((↑(b * D * 1) * if x = y then 1 else 0) + { re := 0, im := a } ^ 1 * gaussWalk d S c y 1 x) +
+          { re := 0, im := a } ^ 2 * ∑ s ∈ hopReach d S x 1, star (gaussWalk d S c x 1 s) * gaussWalk d S c y 1 s) /
+      (↑(b * D) ^ 2 * ↑(Nat.factorial 2))
+exit code 1

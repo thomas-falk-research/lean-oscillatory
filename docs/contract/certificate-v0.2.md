@@ -107,6 +107,14 @@ implementation).
 written without a fraction or an exponent. (Rev 3 did not say this, and the two implementations differed on
 `"statements": ""` and on numbers outside the double-precision range.)
 
+**Time** (wording correction of 2026-11-30, owner decision 8 of 2026-11-30). The limits above bound bytes and memory, not
+time. "A pipe or a device that never ends is therefore safe" (paragraph "Reading") holds for a source that keeps
+sending bytes: the reader stops after limit + 1 of them. A source that sends fewer than limit + 1 bytes and never
+signals the end of input (a stalled pipe, a FIFO with no writer, a network stream that stops) blocks either checker
+indefinitely; this was reproduced on both implementations in session 20. No behaviour changes: a deadline is the
+caller's, outside the checker (a worker process with a time limit and a memory limit), and a worker that runs out
+of time or memory is a failure of the worker, never a verdict: not REJECTED, not UNRESOLVED.
+
 **Standard input** (known difference, finding L-3). A closed standard input is a read failure, so a transport error.
 The Rust runtime reopens a closed descriptor 0 on `/dev/null` before the program starts, so the Rust checker reads 0
 bytes there and answers REJECTED (an empty certificate). Neither answer is CERTIFIED; the difference is recorded, not

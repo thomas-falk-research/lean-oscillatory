@@ -1,0 +1,26 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- **Bite** of the constant of SPLX-K: with any `c ≤ 72197399/10⁸` in place of `U` the bound is false (proved
+SPL-NC). -/
+theorem splx_tight_constant_bite (c : ℝ) (hc : c ≤ 72197399 / 100000000) :
+    ¬ ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2) :=
+  stationaryLeadingSharpness c hc
+
+/-- PLANTED copy of `StationaryLeadingTightStatement`: the constant U ↦ 72197399/10⁸ (SPL-NL's value). -/
+def P_StationaryLeadingTightStatement : Prop :=
+  ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+    ‖splRemainder g lam‖ ≤ (72197399 / 100000000 : ℝ) * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)
+
+/-- Witness: the proved SPL-NC at `c = 72197399/10⁸` (`splx_tight_constant_bite`). -/
+theorem witness_K_b : ¬ P_StationaryLeadingTightStatement := splx_tight_constant_bite _ le_rfl
+
+#print axioms witness_K_b
+
+end OscInt.API.StationaryLeadingExtremumSanity

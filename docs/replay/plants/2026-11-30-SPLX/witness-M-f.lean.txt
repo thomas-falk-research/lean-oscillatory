@@ -1,0 +1,36 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- The bracket lies in `(1/2, 4)`, the range of the 40 cells of SPL-N, at positive points. -/
+theorem splx_bracket_inside :
+    (0 : ℝ) < 446566817477 / 274877906944 ∧ (1 / 2 : ℝ) < 446566817477 / 274877906944 ∧
+      (1116417043693 / 687194767360 : ℝ) < 4 := by norm_num
+
+/-- PLANTED copy of `SplKernelArgmaxStatement`: ∃ x* ↦ ∃! x* (bracket and iff kept). -/
+def P_SplKernelArgmaxStatement : Prop :=
+  ∃! xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    ∀ x : ℝ, ‖splKernel x‖ ≤ ‖splKernel xs‖ ∧ (‖splKernel x‖ = ‖splKernel xs‖ ↔ x = xs ∨ x = -xs)
+
+/-- Witness: the draft implies the planted copy (a second point with the clause is a positive maximiser, so it is
+`x*` by the `iff`), and conversely (`ExistsUnique.exists`): the mutation is invisible. -/
+theorem witness_M_f (hM : SplKernelArgmaxStatement) : P_SplKernelArgmaxStatement := by
+  obtain ⟨xs, ha, hb, hx⟩ := hM
+  have hp := splx_bracket_inside.1
+  refine ⟨xs, ⟨ha, hb, hx⟩, fun y hy => ?_⟩
+  rcases (hx y).2.1 (le_antisymm (hx y).1 (hy.2.2 xs).1) with e | e
+  · exact e
+  · exact absurd hy.1 (by linarith)
+
+theorem witness_M_f_converse (h : P_SplKernelArgmaxStatement) : SplKernelArgmaxStatement :=
+  h.exists
+
+#print axioms witness_M_f
+
+#print axioms witness_M_f_converse
+
+end OscInt.API.StationaryLeadingExtremumSanity

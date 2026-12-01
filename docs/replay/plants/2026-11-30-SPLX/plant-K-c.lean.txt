@@ -1,0 +1,113 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- `U` is below the cap of SPL-NU: `U < 360987/500000`. -/
+theorem splx_upper_lt_spln : (36098699949901 / 50000000000000 : ℝ) < 360987 / 500000 := by norm_num
+
+/-- `S` is closed upwards (`‖g₃‖₁ λ^{−3/2} ≥ 0`). -/
+theorem splx_set_upward (c c' : ℝ) (hcc : c ≤ c')
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) :
+    c' ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} := by
+  intro g g₁ g₂ g₃ lam hA hl
+  refine (hc g g₁ g₂ g₃ lam hA hl).trans ?_
+  have h0 : 0 ≤ ∫ t, ‖g₃ t‖ := integral_nonneg fun _ => norm_nonneg _
+  have h1 : 0 ≤ lam ^ (-(3 : ℝ) / 2) := Real.rpow_nonneg hl.le _
+  gcongr
+
+/-- Every `c ∈ S` bounds `|κ|` everywhere (proved SPL-A: `g ≠ 0` with `(|κ(|τ|)| − ε) ‖g₃‖₁ ≤ |R(g, 1)|`, and
+`‖g₃‖₁ > 0`; the argument of `spln_cap_of_sharp`). -/
+theorem splx_set_bounds_kernel (c : ℝ)
+    (hc : c ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+      ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)}) (τ : ℝ) : ‖splKernel τ‖ ≤ c := by
+  rw [← norm_splKernel_abs]
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  obtain ⟨g, g₁, g₂, g₃, hamp, -, -, hne, hle⟩ := stationaryLeadingAttained |τ| ε (abs_nonneg τ) hε
+  have hK := hc g g₁ g₂ g₃ 1 hamp one_pos
+  rw [Real.one_rpow, mul_one] at hK
+  have hpos := integral_norm_pos_of_splAmplitude hamp hne
+  have h1 := le_of_mul_le_mul_right (hle.trans hK) hpos
+  linarith
+
+/-- SPLX-V gives the cap `U` everywhere (sharper than SPL-NU). -/
+theorem splx_value_cap (h : SplKernelMaxValueStatement) (τ : ℝ) :
+    ‖splKernel τ‖ ≤ 36098699949901 / 50000000000000 := by
+  obtain ⟨xs, -, -, hm, -, hU⟩ := h
+  exact (hm τ).trans hU
+
+/-- PLANTED copy of `StationaryLeadingTightStatement`: the hypothesis 0 < λ ↦ 0 ≤ λ. -/
+def P_StationaryLeadingTightStatement : Prop :=
+  ∀ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 ≤ lam →
+    ‖splRemainder g lam‖ ≤ (36098699949901 / 50000000000000 : ℝ) * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)
+
+/-- SPLX-K is the statement `U ∈ S` (definitionally): the set of SPLX-B is the set of constants of SPLX-K. -/
+theorem P_splx_tight_iff_mem :
+    P_StationaryLeadingTightStatement ↔ (36098699949901 / 50000000000000 : ℝ) ∈ {c : ℝ | ∀ (g g₁ g₂ g₃ : ℝ → ℂ)
+      (lam : ℝ), SplAmplitude g g₁ g₂ g₃ → 0 < lam →
+        ‖splRemainder g lam‖ ≤ c * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2)} :=
+  Iff.rfl
+
+/-- SPLX-K implies SPL-NK (`U ≤ 360987/500000`). -/
+theorem P_splx_tight_sharp (h : P_StationaryLeadingTightStatement) : StationaryLeadingSharpStatement := by
+  intro g g₁ g₂ g₃ lam hA hl
+  exact splx_set_upward _ _ splx_upper_lt_spln.le h g g₁ g₂ g₃ lam hA hl
+
+/-- SPLX-K with the proved SPL-A: `|κ(τ)| ≤ U` for every real `τ`. -/
+theorem P_splx_tight_cap (h : P_StationaryLeadingTightStatement) (τ : ℝ) :
+    ‖splKernel τ‖ ≤ 36098699949901 / 50000000000000 :=
+  splx_set_bounds_kernel _ h τ
+
+/-- SPLX-K on the Gaussian family, with `‖G_s‴‖₁ = s²(2 + 8e^{−3/2})`. -/
+theorem P_splx_tight_gauss (h : P_StationaryLeadingTightStatement) (s lam : ℝ) (hs : 0 < s) (hlam : 0 < lam) :
+    ‖gaussRoot s lam - splLead lam‖ ≤
+      36098699949901 / 50000000000000 * (s ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * lam ^ (-(3 : ℝ) / 2) := by
+  have h1 := h (gauss s) (gauss1 s) (gauss2 s) (gauss3 s) lam (gauss_splAmplitude s hs) hlam
+  rw [splRemainder_gauss s hs, integral_norm_gauss3 s hs] at h1
+  exact h1
+
+/-- SPLX-K at `G_1`, `λ = 4`, written out (the non-trivial regime, `splx_tight_one_four_nontrivial`). -/
+theorem P_splx_tight_one_four (h : P_StationaryLeadingTightStatement) :
+    ‖splRemainder (gauss 1) 4‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 8) := by
+  have h1 := h (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 4 (gauss_splAmplitude 1 one_pos) (by norm_num)
+  rw [integral_norm_gauss3 1 one_pos, rpow_four, one_pow, one_mul] at h1
+  exact h1
+
+/-- SPLX-K at `G_{1/2}`, `λ = 1/16` (`λ < 1`, `(1/16)^{−3/2} = 64`). -/
+theorem P_splx_tight_small (h : P_StationaryLeadingTightStatement) :
+    ‖splRemainder (gauss (1 / 2)) (1 / 16)‖ ≤
+      36098699949901 / 50000000000000 * ((1 / 2) ^ 2 * (2 + 8 * Real.exp (-(3 / 2)))) * 64 := by
+  have h1 := h (gauss (1 / 2)) (gauss1 (1 / 2)) (gauss2 (1 / 2)) (gauss3 (1 / 2)) (1 / 16)
+    (gauss_splAmplitude (1 / 2) (by norm_num)) (by norm_num)
+  rw [integral_norm_gauss3 (1 / 2) (by norm_num), spln_rpow_sixteenth] at h1
+  exact h1
+
+/-- SPLX-K at `G_1`, `λ = 100`. -/
+theorem P_splx_tight_hundred (h : P_StationaryLeadingTightStatement) :
+    ‖splRemainder (gauss 1) 100‖ ≤ 36098699949901 / 50000000000000 * (2 + 8 * Real.exp (-(3 / 2))) * (1 / 1000) := by
+  have h1 := h (gauss 1) (gauss1 1) (gauss2 1) (gauss3 1) 100 (gauss_splAmplitude 1 one_pos) (by norm_num)
+  rw [integral_norm_gauss3 1 one_pos, rpow_hundred, one_pow, one_mul] at h1
+  exact h1
+
+/-- **Consistency of SPLX-K with the proved SPL-NC**: one amplitude and one `λ > 0` with
+`(72197399/10⁸) ‖g₃‖₁ λ^{−3/2} < |R(g, λ)| ≤ U ‖g₃‖₁ λ^{−3/2}`. -/
+theorem P_splx_tight_and_sharpness (h : P_StationaryLeadingTightStatement) :
+    ∃ (g g₁ g₂ g₃ : ℝ → ℂ) (lam : ℝ), SplAmplitude g g₁ g₂ g₃ ∧ 0 < lam ∧
+      72197399 / 100000000 * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2) < ‖splRemainder g lam‖ ∧
+      ‖splRemainder g lam‖ ≤ 36098699949901 / 50000000000000 * (∫ t, ‖g₃ t‖) * lam ^ (-(3 : ℝ) / 2) := by
+  obtain ⟨g, g₁, g₂, g₃, lam, hA, hl, hlt⟩ := spln_sharpness_exists stationaryLeadingSharpness _ le_rfl
+  exact ⟨g, g₁, g₂, g₃, lam, hA, hl, hlt, h g g₁ g₂ g₃ lam hA hl⟩
+
+/-- **SPLX-B with SPLX-V gives SPLX-K's conclusion**: `|κ(x*)| ≤ U` for SPLX-B's point (both points are
+maximisers, so they have the same value), and `S` is closed upwards. -/
+theorem P_splx_tight_of_best_value (hB : StationaryLeadingBestConstantStatement) (hV : SplKernelMaxValueStatement) :
+    P_StationaryLeadingTightStatement := by
+  obtain ⟨xs, -, -, -, hI⟩ := hB
+  exact splx_set_upward _ _ (splx_value_cap hV xs) hI.1
+
+end OscInt.API.StationaryLeadingExtremumSanity

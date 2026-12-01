@@ -1,0 +1,22 @@
+import OscInt.Statements.StationaryLeadingExtremum
+import OscInt.Front.StationaryLeadingSharpSanity
+import OscInt.Front.StationaryLeadingSharpFinal
+
+namespace OscInt.API.StationaryLeadingExtremumSanity
+
+open OscInt.Statements OscInt.API.StationaryLeadingSanity OscInt.API.StationaryLeadingSharpSanity MeasureTheory
+
+/-- PLANTED copy of `SplKernelMaxValueStatement`: the maximiser clause dropped. -/
+def P_SplKernelMaxValueStatement : Prop :=
+  ∃ xs : ℝ, (446566817477 / 274877906944 : ℝ) < xs ∧ xs < 1116417043693 / 687194767360 ∧
+    (72197399899801 / 100000000000000 : ℝ) < ‖splKernel xs‖ ∧
+    ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+
+/-- Witness: the draft implies the planted copy. -/
+theorem witness_V_i (h : SplKernelMaxValueStatement) : P_SplKernelMaxValueStatement := by
+  obtain ⟨xs, ha, hb, -, hL, hU⟩ := h
+  exact ⟨xs, ha, hb, hL, hU⟩
+
+#print axioms witness_V_i
+
+end OscInt.API.StationaryLeadingExtremumSanity

@@ -61,7 +61,7 @@ dependencies = [
 
 [[package]]
 name = "oscint-cert"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "num-bigint",
  "num-integer",

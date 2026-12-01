@@ -1,0 +1,41 @@
+exit code 1
+plant-V-d.lean:61:50: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ < 36098699949901 / 50000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  And.intro hU
+plant-V-d.lean:67:21: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ < 36098699949901 / 50000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  LE.le.trans (hm τ) hU
+plant-V-d.lean:90:13: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ < 36098699949901 / 50000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  ⟨hL, hU⟩
+plant-V-d.lean:112:17: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ < 36098699949901 / 50000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  ⟨hL, hU⟩
+plant-V-d.lean:128:29: error: Application type mismatch: The argument
+  hU
+has type
+  ‖splKernel xs‖ < 36098699949901 / 50000000000000
+but is expected to have type
+  ‖splKernel xs‖ ≤ 36098699949901 / 50000000000000
+in the application
+  ⟨hL, hU⟩

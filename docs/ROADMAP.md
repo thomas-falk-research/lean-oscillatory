@@ -426,7 +426,8 @@ trust chain.
 - [ ] Upgrade the OpenTimestamps proofs in `stamps/` from pending to Bitcoin-attested, and verify them. Carried out
       since 2026-11-16 as upgraded copies under `anchors/ots/` (`make anchors`; the stamp directories are not rewritten,
       `docs/lessons.md` rule 21); on 2026-11-19, 31 of 32 stamps are anchored and
-      `20261119T124850Z-9ae784e80e32` is pending (`anchors/ots/LOG.txt`).
+      `20261119T124850Z-9ae784e80e32` is pending (`anchors/ots/LOG.txt`). On 2026-11-30 all 54 stamps are
+      anchored (108 proofs, each checked at two explorers; `anchors/ots/LOG.txt`).
 - [ ] **owner** Branch protection on `main` requiring CI (checks named in `docs/decisions/2026-11-08-ci-release-review.md` §4). [x] Dependabot for the SHA-pinned GitHub Actions (`.github/dependabot.yml`, session 6).
 - [ ] **First release** (`v0.2.0`; steps 1–4 done, step 5 open), in this order:
   1. [x] author name and ORCID iD in `CITATION.cff` and `.zenodo.json`; ORCID badge in `README.md`;

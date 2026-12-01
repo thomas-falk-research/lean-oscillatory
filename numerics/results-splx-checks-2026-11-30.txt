@@ -1,0 +1,16 @@
+# numerics/review/splx_checks.py (SHA-256 8b2a569fa3f418884406d07291b9bd5f3666562108128f65106da42a670c0abf), registered in 67704f8 (pushed 00:45:29Z), run detached from a byte-identical scratch copy with mpmath 1.3.0 and Python 3.13.18 (python -I -B); output below unedited
+start 2026-11-30T00:45:35Z
+QUAD: PASS  max |F_60 - F_80| = 7.73e-62
+R: PASS  x* = 1.624600617932400396613; margins 6.81e-13, 4.64e-14
+V: PASS  C* = 0.7219739989980173466134; margins 7.39e-15, 2.6e-15
+C: PASS  max G'' on 41 points = -0.58576544
+X: PASS  max |kappa_+| off the cell = 0.721847413341306
+D: PASS  max relative difference = 3.67e-22
+CR: FAIL  (control, must FAIL) x* in the shifted bracket
+CV: FAIL  (control, must FAIL) C* <= U - 1e-14
+CL: FAIL  (control, must FAIL) C* > L + 1e-14
+CX: FAIL  (control, must FAIL) off-cell max below 7218/10^4
+CC: FAIL  (control, must FAIL) max of the sign-reversed G'' = 0.88267333
+OVERALL: PASS  (14.3s; mpmath 1.3.0, Python 3.13.18)
+exit code: 0
+end 2026-11-30T00:45:50Z

@@ -1,0 +1,75 @@
+{
+  "entries": [
+    {
+      "commitment": "bc0876fe4c3feae609036f028263079ba8b9fbdb64e5babc62b2a1268ee22d75",
+      "label": "HOP-E",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.HopEntryStatement",
+      "proved_by": "OscInt.API.hopEntry",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    },
+    {
+      "commitment": "c7b1f69b1f2313318626f3e728eb6554636424a47f551286041ba8eb297b16e0",
+      "label": "LS-D",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.LatticeSchrodingerDispersiveStatement",
+      "proved_by": "OscInt.API.latticeSchrodingerDispersive",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    },
+    {
+      "commitment": "50d7897f580873dbcb4d0f12300bdbf599aec479b485825991431f5bb33b620a",
+      "label": "LS-K",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.LatticeSchrodingerKernelStatement",
+      "proved_by": "OscInt.API.latticeSchrodingerKernel",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    },
+    {
+      "commitment": "3f6bcd10ddc304463b047a2ff97bea79cca928d63280b315c80a6192657022b3",
+      "label": "S1.k",
+      "log_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "name": "OscInt.Statements.VdCkStatement",
+      "proved_by": "OscInt.API.vdCk",
+      "record_path": "docs/replay/SYNTHETIC-test-fixture.txt",
+      "record_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "replay_commit": "5555555555555555555555555555555555555555",
+      "reviews": [
+        {
+          "path": "review/SYNTHETIC-test-fixture.md",
+          "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "stamp": "stamps/SYNTHETIC-test-fixture"
+        }
+      ]
+    }
+  ],
+  "format": "oscint-acceptance/1",
+  "registry_sha256": "af90bcd3c573b0e95b2e3560e1e5b499e03d0ed20641e2ed3e47af4911f73822",
+  "subject_commit": "5555555555555555555555555555555555555555"
+}
