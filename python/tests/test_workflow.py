@@ -925,7 +925,11 @@ class WorkerRouteTest(unittest.TestCase):
         self.assertEqual(o.kind, "memory")
         self.assertFalse(hasattr(o, "status"))
         wo = WK.check_in_worker(os.devnull, STATEMENTS, memory_bytes=W.WORKER_MIN_MEMORY)  # 1 MiB
-        self.assertEqual((wo.kind, wo.exit_code, wo.verdict), ("memory", WK.BOOT_MEMORY_EXIT, None))
+        self.assertEqual((wo.kind, wo.verdict), ("memory", None))
+        self.assertIn("MemoryError", wo.stderr)
+        # 72 when the bootstrap's handler catches the MemoryError; 1 when it escapes the handler and the interpreter
+        # exits on it (seen on GitHub's ubuntu-24.04 runner, ci run 46552605148): both are "memory", neither a verdict
+        self.assertIn(wo.exit_code, (WK.BOOT_MEMORY_EXIT, 1))
 
     def test_a_stalled_worker_times_out_and_gives_no_verdict(self):
         t0 = time.monotonic()
