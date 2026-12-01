@@ -218,6 +218,35 @@ No existing statement's text, commitment or stamp changes. Everything is classic
   same certificates with the other language's checker. Correction to the consumer guide, step 4: the two checkers'
   recomputed enclosures differ in their end points by design (each computes its own); what must agree is the status,
   the certificate digest and the statement, and the enclosures must intersect.
+- Workflow facade, experimental (packet ADOPT, milestone M1, first slice, with the decisions of its review round 2;
+  owner decision 8 of 2026-11-30; Python only, not exported from `oscint_cert`, no existing signature changed,
+  standard library only): `python/oscint_cert/model.py` (exact, validated, immutable model types: `ExactRational`
+  with no float, bool or Decimal input and three caps, in this order: a numeral given as text of more than 100
+  characters is refused before any integer is built, a numerator or denominator of more than 100 digits is refused
+  by comparison before any conversion to text, and a value whose canonical numeral has more than 100 characters, the
+  contract's input budget, is refused at construction; `Site`; a Hermitian `InfiniteStencil` whose missing opposite
+  is refused and never completed; the distinct boundaries `Infinite`, `Periodic` and `OpenBox` of which only the first
+  reaches the producer; and the explicit sign conversion `from_physical_hamiltonian`, h = −h_phys, the only way to
+  record the label "negated-physical") and `python/oscint_cert/workflow.py` (`prepare_entry`, a `TrustContext` made
+  only by `PinnedRegistry.from_bytes` with an expected SHA-256 and `PinnedAcceptance.from_bytes`, `execute_entry`
+  running the producer and then the checker on the identical bytes, which must be a certificate of the request, in
+  process or behind `worker.check_in_worker` without re-running the check in the parent; a disjoint outcome type of
+  which only `Verdict` carries a status, with bindings that only the facade derives; the sequential `execute_many`
+  with budgets, `NotRun` and `FacadeError`, which never loses an item; the advisory `plan_entry`; and the evidence
+  capsule `oscint-run/1` with `write_capsule` and `verify_capsule`, which binds a capsule's certificate to its
+  request, validates every key of `run.json` and reads the directory through one descriptor). Tests
+  `python/tests/test_workflow.py` (in CI's unittest line), example `examples/python/workflow_capsule.py`, section
+  "Workflow facade (experimental)" of `python/README.md`. Nothing published, tagged or released; the Rust side waits
+  for acceptance.
+- `python/oscint_cert/worker.py` (additive: no field or parameter removed or renamed): the child sets its own
+  address-space and CPU limits by a bootstrap (`python -I -c`) instead of a `preexec_fn` in the parent, which is
+  unsafe in a multi-threaded parent; standard output and standard error are read with a bound while the child runs
+  (the child is killed once its output passes `STDOUT_CAP`, instead of the cap being checked after everything was
+  read); a printed verdict counts only with the exit code of its status; a MemoryError while the child imports the
+  checker is reported as `memory`, no longer as `crash`; `WorkerOutcome` has a new field `stdout`, the raw standard
+  output (default None). `python/oscint_cert/api.py`: `make_certificate` now finds a Python float in every `Mapping`
+  and every non-text `Sequence` of its inputs (`FloatInputError`, a `ProducerError`, as documented), not only in
+  dicts, lists and tuples; the search is bounded (more than 2^20 values is a `ProducerError`).
 - Certificate checkers 0.5.0 (Python `oscint_cert`, Rust `oscint-cert`; development versions, not published):
   certificate contract 0.3 revision 1 (`docs/contract/certificate-v0.3.md`, frozen at 5494117), opt-in. The verdict
   format follows the certificate's `format` alone; `--acceptance`, `--expect-acceptance-sha256` and `--require-format

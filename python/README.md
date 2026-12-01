@@ -280,3 +280,109 @@ Tests: `tests/test_contract_v03.py` runs every row of the matrix through the API
 oscint_cert check` (the two must agree), checks every fixture's SHA-256 (deriving the five large ones of
 `DERIVED.txt` in a temporary directory), and holds the API-only and command-line-only cases of the page's section 9
 and its mutation controls (copies of the package with one deliberate defect each, every one caught by its rows).
+
+## Workflow facade (experimental)
+
+`oscint_cert.model` and `oscint_cert.workflow` (packet ADOPT, milestone M1, first slice, with the decisions of its
+review round 2; not released) put a typed, exact front end over the producer and the checker. They are additive and
+may change or go away until accepted: no existing signature changes, nothing is exported from `oscint_cert` (import
+the two modules by name), standard library only. There is no Rust counterpart yet.
+
+```python
+from oscint_cert import model as M, workflow as W
+raw = open("../stamps/statements.json", "rb").read()
+trust = W.TrustContext.from_bytes(raw, "<hex from the release notes>")      # PinnedRegistry.from_bytes inside
+lap = M.from_physical_hamiltonian(1, [([1], "-1", "0"), ([-1], "-1", "0"), ([0], "2", "0")])  # H_phys = -Δ, h = Δ
+req = W.prepare_entry(lap, [0], [3], "2", algorithm=W.ALGORITHM_LATTICE_ENVELOPE, degree=None,
+                      boundary=M.Infinite())
+out = W.execute_entry(req, trust)     # make_certificate, then verify_bytes on the identical bytes
+type(out).__name__, out.status        # ("Verdict", "CERTIFIED")
+W.write_capsule("run-1", out, req, trust)          # a new directory; never overwrites
+W.verify_capsule("run-1", trust).consistent        # True: bound to its request, replayed, equal byte for byte
+```
+
+- **Model** (`oscint_cert.model`, frozen dataclasses with tuple fields, validated by every constructor and by
+  `dataclasses.replace`). `ExactRational` from a numeral string of the contract, a built-in `int` or, explicitly, a
+  `Fraction`; a `float`, a `bool` or a `Decimal` is refused (`InexactNumberError`). Three caps, in this order: a
+  numeral given as text of more than 100 characters is refused before it is scanned or any integer is built; a
+  numerator or denominator of more than 100 digits is refused by comparison, before it is converted to text (an `int`
+  or a `Fraction` given by the caller is already built); and at construction a value whose canonical numeral has more
+  than 100 characters is refused, since that is the contract's input budget and the producer would refuse it (so
+  `"0."` and 98 digits, 198 characters once canonical, is refused with a message: give it in canonical form). `Site`:
+  exactly d integers, 1 ≤ d ≤ 4. `InfiniteStencil`: unique offsets; every entry, also one with coefficient 0, needs
+  its opposite with the conjugate coefficient, checked before anything uses the stencil; a missing opposite is
+  refused, never completed, and no entry is pruned. `Infinite`, `Periodic` and `OpenBox` are distinct boundaries; the
+  last two are refused (`UnsupportedBoundary`) before the producer, since no kind covers them, and `prepare_entry` has
+  no default boundary. The sign is explicit: `InfiniteStencil.of`, the constructor and `dataclasses.replace` take h
+  of `u′ = iHu` as given (`sign` "checker"); only `from_physical_hamiltonian` converts `iψ′ = H_phys ψ` by
+  `h = −h_phys` and records `sign` "negated-physical" (through a private token: `sign` is no constructor argument);
+  nothing else changes a sign.
+- **Requests and algorithms.** `prepare_entry(model, source, target, time, *, algorithm, degree, boundary, digits=30,
+  tolerance=None)`. `"hop-entry/taylor"` asks for the kind `hop-entry` (gated in this build: UNRESOLVED where it
+  would otherwise certify). `"lattice-envelope/ls-d"` asks for the kind `lattice-envelope`, the LS-D bound on
+  `|u(t, x)|` at every site for `u(0) = δ_source`; only for a model whose operator is the Laplacian of LS-D (h(±e_j)
+  = 1, h(0) = −2d), with `degree=None`. `tolerance` is a goal of the planner only, never given to the producer or
+  the checker.
+- **Trust.** `TrustContext.from_bytes(registry_raw, expected_sha256, acceptance_raw=..., expected_acceptance_sha256=...)`
+  calls `PinnedRegistry.from_bytes` and `PinnedAcceptance.from_bytes`; an expected SHA-256 is required (no unpinned
+  registry, no digest map, no network). `TrustContext.local_self_pin(raw)` pins the bytes to their own hash: byte
+  identity, not trust. The checker's verdict cannot show the difference (the registry is pinned, so the verdict says
+  `statements_pinned` true, and with an acceptance rule 6 of contract 0.3 is met); the label "local-self-pin" is
+  recorded only in a capsule's `run.json` (`pin_origin`), which `verify_capsule` checks for form and reports as a
+  recorded claim (no evidence in the capsule can confirm it). With an
+  acceptance the facade asks the producer for format 0.3 (contract 0.3), else 0.2.
+- **Outcomes and bindings.** `execute_entry(req, trust, *, worker_limits=None)` returns exactly one of `Verdict` (a
+  `CheckResult` made by the checker, the raw certificate and verdict bytes), `TransportFailure` (exit code 3, no
+  verdict), `WorkerLimit` (`timeout`, `memory` or `crash`: the worker gave no verdict, or its checker reported an
+  exception under the limits, an internal failure or a MemoryError), `ProducerFailure` (no certificate), `NotRun` (a
+  batch budget or a cancellation) or `FacadeError` (an exception in this process, recorded by `execute_many`). Only
+  `Verdict` has a `status`; no outcome, request, binding, batch item, plan, report or trust context has a truth
+  value; the facade's code contains no status string, it passes on what the checker returned. Every outcome carries a
+  `RunBinding` that only the facade makes (calling `RunBinding(...)` or `Verdict(...)`, or `dataclasses.replace` on
+  either, raises `TypeError`): the request's digest from the request, the pins from the trust context, and for a
+  `Verdict` the format and acceptance digest from the `CheckResult`, which must agree with the trust context (else
+  `WorkflowDefect`). The checker always receives the bytes the producer wrote, which must be a certificate of the
+  request (its kind and producer inputs, the trust context's format) and whose SHA-256 must be the verdict's
+  `certificate_sha256`, else `WorkflowDefect` (explicit tests, kept under `python -O`).
+- **The worker route.** With `worker_limits` (POSIX), `check` runs in `worker.check_in_worker` on files holding
+  those bytes, and `verify_bytes` does not run in this process: the worker's printed verdict becomes the
+  `CheckResult` (by the checker's own internal constructor) once the facade has checked that it is in the checker's
+  verdict format (exactly as `check` prints it), is about these bytes, names the trust context's statement list,
+  pin, acceptance manifest and format, and has the exit code of its status. The worker sets its own address-space
+  and CPU limits in the child (no `preexec_fn`), reads the child's output with a bound while it runs, and reports a
+  MemoryError at start-up as `memory`. The deadline and the memory limit bound the worker only: the producer runs in
+  this process, under the checker's algorithmic budgets but with no deadline.
+- **Batches.** `execute_many(requests, trust, *, max_items, per_item_deadline, total_deadline, total_output_cap)`
+  runs sequentially, every check in a worker, keeps input order and index and never loses an item: an exception
+  while an item runs (no file descriptor left, a `WorkflowDefect`, any other `Exception`) becomes a `FacadeError` at
+  its index, and the worker's temporary files are removed in every case. Once a budget is exhausted, or `cancel()`
+  returns a truthy value or raises (the exception is named in the detail), every remaining item is `NotRun`. What
+  the deadlines bound: `per_item_deadline` is the worker's deadline (the check only, not the producer's time);
+  `total_deadline` is checked between items, so a batch can end later by one item's producer time and its worker
+  deadline. The item that crosses the output cap is kept.
+- **Planner.** `plan_entry(req, tolerance, budget)` is advice only: the smallest degree N ≤ `budget` whose radius
+  `(|t| M′)^{N+1}/(N+1)!` (contract 0.2, section 8, computed exactly) is at most the tolerance, with whether the
+  planned request lies in the conformance envelope; else `NoFeasiblePlan`. The checker knows nothing of it.
+- **Evidence capsule `oscint-run/1`.** `write_capsule(directory, outcome, request, trust)` refuses an outcome
+  computed for another request or trust context and certificate bytes that are not a certificate of `request`,
+  then creates the new directory and writes, each file created exclusively relative to it, `request.json`, the raw
+  `certificate.json` and `verdict.json` (when there are any), then `run.json` with the keys of the packet's list
+  (hashes, the pins given, `pin_origin`, checker, contract, check, exit code, outcome, `elapsed_ms` labelled as
+  observed and not evidence, assumptions, units, toolchain, algorithm, limits). A failure after the directory was
+  made raises `CapsuleWriteError`, which names the partial directory and leaves it in place (incomplete: no
+  `run.json`). `verify_capsule(directory, trust)` opens the directory once without following a link and reads
+  everything relative to it, lists at most 16 entries (more is one problem), reads only regular files with the fixed
+  names, rebuilds the request from `request.json` (whose bytes must be its canonical serialisation), requires the
+  certificate to be one of that request, validates every key of `run.json` (types, the outcome's tag and what it
+  implies, the pins equal to the replayer's own `trust`, never used as pins, the contract and check, and the fields
+  derived from the request), re-runs the checker on the saved certificate bytes and compares the result with
+  `verdict.json` byte for byte. The replay's own outcome is reported separately; `recorded_outcome` and `pin_origin`
+  are reported only for a consistent capsule. A capsule certifies nothing, and what `run.json` records that cannot
+  be derived (elapsed time, the worker's limits, the toolchain, `pin_origin`) is checked for form and consistency
+  only; likewise a request's sign label is a description that anyone writing files can choose.
+
+Tests: `tests/test_workflow.py` and `tests/test_worker.py` (in CI's unittest line; they also pass under
+`python3 -O`), with negative controls for the invariants listed above (worker limits exercised with real limits; two
+checks have no isolated control yet: the comparison of the certificate's kind with the request's, and the strict
+parse of `request.json`);
+`examples/python/workflow_capsule.py` runs the facade end to end.

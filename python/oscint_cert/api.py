@@ -34,7 +34,7 @@ import hashlib
 import json
 import os
 import types
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
 from . import cert as _C
@@ -561,17 +561,37 @@ def verify_file(path: str | os.PathLike[str], registry: PinnedRegistry, *, digit
     return verify_bytes(raw, registry, digits=digits, acceptance=acceptance, require_format=require_format)
 
 
+_REJECT_FLOATS_BUDGET = 1 << 20  # values visited; a certificate's inputs have a few hundred
+
+
 def _reject_floats(inputs):
-    stack, seen = [("inputs", inputs)], set()
+    """FloatInputError for a Python float anywhere in `inputs`: in every Mapping (a dict or any other) and every
+    Sequence that is not text or bytes (a list, a tuple or any other), each visited once. More than
+    `_REJECT_FLOATS_BUDGET` values is a ProducerError (not examined further)."""
+    stack, seen, n = [("inputs", inputs)], set(), 0
     while stack:
         where, v = stack.pop()
+        n += 1
+        if n > _REJECT_FLOATS_BUDGET:
+            raise ProducerError(f"inputs: more than {_REJECT_FLOATS_BUDGET} values (beyond the producer's budget)")
         if isinstance(v, float):
             raise FloatInputError(f"{where}: a Python float ({v!r}) is not an exact number; write rationals as "
                                   f"strings such as \"7/2\" or \"0.25\", integers as int")
-        if isinstance(v, (dict, list, tuple)) and id(v) not in seen:
-            seen.add(id(v))
-            items = v.items() if isinstance(v, dict) else enumerate(v)
-            stack.extend((f"{where}[{k!r}]", x) for k, x in items)
+        if isinstance(v, (str, bytes, bytearray, memoryview)) or id(v) in seen:
+            continue
+        if isinstance(v, Mapping):
+            items = v.items()
+        elif isinstance(v, Sequence):
+            items = enumerate(v)
+        else:
+            continue
+        seen.add(id(v))
+        here = where if len(where) <= 200 else where[:200] + "..."
+        for k, x in items:  # pushed one by one, so that a huge or endless container stops at the budget
+            if n + len(stack) >= _REJECT_FLOATS_BUDGET:
+                raise ProducerError(f"inputs: more than {_REJECT_FLOATS_BUDGET} values (beyond the producer's "
+                                    "budget)")
+            stack.append((f"{here}[{k!r}]", x))
 
 
 def make_certificate(kind: str, inputs: Mapping[str, Any], registry: PinnedRegistry, *, digits: int = 30,
