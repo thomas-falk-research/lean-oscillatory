@@ -1,4 +1,0 @@
-{"challenge_module": "Challenge", "solution_module": "OscInt",
- "theorem_names": ["OscInt.API.coneWeighted", "OscInt.API.coneTail", "OscInt.API.coneAmplitude", "OscInt.API.coneExp", "OscInt.API.hopTail"],
- "definition_names": [],
- "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]}

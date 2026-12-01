@@ -9,50 +9,40 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 20, 2026-11-30, branch `claude/nice-johnson-1vq2nh`, pull request 29, open; read first)
+## Resume here (session 20, 2026-11-30/12-01, branch `claude/nice-johnson-1vq2nh`, pull request 29, open; read first)
 
-- **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's two directives of
-  2026-11-30 (intake `review/2026-11-30-session20-packet-answers.md`, sections 1–6; decisions
-  `docs/decisions/2026-11-30-session20-owner-decisions.md`) drive the session; session log
-  `docs/progress/2026-11-30-session20-log.md`; ledger `docs/progress/2026-11-30-session20-ledger.tsv` (one row per
-  work package, with commits, receipts, status and next action: read it before starting anything). Pull request 29
-  is open; merging, tagging, releasing and publishing are not authorised. CI on f3a2d6d: `ci` and `verify` green
-  (42 of 42 check runs).
-- **Machine-checked as stated (129 of 129 pinned statements).** This session added batch SPLX (4 statements; replay
-  `docs/replay/2026-11-30-session20-SPLX-verify-all.txt`, 9668d7d) and batches CHEB (7: CHEB-C, CHEB-P, CHEB-N, CHEB-E,
-  CHEB-R, CHEB-X, CHEB-M) and SPLIT (3: SPLIT-T, SPLIT-G, RES-M), frozen at `stamps/20261130T140411Z-2ca5fddf5271`, with
-  pre-proof, route and post-proof reviews answered and stamped, and the full isolated replay of f3a2d6d
-  (`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`: RESULT PASS, six kernels; one watcher sample saw
-  stub scripts named `lake` from an agent's cargo test, recorded there). CHEB-M is the composite statement of a
-  proposed kind `hop-cheb-modulus` that no checker implements.
-- **Checkers (development, not published).** 0.5.0 in both languages: the opt-in strict contract 0.3
-  (`docs/contract/certificate-v0.3.md`, 136-row fixture matrix; `hop-entry` still gated: activation constant false);
-  the half-depth numerator (identical result, not used by verdicts); the target-cone recurrence for `hop-entry`
-  outside the envelope (22 inputs recovered); a Python worker wrapper with deadline and memory limits outside the core
-  checker (`python/oscint_cert/worker.py`).
-- **Guard.** `tools/src/bin/guard.rs` now forbids attribute syntax, a bare `Lean` namespace and the elaboration-time
-  commands found in the session (finding B6, fixed in 2f895fd with 12 controls).
-- **Not committed, in the session scratch (lost with the container; the next lead re-derives them from the ledger):**
-  the acceptance producer's rounds R4–R12 (changes to `tools/acceptance.py` and a new receipt producer; the latest review R11 found
-  one BLOCKER and two MAJOR, R12 fixes them); the ADOPT-M1 workflow facade (round 1 reviewed: one BLOCKER, four MAJOR;
-  round 2 running); batch CONE (five draft statements, a registered numeric test, not yet run).
-- **Process deviations of this session** are in the log, each where it happened; the replay's isolation deviation is in
-  its record.
-- **Exact next step.** (1) Batch CONE (packet step 10, WP-CONE): commit the intake amendment (section 7), the draft
-  statements with their sanity layer, plants, challenge and comparator, and the registration; run the registered test;
-  freeze; blind pre-proof reviews; route and referee; proofs; post-proof reviews; replay. (2) The acceptance producer:
-  a fresh review of round R12; commit only after a review with no BLOCKER and no MAJOR; then the scoped manifest
-  (owner decision 2). (3) ADOPT-M1 round 2 and its fresh review. (4) The REP-B memory qualification in an exclusive Lean
-  window. (5) Anchors (rule 21) of the session's stamps a day after them:
-  `make anchors OTS_PYTHON=<environment of tools/requirements-ots.txt>/bin/python`.
-- **Owner decisions open.** FRG post-proof finding C-1 (a rule-4 breach during the FRG route review, recorded but not
-  undone) is counted open by the draft dispositions; whether a recorded process deviation may count as closed for the
-  acceptance manifest is the owner's (it would change trust semantics). HOP-E activation stays conditional on owner
-  decision 5. CI is batched by checkpoint (owner instruction of 2026-11-30): interim pushes carry `[skip ci]` in the
-  head commit's message.
-- **Open items carried:** Rust `SITE_WORK_BUDGET` 4.096·10⁷ against Python's 2·10⁷ (both outside the envelope;
-  permitted); the README allowlist caveat (lakefile `readmeFile`); duplicated helper lemmas across the CHEB/SPLIT parts
-  (accepted, B-PP-1); the duplicated lemma `splx*_hasDerivAt_K1` (NIT).
+- **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's directives and
+  decisions of 2026-11-30 and 2026-12-01 (`docs/decisions/2026-11-30-session20-owner-decisions.md`; later decisions in
+  the session log, rows from 22:56 on 2026-11-30) drive the session; session log
+  `docs/progress/2026-11-30-session20-log.md`; ledger `docs/progress/2026-11-30-session20-ledger.tsv` (read it before
+  starting anything). Pull request 29 is open; the owner merges, tags and publishes, nobody else.
+- **Release v0.8.0 is prepared in this pull request** (owner decisions of 2026-12-01; ledger row REL-080): versions and
+  dates in the four metadata files, CHANGELOG `## v0.8.0 — 2026-12-01`, `docs/release-notes/v0.8.0.md`;
+  `tools/release_preflight.sh 0.8.0` passes. Still owed before the owner's release steps: the isolated acceptance
+  replay of the release-preparation commit and its record (an earlier attempt on 67dc3f3 was stopped because that tree
+  still held the CONE draft files), the notes' evidence and CI lines, `make anchors` for the session's stamps, and a
+  final push with full CI. CI is batched by checkpoint: interim pushes carry `[skip ci]` in the head commit.
+- **Machine-checked as stated (129 of 129 pinned statements).** This session added batches SPLX (4), CHEB (7) and SPLIT
+  (3) (replays `docs/replay/2026-11-30-session20-SPLX-verify-all.txt`, 9668d7d, and
+  `docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`, f3a2d6d; the second records an isolation-watcher sample
+  that saw stub scripts named `lake` from an agent's cargo test).
+- **Batch CONE (packet step 10)** has five draft statements, a sanity layer (94 theorems) with 30 planted controls, and
+  a registered numeric test that passed (`docs/prereg/2026-11-30-CONE.md`); it is not frozen. Its four Lean files were
+  taken out of the tree for release 0.8.0 (owner decision) and are in the history at 01d8042: restore them unchanged on
+  the next branch after the release, then freeze (`docs/statements.md`, "Batch CONE", item 8 lists the sanity findings).
+- **Checkers (development, not published):** 0.5.0 in both languages (contract 0.3 opt-in; `hop-entry` gated), the
+  half-depth numerator, the target-cone recurrence, the Python worker wrapper, and the experimental workflow facade
+  `oscint_cert.workflow` (ADOPT-M1; three rounds, the second reviewed with no BLOCKER and no MAJOR).
+- **Not committed, in the session scratch (lost with the container; the ledger says how to redo them):** the
+  acceptance producer, round R14 (`tools/acceptance.py`, a receipt producer, an owner script; R13 found one BLOCKER and
+  three MAJOR in R12, R14 answers them with content-based rules and needs a fresh review before any commit).
+- **Owner decisions open:** FRG post-proof finding C-1 (a recorded rule-4 breach) for the acceptance manifest; HOP-E
+  activation (owner decision 5).
+- **Next steps after the release:** restore and freeze CONE; a fresh review of ACCEPT-R14; the REP-B memory
+  qualification in an exclusive Lean window; anchors a day after every new stamp (rule 21).
+- **Open items carried:** Rust `SITE_WORK_BUDGET` 4.096·10⁷ against Python's 2·10⁷ (both outside the envelope);
+  the README allowlist caveat (lakefile `readmeFile`); duplicated helper lemmas across the CHEB/SPLIT parts (B-PP-1);
+  `splx*_hasDerivAt_K1` duplicated (NIT).
 
 ## Resume here (session 18, 2026-11-29, branch `claude/bold-cori-toruaj`, pull request 28, merged; historical)
 

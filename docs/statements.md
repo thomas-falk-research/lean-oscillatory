@@ -2613,6 +2613,14 @@ fidelity point, not one a proof or numerics could catch. (3) RES-M has no slack:
 
 ## Batch CONE: weighted propagation envelopes for the finite-range lattice group (session 20, 2026-11-30)
 
+**Not in the Lean tree of release 0.8.0.** On 2026-12-01, by the owner's decision, the four Lean files of this batch
+(`OscInt/Statements/FiniteRangeCone.lean`, `OscInt/Front/FiniteRangeConeSanity.lean`, `Challenge/FiniteRangeCone.lean`,
+`comparator-CONE.json`) were taken out of the tree before release 0.8.0: the repository's checks, and the downstream
+checker, require every statement file to be stamped and pinned and every comparator configuration to have a pin, and
+these statements are not frozen. The files are in the history at commit 01d8042, unchanged, and return to the tree
+after the release, before the freeze. Until then this section, the registration of the numeric test and its result,
+and the plant record are documentation; nothing here is a claim of the repository.
+
 Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
 planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
 registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
