@@ -7,7 +7,7 @@
       "orcid": "0009-0001-9478-6061"
     }
   ],
-  "description": "A Lean 4 + Mathlib library of machine-checked uniform oscillatory-integral estimates with explicit constants: van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant; non-stationary and nondegenerate stationary phase; uniform decay at fold (A2), cusp (A3) and umbilic (D4) points with the D4 leading term and its closed-form constant (also uniformly over totally bounded families of C² amplitudes and over bounded linear terms); global decay from a pointwise classification of the phase (also for amplitudes in any complex Banach space); front ends in Mathlib's idiom; and explicit bounds for the propagator kernel of the free discrete Schrödinger equation: on Z, |∫_{-π}^{π} e^{i(t cos k + ξk)} dk| ≤ 8(1 + √7)/3 · t^{-1/3} for all t > 0 and real ξ, and on Z^d the d-th power of that constant with t^{-d/3}. For the same equation the library proves, on ℓ²(Z^d), existence and uniqueness of solutions, their kernel representation and ℓ¹ → ℓ^∞ decay (1 + |t|)^{-d/3} with an explicit constant, and, on a ring of N sites and on an open chain, the propagator with explicit finite-size bounds against the infinite line. It also contains the Hadamard quantum walk on the line with an explicit t^{-1/3} dispersive bound, the exponentially convergent trapezoidal rule for periodic functions analytic in a strip with the Fourier-coefficient bound behind it, and the Kusmin–Landau inequality for exponential sums in Landau's sharp form. The degenerate-point and global bounds are uniform over all linear terms of the phase, as dispersive estimates need. Statements are frozen, timestamped and reviewed blind before their Lean proofs (exceptions are disclosed), and the proofs are replayed by six kernel checkers; a downstream checker verifies that a project depends on exactly the reviewed statements. Proofs and reviews are largely by AI agents; statement fidelity has been reviewed by AI referees, among them one of a different model family, not yet by a human expert.",
+  "description": "<p>A Lean 4 + Mathlib library of machine-checked uniform oscillatory-integral estimates with explicit constants: van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant; non-stationary and nondegenerate stationary phase; uniform decay at fold (A2), cusp (A3) and umbilic (D4) points with the D4 leading term and its closed-form constant (also uniformly over totally bounded families of C² amplitudes and over bounded linear terms); global decay from a pointwise classification of the phase (also for amplitudes in any complex Banach space); front ends in Mathlib's idiom; and explicit bounds for the propagator kernel of the free discrete Schrödinger equation: on Z, |∫_{-π}^{π} e^{i(t cos k + ξk)} dk| ≤ 8(1 + √7)/3 · t^{-1/3} for all t > 0 and real ξ, and on Z^d the d-th power of that constant with t^{-d/3}. For the same equation the library proves, on ℓ²(Z^d), existence and uniqueness of solutions, their kernel representation and ℓ¹ → ℓ^∞ decay (1 + |t|)^{-d/3} with an explicit constant, and, on a ring of N sites and on an open chain, the propagator with explicit finite-size bounds against the infinite line. It also contains the Hadamard quantum walk on the line with an explicit t^{-1/3} dispersive bound, the exponentially convergent trapezoidal rule for periodic functions analytic in a strip with the Fourier-coefficient bound behind it, and the Kusmin–Landau inequality for exponential sums in Landau's sharp form. The degenerate-point and global bounds are uniform over all linear terms of the phase, as dispersive estimates need. Statements are frozen, timestamped and reviewed blind before their Lean proofs (exceptions are disclosed), and the proofs are replayed by six kernel checkers; a downstream checker verifies that a project depends on exactly the reviewed statements. Proofs and reviews are largely by AI agents; statement fidelity has been reviewed by AI referees, among them one of a different model family, not yet by a human expert.</p><p>Since version 0.7.0 (on the development branch, not yet released): 43 further statements, all machine-checked as stated, with statement fidelity reviewed by AI referees, not yet by a human expert. Batch SPL: the leading term of ∫ g(u) e^{iλu²/2} du with remainder at most (7/8)‖g‴‖₁ λ^{-3/2}, and with the supremum of an explicit kernel κ in place of 7/8, which is the best constant; batch SPL-N: that constant lies in (0.72197399, 0.721974]; batch SPLX: |κ| has exactly two maximisers ±x*, with x* in an interval of width less than 10^{-12}, and the best constant |κ(x*)| lies in an interval of width 10^{-14}. Batch TRI: for the anisotropic triangular-lattice phase cos k₁ + cos k₂ + α cos(k₁ + k₂) with α ≠ 0, every point is A1/A2, A3 or A5, and A5 points occur only for |α| = 1/(2√2); batch K2: its lattice kernel is at most C_α t^{-2/3} for α ∈ {0, ±1/(2√2)} and C_α t^{-3/4} otherwise, at every site and real t ≥ 1, and for t ≥ T_α some site is at least c_α times the same power, with the local bound t^{-(1/2 + 1/m)} from a nonzero m-th reduced derivative and Fourier localisation; batch A5U: the upper bound C t^{-2/3} E(|α − a₀| t^{1/3}), E(s) = min(1, s^{-1/4}), uniformly for α near a₀ = ±1/(2√2); batch LOC2: Fourier localisation for C² cutoffs with the constant 4((3/2)‖χ‖ + ‖∂₁χ‖ + ‖∂₂χ‖ + ‖Δχ‖). Batch FRG: for a finite-range hopping H on ℓ²(Z^d), u′ = iHu has exactly one solution for every datum, and for Hermitian hopping it keeps its norm, satisfies the Taylor bound (|t|M)^{N+1}/(N+1)! ‖f‖ with M = Σ|h|, and is given by a lattice kernel; batch PRP: enclosures of u(t, x) from its Taylor polynomial, a support bound, a perturbation bound between two hoppings, an exact Gaussian-integer recurrence, and HOP-E, the statement of the certificate kind hop-entry; batch CHEB: Chebyshev propagation with the ℓ² error bound e_{N,M}(tR)‖f‖ and an exact Gaussian-integer Chebyshev recurrence; batch SPLIT: half-depth walk identities and the remainder bound |t|^{N+M+2}/(N+M+2)! ‖H^{N+1}δ_y‖ ‖H^{M+1}δ_x‖ for the Taylor polynomial at a site. The repository also holds certificate checkers in Python and Rust (version 0.5.0; experimental, unpublished and not formally verified) that check certificates for selected statements in exact rational arithmetic without a Lean installation; the kind hop-entry is implemented and its statement is proved, but it is gated and cannot return CERTIFIED.</p>",
   "keywords": [
     "Lean 4",
     "Mathlib",
@@ -21,20 +21,33 @@
     "discrete Schrödinger equation",
     "lattice dynamics",
     "explicit constants",
-    "MSC2020: 42B20 Singular and oscillatory integrals",
-    "MSC2020: 41A60 Asymptotic approximations, asymptotic expansions",
-    "MSC2020: 33C10 Bessel and Airy functions, cylinder functions",
-    "MSC2020: 39A12 Discrete version of topics in analysis",
-    "MSC2020: 35Q41 Time-dependent Schrödinger equations",
-    "MSC2020: 68V20 Formalization of mathematics in connection with theorem provers",
-    "MSC2020: 03B35 Mechanization of proofs and logical operations",
     "Kusmin–Landau inequality",
     "exponential sums",
     "trapezoidal rule",
     "quantum walk",
     "sharp constants",
+    "stationary-phase error bounds",
+    "triangular lattice",
+    "A5 singularity",
+    "finite-range hopping",
+    "Chebyshev expansion",
+    "certified computation",
+    "MSC2020: 42B20 Singular and oscillatory integrals (Calderón-Zygmund, etc.)",
+    "MSC2020: 41A60 Asymptotic approximations, asymptotic expansions (steepest descent, etc.)",
+    "MSC2020: 33C10 Bessel and Airy functions, cylinder functions, ₀F₁",
+    "MSC2020: 39A12 Discrete version of topics in analysis",
+    "MSC2020: 35Q41 Time-dependent Schrödinger equations and Dirac equations",
+    "MSC2020: 68V20 Formalization of mathematics in connection with theorem provers",
+    "MSC2020: 03B35 Mechanization of proofs and logical operations",
     "MSC2020: 11L07 Estimates on exponential sums",
-    "MSC2020: 65D30 Numerical integration"
+    "MSC2020: 65D30 Numerical integration",
+    "MSC2020: 41A80 Remainders in approximation formulas",
+    "MSC2020: 58K05 Critical points of functions and mappings on manifolds",
+    "MSC2020: 34G10 Linear differential equations in abstract spaces",
+    "MSC2020: 47B39 Linear difference operators",
+    "MSC2020: 65F60 Numerical computation of matrix exponential and similar matrix functions",
+    "MSC2020: 65G20 Algorithms with automatic result verification",
+    "MSC2020: 65G30 Interval and finite arithmetic"
   ],
   "license": "Apache-2.0",
   "language": "eng",
@@ -153,6 +166,12 @@
       "scheme": "arxiv",
       "relation": "cites",
       "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.21236/ad0055660",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-report"
     },
     {
       "identifier": "10.1216/rmjm/1181069799",
@@ -401,6 +420,120 @@
       "resource_type": "publication-preprint"
     },
     {
+      "identifier": "10.1137/0103002",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1137/0505003",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:1412.5789",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:1412.5792",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1002/mma.3998",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:1512.05940",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1007/s12220-025-01966-w",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:2210.09093",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1007/s00041-011-9191-4",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1063/1.448136",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1103/revmodphys.78.275",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.1103/nbxh-j277",
+      "scheme": "doi",
+      "relation": "cites",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:2510.10643",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2608.02734",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2604.01026",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2607.07692",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2609.28302",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2611.09571",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2611.27359",
+      "scheme": "arxiv",
+      "relation": "cites",
+      "resource_type": "publication-preprint"
+    },
+    {
       "identifier": "10.1007/978-3-030-79876-5_37",
       "scheme": "doi",
       "relation": "cites",
@@ -449,7 +582,7 @@
       "resource_type": "publication-book"
     }
   ],
-  "notes": "Copyright 2026 Thomas Falk III. Code is licensed under Apache-2.0 (LICENSE); documentation under CC-BY-4.0 (LICENSE-docs); NOTICE gives the required attribution; per-file licensing follows the REUSE specification 3.3. The one-dimensional van der Corput proofs are derived from roos-j/lean-oscillatory by J. Roos and M. Praveen (Apache-2.0). The reference list is docs/references.bib: identifiers checked against Crossref, arXiv and zbMATH Open on 2026-11-19; several classical sources are cited from secondary accounts and were not read (the file says which). Proofs and reviews were drafted largely by AI agents under the author's direction; no human expert has reviewed the statements. Funding: none. Competing interests: none declared.",
+  "notes": "Copyright 2026 Thomas Falk III. Code is licensed under Apache-2.0 (LICENSE); documentation under CC-BY-4.0 (LICENSE-docs); NOTICE gives the required attribution; per-file licensing follows the REUSE specification 3.3. The one-dimensional van der Corput proofs are derived from roos-j/lean-oscillatory by J. Roos and M. Praveen (Apache-2.0). The reference list is docs/references.bib: identifiers checked against Crossref, arXiv and zbMATH Open on 2026-11-19, and every DOI and arXiv identifier again against Crossref, arXiv and doi.org on 2026-12-01; several classical sources are cited from secondary accounts and were not read (the file says which). This record cites the works of its classes A (the mathematics of a statement or proof rests on them), B (prior art and comparison) and D (tools and foundations); class C (context for applications and planning) is listed only there. Proofs and reviews were drafted largely by AI agents under the author's direction; no human expert has reviewed the statements. Funding: none. Competing interests: none declared.",
   "references": [
     "lean-oscillatory (LeanOscillatory/VanDerCorput.lean), commit cf564e0e100e91de222a53b85b106fa9a03a0ec5. https://github.com/roos-j/lean-oscillatory",
     "Mathlib pull request no. 39406, van der Corput's lemma. https://github.com/leanprover-community/mathlib4/pull/39406",
@@ -468,6 +601,7 @@
     "Duistermaat, J. J. (1974). Oscillatory integrals, lagrange immersions and unfolding of singularities. Communications on Pure and Applied Mathematics 27(2), 207–281. https://doi.org/10.1002/cpa.3160270205",
     "Arnol'd, V. I. (1973). REMARKS ON THE STATIONARY PHASE METHOD AND COXETER NUMBERS. Russian Mathematical Surveys 28(5), 19–48. https://doi.org/10.1070/rm1973v028n05abeh001609",
     "Cuenin, J.-C., Ikromov, I. A. (2021). Sharp time decay estimates for the discrete Klein–Gordon equation. Nonlinearity 34(11), 7938–7962. https://doi.org/10.1088/1361-6544/ac2b86 arXiv:2011.12076",
+    "Erdélyi, A. (1955). Asymptotic Expansions. Technical Report 3, contract Nonr-220(11), California Institute of Technology. Defense Technical Information Center. https://doi.org/10.21236/ad0055660",
     "Davis, P. J. (1959). On the numerical integration of periodic analytic functions. In: Numer. Approx., Proc. Sympos. Math. Res. Center, Madison, April 21-23, 1958, 45–59. zbMATH Zbl 0084.11801",
     "Cheng, Y. F., Graham, S. W. (2004). Explicit Estimates for the Riemann Zeta Function. Rocky Mountain Journal of Mathematics 34(4), 1261–1280. https://doi.org/10.1216/rmjm/1181069799",
     "Mordell, L. (1958). On the Kusmin-Landau inequality for exponential sums. Acta Arithmetica 4(1), 3–9. https://doi.org/10.4064/aa-4-1-3-9",
@@ -502,9 +636,27 @@
     "Watabe, K., Kobayashi, N., Katori, M., Konno, N. (2008). Limit distributions of two-dimensional quantum walks. Physical Review A 77(6), 062331. https://doi.org/10.1103/physreva.77.062331",
     "Baryshnikov, Y., Brady, W., Bressler, A., Pemantle, R. (2011). Two-dimensional Quantum Random Walk. Journal of Statistical Physics 142(1), 78–107. https://doi.org/10.1007/s10955-010-0098-2 arXiv:0810.5495",
     "Chou, C.-L. (2021). On the exact discretization of Schrödinger equation. Physics Letters A 386, 126986. https://doi.org/10.1016/j.physleta.2020.126986 arXiv:2008.03698",
-    "Akramov, M.E., Yusupov, J.R., Ehrhardt, M., Matrasulov, D.U. (2026). Transparent boundary conditions for the spatially discrete Schrödinger equation: Reflectionless quantum transport in 1D lattices. Physics Letters A, 132381. https://doi.org/10.1016/j.physleta.2026.132381 arXiv:2608.05338",
+    "Akramov, M.E., Yusupov, J.R., Ehrhardt, M., Matrasulov, D.U. (2027). Transparent boundary conditions for the spatially discrete Schrödinger equation: Reflectionless quantum transport in 1D lattices. Physics Letters A 601, 132381. https://doi.org/10.1016/j.physleta.2026.132381 arXiv:2608.05338",
     "Akramov, M., Trunk, C., Yusupov, J., Matrasulov, D. (2024). Discrete Schrödinger equation on graphs: An effective model for branched quantum lattice. Europhysics Letters 147(6), 62001. https://doi.org/10.1209/0295-5075/ad752e arXiv:2411.14397",
     "Bessel Functions of the First Kind (Archive of Formal Proofs, Isabelle session Bessel).",
+    "Erdélyi, A. (1955). Asymptotic Representations of Fourier Integrals and the Method of Stationary Phase. Journal of the Society for Industrial and Applied Mathematics 3(1), 17–27. https://doi.org/10.1137/0103002",
+    "Erdélyi, A. (1956). Asymptotic Expansions. Dover (a republication of the 1955 report).",
+    "Olver, F. W. J. (1974). Error Bounds for Stationary Phase Approximations. SIAM Journal on Mathematical Analysis 5(1), 19–29. https://doi.org/10.1137/0505003",
+    "Ali Mehmeti, F., Dewez, F. (2014). Explicit error estimates for the stationary phase method I: The influence of amplitude singularities. arXiv:1412.5789",
+    "Ali Mehmeti, F., Dewez, F. (2014). Explicit error estimates for the stationary phase method II: Interaction of amplitude singularities with stationary points. arXiv:1412.5792",
+    "Ali Mehmeti, F., Dewez, F. (2017). Lossless error estimates for the stationary phase method with applications to propagation features for the Schrödinger equation. Mathematical Methods in the Applied Sciences 40(3), 626–662. https://doi.org/10.1002/mma.3998 arXiv:1512.05940",
+    "Greenblatt, M. (2025). A Method for Bounding Oscillatory Integrals in Terms of Non-oscillatory Integrals. The Journal of Geometric Analysis 35(4), 127. https://doi.org/10.1007/s12220-025-01966-w arXiv:2210.09093",
+    "openai/math, lean/OAI/Dynamics/ThreeTorus/StationaryPhase.lean, commit 4eaee87.",
+    "Ikromov, I. A., Müller, D. (2011). Uniform Estimates for the Fourier Transform of Surface Carried Measures in ℝ3 and an Application to Fourier Restriction. Journal of Fourier Analysis and Applications 17(6), 1292–1332. https://doi.org/10.1007/s00041-011-9191-4",
+    "Tal-Ezer, H., Kosloff, R. (1984). An accurate and efficient scheme for propagating the time dependent Schrödinger equation. The Journal of Chemical Physics 81(9), 3967–3971. https://doi.org/10.1063/1.448136",
+    "Weiße, A., Wellein, G., Alvermann, A., Fehske, H. (2006). The kernel polynomial method. Reviews of Modern Physics 78(1), 275–306. https://doi.org/10.1103/revmodphys.78.275",
+    "Holló, Á., Varjas, D., Fulga, C., Oroszlány, L., Könye, V. (2026). Non-unitary time evolution via the Chebyshev expansion method. Physical Review E 113(3), 035301. https://doi.org/10.1103/nbxh-j277 arXiv:2510.10643",
+    "Pocrnic, M., Motlagh, D. (2026). Improved constant factors for qubitized Hamiltonian simulation. arXiv:2608.02734",
+    "Casas, F., Murua, A. (2026). Error bounds for splitting methods in unitary problems. arXiv:2604.01026",
+    "Arnal, A., Casas, F., Ruiz-Benito, J. L. (2026). Error bounds for the truncated Baker–Campbell–Hausdorff and Zassenhaus formulas in unitary problems. arXiv:2607.07692",
+    "Bagnasacco, L., Giovannetti, V. (2026). Improved convergence radius of the Fer expansion for Hermitian generators. arXiv:2609.28302",
+    "Bergold, P., Iserles, A., Kropielnicka, K. (2026). Symmetric Zassenhaus splittings for bounded and unbounded operators. arXiv:2611.09571",
+    "Xia, B., Xu, J., Wang, Y. (2026). Trotter Error Bounds in Lean 4 with a Cancellation-Aware Analysis of the Fourth-Order Suzuki Formula. arXiv:2611.27359",
     "de Moura, L., Ullrich, S. (2021). The Lean 4 Theorem Prover and Programming Language. In: Automated Deduction – CADE 28 (Lecture Notes in Computer Science), 625–635. Springer International Publishing. https://doi.org/10.1007/978-3-030-79876-5_37",
     "The mathlib Community (2020). The lean mathematical library. In: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs, 367–381. ACM. https://doi.org/10.1145/3372885.3373824",
     "Lean 4 toolchain, release v4.35.0. https://github.com/leanprover/lean4/releases/tag/v4.35.0",

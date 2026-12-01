@@ -4,10 +4,13 @@
 cff-version: 1.2.0
 message: "If you use this library, please cite it as below."
 title: "OscInt: uniform oscillatory-integral estimates in Lean 4 and Mathlib"
+# The abstract, the description in .zenodo.json and the description in codemeta.json are the same text: the
+# paragraph on release 0.7.0, then one paragraph on what the development branch adds after it (fold that paragraph
+# into the first at the next release).
 abstract: >-
   A Lean 4 + Mathlib library of machine-checked uniform oscillatory-integral estimates with explicit constants:
-  van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant; non-
-  stationary and nondegenerate stationary phase; uniform decay at fold (A2), cusp (A3) and umbilic (D4) points
+  van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant;
+  non-stationary and nondegenerate stationary phase; uniform decay at fold (A2), cusp (A3) and umbilic (D4) points
   with the D4 leading term and its closed-form constant (also uniformly over totally bounded families of C²
   amplitudes and over bounded linear terms); global decay from a pointwise classification of the phase (also for
   amplitudes in any complex Banach space); front ends in Mathlib's idiom; and explicit bounds for the propagator
@@ -24,6 +27,29 @@ abstract: >-
   downstream checker verifies that a project depends on exactly the reviewed statements. Proofs and reviews are
   largely by AI agents; statement fidelity has been reviewed by AI referees, among them one of a different model
   family, not yet by a human expert.
+
+  Since version 0.7.0 (on the development branch, not yet released): 43 further statements, all machine-checked as
+  stated, with statement fidelity reviewed by AI referees, not yet by a human expert. Batch SPL: the leading term of
+  ∫ g(u) e^{iλu²/2} du with remainder at most (7/8)‖g‴‖₁ λ^{-3/2}, and with the supremum of an explicit kernel κ in
+  place of 7/8, which is the best constant; batch SPL-N: that constant lies in (0.72197399, 0.721974]; batch SPLX:
+  |κ| has exactly two maximisers ±x*, with x* in an interval of width less than 10^{-12}, and the best constant
+  |κ(x*)| lies in an interval of width 10^{-14}. Batch TRI: for the anisotropic triangular-lattice phase cos k₁ +
+  cos k₂ + α cos(k₁ + k₂) with α ≠ 0, every point is A1/A2, A3 or A5, and A5 points occur only for |α| = 1/(2√2);
+  batch K2: its lattice kernel is at most C_α t^{-2/3} for α ∈ {0, ±1/(2√2)} and C_α t^{-3/4} otherwise, at every
+  site and real t ≥ 1, and for t ≥ T_α some site is at least c_α times the same power, with the local bound t^{-(1/2
+  + 1/m)} from a nonzero m-th reduced derivative and Fourier localisation; batch A5U: the upper bound C t^{-2/3}
+  E(|α − a₀| t^{1/3}), E(s) = min(1, s^{-1/4}), uniformly for α near a₀ = ±1/(2√2); batch LOC2: Fourier localisation
+  for C² cutoffs with the constant 4((3/2)‖χ‖ + ‖∂₁χ‖ + ‖∂₂χ‖ + ‖Δχ‖). Batch FRG: for a finite-range hopping H on
+  ℓ²(Z^d), u′ = iHu has exactly one solution for every datum, and for Hermitian hopping it keeps its norm, satisfies
+  the Taylor bound (|t|M)^{N+1}/(N+1)! ‖f‖ with M = Σ|h|, and is given by a lattice kernel; batch PRP: enclosures of
+  u(t, x) from its Taylor polynomial, a support bound, a perturbation bound between two hoppings, an exact
+  Gaussian-integer recurrence, and HOP-E, the statement of the certificate kind hop-entry; batch CHEB: Chebyshev
+  propagation with the ℓ² error bound e_{N,M}(tR)‖f‖ and an exact Gaussian-integer Chebyshev recurrence; batch
+  SPLIT: half-depth walk identities and the remainder bound |t|^{N+M+2}/(N+M+2)! ‖H^{N+1}δ_y‖ ‖H^{M+1}δ_x‖ for the
+  Taylor polynomial at a site. The repository also holds certificate checkers in Python and Rust (version 0.5.0;
+  experimental, unpublished and not formally verified) that check certificates for selected statements in exact
+  rational arithmetic without a Lean installation; the kind hop-entry is implemented and its statement is proved,
+  but it is gated and cannot return CERTIFIED.
 type: software
 authors:
   - given-names: "Thomas"
@@ -66,32 +92,50 @@ identifiers:
     value: "10.5281/zenodo.24021329"
     description: "Version 0.2.0"
 keywords:
-  - Lean 4
-  - Mathlib
-  - formal verification
-  - oscillatory integrals
-  - stationary phase
-  - van der Corput lemma
-  - dispersive estimates
-  - cusp singularity
-  - umbilic singularity
-  - discrete Schrödinger equation
-  - lattice dynamics
-  - explicit constants
-  - "MSC2020: 42B20 Singular and oscillatory integrals"
-  - "MSC2020: 41A60 Asymptotic approximations, asymptotic expansions"
-  - "MSC2020: 33C10 Bessel and Airy functions, cylinder functions"
-  - "MSC2020: 39A12 Discrete version of topics in analysis"
-  - "MSC2020: 35Q41 Time-dependent Schrödinger equations"
-  - "MSC2020: 68V20 Formalization of mathematics in connection with theorem provers"
-  - "MSC2020: 03B35 Mechanization of proofs and logical operations"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+  - "oscillatory integrals"
+  - "stationary phase"
+  - "van der Corput lemma"
+  - "dispersive estimates"
+  - "cusp singularity"
+  - "umbilic singularity"
+  - "discrete Schrödinger equation"
+  - "lattice dynamics"
+  - "explicit constants"
   - "Kusmin–Landau inequality"
   - "exponential sums"
   - "trapezoidal rule"
   - "quantum walk"
   - "sharp constants"
+  - "stationary-phase error bounds"
+  - "triangular lattice"
+  - "A5 singularity"
+  - "finite-range hopping"
+  - "Chebyshev expansion"
+  - "certified computation"
+  - "MSC2020: 42B20 Singular and oscillatory integrals (Calderón-Zygmund, etc.)"
+  - "MSC2020: 41A60 Asymptotic approximations, asymptotic expansions (steepest descent, etc.)"
+  - "MSC2020: 33C10 Bessel and Airy functions, cylinder functions, ₀F₁"
+  - "MSC2020: 39A12 Discrete version of topics in analysis"
+  - "MSC2020: 35Q41 Time-dependent Schrödinger equations and Dirac equations"
+  - "MSC2020: 68V20 Formalization of mathematics in connection with theorem provers"
+  - "MSC2020: 03B35 Mechanization of proofs and logical operations"
   - "MSC2020: 11L07 Estimates on exponential sums"
   - "MSC2020: 65D30 Numerical integration"
+  - "MSC2020: 41A80 Remainders in approximation formulas"
+  - "MSC2020: 58K05 Critical points of functions and mappings on manifolds"
+  - "MSC2020: 34G10 Linear differential equations in abstract spaces"
+  - "MSC2020: 47B39 Linear difference operators"
+  - "MSC2020: 65F60 Numerical computation of matrix exponential and similar matrix functions"
+  - "MSC2020: 65G20 Algorithms with automatic result verification"
+  - "MSC2020: 65G30 Interval and finite arithmetic"
+# References: the papers of Lean 4 and Mathlib, and the works that the mathematics of a statement or proof rests on
+# (class A of docs/references.bib, except the Harvard lecture notes, which have no identifier and no checked record).
+# .zenodo.json lists classes A, B (prior art) and D (tools); codemeta.json lists the entries below that have a DOI,
+# an arXiv identifier or a URL (`citation`, and roos-j/lean-oscillatory under `relatedLink`); docs/references.bib has
+# all of them, with how each was used and checked.
 references:
   - type: conference-paper
     title: "The Lean Mathematical Library"
@@ -339,3 +383,13 @@ references:
     doi: "10.1088/1361-6544/ac2b86"
     url: "https://arxiv.org/abs/2011.12076"
     notes: "Sharp decay with cusp-type degeneracies (context of S5.1); arXiv:2011.12076."
+  - type: report
+    title: "Asymptotic Expansions"
+    authors:
+      - family-names: "Erdélyi"
+        given-names: "A."
+    institution:
+      name: "California Institute of Technology"
+    year: 1955
+    doi: "10.21236/ad0055660"
+    notes: "Technical Report 3, contract Nonr-220(11) (DTIC AD0055660). The identity SPL-I (batch SPL) is the case ρ = 2, λ = 1, N = 3 of its remainder representation (sections 2.8, 2.9)."

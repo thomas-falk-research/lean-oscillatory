@@ -12,10 +12,12 @@ search can miss work, notably Lean Zulip threads (the archive was not searchable
 repositories.
 
 The works cited on this page, with identifiers and published versions checked against Crossref, arXiv and zbMATH
-Open on 2026-11-19, are collected in `docs/references.bib` (its "annote" fields repeat how each was used). Exception, found by a
-post-proof referee on 2026-11-20: the works cited in the section on batch SPL (Erdélyi's report of 1955 and book of
-1956, Olver 1974, Ali Mehmeti and Dewez, the external Lean file) are not yet in that file, and their identifiers
-have not been checked in that way. Published
+Open on 2026-11-19, are collected in `docs/references.bib` (its "annote" fields repeat how each was used). A post-proof referee found on
+2026-11-20 that the works cited in the section on batch SPL (Erdélyi's report of 1955 and book of 1956, Olver 1974,
+Ali Mehmeti and Dewez, the external Lean file) were missing from that file; they, and the works cited for batches
+SPLX, CHEB and SPLIT, were added by the metadata audit of 2026-12-01, which checked their identifiers against
+Crossref and arXiv (Erdélyi's book of 1956 and the external Lean file have no identifier that could be checked;
+their entries say so). Published
 versions found there for preprints cited below: Hiary–Patel–Yang, J. Number Theory 256 (2024) 195–217; Maeda et al.
 (arXiv:1808.05714), J. Math. Soc. Japan 74(1) (2022) 217–246; Sunada–Tate, J. Funct. Anal. 262(6) (2012) 2608–2645;
 Chou (arXiv:2008.03698), Phys. Lett. A 386 (2021) 126986; Akramov et al. (arXiv:2411.14397), EPL 147(6) (2024) 62001.

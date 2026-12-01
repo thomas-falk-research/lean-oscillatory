@@ -10,6 +10,15 @@
 % Open), and compared each record with the citing sentence. Every field below comes from a fetched record unless the
 % note says NOT VERIFIED. Titles are as in the record (protect capitals as your style needs). UTF-8.
 %
+% Audit of 2026-12-01: every DOI here was fetched again from the Crossref REST API (Zenodo DOIs by content negotiation
+% at doi.org) and every arXiv identifier from the arXiv API, and title, authors, year, venue, volume, issue and pages
+% were compared with the entries (generic client, no personal data sent). One entry changed (AkramovEtAl2026: Crossref
+% now gives volume 601 and the issue date January 2027). The works cited in docs/prior_art.md and docs/statements.md
+% for batches SPL, SPLX, CHEB and SPLIT that were missing here were added, each checked in the same way; two of them
+% (the 1956 book of Erdélyi and the external Lean file) could not be checked and say NOT VERIFIED. Software cited
+% only by its repository in the prior-art tables of docs/prior_art.md is not listed here (GitHub is not among the
+% services used for this file).
+%
 % What an entry here does NOT say: that anyone on this project read the work. The documents say how each was used
 % ("annote" repeats it): several classical sources are cited from secondary accounts and were not opened (Kershner
 % 1935/1938, Landau 1928, Kuzmin 1927, Davis 1959, Mordell 1958, Graham-Kolesnik, Duistermaat 1974, Arnol'd 1973).
@@ -223,6 +232,18 @@
   doi = {10.1088/1361-6544/ac2b86},
   note = {published version of arXiv:2011.12076 (latest v2)},
   annote = {S5.1 sources: t^{-3/4} from A3 points in lattice decay (read in the sweep, arXiv version); census known answer [CR][arX]}
+}
+
+@techreport{Erdelyi1955Report,
+  author = {Erdélyi, A.},
+  title = {Asymptotic Expansions},
+  institution = {California Institute of Technology},
+  type = {Technical Report},
+  number = {3},
+  year = {1955},
+  doi = {10.21236/ad0055660},
+  note = {Source note: DOI, title (in capitals there), author, date 1955-09-30 and performing institution (California Institute of Technology, Pasadena; funding: US Department of the Navy, ONR) from the Crossref record registered by the Defense Technical Information Center; the report number 3 and contract Nonr-220(11) are as docs/prior_art.md states them and are not in that record},
+  annote = {SPL-I is the case rho = 2, lambda = 1, N = 3 of its remainder representation (11), (13) (sections 2.8 and 2.9 read by the lead in a scan, 2026-11-19); source of the 1956 book (batch SPL)}
 }
 
 
@@ -640,12 +661,13 @@
   author = {Akramov, M.E. and Yusupov, J.R. and Ehrhardt, M. and Matrasulov, D.U.},
   title = {Transparent boundary conditions for the spatially discrete Schrödinger equation: Reflectionless quantum transport in 1D lattices},
   journal = {Physics Letters A},
+  volume = {601},
   pages = {132381},
-  year = {2026},
+  year = {2027},
   eprint = {2608.05338},
   archiveprefix = {arXiv},
   doi = {10.1016/j.physleta.2026.132381},
-  note = {Source note: the Crossref record (print date 2026-11) has no volume yet; 132381 is the article number; published version of arXiv:2608.05338 (latest v1)},
+  note = {Source note: volume 601 and print date 2027-01 from the Crossref record fetched 2026-12-01 (on 2026-11-19 the record had print date 2026-11 and no volume; the key keeps the year first recorded); 132381 is the article number; published version of arXiv:2608.05338 (latest v1)},
   annote = {batch FR search: "analytic papers only" (results page only, not opened)}
 }
 
@@ -668,6 +690,226 @@
   title = {Bessel Functions of the First Kind (Archive of Formal Proofs, Isabelle session Bessel)},
   note = {NOT VERIFIED: whole entry: isa-afp.org is not among the permitted services and Crossref has no record; author M. Eberl and submission date 3 July 2026 are as docs/prior_art.md states (entry page fetched by the lead 2026-11-19, theories not read)},
   annote = {nearest formal Bessel development outside Lean (batch PA)}
+}
+
+@article{Erdelyi1955JSIAM,
+  author = {Erdélyi, A.},
+  title = {Asymptotic Representations of Fourier Integrals and the Method of Stationary Phase},
+  journal = {Journal of the Society for Industrial and Applied Mathematics},
+  volume = {3},
+  number = {1},
+  pages = {17--27},
+  year = {1955},
+  doi = {10.1137/0103002},
+  note = {Source note: Crossref gives the author as "Erdelyi, A."},
+  annote = {batch SPL: NOT READ in the original (docs/prior_art.md)}
+}
+
+@book{Erdelyi1956Book,
+  author = {Erdélyi, A.},
+  title = {Asymptotic Expansions},
+  year = {1956},
+  publisher = {Dover},
+  note = {NOT VERIFIED: whole entry: no Crossref record found by a bibliographic query on 2026-12-01; author, year and publisher as docs/prior_art.md states them, title taken from the 1955 report that, by the catalogue records cited there, the book republishes},
+  annote = {batch SPL: NOT READ; the 1955 report (Erdelyi1955Report) was read instead}
+}
+
+@article{Olver1974,
+  author = {Olver, F. W. J.},
+  title = {Error Bounds for Stationary Phase Approximations},
+  journal = {SIAM Journal on Mathematical Analysis},
+  volume = {5},
+  number = {1},
+  pages = {19--29},
+  year = {1974},
+  doi = {10.1137/0505003},
+  annote = {batch SPL: closest published error bounds; text NOT READ (read only through a later account of its theorem)}
+}
+
+@misc{AliMehmetiDewez2014I,
+  author = {Ali Mehmeti, F. and Dewez, F.},
+  title = {Explicit error estimates for the stationary phase method I: The influence of amplitude singularities},
+  year = {2014},
+  howpublished = {arXiv preprint},
+  eprint = {1412.5789},
+  archiveprefix = {arXiv},
+  primaryclass = {math.AP},
+  note = {Source note: the arXiv record gives the authors as "F. Ali Mehmeti" and "F. Dewez"; the family name is taken to be "Ali Mehmeti" (as in the Crossref record of their 2017 article); no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPL: Theorem 1.3 reproduces Erdélyi's remainder representation, of which SPL-I is the two-sided case (read in part)}
+}
+
+@misc{AliMehmetiDewez2014II,
+  author = {Ali Mehmeti, F. and Dewez, F.},
+  title = {Explicit error estimates for the stationary phase method II: Interaction of amplitude singularities with stationary points},
+  year = {2014},
+  howpublished = {arXiv preprint},
+  eprint = {1412.5792},
+  archiveprefix = {arXiv},
+  primaryclass = {math.AP},
+  note = {Source note: authors as in AliMehmetiDewez2014I; no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPL search: explicit constants in one variable (read in part)}
+}
+
+@article{AliMehmetiDewez2017,
+  author = {Ali Mehmeti, Felix and Dewez, Florent},
+  title = {Lossless error estimates for the stationary phase method with applications to propagation features for the Schrödinger equation},
+  journal = {Mathematical Methods in the Applied Sciences},
+  volume = {40},
+  number = {3},
+  pages = {626--662},
+  year = {2017},
+  eprint = {1512.05940},
+  archiveprefix = {arXiv},
+  doi = {10.1002/mma.3998},
+  note = {Source note: published version of arXiv:1512.05940 (latest v1), found by a Crossref title search on 2026-12-01 (same title and authors; online 2016-05-27, print 2017-02); docs/prior_art.md cites the arXiv identifier only},
+  annote = {batch SPL search (read in part, arXiv version)}
+}
+
+@article{Greenblatt2025,
+  author = {Greenblatt, Michael},
+  title = {A Method for Bounding Oscillatory Integrals in Terms of Non-oscillatory Integrals},
+  journal = {The Journal of Geometric Analysis},
+  volume = {35},
+  number = {4},
+  pages = {127},
+  year = {2025},
+  eprint = {2210.09093},
+  archiveprefix = {arXiv},
+  doi = {10.1007/s12220-025-01966-w},
+  note = {Source note: published version of arXiv:2210.09093 (latest v3), found by a Crossref title search on 2026-12-01 (same title and author); 127 is the article number; docs/prior_art.md cites arXiv:2210.09093v3, which is the version read},
+  annote = {batch SPLX search: closest hit; one-dimensional bounds with unspecified constants (theorem statements and proofs read, v3)}
+}
+
+@misc{OpenAIMath_StationaryPhase,
+  title = {openai/math, lean/OAI/Dynamics/ThreeTorus/StationaryPhase.lean, commit 4eaee87},
+  note = {NOT VERIFIED: whole entry: GitHub is not among the services used for this file; repository, file, commit and lemma names (quadratic_stationary_identity, quadratic_stationary_error, quadratic_stationary_limit) as docs/prior_art.md states them},
+  annote = {batch SPL: a formal leading term of a quadratic-phase integral with an O(lambda^{-3/2}) remainder in a Fourier-moment norm, for Schwartz amplitudes (read by the lead 2026-11-19, not compiled)}
+}
+
+@article{IkromovMuller2011,
+  author = {Ikromov, Isroil A. and Müller, Detlef},
+  title = {Uniform Estimates for the Fourier Transform of Surface Carried Measures in ℝ3 and an Application to Fourier Restriction},
+  journal = {Journal of Fourier Analysis and Applications},
+  volume = {17},
+  number = {6},
+  pages = {1292--1332},
+  year = {2011},
+  doi = {10.1007/s00041-011-9191-4},
+  note = {Source note: found by a Crossref bibliographic query on 2026-12-01 from the journal, volume, issue, pages and year that docs/prior_art.md gives (no title there)},
+  annote = {possibly the "Ikromov-Muller" of the S5.1' row and of batch D4U (the documents do not say which work; see IkromovMuller2016)}
+}
+
+@article{TalEzerKosloff1984,
+  author = {Tal-Ezer, H. and Kosloff, R.},
+  title = {An accurate and efficient scheme for propagating the time dependent Schrödinger equation},
+  journal = {The Journal of Chemical Physics},
+  volume = {81},
+  number = {9},
+  pages = {3967--3971},
+  year = {1984},
+  doi = {10.1063/1.448136},
+  note = {Source note: found by a Crossref bibliographic query on 2026-12-01 from the authors, journal, volume, first page and year that the documents give (no title there)},
+  annote = {batch CHEB: the Chebyshev propagator; recalled, not re-read}
+}
+
+@article{WeisseEtAl2006,
+  author = {Weiße, Alexander and Wellein, Gerhard and Alvermann, Andreas and Fehske, Holger},
+  title = {The kernel polynomial method},
+  journal = {Reviews of Modern Physics},
+  volume = {78},
+  number = {1},
+  pages = {275--306},
+  year = {2006},
+  doi = {10.1103/revmodphys.78.275},
+  note = {Source note: found by a Crossref bibliographic query on 2026-12-01 from the authors, journal, volume, first page and year that docs/prior_art.md gives},
+  annote = {batch CHEB: its moment doubling is the identity CHEB-R states for matrix elements; recalled, not re-read}
+}
+
+@article{HolloEtAl2026,
+  author = {Holló, Áron and Varjas, Dániel and Fulga, Cosma and Oroszlány, László and Könye, Viktor},
+  title = {Non-unitary time evolution via the Chebyshev expansion method},
+  journal = {Physical Review E},
+  volume = {113},
+  number = {3},
+  pages = {035301},
+  year = {2026},
+  eprint = {2510.10643},
+  archiveprefix = {arXiv},
+  doi = {10.1103/nbxh-j277},
+  note = {Source note: published version of arXiv:2510.10643 (latest v1) by the arXiv record's journal reference and DOI, confirmed by the Crossref record (035301 is the article number); docs/prior_art.md cites the arXiv identifier only},
+  annote = {batch CHEB search: the Chebyshev expansion method for unitary evolution described as well established}
+}
+
+@misc{PocrnicMotlagh2026,
+  author = {Matthew Pocrnic and Danial Motlagh},
+  title = {Improved constant factors for qubitized Hamiltonian simulation},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2608.02734},
+  archiveprefix = {arXiv},
+  primaryclass = {quant-ph},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch CHEB search: Jacobi-Anger expansions of the propagator in quantum signal processing (title and abstract)}
+}
+
+@misc{CasasMurua2026,
+  author = {Fernando Casas and Ander Murua},
+  title = {Error bounds for splitting methods in unitary problems},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2604.01026},
+  archiveprefix = {arXiv},
+  primaryclass = {math.NA},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPLIT search (title and abstract only)}
+}
+
+@misc{ArnalCasasRuizBenito2026,
+  author = {A. Arnal and F. Casas and J. L. Ruiz-Benito},
+  title = {Error bounds for the truncated Baker--Campbell--Hausdorff and Zassenhaus formulas in unitary problems},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2607.07692},
+  archiveprefix = {arXiv},
+  primaryclass = {math-ph},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPLIT search (title and abstract only)}
+}
+
+@misc{BagnasaccoGiovannetti2026,
+  author = {Lorenzo Bagnasacco and Vittorio Giovannetti},
+  title = {Improved convergence radius of the Fer expansion for Hermitian generators},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2609.28302},
+  archiveprefix = {arXiv},
+  primaryclass = {quant-ph},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPLIT search (title and abstract only)}
+}
+
+@misc{BergoldIserlesKropielnicka2026,
+  author = {Paul Bergold and Arieh Iserles and Karolina Kropielnicka},
+  title = {Symmetric Zassenhaus splittings for bounded and unbounded operators},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2611.09571},
+  archiveprefix = {arXiv},
+  primaryclass = {math.NA},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPLIT search (title and abstract only)}
+}
+
+@misc{XiaXuWang2026,
+  author = {Bingyu Xia and Jue Xu and Yue Wang},
+  title = {Trotter Error Bounds in Lean 4 with a Cancellation-Aware Analysis of the Fourth-Order Suzuki Formula},
+  year = {2026},
+  howpublished = {arXiv preprint},
+  eprint = {2611.27359},
+  archiveprefix = {arXiv},
+  primaryclass = {quant-ph},
+  note = {no published version found in the arXiv record or by a Crossref title search on 2026-12-01},
+  annote = {batch SPLIT search: a Lean 4 formalisation of commutator-scaling Trotter error bounds (title and abstract only)}
 }
 
 

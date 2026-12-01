@@ -15,7 +15,15 @@ SPDX-License-Identifier: CC-BY-4.0
 **Machine-checked uniform estimates for oscillatory integrals, in Lean 4 and Mathlib.**
 
 OscInt formalises the estimates that dispersive PDE, semiclassical analysis and lattice dynamics rest on, with
-explicit constants. Each statement is written, timestamped and reviewed blind before its Lean proof, and every proof
+explicit constants. It is written for analysts and mathematical physicists who need such bounds with constants they
+can quote, and for Lean users who want them as reviewed statements to build on. Among the results machine-checked as
+stated: van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant;
+decay like t^{−3/4} at cusp (A3) and t^{−2/3} at umbilic (D4) points, uniform over all linear terms of the phase,
+with the exact D4 leading term; the bound 8(1 + √7)/3 · t^{−1/3} for the 1D lattice kernel at every real ξ, and its
+d-th power on ℤ^d; the Kusmin–Landau inequality in Landau's sharp form; and, on the development branch, the best
+constant of the quadratic-phase stationary-phase remainder in an interval of width 10^{−14}, and the decay rate of
+the anisotropic triangular-lattice kernel (t^{−2/3} at three couplings, t^{−3/4} at all others) with a matching lower
+bound at some site. Each statement is written, timestamped and reviewed blind before its Lean proof, and every proof
 is replayed by six kernel checkers. A downstream project can check in CI that it depends on exactly the reviewed
 statements. Numerical certificate checkers in Python and Rust give experimental, exact-arithmetic access to selected
 results without a Lean installation; they are not themselves formally verified.
@@ -23,11 +31,11 @@ results without a Lean installation; they are not themselves formally verified.
 | | |
 |---|---|
 | **Proved** | 129 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 7 of batch CHEB (Chebyshev propagation) and the 3 of batch SPLIT (half-depth walks and the moment radius), replayed 2026-11-30 (`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`) |
-| **Released** | v0.7.0 has 86 of them; 29 more (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG and PRP) are merged on `main` and not yet released, and the 4 of batch SPLX are on the development branch only ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
+| **Released** | v0.7.0 has 86 of them; 29 more (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG and PRP) are merged on `main` and not yet released, and the 14 of batches SPLX, CHEB and SPLIT are on the development branch only ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
-| **Numerical checkers** | Python and Rust, version 0.4.1, source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
+| **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
-| **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions); see [How to cite](#how-to-cite) |
+| **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions), [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) (v0.7.0); see [How to cite](#how-to-cite) |
 
 ## Start here
 
@@ -398,6 +406,21 @@ software indexes.
   publisher = {Zenodo},
   year      = {2026},
   doi       = {10.5281/zenodo.24021328},
+  url       = {https://github.com/thomas-falk-research/lean-oscillatory},
+  note      = {ORCID 0009-0001-9478-6061}
+}
+```
+For the version you used, add its number and cite its version DOI instead, for example for v0.7.0 (published on
+Zenodo on 2026-11-20):
+
+```bibtex
+@software{FalkIII_OscInt_v0_7_0,
+  author    = {Falk III, Thomas},
+  title     = {{OscInt}: uniform oscillatory-integral estimates in {Lean} 4 and {Mathlib}},
+  version   = {0.7.0},
+  publisher = {Zenodo},
+  year      = {2026},
+  doi       = {10.5281/zenodo.24396533},
   url       = {https://github.com/thomas-falk-research/lean-oscillatory},
   note      = {ORCID 0009-0001-9478-6061}
 }

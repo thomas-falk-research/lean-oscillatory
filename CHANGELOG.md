@@ -168,6 +168,27 @@ watcher sample of 245 saw stub scripts named `lake` from an agent's cargo test, 
 No existing statement's text, commitment or stamp changes. Everything is classical; nothing is claimed as new
 (`docs/prior_art.md`).
 
+### Citation and archive metadata (2026-12-01)
+
+- Metadata audit; no version, date, release or statement changes. Every DOI and arXiv identifier in `CITATION.cff`,
+  `.zenodo.json`, `codemeta.json`, `docs/references.bib` and `docs/prior_art.md` was fetched again on 2026-12-01
+  (Crossref, arXiv, doi.org) and compared field by field: all resolve and agree, except one record that has moved on
+  (Akramov et al., Phys. Lett. A: now volume 601, issue date January 2027; corrected). `docs/references.bib` gains
+  19 works that `docs/prior_art.md` cites and the file lacked (for batches SPL, SPLX, CHEB and SPLIT, and the 2011
+  paper that "Ikromov–Müller" may mean), each checked the same way (two say NOT VERIFIED: Erdélyi's 1956 book and the
+  external Lean file); `.zenodo.json` cites them (it lists classes A, B and D of that file, now said in its notes),
+  and `CITATION.cff` and `codemeta.json` add Erdélyi's 1955 report, whose remainder representation SPL-I is a case
+  of (they list class A and the Lean 4 and Mathlib papers; `codemeta.json` also gains the Mathlib pull request that
+  `CITATION.cff` already cited). The
+  abstract of `CITATION.cff` and the descriptions of `.zenodo.json` and `codemeta.json` are one text again (the
+  abstract read "non- stationary"), and gain a paragraph on the 43 statements and the certificate checkers 0.5.0 of
+  the development branch, to be folded into the first paragraph at the next release. Keywords: six terms and seven
+  MSC2020 codes for that content, and the titles of the nine existing codes as msc2020.org gives them (35Q41 had lost
+  "and Dirac equations"). The README's first screen, `llms.txt` and `docs/README.md` now name the audience, the
+  strongest machine-checked results and all 43 unreleased statements (the README had the checkers at 0.4.1 and
+  listed only SPLX as development-only; `llms.txt` stopped at batch LOC2; `docs/README.md` at batch HW), and the
+  README gives the v0.7.0 version DOI and a BibTeX example for it.
+
 ### Process and tooling (session 20)
 
 - The v0.7.0 version DOI `10.5281/zenodo.24396533` (read from the Zenodo API on 2026-11-30 at 23:57Z: version 0.7.0, published
