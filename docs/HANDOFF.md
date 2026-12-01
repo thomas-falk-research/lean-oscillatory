@@ -13,17 +13,22 @@ below it, and every rule is binding.
 
 - **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's directives and
   decisions of 2026-11-30 and 2026-12-01 (`docs/decisions/2026-11-30-session20-owner-decisions.md`; later decisions in
-  the session log, rows from 22:56 on 2026-11-30) drive the session; session log
+  the session log, rows from 22:56 on 2026-11-30; those of 2026-12-01 from 11:16 on in
+  `docs/decisions/2026-12-01-session20-owner-decisions.md`) drive the session; session log
   `docs/progress/2026-11-30-session20-log.md`; ledger `docs/progress/2026-11-30-session20-ledger.tsv` (read it before
   starting anything). Pull request 29 is open; the owner merges, tags and publishes, nobody else.
-- **Release v0.8.0 is prepared in this pull request** (owner decisions of 2026-12-01; ledger row REL-080): versions and
-  dates in the four metadata files, CHANGELOG `## v0.8.0 — 2026-12-01`, `docs/release-notes/v0.8.0.md`;
-  `tools/release_preflight.sh 0.8.0` passes. Still owed before the owner's release steps: the isolated acceptance
-  replay of the release-preparation commit and its record (an earlier attempt on 67dc3f3 was stopped because that tree
-  still held the CONE draft files; a full run of 4495da7 failed closed on the build products those files had left in
-  `.lake/build/`, `docs/replay/2026-12-01-session20-4495da7-verify-all-fail-closed.txt`), the notes' evidence and CI
-  lines, and a final push with full CI. The session's stamps are anchored (rule 21, 2026-12-01). CI is batched by
-  checkpoint: interim pushes carry `[skip ci]` in the head commit.
+- **Release v0.8.0 is prepared in this pull request** (owner decisions of 2026-12-01,
+  `docs/decisions/2026-12-01-session20-owner-decisions.md`; ledger row REL-080): versions in the four metadata files,
+  publication date 2026-12-02 (not earlier; CHANGELOG `## v0.8.0 — 2026-12-02`), `docs/release-notes/v0.8.0.md`;
+  `tools/release_preflight.sh 0.8.0` passes. The acceptance replay of the release-preparation commit c4e4576 passed
+  (`docs/replay/2026-12-01-session20-c4e4576-verify-all.txt`); a full run of 4495da7 had failed closed on build
+  products the CONE draft files had left in `.lake/build/` (`docs/replay/2026-12-01-session20-4495da7-verify-all-fail-closed.txt`,
+  kept, not acceptance evidence). Still owed: the final push with full CI and the comparator check of its verify run
+  (scratch `release080/check_comparator_jobs.py`, owner decision 15); then the owner merges and dispatches
+  `release-candidate`, the lead runs the comparator check on that run, and the owner publishes. If publication slips
+  past 2026-12-02, the three dates change first (Publishing, step 1, of the notes). No release stamp (owner decision
+  14). The session's stamps are anchored (rule 21, 2026-12-01). CI is batched by checkpoint: interim pushes carry
+  `[skip ci]` in the head commit.
 - **Machine-checked as stated (129 of 129 pinned statements).** This session added batches SPLX (4), CHEB (7) and SPLIT
   (3) (replays `docs/replay/2026-11-30-session20-SPLX-verify-all.txt`, 9668d7d, and
   `docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`, f3a2d6d; the second records an isolation-watcher sample
@@ -37,7 +42,10 @@ below it, and every rule is binding.
   `oscint_cert.workflow` (ADOPT-M1; three rounds, the second reviewed with no BLOCKER and no MAJOR).
 - **Not committed, in the session scratch (lost with the container; the ledger says how to redo them):** the
   acceptance producer, round R14 (`tools/acceptance.py`, a receipt producer, an owner script; R13 found one BLOCKER and
-  three MAJOR in R12, R14 answers them with content-based rules and needs a fresh review before any commit).
+  three MAJOR in R12, R14 answers them with content-based rules and needs a fresh review before any commit). Its
+  original archive (88 files with SHA-256 sums, among them the brief and the agent's report) was exported privately to
+  the owner on 2026-12-01 and never enters the repository (rule 19, lessons 46, owner decision 16); after the release
+  a separate repository-safe archive with its own manifest is prepared, every file inspected.
 - **Owner decisions open:** FRG post-proof finding C-1 (a recorded rule-4 breach) for the acceptance manifest; HOP-E
   activation (owner decision 5).
 - **Next steps after the release:** restore and freeze CONE; a fresh review of ACCEPT-R14; the REP-B memory

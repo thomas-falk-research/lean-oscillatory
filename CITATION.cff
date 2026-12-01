@@ -68,7 +68,7 @@ contact:
     orcid: "https://orcid.org/0009-0001-9478-6061"
 version: "0.8.0"
 doi: "10.5281/zenodo.24021328"
-date-released: "2026-12-01"
+date-released: "2026-12-02"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24021328"
