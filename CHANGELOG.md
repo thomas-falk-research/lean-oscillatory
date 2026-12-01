@@ -293,7 +293,8 @@ No existing statement's text, commitment or stamp changes. Everything is classic
 - `tools/acceptance.py` (producer side only; no manifest committed and nothing in force; `docs/acceptance/README.md`).
 - Bitcoin anchors (`docs/lessons.md` rule 21): the 23 stamps from 2026-11-19 to 2026-11-30 had no upgraded
   OpenTimestamps proofs; `make anchors` anchored all of them (`anchors/ots/`; 108 of 108 proofs checked at two
-  explorers, 0 pending). The stamp directories are unchanged.
+  explorers, 0 pending). The three stamps made later on 2026-11-30 were anchored on 2026-12-01 (114 of 114 checked,
+  0 pending). The stamp directories are unchanged.
 
 ### Process and tooling (session 18)
 

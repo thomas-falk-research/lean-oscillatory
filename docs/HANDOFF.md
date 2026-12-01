@@ -20,8 +20,10 @@ below it, and every rule is binding.
   dates in the four metadata files, CHANGELOG `## v0.8.0 — 2026-12-01`, `docs/release-notes/v0.8.0.md`;
   `tools/release_preflight.sh 0.8.0` passes. Still owed before the owner's release steps: the isolated acceptance
   replay of the release-preparation commit and its record (an earlier attempt on 67dc3f3 was stopped because that tree
-  still held the CONE draft files), the notes' evidence and CI lines, `make anchors` for the session's stamps, and a
-  final push with full CI. CI is batched by checkpoint: interim pushes carry `[skip ci]` in the head commit.
+  still held the CONE draft files; a full run of 4495da7 failed closed on the build products those files had left in
+  `.lake/build/`, `docs/replay/2026-12-01-session20-4495da7-verify-all-fail-closed.txt`), the notes' evidence and CI
+  lines, and a final push with full CI. The session's stamps are anchored (rule 21, 2026-12-01). CI is batched by
+  checkpoint: interim pushes carry `[skip ci]` in the head commit.
 - **Machine-checked as stated (129 of 129 pinned statements).** This session added batches SPLX (4), CHEB (7) and SPLIT
   (3) (replays `docs/replay/2026-11-30-session20-SPLX-verify-all.txt`, 9668d7d, and
   `docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`, f3a2d6d; the second records an isolation-watcher sample
