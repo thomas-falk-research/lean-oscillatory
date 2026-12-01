@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 name = "oscint"
-version = "0.7.0"
-description = "Machine-checked uniform oscillatory-integral estimates with explicit constants: van der Corput, stationary phase, fold, cusp and D4 umbilic bounds, lattice Schrödinger kernels and groups, quantum walks, the trapezoidal rule, Kusmin–Landau."
+version = "0.8.0"
+description = "Machine-checked uniform oscillatory-integral estimates with explicit constants: van der Corput, stationary phase, fold, cusp and D4 umbilic bounds, lattice Schrödinger kernels and groups, quantum walks, the trapezoidal rule, Kusmin–Landau, finite-range lattice groups with propagation and Chebyshev bounds."
 keywords = ["analysis", "oscillatory-integrals", "stationary-phase", "van-der-corput", "dispersive-estimates", "explicit-constants", "mathlib"]
 homepage = "https://doi.org/10.5281/zenodo.24021328"
 license = "Apache-2.0"

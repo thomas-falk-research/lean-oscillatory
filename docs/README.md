@@ -86,7 +86,7 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
   the proposed kind `hop-cheb-modulus`.
 - **SPLIT-T, SPLIT-G** (batch SPLIT): half-depth walk identities; **RES-M**: the moment radius.
 - The 43 statements of batches SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB and SPLIT are machine-checked as
-  stated on the development branch and not yet in a release.
+  stated and new in v0.8.0.
 - **Batch labels:** **API1–API3** are the front-end batches; **GD, LE, LE2, VT, HC, A3, LS, D4U, PA, KL, FR, VC2, HW,
   SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT** are the other batches, most named after their
   statements.

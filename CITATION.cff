@@ -5,8 +5,8 @@ cff-version: 1.2.0
 message: "If you use this library, please cite it as below."
 title: "OscInt: uniform oscillatory-integral estimates in Lean 4 and Mathlib"
 # The abstract, the description in .zenodo.json and the description in codemeta.json are the same text: the
-# paragraph on release 0.7.0, then one paragraph on what the development branch adds after it (fold that paragraph
-# into the first at the next release).
+# paragraph on the library up to release 0.7.0, then one paragraph on what release 0.8.0 adds (at the next release,
+# fold that paragraph into the first and describe the new release in a second one).
 abstract: >-
   A Lean 4 + Mathlib library of machine-checked uniform oscillatory-integral estimates with explicit constants:
   van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant;
@@ -28,7 +28,7 @@ abstract: >-
   largely by AI agents; statement fidelity has been reviewed by AI referees, among them one of a different model
   family, not yet by a human expert.
 
-  Since version 0.7.0 (on the development branch, not yet released): 43 further statements, all machine-checked as
+  Version 0.8.0 adds 43 statements, all machine-checked as
   stated, with statement fidelity reviewed by AI referees, not yet by a human expert. Batch SPL: the leading term of
   ∫ g(u) e^{iλu²/2} du with remainder at most (7/8)‖g‴‖₁ λ^{-3/2}, and with the supremum of an explicit kernel κ in
   place of 7/8, which is the best constant; batch SPL-N: that constant lies in (0.72197399, 0.721974]; batch SPLX:
@@ -66,9 +66,9 @@ contact:
     family-names: "Falk III"
     email: "research@thomas-falk-research.com"
     orcid: "https://orcid.org/0009-0001-9478-6061"
-version: "0.7.0"
+version: "0.8.0"
 doi: "10.5281/zenodo.24021328"
-date-released: "2026-11-20"
+date-released: "2026-12-01"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24021328"

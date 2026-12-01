@@ -20,7 +20,7 @@ can quote, and for Lean users who want them as reviewed statements to build on. 
 stated: van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant;
 decay like t^{−3/4} at cusp (A3) and t^{−2/3} at umbilic (D4) points, uniform over all linear terms of the phase,
 with the exact D4 leading term; the bound 8(1 + √7)/3 · t^{−1/3} for the 1D lattice kernel at every real ξ, and its
-d-th power on ℤ^d; the Kusmin–Landau inequality in Landau's sharp form; and, on the development branch, the best
+d-th power on ℤ^d; the Kusmin–Landau inequality in Landau's sharp form; and, new in v0.8.0, the best
 constant of the quadratic-phase stationary-phase remainder in an interval of width 10^{−14}, and the decay rate of
 the anisotropic triangular-lattice kernel (t^{−2/3} at three couplings, t^{−3/4} at all others) with a matching lower
 bound at some site. Each statement is written, timestamped and reviewed blind before its Lean proof, and every proof
@@ -31,7 +31,7 @@ results without a Lean installation; they are not themselves formally verified.
 | | |
 |---|---|
 | **Proved** | 129 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 7 of batch CHEB (Chebyshev propagation) and the 3 of batch SPLIT (half-depth walks and the moment radius), replayed 2026-11-30 (`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`) |
-| **Released** | v0.7.0 has 86 of them; 29 more (batches SPL, TRI, K2, SPL-N, A5U, LOC2, FRG and PRP) are merged on `main` and not yet released, and the 14 of batches SPLX, CHEB and SPLIT are on the development branch only ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
+| **Released** | v0.8.0 has all 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
@@ -75,14 +75,16 @@ Highlights:
   rule for periodic analytic functions, with the Fourier-coefficient bound behind it; the Kusmin–Landau inequality
   for exponential sums in Landau's sharp form; the Schrödinger group on a ring and on an open chain, with explicit
   finite-size bounds; the Hadamard quantum walk on the line, with an explicit t^{−1/3} bound.
-- **Not released yet (merged on `main`, not in v0.7.0; batch SPL):** the leading term of a quadratic-phase integral with an
-  explicit remainder, `|∫ g(u) e^{iλu²/2} du − g(0) √(2π/λ) e^{iπ/4}| ≤ (7/8) ‖g‴‖₁ λ^{−3/2}`, with the kernel
-  identity behind it, the bound with the kernel's supremum in place of 7/8, and the proof that this supremum
-  (numerically 0.722) and no smaller constant is the best one; 7/8 itself is not sharp. Frozen, blind-reviewed,
-  proved and replayed on 2026-11-20 (`docs/replay/2026-11-20-SPL-verify-all.txt`; post-proof reviews answered,
-  `review/2026-11-20-SPL-post-proof-answers.md`; reviewed by AI agents of one model family only, with no
-  calibration round). The identity is classical in substance, the bounds with this kernel were not found in the
-  literature searched, and nothing is claimed as new.
+- **New in v0.8.0:** the leading term of a quadratic-phase integral with an explicit remainder,
+  `|∫ g(u) e^{iλu²/2} du − g(0) √(2π/λ) e^{iπ/4}| ≤ (7/8) ‖g‴‖₁ λ^{−3/2}`, and its best constant, the supremum of an
+  explicit kernel, located to within 10⁻¹⁴ together with the kernel's two maximisers (batches SPL, SPL-N, SPLX); the
+  singularity types and the fixed-coupling decay rates t^{−2/3} and t^{−3/4} of the anisotropic triangular lattice,
+  with a lower bound at some site, a bound uniform across its exceptional coupling, and Fourier localisation for C²
+  cutoffs (TRI, K2, A5U, LOC2); for finite-range hopping on ℓ²(ℤ^d), existence and uniqueness, norm conservation,
+  Taylor and kernel representations, propagation enclosures and the exact rational recurrence behind the
+  certificate kind `hop-entry` (FRG, PRP), Chebyshev propagation with its error bound, and half-depth walk
+  identities with a moment remainder (CHEB, SPLIT). Reviewed by AI agents of one model family; nothing is claimed
+  as new (`docs/prior_art.md`).
 
 The bounds at degenerate points and the global bounds are uniform over all linear terms of the phase, which is what
 dispersive estimates need; stationary phase and the fold bound are uniform over compact sets of linear terms.
@@ -200,7 +202,7 @@ derivative data from `OscInt.API.Poly`).
 ## Depending on OscInt
 
 The tag in the line above is the latest published release (the release procedure moves it after each release). Each
-release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86 (`docs/release-notes/`). To use
+release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86, v0.8.0 all 129 (`docs/release-notes/`). To use
 work that is not in a published release, set `rev` to a full commit hash and take the SHA-256 of
 `stamps/statements.json` at that commit as your pin; at such a commit, rely only on the statements whose row in
 `docs/STATUS.md` says "machine-checked as stated" (a row saying "replay pending" is proved in Lean but not yet

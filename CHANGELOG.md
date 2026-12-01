@@ -10,7 +10,15 @@ Versions follow semantic versioning from v0.3.0 (`docs/policy.md`): before 1.0.0
 statements and says so under "Statement changes"; a patch (0.y.Z) changes no statement, commitment, statement file
 or `proved_by` name. Every release lists its statement changes, even when there are none.
 
-## Unreleased (development branch)
+## v0.8.0 — 2026-12-01
+
+A minor release (prepared; the owner publishes). Before 1.0.0 a minor release may change statements; this one changes
+no existing statement's text, commitment or stamp. It adds 43 statements (batches SPL, TRI, K2, SPL-N, A5U, LOC2,
+FRG, PRP, SPLX, CHEB and SPLIT), all proved and machine-checked as stated, so all 129 statements are. It also
+carries the experimental certificate checkers 0.5.0 (unpublished; `hop-entry` gated), an experimental workflow
+facade for the Python checker, audited citation metadata, and the draft statements of batch CONE (not frozen, no
+claim). Statement fidelity has been reviewed by AI referees, not yet by a human expert. Release notes:
+`docs/release-notes/v0.8.0.md`.
 
 ### Statement changes
 
