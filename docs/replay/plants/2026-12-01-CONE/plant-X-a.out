@@ -1,0 +1,7 @@
+plant-X-a.lean:1221:29: error: Type mismatch: After simplification, term
+  hxn
+ has type
+  x < ↑n + 2
+but is expected to have type
+  x ≤ ↑n + 2
+exit code 1

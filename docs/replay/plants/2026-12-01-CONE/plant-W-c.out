@@ -1,0 +1,29 @@
+plant-W-c.lean:1213:49: error: Type mismatch
+  one_pos
+has type
+  0 < 1
+but is expected to have type
+  0 ≤ 1
+plant-W-c.lean:1236:36: error: Application type mismatch: The argument
+  hq
+has type
+  ∀ (j : Fin d), 0 < q j
+but is expected to have type
+  ∀ (j : Fin d), 0 ≤ q j
+in the application
+  hW d S h hh q hq
+plant-W-c.lean:1265:54: error: Type mismatch
+  inv_pos.mpr (hq j)
+has type
+  0 < (q j)⁻¹
+but is expected to have type
+  0 ≤ (q j)⁻¹
+plant-W-c.lean:1273:36: error: Application type mismatch: The argument
+  hq
+has type
+  ∀ (j : Fin d), 0 < q j
+but is expected to have type
+  ∀ (j : Fin d), 0 ≤ q j
+in the application
+  hW d S h hh q hq
+exit code 1

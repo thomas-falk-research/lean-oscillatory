@@ -1,0 +1,41 @@
+plant-E-b.lean:1222:35: error: Function expected at
+  hE 1 hermS1 hermH1 herm1C 15 ?m.166 herm1_eq_c isHermitian_herm1 (fun x => 4) (fun x => ?m.171) 0 (1 / 4) 2 0
+but this term has type
+  (∃! u, IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u) ∧
+    ∀ (u : ℝ → ↥(LatticeL2 1)),
+      IsFiniteRangeSolution 1 hermS1 hermH1 (lp.single 2 0 1) u →
+        (∀ (Q : ℝ),
+            0 < Q →
+              (Summable fun x => if Q ≤ coneWeight 1 (fun x => 4) (x - 0) then ‖↑(u (1 / 4)) x‖ ^ 2 else 0) ∧
+                (∑' (x : Fin 1 → ℤ), if Q ≤ coneWeight 1 (fun x => 4) (x - 0) then ‖↑(u (1 / 4)) x‖ ^ 2 else 0) ≤
+                  min 1 (coneExpMajorant (2 * |1 / 4| * coneGaussRate 1 hermS1 herm1C 15 fun x => 4) 2 0 / Q ^ 2)) ∧
+          ∀ (x : Fin 1 → ℤ),
+            ‖↑(u (1 / 4)) x‖ ≤
+              min 1
+                (coneExpMajorant (|1 / 4| * coneGaussRate 1 hermS1 herm1C 15 fun x => 4) 2 0 /
+                  coneWeight 1 (fun x => 4) (x - 0))
+
+Note: Expected a function because this term is being applied to the argument
+  (by rw [coneGaussRate_herm1]; norm_num [abs_of_pos])
+plant-E-b.lean:1222:9: error: Tactic `rcases` failed: `x✝ : ?m.188` is not an inductive datatype
+plant-E-b.lean:1253:22: error: Function expected at
+  hE 1 pmS pmH pmC 1 one_pos pmH_eq isHermitian_pm (fun x => 100) (fun x => ?m.281) 0 (1 / 50) 1 2
+but this term has type
+  (∃! u, IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u) ∧
+    ∀ (u : ℝ → ↥(LatticeL2 1)),
+      IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u →
+        (∀ (Q : ℝ),
+            0 < Q →
+              (Summable fun x => if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ∧
+                (∑' (x : Fin 1 → ℤ), if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ≤
+                  min 1 (coneExpMajorant (2 * |1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 / Q ^ 2)) ∧
+          ∀ (x : Fin 1 → ℤ),
+            ‖↑(u (1 / 50)) x‖ ≤
+              min 1
+                (coneExpMajorant (|1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 /
+                  coneWeight 1 (fun x => 100) (x - 0))
+
+Note: Expected a function because this term is being applied to the argument
+  (by rw [coneGaussRate_pm]; norm_num [abs_of_pos])
+plant-E-b.lean:1253:9: error: Tactic `rcases` failed: `x✝ : ?m.298` is not an inductive datatype
+exit code 1

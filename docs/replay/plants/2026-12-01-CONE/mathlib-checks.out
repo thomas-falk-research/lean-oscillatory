@@ -1,0 +1,313 @@
+Complex.I : ℂ
+Complex.abs_im_le_norm : ∀ (z : ℂ), |z.im| ≤ ‖z‖
+Complex.abs_re_le_norm : ∀ (z : ℂ), |z.re| ≤ ‖z‖
+Complex.div_natCast_im : ∀ (z : ℂ) (n : ℕ), (z / ↑n).im = z.im / ↑n
+Complex.div_natCast_re : ∀ (z : ℂ) (n : ℕ), (z / ↑n).re = z.re / ↑n
+Complex.exp : ℂ → ℂ
+Complex.norm_exp : ∀ (z : ℂ), ‖Complex.exp z‖ = Real.exp z.re
+Complex.norm_le_abs_re_add_abs_im : ∀ (z : ℂ), ‖z‖ ≤ |z.re| + |z.im|
+Complex.norm_natCast : ∀ (n : ℕ), ‖↑n‖ = ↑n
+Complex.ofReal : ℝ → ℂ
+@ExistsUnique.exists : ∀ {α : Sort u_1} {p : α → Prop}, (∃! x, p x) → ∃ x, p x
+@ExistsUnique.unique : ∀ {α : Sort u_1} {p : α → Prop}, (∃! x, p x) → ∀ {y₁ y₂ : α}, p y₁ → p y₂ → y₁ = y₂
+@Filter.Tendsto : {α : Type u_1} → {β : Type u_2} → (α → β) → Filter α → Filter β → Prop
+@Filter.Tendsto.div : ∀ {α : Type u_1} {G₀ : Type u_2} [inst : GroupWithZero G₀] [inst_1 : TopologicalSpace G₀]
+  [ContinuousInv₀ G₀] [ContinuousMul G₀] {f g : α → G₀} {l : Filter α} {a b : G₀},
+  Filter.Tendsto f l (nhds a) → Filter.Tendsto g l (nhds b) → b ≠ 0 → Filter.Tendsto (f / g) l (nhds (a / b))
+@Filter.Tendsto.min : ∀ {α : Type u_1} {β : Type u_2} [inst : TopologicalSpace α] [inst_1 : LinearOrder α]
+  [OrderClosedTopology α] {f g : β → α} {b : Filter β} {a₁ a₂ : α},
+  Filter.Tendsto f b (nhds a₁) →
+    Filter.Tendsto g b (nhds a₂) → Filter.Tendsto (fun b => min (f b) (g b)) b (nhds (min a₁ a₂))
+@Filter.Tendsto.mono_left : ∀ {α : Type u_1} {β : Type u_2} {f : α → β} {x y : Filter α} {z : Filter β},
+  Filter.Tendsto f x z → y ≤ x → Filter.Tendsto f y z
+@Filter.Tendsto.pow : ∀ {α : Type u_1} {M : Type u_2} [inst : TopologicalSpace M] [inst_1 : Monoid M] [ContinuousMul M]
+  {l : Filter α} {f : α → M} {x : M},
+  Filter.Tendsto f l (nhds x) → ∀ (n : ℕ), Filter.Tendsto (fun x => f x ^ n) l (nhds (x ^ n))
+@Filter.tendsto_id : ∀ {α : Type u_1} {x : Filter α}, Filter.Tendsto id x x
+Fin : ℕ → Type
+@Fin.elim0 : {α : Sort u_1} → Fin 0 → α
+@Fin.prod_univ_one : ∀ {M : Type u_1} [inst : CommMonoid M] (f : Fin 1 → M), ∏ i, f i = f 0
+@Fin.prod_univ_two : ∀ {M : Type u_1} [inst : CommMonoid M] (f : Fin 2 → M), ∏ i, f i = f 0 * f 1
+Finset : Type u_1 → Type u_1
+@Finset.card : {α : Type u_1} → Finset α → ℕ
+@Finset.prod_congr : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : CommMonoid M] {f g : ι → M},
+  s₁ = s₂ → (∀ x ∈ s₂, f x = g x) → s₁.prod f = s₂.prod g
+@Finset.prod_inv_distrib : ∀ {ι : Type u_1} {G : Type u_2} {s : Finset ι} [inst : DivisionCommMonoid G] (f : ι → G),
+  ∏ x ∈ s, (f x)⁻¹ = (∏ x ∈ s, f x)⁻¹
+@Finset.prod_mul_distrib : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : CommMonoid M] {f g : ι → M},
+  ∏ x ∈ s, f x * g x = (∏ x ∈ s, f x) * ∏ x ∈ s, g x
+@Finset.prod_pos : ∀ {ι : Type u_1} {R : Type u_2} [inst : CommMonoidWithZero R] [inst_1 : PartialOrder R]
+  [ZeroLEOneClass R] [PosMulStrictMono R] [Nontrivial R] {f : ι → R} {s : Finset ι},
+  (∀ i ∈ s, 0 < f i) → 0 < ∏ i ∈ s, f i
+Finset.range : ℕ → Finset ℕ
+@Finset.sum_congr : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f g : ι → M},
+  s₁ = s₂ → (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g
+@Finset.sum_const : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M] (b : M),
+  ∑ _x ∈ s, b = s.card • b
+@Finset.sum_eq_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M] {f : ι → M},
+  (∀ x ∈ s, f x = 0) → ∑ x ∈ s, f x = 0
+@Finset.sum_insert : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} {a : ι} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι], a ∉ s → ∑ x ∈ insert a s, f x = f a + ∑ x ∈ s, f x
+@Finset.sum_le_sum : ∀ {ι : Type u_1} {N : Type u_2} [inst : AddCommMonoid N] [inst_1 : Preorder N] {f g : ι → N}
+  {s : Finset ι} [AddLeftMono N], (∀ i ∈ s, f i ≤ g i) → ∑ i ∈ s, f i ≤ ∑ i ∈ s, g i
+@Finset.sum_nonneg : ∀ {ι : Type u_1} {N : Type u_2} [inst : AddCommMonoid N] [inst_1 : Preorder N] {f : ι → N}
+  {s : Finset ι} [AddLeftMono N], (∀ i ∈ s, 0 ≤ f i) → 0 ≤ ∑ i ∈ s, f i
+@Finset.sum_pair : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] {f : ι → M} [inst_1 : DecidableEq ι]
+  {a b : ι}, a ≠ b → ∑ x ∈ {a, b}, f x = f a + f b
+@Finset.sum_range_succ : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M) (n : ℕ),
+  ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n
+@Finset.sum_range_succ' : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M) (n : ℕ),
+  ∑ k ∈ Finset.range (n + 1), f k = ∑ k ∈ Finset.range n, f (k + 1) + f 0
+@Finset.sum_singleton : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] (f : ι → M) (a : ι),
+  ∑ x ∈ {a}, f x = f a
+GaussianInt : Type
+GaussianInt.intCast_im : ∀ (x : GaussianInt), ↑x.im = (GaussianInt.toComplex x).im
+GaussianInt.intCast_re : ∀ (x : GaussianInt), ↑x.re = (GaussianInt.toComplex x).re
+GaussianInt.toComplex : GaussianInt →+* ℂ
+GaussianInt.toComplex_def' : ∀ (x y : ℤ), GaussianInt.toComplex { re := x, im := y } = ↑x + ↑y * Complex.I
+@HasSum : {α : Type u_1} →
+  {β : Type u_2} →
+    [AddCommMonoid α] →
+      [TopologicalSpace α] → (β → α) → α → optParam (SummationFilter β) (SummationFilter.unconditional β) → Prop
+@HasSum.summable : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α]
+  {L : SummationFilter β} {f : β → α} {a : α}, HasSum f a L → Summable f L
+@HasSum.tsum_eq : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α]
+  {L : SummationFilter β} {f : β → α} {a : α} [T2Space α] [L.NeBot], HasSum f a L → ∑'[L] (b : β), f b = a
+@Ioo_mem_nhdsLT : ∀ {α : Type u_1} [inst : TopologicalSpace α] [inst_1 : LinearOrder α] [ClosedIicTopology α] {a b : α},
+  a < b → Set.Ioo a b ∈ nhdsWithin b (Set.Iio b)
+IsFiniteRangeSolution : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → ↥(LatticeL2 d) → (ℝ → ↥(LatticeL2 d)) → Prop
+IsHermitianHopping : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → Prop
+@LE.le.trans : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a ≤ b → b ≤ c → a ≤ c
+@LE.le.trans_lt : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a ≤ b → b < c → a < c
+@LT.lt.le : ∀ {α : Type u_1} [inst : Preorder α] {a b : α}, a < b → a ≤ b
+@LT.lt.ne' : ∀ {α : Type u_1} [inst : Preorder α] {a b : α}, b < a → a ≠ b
+@LT.lt.trans_le : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a < b → b ≤ c → a < c
+LatticeL2 : (d : ℕ) → AddSubgroup (PreLp fun x => ℂ)
+@Matrix.vecCons : {α : Type u_1} → {n : ℕ} → α → (Fin n → α) → Fin n.succ → α
+@Nat.abs_cast : ∀ {R : Type u_1} [inst : Ring R] [inst_1 : Lattice R] [IsOrderedRing R] (n : ℕ), |↑n| = ↑n
+@Nat.cast_nonneg : ∀ {α : Type u_1} [inst : Semiring α] [inst_1 : PartialOrder α] [IsOrderedRing α] (n : ℕ), 0 ≤ ↑n
+@Nat.cast_zero : ∀ {R : Type u_1} [inst : AddMonoidWithOne R], ↑0 = 0
+Nat.eq_zero_or_pos : ∀ (n : ℕ), n = 0 ∨ n > 0
+Nat.factorial : ℕ → ℕ
+@Nat.factorial_le : ∀ {m n : ℕ}, m ≤ n → m.factorial ≤ n.factorial
+Nat.factorial_pos : ∀ (n : ℕ), 0 < n.factorial
+Nat.le_succ : ∀ (n : ℕ), n ≤ n.succ
+@Ne.symm : ∀ {α : Sort u_1} {a b : α}, a ≠ b → b ≠ a
+OscInt.API.finiteRangeEnclosure : FiniteRangeEnclosureStatement
+OscInt.API.finiteRangeExistsUnique : FiniteRangeExistsUniqueStatement
+OscInt.API.finiteRangeNorm : FiniteRangeNormStatement
+OscInt.API.finiteRangeRecurrence : FiniteRangeRecurrenceStatement
+OscInt.API.hopEntry : HopEntryStatement
+@Pi.add_apply : ∀ {ι : Type u_1} {M : ι → Type u_2} [inst : (i : ι) → Add (M i)] (f g : (i : ι) → M i) (i : ι),
+  (f + g) i = f i + g i
+@Pi.neg_apply : ∀ {ι : Type u_1} {G : ι → Type u_2} [inst : (i : ι) → Neg (G i)] (f : (i : ι) → G i) (i : ι),
+  (-f) i = -f i
+Real.add_one_le_exp : ∀ (x : ℝ), x + 1 ≤ Real.exp x
+Real.exp : ℝ → ℝ
+Real.exp_add : ∀ (x y : ℝ), Real.exp (x + y) = Real.exp x * Real.exp y
+@Real.exp_le_exp : ∀ {x y : ℝ}, Real.exp x ≤ Real.exp y ↔ x ≤ y
+Real.exp_nat_mul : ∀ (x : ℝ) (n : ℕ), Real.exp (↑n * x) = Real.exp x ^ n
+Real.exp_one_gt_d9 : 2.7182818283 < Real.exp 1
+Real.exp_one_lt_d9 : Real.exp 1 < 2.7182818286
+Real.exp_pos : ∀ (x : ℝ), 0 < Real.exp x
+Real.exp_zero : Real.exp 0 = 1
+@Real.one_le_exp : ∀ {x : ℝ}, 0 ≤ x → 1 ≤ Real.exp x
+@Real.quadratic_le_exp_of_nonneg : ∀ {x : ℝ}, 0 ≤ x → 1 + x + x ^ 2 / 2 ≤ Real.exp x
+Real.sqrt : ℝ → ℝ
+@Real.sum_le_exp_of_nonneg : ∀ {x : ℝ}, 0 ≤ x → ∀ (n : ℕ), ∑ i ∈ Finset.range n, x ^ i / ↑i.factorial ≤ Real.exp x
+@Set.Iio : {α : Type u_1} → [Preorder α] → α → Set α
+@Subsingleton.elim : ∀ {α : Sort u_1} [h : Subsingleton α] (a b : α), a = b
+@Summable : {α : Type u_1} →
+  {β : Type u_2} →
+    [AddCommMonoid α] →
+      [TopologicalSpace α] → (β → α) → optParam (SummationFilter β) (SummationFilter.unconditional β) → Prop
+@Summable.add : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α] {f g : β → α}
+  {L : SummationFilter β} [ContinuousAdd α], Summable f L → Summable g L → Summable (fun b => f b + g b) L
+@Summable.div_const : ∀ {ι : Type u_1} {α : Type u_2} {L : SummationFilter ι} [inst : DivisionSemiring α]
+  [inst_1 : TopologicalSpace α] [IsTopologicalSemiring α] {f : ι → α},
+  Summable f L → ∀ (b : α), Summable (fun i => f i / b) L
+@Summable.le_tsum : ∀ {ι : Type u_1} {α : Type u_2} {L : SummationFilter ι} [inst : AddCommMonoid α]
+  [inst_1 : Preorder α] [IsOrderedAddMonoid α] [inst_3 : TopologicalSpace α] [OrderClosedTopology α] {f : ι → α}
+  [L.NeBot] [L.LeAtTop], Summable f L → ∀ (i : ι), (∀ (j : ι), j ≠ i → 0 ≤ f j) → f i ≤ ∑'[L] (i : ι), f i
+@Summable.of_nonneg_of_le : ∀ {β : Type u_1} {f g : β → ℝ},
+  (∀ (b : β), 0 ≤ g b) → (∀ (b : β), g b ≤ f b) → Summable f → Summable g
+@Summable.sum_le_tsum : ∀ {ι : Type u_1} {α : Type u_2} {L : SummationFilter ι} [inst : AddCommMonoid α]
+  [inst_1 : Preorder α] [IsOrderedAddMonoid α] [inst_3 : TopologicalSpace α] [OrderClosedTopology α] [L.NeBot]
+  [L.LeAtTop] {f : ι → α} (s : Finset ι), (∀ i ∉ s, 0 ≤ f i) → Summable f L → ∑ i ∈ s, f i ≤ ∑'[L] (i : ι), f i
+@Summable.tsum_add : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α]
+  {f g : β → α} {L : SummationFilter β} [T2Space α] [ContinuousAdd α] [L.NeBot],
+  Summable f L → Summable g L → ∑'[L] (b : β), (f b + g b) = ∑'[L] (b : β), f b + ∑'[L] (b : β), g b
+@Summable.tsum_le_tsum : ∀ {ι : Type u_1} {α : Type u_2} {L : SummationFilter ι} [inst : AddCommMonoid α]
+  [inst_1 : Preorder α] [IsOrderedAddMonoid α] [inst_3 : TopologicalSpace α] [OrderClosedTopology α] {f g : ι → α}
+  [L.NeBot], (∀ (i : ι), f i ≤ g i) → Summable f L → Summable g L → ∑'[L] (i : ι), f i ≤ ∑'[L] (i : ι), g i
+@abs_div : ∀ {α : Type u_1} [inst : Field α] [inst_1 : LinearOrder α] [IsStrictOrderedRing α] (a b : α),
+  |a / b| = |a| / |b|
+@abs_nonneg : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] [AddLeftMono α] [AddRightMono α] (a : α),
+  0 ≤ |a|
+@abs_of_neg : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] {a : α} [AddLeftMono α], a < 0 → |a| = -a
+@abs_of_pos : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] {a : α} [AddLeftMono α], 0 < a → |a| = a
+@abs_sub_comm : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] (a b : α), |a - b| = |b - a|
+@abs_zero : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] [AddLeftMono α], |0| = 0
+@add_le_add : ∀ {α : Type u_1} {a b c d : α} [inst : Add α] [inst_1 : Preorder α] [AddLeftMono α] [AddRightMono α],
+  a ≤ b → c ≤ d → a + c ≤ b + d
+@add_nonneg : ∀ {α : Type u_1} {a b : α} [inst : AddZeroClass α] [inst_1 : Preorder α] [AddLeftMono α],
+  0 ≤ a → 0 ≤ b → 0 ≤ a + b
+const_solution : ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ),
+  (∀ z ∈ S, h z = 0) → ∀ (f : ↥(LatticeL2 d)), IsFiniteRangeSolution d S h f fun x => f
+@div_le_div_of_nonneg_left : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀]
+  [MulPosReflectLT G₀] {a b c : G₀}, 0 ≤ a → 0 < c → c ≤ b → a / b ≤ a / c
+@div_le_div_of_nonneg_right : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀]
+  [MulPosReflectLT G₀] {a b c : G₀}, a ≤ b → 0 ≤ c → a / c ≤ b / c
+@div_le_div₀ : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀]
+  [MulPosReflectLT G₀] {a b c d : G₀}, 0 ≤ c → a ≤ c → 0 < d → d ≤ b → a / b ≤ c / d
+@div_lt_iff₀ : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [MulPosReflectLT G₀] {a b c : G₀},
+  0 < c → (b / c < a ↔ b < a * c)
+@div_lt_one : ∀ {α : Type u_1} [inst : Semifield α] [inst_1 : PartialOrder α] [PosMulReflectLT α] {a b : α},
+  0 < b → (a / b < 1 ↔ a < b)
+@div_neg_of_neg_of_pos : ∀ {α : Type u_1} [inst : Field α] [inst_1 : PartialOrder α] [PosMulReflectLT α]
+  [IsStrictOrderedRing α] {a b : α}, a < 0 → 0 < b → a / b < 0
+@div_nonneg : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀] {a b : G₀},
+  0 ≤ a → 0 ≤ b → 0 ≤ a / b
+@div_one : ∀ {G : Type u_1} [inst : DivInvOneMonoid G] (a : G), a / 1 = a
+@div_zero : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] (a : G₀), a / 0 = 0
+e1_ne_neg : latticeUnit 1 0 ≠ -latticeUnit 1 0
+enclosure_herm1 : FiniteRangeEnclosureStatement →
+  ∃ u,
+    IsFiniteRangeSolution 1 hermS1 hermH1 (delta0 1) u ∧
+      |(↑(u (1 / 4)) (latticeUnit 1 0)).re + 1 / 6| ≤ 1 / 10 ∧
+        |(↑(u (1 / 4)) (latticeUnit 1 0)).im - 1 / 12| ≤ 1 / 10 ∧
+          1 / 200 ≤ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ∧ ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ^ 2 ≤ 1 / 10
+expSol : ((Fin 0 → ℤ) → ℂ) → ↥(LatticeL2 0) → ℝ → ↥(LatticeL2 0)
+expSol_apply : ∀ (h : (Fin 0 → ℤ) → ℂ) (f : ↥(LatticeL2 0)) (t : ℝ) (x : Fin 0 → ℤ),
+  ↑(expSol h f t) x = Complex.exp (Complex.I * h 0 * ↑t) * ↑f x
+expSol_solution : ∀ (h : (Fin 0 → ℤ) → ℂ) (f : ↥(LatticeL2 0)), IsFiniteRangeSolution 0 {0} h f (expSol h f)
+@fin1_ext : ∀ {x y : Fin 1 → ℤ}, x 0 = y 0 → x = y
+gaussTaylorNum : (d : ℕ) →
+  Finset (Fin d → ℤ) → ((Fin d → ℤ) → GaussianInt) → ℕ → ℤ → ℕ → (Fin d → ℤ) → ℕ → (Fin d → ℤ) → GaussianInt
+@ge_of_tendsto : ∀ {α : Type u_1} {β : Type u_2} [inst : TopologicalSpace α] [inst_1 : Preorder α] [ClosedIciTopology α]
+  {f : β → α} {a b : α} {x : Filter β} [hx : x.NeBot], Filter.Tendsto f x (nhds a) → (∀ᶠ (c : β) in x, b ≤ f c) → b ≤ a
+@hasSum_single : ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α] {f : β → α}
+  (b : β),
+  (∀ (b' : β), b' ≠ b → f b' = 0) →
+    ∀ (L : optParam (SummationFilter β) (SummationFilter.unconditional β)) [L.LeAtTop], HasSum f (f b) L
+herm1C : (Fin 1 → ℤ) → GaussianInt
+herm1_centre : (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).re = -1 / 6 ∧
+  (Complex.I / 4 * ((1 + 2 * Complex.I) / 3)).im = 1 / 12 ∧ ‖Complex.I / 4 * ((1 + 2 * Complex.I) / 3)‖ = √5 / 12
+herm1_eq_c : ∀ z ∈ hermS1, hermH1 z = GaussianInt.toComplex (herm1C z) / ↑15
+hermH1 : (Fin 1 → ℤ) → ℂ
+hermH1_e : hermH1 (latticeUnit 1 0) = (1 + 2 * Complex.I) / 3
+hermH1_neg_e : hermH1 (-latticeUnit 1 0) = (1 - 2 * Complex.I) / 3
+hermS1 : Finset (Fin 1 → ℤ)
+hopEntry_centre_herm1 : GaussianInt.toComplex (gaussTaylorNum 1 hermS1 herm1C 15 1 4 0 1 (latticeUnit 1 0)) /
+    (↑(4 * 15) ^ 1 * ↑(Nat.factorial 1)) =
+  Complex.I / 4 * ((1 + 2 * Complex.I) / 3)
+hopEntry_radius_herm1 : hopRadius (gaussMass 1 hermS1 herm1C 15) (↑1 / ↑4) 1 = 121 / 800
+hopMass : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → ℝ
+hopMass_pm : hopMass 1 pmS pmH = 2
+hopRadius : ℝ → ℝ → ℕ → ℝ
+hopTaylor : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → ((Fin d → ℤ) → ℂ) → ℝ → ℕ → (Fin d → ℤ) → ℂ
+@inv_inv : ∀ {G : Type u_1} [inst : InvolutiveInv G] (a : G), a⁻¹⁻¹ = a
+@inv_pos : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀] {a : G₀},
+  0 < a⁻¹ ↔ 0 < a
+@inv_zpow' : ∀ {α : Type u_1} [inst : DivisionMonoid α] (a : α) (n : ℤ), a⁻¹ ^ n = a ^ (-n)
+isHermitian_herm1 : IsHermitianHopping 1 hermS1 hermH1
+isHermitian_pm : IsHermitianHopping 1 pmS pmH
+@ite_eq_left : ∀ {c : Prop} {h : Decidable c}, c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c}, ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e
+latticeUnit : (d : ℕ) → Fin d → Fin d → ℤ
+latticeUnit_ne_zero : latticeUnit 1 0 ≠ 0
+latticeUnit_self : ∀ (d : ℕ) (j : Fin d), latticeUnit d j j = 1
+@le_div_iff₀ : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [MulPosReflectLT G₀] {a b c : G₀},
+  0 < c → (a ≤ b / c ↔ a * c ≤ b)
+@le_min : ∀ {α : Type u_1} [inst : LinearOrder α] {a b c : α}, c ≤ a → c ≤ b → c ≤ min a b
+@le_total : ∀ {α : Type u_1} [inst : LinearOrder α] (a b : α), a ≤ b ∨ b ≤ a
+@lp.hasSum_norm : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)],
+  0 < p.toReal → ∀ (f : ↥(lp E p)), HasSum (fun i => ‖↑f i‖ ^ p.toReal) (‖f‖ ^ p.toReal)
+@lp.norm_apply_le_norm : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)],
+  p ≠ 0 → ∀ (f : ↥(lp E p)) (i : α), ‖↑f i‖ ≤ ‖f‖
+@lp.single : {α : Type u_1} →
+  {E : α → Type u_2} →
+    [inst : (i : α) → NormedAddCommGroup (E i)] → [DecidableEq α] → (p : ENNReal) → (i : α) → E i → ↥(lp E p)
+@lt_div_iff₀ : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [MulPosReflectLT G₀] {a b c : G₀},
+  0 < c → (a < b / c ↔ a * c < b)
+@lt_irrefl : ∀ {α : Type u_1} [inst : Preorder α] (a : α), ¬a < a
+@lt_of_le_of_lt : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a ≤ b → b < c → a < c
+@lt_of_lt_of_le : ∀ {α : Type u_1} [inst : Preorder α] {a b c : α}, a < b → b ≤ c → a < c
+@min : {α : Type u_1} → [self : Min α] → α → α → α
+@min_eq_left : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, a ≤ b → min a b = a
+@min_eq_right : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, b ≤ a → min a b = b
+@min_le_left : ∀ {α : Type u_1} [inst : LinearOrder α] (a b : α), min a b ≤ a
+@min_le_min : ∀ {α : Type u_1} [inst : LinearOrder α] {a b c d : α}, c ≤ a → d ≤ b → min c d ≤ min a b
+@min_le_right : ∀ {α : Type u_1} [inst : LinearOrder α] (a b : α), min a b ≤ b
+@mul_assoc : ∀ {G : Type u_1} [inst : Semigroup G] (a b c : G), a * b * c = a * (b * c)
+@mul_comm : ∀ {G : Type u_1} [inst : CommMagma G] (a b : G), a * b = b * a
+@mul_le_mul_of_nonneg_left : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [PosMulMono α], b ≤ c → 0 ≤ a → a * b ≤ a * c
+@mul_le_mul_of_nonneg_right : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [MulPosMono α], b ≤ c → 0 ≤ a → b * a ≤ c * a
+@mul_nonneg : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulMono α],
+  0 ≤ a → 0 ≤ b → 0 ≤ a * b
+@mul_one : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), a * 1 = a
+@mul_pos : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulStrictMono α],
+  0 < a → 0 < b → 0 < a * b
+@mul_pow : ∀ {M : Type u_1} [inst : CommMonoid M] (a b : M) (n : ℕ), (a * b) ^ n = a ^ n * b ^ n
+@mul_zero : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), a * 0 = 0
+@neg_sub : ∀ {α : Type u_1} [inst : SubtractionMonoid α] (a b : α), -(a - b) = b - a
+@nhds : {X : Type u_1} → [TopologicalSpace X] → X → Filter X
+@nhdsWithin : {X : Type u_1} → [TopologicalSpace X] → X → Set X → Filter X
+@nhdsWithin_le_nhds : ∀ {α : Type u_1} [inst : TopologicalSpace α] {a : α} {s : Set α}, nhdsWithin a s ≤ nhds a
+@norm_div : ∀ {α : Type u_1} [inst : NormedDivisionRing α] (a b : α), ‖a / b‖ = ‖a‖ / ‖b‖
+norm_hermH1_e : ‖(1 + 2 * Complex.I) / 3‖ = √5 / 3
+norm_hermH1_neg_e : ‖(1 - 2 * Complex.I) / 3‖ = √5 / 3
+@norm_nonneg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), 0 ≤ ‖a‖
+@norm_one : ∀ {α : Type u_1} {inst : Norm α} {inst_1 : One α} [self : NormOneClass α], ‖1‖ = 1
+norm_single_one : ∀ (d : ℕ) (y : Fin d → ℤ), ‖lp.single 2 y 1‖ = 1
+@norm_zero : ∀ {E : Type u_1} [inst : SeminormedAddGroup E], ‖0‖ = 0
+not_hermitian_onsite : ¬IsHermitianHopping 0 {0} fun x => -Complex.I
+@not_le : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, ¬a ≤ b ↔ b < a
+@nsmul_eq_mul : ∀ {α : Type u_1} [inst : NonAssocSemiring α] (n : ℕ) (a : α), n • a = ↑n * a
+@one_mul : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), 1 * a = a
+@one_pos : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : One α] [inst_2 : PartialOrder α] [ZeroLEOneClass α] [NeZero 1],
+  0 < 1
+@one_pow : ∀ {M : Type u_1} [inst : Monoid M] (n : ℕ), 1 ^ n = 1
+pmH : (Fin 1 → ℤ) → ℂ
+pmS : Finset (Fin 1 → ℤ)
+@pow_le_pow_iff_left₀ : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] [inst_1 : LinearOrder M₀] [PosMulStrictMono M₀]
+  {a b : M₀} {n : ℕ} [MulPosMono M₀], 0 ≤ a → 0 ≤ b → n ≠ 0 → (a ^ n ≤ b ^ n ↔ a ≤ b)
+@pow_le_pow_left₀ : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] [inst_1 : Preorder M₀] {a b : M₀} [PosMulMono M₀]
+  [MulPosMono M₀], 0 ≤ a → a ≤ b → ∀ (n : ℕ), a ^ n ≤ b ^ n
+@pow_lt_pow_left₀ : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] [inst_1 : PartialOrder M₀] {a b : M₀}
+  [PosMulStrictMono M₀] [MulPosMono M₀], a < b → 0 ≤ a → ∀ {n : ℕ}, n ≠ 0 → a ^ n < b ^ n
+@pow_ne_zero : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] {a : M₀} [IsReduced M₀] (n : ℕ), a ≠ 0 → a ^ n ≠ 0
+@pow_nonneg : ∀ {M₀ : Type u_1} [inst : MonoidWithZero M₀] [inst_1 : Preorder M₀] {a : M₀} [ZeroLEOneClass M₀]
+  [PosMulMono M₀], 0 ≤ a → ∀ (n : ℕ), 0 ≤ a ^ n
+single_apply_ne : ∀ (d : ℕ) {y x : Fin d → ℤ}, x ≠ y → ↑(lp.single 2 y 1) x = 0
+single_apply_self : ∀ (d : ℕ) (y : Fin d → ℤ), ↑(lp.single 2 y 1) y = 1
+siteDelta : (d : ℕ) → (Fin d → ℤ) → (Fin d → ℤ) → ℂ
+siteDelta_eq_single : ∀ (d : ℕ) (y : Fin d → ℤ), siteDelta d y = fun x => ↑(lp.single 2 y 1) x
+@sq_nonneg : ∀ {R : Type u_1} [inst : Semiring R] [inst_1 : LinearOrder R] [ExistsAddOfLE R] [PosMulMono R]
+  [AddLeftMono R] (a : R), 0 ≤ a ^ 2
+sqrt5_bounds : 11 / 5 < √5 ∧ √5 < 9 / 4
+@sub_le_sub_left : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LE α] [AddLeftMono α] [AddRightMono α] {a b : α},
+  a ≤ b → ∀ (c : α), c - b ≤ c - a
+@sub_ne_zero : ∀ {G : Type u_1} [inst : AddGroup G] {a b : G}, a - b ≠ 0 ↔ a ≠ b
+@sub_pos : ∀ {α : Type u_1} [inst : AddGroup α] [inst_1 : LT α] [AddRightStrictMono α] {a b : α}, 0 < a - b ↔ b < a
+@sub_self : ∀ {G : Type u_1} [inst : AddGroup G] (a : G), a - a = 0
+@sub_zero : ∀ {G : Type u_1} [inst : SubNegZeroMonoid G] (a : G), a - 0 = a
+@tendsto_const_nhds : ∀ {X : Type u_1} [inst : TopologicalSpace X] {α : Type u_2} {x : X} {f : Filter α},
+  Filter.Tendsto (fun x_1 => x) f (nhds x)
+@tsum_div_const : ∀ {ι : Type u_1} {α : Type u_2} {L : SummationFilter ι} [inst : DivisionSemiring α]
+  [inst_1 : TopologicalSpace α] [IsTopologicalSemiring α] {f : ι → α} {a : α} [T2Space α],
+  ∑'[L] (x : ι), f x / a = (∑'[L] (x : ι), f x) / a
+@two_ne_zero : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : OfNat α 2] [NeZero 2], 2 ≠ 0
+@zero_div : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] (a : G₀), 0 / a = 0
+@zero_le_one : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : One α] [inst_2 : LE α] [ZeroLEOneClass α], 0 ≤ 1
+@zero_le_two : ∀ {α : Type u_1} [inst : AddMonoidWithOne α] [inst_1 : Preorder α] [ZeroLEOneClass α] [AddLeftMono α],
+  0 ≤ 2
+@zero_mul : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), 0 * a = 0
+@zero_zpow : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] (n : ℤ), n ≠ 0 → 0 ^ n = 0
+@zpow_add₀ : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] {a : G₀}, a ≠ 0 → ∀ (m n : ℤ), a ^ (m + n) = a ^ m * a ^ n
+@zpow_neg : ∀ {α : Type u_1} [inst : DivisionMonoid α] (a : α) (n : ℤ), a ^ (-n) = (a ^ n)⁻¹
+@zpow_pos : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] [inst_1 : PartialOrder G₀] [PosMulReflectLT G₀] {a : G₀}
+  [ZeroLEOneClass G₀], 0 < a → ∀ (n : ℤ), 0 < a ^ n
+exit code 0

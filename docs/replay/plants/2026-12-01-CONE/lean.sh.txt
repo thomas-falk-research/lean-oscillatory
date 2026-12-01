@@ -1,0 +1,6 @@
+#!/bin/bash
+# Compile one scratch file with the brief's command; serialised by a lock (one Lean process at a time from this agent).
+exec 9>/tmp/claude-0/-home-user-lean-oscillatory/b0f742e4-e231-59bc-af9c-ab50ffe43081/scratchpad/cone-sanity/gen/.lean.lock
+flock 9
+export PATH="$HOME/.elan/bin:$PATH"
+cd /home/user/lean-oscillatory && nice -n 10 lake env lean -DautoImplicit=false "$1"

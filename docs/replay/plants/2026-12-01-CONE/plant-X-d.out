@@ -1,0 +1,44 @@
+plant-X-d.lean:1205:13: error: Function expected at
+  hX 1 1 0 ?m.62
+but this term has type
+  Real.exp 1 ≤ coneExpMajorant 1 1 0
+
+Note: Expected a function because this term is being applied to the argument
+  (by norm_num)
+plant-X-d.lean:1205:22: error: Application type mismatch: The argument
+  zero_le_one
+has type
+  0 ≤ 1
+but is expected to have type
+  1 / 2 ^ 0 < ↑1 + 2
+in the application
+  hX 1 1 0 zero_le_one
+plant-X-d.lean:1221:22: error: Application type mismatch: The argument
+  hx
+has type
+  0 ≤ x
+but is expected to have type
+  x / 2 ^ 0 < ↑n + 2
+in the application
+  hX x n 0 hx
+plant-X-d.lean:1218:77: error: unsolved goals
+hX : P_ConeExpStatement
+x : ℝ
+n : ℕ
+hx : 0 ≤ x
+hxn : x < ↑n + 2
+h1 : ∑ x_1 ∈ Finset.range (n + 1), x ^ x_1 / ↑x_1.factorial + x ^ (n + 1) / ↑(n + 1).factorial ≤ Real.exp x
+⊢ x ^ (n + 1) / ↑(n + 1).factorial ≤ Real.exp x - ∑ k ∈ Finset.range (n + 1), x ^ k / ↑k.factorial ∧
+    Real.exp x - ∑ k ∈ Finset.range (n + 1), x ^ k / ↑k.factorial ≤
+      x ^ (n + 1) / (↑(n + 1).factorial * (1 - x / (↑n + 2)))
+plant-X-d.lean:1229:12: error: Function expected at
+  hX 10 3 2 ?m.35
+but this term has type
+  Real.exp 10 ≤ coneExpMajorant 10 3 2
+
+Note: Expected a function because this term is being applied to the argument
+  (by norm_num)
+plant-X-d.lean:1228:27: error: unsolved goals
+hX : P_ConeExpStatement
+⊢ Real.exp 10 ≤ coneExpMajorant 10 3 2 ∧ coneExpMajorant 10 3 2 < 24300 ∧ 22026 < Real.exp 10
+exit code 1

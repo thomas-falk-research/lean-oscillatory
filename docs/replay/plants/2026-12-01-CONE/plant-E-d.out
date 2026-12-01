@@ -1,0 +1,39 @@
+plant-E-d.lean:1222:78: error: Application type mismatch: The argument
+  herm1_eq_c
+has type
+  ∀ z ∈ hermS1, hermH1 z = GaussianInt.toComplex (herm1C z) / ↑15
+but is expected to have type
+  IsHermitianHopping 1 hermS1 hermH1
+in the application
+  hE 1 hermS1 hermH1 herm1C 15 ?m.166 herm1_eq_c
+plant-E-d.lean:1222:65: error: unsolved goals
+hE : P_HopTailStatement
+⊢ ∀ z ∈ hermS1, hermH1 z = GaussianInt.toComplex (herm1C z) / 15
+plant-E-d.lean:1223:27: error: unsolved goals
+hE : P_HopTailStatement
+x✝ : Fin 1
+⊢ ℤ
+plant-E-d.lean:1222:9: error: Tactic `rcases` failed: `x✝ : ?m.187` is not an inductive datatype
+plant-E-d.lean:1253:49: error: Application type mismatch: The argument
+  pmH_eq
+has type
+  ∀ z ∈ pmS, pmH z = GaussianInt.toComplex (pmC z) / ↑1
+but is expected to have type
+  IsHermitianHopping 1 pmS pmH
+in the application
+  hE 1 pmS pmH pmC 1 ?m.278 pmH_eq
+plant-E-d.lean:1253:96: error: unsolved goals
+hE : P_HopTailStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+x✝ : Fin 1
+⊢ ℤ
+plant-E-d.lean:1253:41: error: Application type mismatch: The argument
+  one_pos
+has type
+  0 < 1
+but is expected to have type
+  ∀ z ∈ pmS, pmH z = GaussianInt.toComplex (pmC z) / ↑1
+in the application
+  hE 1 pmS pmH pmC 1 one_pos
+exit code 1

@@ -1,0 +1,9 @@
+plant-A-d.lean:1216:81: error: Application type mismatch: The argument
+  h1
+has type
+  (‖↑(u t) x‖ * coneWeight d q (x - y)) ^ 2 ≤ Real.exp (|t| * coneRate d S h q) ^ 2
+but is expected to have type
+  (‖↑(u t) x‖ * coneWeight d q (x - y)) ^ 2 ≤ Real.exp (t * coneRate d S h q) ^ 2
+in the application
+  (pow_le_pow_iff_left₀ ?m.147 (LT.lt.le (Real.exp_pos (t * coneRate d S h q))) two_ne_zero).mp h1
+exit code 1

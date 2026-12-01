@@ -1,0 +1,33 @@
+plant-X-f.lean:1213:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coneExpMajorant 1 1 0
+in the target expression
+  Real.exp 1 ≤ P_coneExpMajorant 1 1 0
+
+hX : P_ConeExpStatement
+h1 : Real.exp 1 ≤ P_coneExpMajorant 1 1 0
+h4 : Real.exp 1 ≤ P_coneExpMajorant 1 4 0
+⊢ Real.exp 1 ≤ 11 / 4 ∧ Real.exp 1 ≤ 1631 / 600 ∧ 1631 / 600 - Real.exp 1 < 6 / 100000
+plant-X-f.lean:1228:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coneExpMajorant ?x ?n 0
+in the target expression
+  Real.exp x ≤ P_coneExpMajorant x n 0
+
+hX : P_ConeExpStatement
+x : ℝ
+n : ℕ
+hx : 0 ≤ x
+hxn : x < ↑n + 2
+h1 : ∑ x_1 ∈ Finset.range (n + 1), x ^ x_1 / ↑x_1.factorial + x ^ (n + 1) / ↑(n + 1).factorial ≤ Real.exp x
+h2 : Real.exp x ≤ P_coneExpMajorant x n 0
+⊢ x ^ (n + 1) / ↑(n + 1).factorial ≤ Real.exp x - ∑ k ∈ Finset.range (n + 1), x ^ k / ↑k.factorial ∧
+    Real.exp x - ∑ k ∈ Finset.range (n + 1), x ^ k / ↑k.factorial ≤
+      x ^ (n + 1) / (↑(n + 1).factorial * (1 - x / (↑n + 2)))
+plant-X-f.lean:1241:10: error: Application type mismatch: The argument
+  h
+has type
+  Real.exp 10 ≤ P_coneExpMajorant 10 3 2
+but is expected to have type
+  Real.exp 10 ≤ coneExpMajorant 10 3 2
+in the application
+  And.intro h
+exit code 1

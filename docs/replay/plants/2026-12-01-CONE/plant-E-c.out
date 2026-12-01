@@ -1,0 +1,73 @@
+plant-E-c.lean:1223:62: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coneGaussRate 1 hermS1 herm1C 15 fun x => ?q
+in the target expression
+  (2 * |1 / 4| * coneRate 1 hermS1 hermH1 fun x => 4) / 2 ^ 0 < ↑2 + 2
+
+hE : P_HopTailStatement
+⊢ (2 * |1 / 4| * coneRate 1 hermS1 hermH1 fun x => 4) / 2 ^ 0 < ↑2 + 2
+plant-E-c.lean:1235:28: error: Application type mismatch: The argument
+  ha
+has type
+  ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ≤ coneExpMajorant (|1 / 4| * coneRate 1 hermS1 hermH1 fun x => 4) 2 0 / 4
+but is expected to have type
+  ‖↑(u (1 / 4)) (latticeUnit 1 0)‖ ≤ coneExpMajorant (|1 / 4| * coneGaussRate 1 hermS1 herm1C 15 fun x => 4) 2 0 / 4
+in the application
+  And.intro ha
+plant-E-c.lean:1254:25: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  coneGaussRate 1 pmS pmC 1 fun x => ?q
+in the target expression
+  (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) / 2 ^ 2 < ↑1 + 2
+
+hE : P_HopTailStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+⊢ (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) / 2 ^ 2 < ↑1 + 2
+plant-E-c.lean:1269:4: error: linarith failed to find a contradiction
+case refine_1
+hE : P_HopTailStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+hall :
+  ∀ (u : ℝ → ↥(LatticeL2 1)),
+    IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u →
+      (∀ (Q : ℝ),
+          0 < Q →
+            (Summable fun x => if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ∧
+              (∑' (x : Fin 1 → ℤ), if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ≤
+                min 1 (coneExpMajorant (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / Q ^ 2)) ∧
+        ∀ (x : Fin 1 → ℤ),
+          ‖↑(u (1 / 50)) x‖ ≤
+            min 1
+              (coneExpMajorant (|1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / coneWeight 1 (fun x => 100) (x - 0))
+htail :
+  ∀ (Q : ℝ),
+    0 < Q →
+      (Summable fun x => if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ∧
+        (∑' (x : Fin 1 → ℤ), if Q ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ≤
+          min 1 (coneExpMajorant (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / Q ^ 2)
+hamp :
+  ∀ (x : Fin 1 → ℤ),
+    ‖↑(u (1 / 50)) x‖ ≤
+      min 1 (coneExpMajorant (|1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / coneWeight 1 (fun x => 100) (x - 0))
+hE' : coneExpMajorant (|1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 < 742 / 100
+hE2 : coneExpMajorant (2 * |1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 < 572 / 10
+hs : Summable fun x => if 10000 ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0
+hle :
+  (∑' (x : Fin 1 → ℤ), if 10000 ≤ coneWeight 1 (fun x => 100) (x - 0) then ‖↑(u (1 / 50)) x‖ ^ 2 else 0) ≤
+    min 1 (coneExpMajorant (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / 10000 ^ 2)
+ha : ‖↑(u (1 / 50)) ![2]‖ * 10000 ≤ coneExpMajorant (1 / 50 * coneRate 1 pmS pmH fun x => 100) 1 2
+a✝ : 742 / 1000000 ≤ ‖↑(u (1 / 50)) ![2]‖
+⊢ False
+failed
+plant-E-c.lean:1277:50: error: Application type mismatch: The argument
+  hR
+has type
+  coneExpMajorant (2 * |1 / 50| * coneGaussRate 1 pmS pmC 1 fun x => 100) 1 2 / 10000 ^ 2 < 572 / 1000000000
+but is expected to have type
+  coneExpMajorant (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / 10000 ^ 2 < 572 / 1000000000
+in the application
+  LE.le.trans_lt
+    (LE.le.trans hle
+      (min_le_right 1 (coneExpMajorant (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) 1 2 / 10000 ^ 2)))
+    hR
+exit code 1

@@ -1,0 +1,17 @@
+plant-A-b.lean:1209:36: error: Application type mismatch: The argument
+  hq
+has type
+  ∀ (j : Fin d), 0 ≤ q j
+but is expected to have type
+  ∀ (j : Fin d), 0 < q j
+in the application
+  hW d S h hh q hq
+plant-A-b.lean:1211:32: error: Application type mismatch: The argument
+  hq
+has type
+  ∀ (j : Fin d), 0 ≤ q j
+but is expected to have type
+  ∀ (j : Fin d), 0 < q j
+in the application
+  coneWeight_pos d q hq
+exit code 1

@@ -1,0 +1,414 @@
+"""The plant table of batch CONE: (id, statement, [(target, old, new, count), ...], note, kind, why, witness).
+
+target is the statement or a definition of the statement file (a mutated definition is copied as P_<def> and the
+planted statement names it). kind: 'not' (compiled ¬ planted from closed data and proved theorems), 'weak' (compiled
+draft → planted), 'equiv' (compiled draft ↔ planted), 'strong' (compiled planted → draft). `why` is the one-line
+evidence for README.md. The witness texts name the planted copy `P_<statement>` and the sanity declarations of
+`FiniteRangeConeSanity.lean` (inlined before them).
+"""
+
+W, T, A, X, E = ('ConeWeightedStatement', 'ConeTailStatement', 'ConeAmplitudeStatement', 'ConeExpStatement',
+                 'HopTailStatement')
+EXPM = 'coneExpMajorant'
+
+PLANTS = [
+    # ---------------------------------------------------------------- CONE-W
+    ('W-a', W, [(W, 'Real.exp (2 * |t| * coneRate d S h q)', 'Real.exp (|t| * coneRate d S h q)', 1)],
+     'factor 2 dropped from the exponent (exp(|t| B_q))', 'not',
+     '`{e, −e}`, `h = 1`, `q = 100`, `t = 1/50`: weighted sum `> 899/100 > e² > exp(|t| B_q)` (PROP-P at `0, e, 2e`)',
+     r'''
+theorem witness_W_a : ¬ P_ConeWeightedStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_weighted_factor
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 100) (fun _ => by norm_num) 0 u hu (1 / 50))
+'''),
+    ('W-b', W, [(W, 'coneWeight d q (x - y) ^ 2', 'coneWeight d q x ^ 2', 2)],
+     'weight centred at 0 (w_q(x) in place of w_q(x − y))', 'not',
+     '`{e, −e}`, `h = 1`, datum `δ_e`, `q = 2`, `t = 0`: `w_2(e)² |u(0, e)|² = 4 > 1`',
+     r'''
+theorem witness_W_b : ¬ P_ConeWeightedStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_weighted_centre
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 2) (fun _ => by norm_num) ![1] u hu 0)
+'''),
+    ('W-c', W, [(W, '(∀ j, 0 < q j)', '(∀ j, 0 ≤ q j)', 1)],
+     'q_j ≥ 0 in place of q_j > 0', 'not',
+     '`d = 2`, `{±(1, 1), ±(1, −1)}`, `h = 1`, `q = (0, 100)`, `t = 1/20`: `B_q = 0`, `w(0, 2)² |u|² ≥ 10⁸ (73/30000)² > 1`',
+     r'''
+theorem witness_W_c : ¬ P_ConeWeightedStatement := by
+  intro hP
+  obtain ⟨-, u, hu, hnot⟩ := bite_weighted_pos
+  exact hnot (hP 2 diagS diagH isHermitian_diag ![0, 100] (fun j => by fin_cases j <;> simp) 0 u hu (1 / 20))
+'''),
+    ('W-d', W, [(W, ', IsHermitianHopping d S h →\n', ',\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `h(0) = −i`, `u = e^t δ_0`, `t = 1`: `B_q = 0`, weighted sum `e² > 1`',
+     r'''
+theorem witness_W_d : ¬ P_ConeWeightedStatement := by
+  intro hP
+  obtain ⟨-, hsol, hnot⟩ := bite_weighted_hermitian (fun _ => 1)
+  exact hnot (hP 0 {0} (fun _ => -Complex.I) (fun _ => 1) (fun j => j.elim0) 0 _ hsol 1)
+'''),
+    ('W-e', W, [(W, 'coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2', 'coneWeight d q (x - y) * ‖u t x‖ ^ 2', 2)],
+     'weight w_q in place of w_q²', 'weak',
+     'draft → planted compiled: `w|u|² ≤ (w²|u|² + |u|²)/2`, `Σ|u|² = 1` (PROVED FRG-N), `exp(2|t| B_q) ≥ 1`',
+     r'''
+theorem witness_W_e (hW : ConeWeightedStatement) : P_ConeWeightedStatement := by
+  intro d S h hh q hq y u hu t
+  obtain ⟨hs, hle⟩ := hW d S h hh q hq y u hu t
+  have h1 := hasSum_sq_one d S h hh y u hu t
+  have hb : ∀ x, coneWeight d q (x - y) * ‖u t x‖ ^ 2 ≤
+      (coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2 + ‖u t x‖ ^ 2) / 2 := fun x => by
+    nlinarith [mul_nonneg (sq_nonneg (coneWeight d q (x - y) - 1)) (sq_nonneg ‖u t x‖)]
+  have h0 : ∀ x, 0 ≤ coneWeight d q (x - y) * ‖u t x‖ ^ 2 := fun x =>
+    mul_nonneg (coneWeight_pos d q hq _).le (by positivity)
+  have hs2 : Summable (fun x => (coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2 + ‖u t x‖ ^ 2) / 2) :=
+    (hs.add h1.summable).div_const 2
+  have hs1 := Summable.of_nonneg_of_le h0 hb hs2
+  refine ⟨hs1, ?_⟩
+  have hone := Real.one_le_exp (x := 2 * |t| * coneRate d S h q)
+    (by have := coneRate_nonneg d S h q; positivity)
+  calc ∑' x, coneWeight d q (x - y) * ‖u t x‖ ^ 2
+      ≤ ∑' x, (coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2 + ‖u t x‖ ^ 2) / 2 := hs1.tsum_le_tsum hb hs2
+    _ = ((∑' x, coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2) + ∑' x, ‖u t x‖ ^ 2) / 2 := by
+      rw [tsum_div_const, hs.tsum_add h1.summable]
+    _ ≤ _ := by rw [h1.tsum_eq]; linarith
+'''),
+    ('W-f', W, [('coneRate', ') / 2', ')', 1)],
+     'rate B_q without its factor 1/2', 'weak',
+     'draft → planted compiled: the planted rate is `2 B_q ≥ B_q` (`B_q ≥ 0`)',
+     r'''
+theorem witness_W_f (hW : ConeWeightedStatement) : P_ConeWeightedStatement := by
+  intro d S h hh q hq y u hu t
+  obtain ⟨hs, hle⟩ := hW d S h hh q hq y u hu t
+  refine ⟨hs, hle.trans (Real.exp_le_exp.2 ?_)⟩
+  have h0 := coneRate_nonneg d S h q
+  have e : P_coneRate d S h q = 2 * coneRate d S h q := by rw [P_coneRate, coneRate]; ring
+  rw [e]
+  have := abs_nonneg t
+  nlinarith
+'''),
+    ('W-g', W, [(W, 'coneWeight d q (x - y) ^ 2', 'coneWeight d q (y - x) ^ 2', 2)],
+     'mirrored centre w_q(y − x) in place of w_q(x − y)', 'equiv',
+     'both directions compiled: the statement at `q⁻¹` (`w_{q⁻¹}(z) = w_q(−z)`, `B_{q⁻¹} = B_q`; `weighted_mirror`)',
+     r'''
+theorem witness_W_g : ConeWeightedStatement ↔ P_ConeWeightedStatement := by
+  constructor
+  · intro hW d S h hh q hq y u hu t
+    exact weighted_mirror hW d S h hh q hq y u hu t
+  · intro hP d S h hh q hq y u hu t
+    have h1 := hP d S h hh (fun j => (q j)⁻¹) (fun j => inv_pos.2 (hq j)) y u hu t
+    simp only [coneWeight_inv, neg_sub, coneRate_inv] at h1
+    exact h1
+'''),
+    # ---------------------------------------------------------------- CONE-T
+    ('T-a', T, [(T, '/ Q ^ 2)', '/ Q)', 1)],
+     'Q in place of Q²', 'weak',
+     'draft → planted compiled: for `Q ≥ 1`, `E/Q² ≤ E/Q`; for `Q < 1`, `E/Q ≥ 1` and the cap decides',
+     r'''
+theorem witness_T_a (hT : ConeTailStatement) : P_ConeTailStatement := by
+  intro d S h hh q hq y u hu t Q hQ
+  obtain ⟨hs, hle⟩ := hT d S h hh q hq y u hu t Q hQ
+  refine ⟨hs, hle.trans ?_⟩
+  have hE := Real.one_le_exp (x := 2 * |t| * coneRate d S h q) (by have := coneRate_nonneg d S h q; positivity)
+  rcases le_total Q 1 with h1 | h1
+  · have : 1 ≤ Real.exp (2 * |t| * coneRate d S h q) / Q := by rw [le_div_iff₀ hQ]; linarith
+    rw [min_eq_left this]
+    exact min_le_left _ _
+  · exact min_le_min le_rfl (div_le_div_of_nonneg_left (by positivity) hQ (by nlinarith))
+'''),
+    ('T-b', T, [(T, 'min 1 (Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2)',
+                 'Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2', 1)],
+     'cap min 1 dropped', 'weak',
+     'draft → planted compiled: `min 1 b ≤ b`',
+     r'''
+theorem witness_T_b (hT : ConeTailStatement) : P_ConeTailStatement := by
+  intro d S h hh q hq y u hu t Q hQ
+  obtain ⟨hs, hle⟩ := hT d S h hh q hq y u hu t Q hQ
+  exact ⟨hs, hle.trans (min_le_right _ _)⟩
+'''),
+    ('T-c', T, [(T, 'if Q ≤ coneWeight', 'if Q < coneWeight', 2)],
+     'event w_q(x − y) > Q in place of w_q(x − y) ≥ Q', 'equiv',
+     'both directions compiled: `{Q < w} ⊆ {Q ≤ w}`; conversely `{Q ≤ w} ⊆ {Q′ < w}` for `Q′ < Q` and `Q′ → Q⁻`',
+     r'''
+theorem witness_T_c : ConeTailStatement ↔ P_ConeTailStatement := by
+  constructor
+  · intro hT d S h hh q hq y u hu t Q hQ
+    obtain ⟨hs, hle⟩ := hT d S h hh q hq y u hu t Q hQ
+    have g0 : ∀ x, 0 ≤ (if Q < coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) := fun x => by positivity
+    have g1 : ∀ x, (if Q < coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ≤
+        (if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) := fun x => by
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exact absurd h1.le h2
+      · positivity
+      · exact le_rfl
+    have hs' := Summable.of_nonneg_of_le g0 g1 hs
+    exact ⟨hs', (hs'.tsum_le_tsum g1 hs).trans hle⟩
+  · intro hP d S h hh q hq y u hu t Q hQ
+    have g0 : ∀ x, 0 ≤ (if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) := fun x => by positivity
+    have gle : ∀ Q', Q' < Q → ∀ x, (if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ≤
+        (if Q' < coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) := fun Q' hQ' x => by
+      split_ifs with h1 h2
+      · exact le_rfl
+      · exact absurd (hQ'.trans_le h1) h2
+      · positivity
+      · exact le_rfl
+    have hs := Summable.of_nonneg_of_le g0 (gle (Q / 2) (by linarith))
+      (hP d S h hh q hq y u hu t (Q / 2) (by linarith)).1
+    refine ⟨hs, ?_⟩
+    have hlim : Filter.Tendsto (fun Q' : ℝ => min 1 (Real.exp (2 * |t| * coneRate d S h q) / Q' ^ 2))
+        (nhdsWithin Q (Set.Iio Q)) (nhds (min 1 (Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2))) :=
+      (tendsto_const_nhds.min (tendsto_const_nhds.div (Filter.tendsto_id.pow 2) (pow_ne_zero 2 hQ.ne'))).mono_left
+        nhdsWithin_le_nhds
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [Ioo_mem_nhdsLT (show Q / 2 < Q by linarith)] with Q' hQ'
+    obtain ⟨hs', hle'⟩ := hP d S h hh q hq y u hu t Q' (by linarith [hQ'.1])
+    exact (hs.tsum_le_tsum (gle Q' hQ'.2) hs').trans hle'
+'''),
+    ('T-d', T, [(T, '0 < Q →', '0 ≤ Q →', 1)],
+     'Q ≥ 0 in place of Q > 0', 'not',
+     '`d = 1` complex data, `q = 2`, `t = 1`, `Q = 0`: the series is `‖u(1)‖² = 1` (PROVED FRG-N), the bound `min 1 0 = 0`',
+     r'''
+theorem witness_T_d : ¬ P_ConeTailStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_tail_zero
+  exact hnot (hP 1 hermS1 hermH1 isHermitian_herm1 (fun _ => 2) (fun _ => by norm_num) 0 u hu 1 0 le_rfl)
+'''),
+    ('T-e', T, [(T, '/ Q ^ 2)', '/ Q ^ 3)', 1)],
+     'Q³ in place of Q²', 'not',
+     '`{e, −e}`, `h = 1`, `q = 100`, `t = 1/50`, `Q = 10⁴`: `|u(t, 2e)|² ≥ 3.99 · 10⁻⁸ > e⁴/10¹²` (PROP-P)',
+     r'''
+theorem witness_T_e : ¬ P_ConeTailStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_tail_cube
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 100) (fun _ => by norm_num) 0 u hu (1 / 50) 10000 (by norm_num))
+'''),
+    ('T-f', T, [(T, 'Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2', 'Real.exp (|t| * coneRate d S h q) / Q ^ 2', 1)],
+     'factor 2 dropped from the exponent (exp(|t| B_q)/Q²)', 'not',
+     '`{e, −e}`, `h = 1`, `q = 100`, `t = 1/20`, `Q = 10⁶`: `|u(t, 3e)|² ≥ (249/12000000)² > e⁵/10¹²` (PROP-P)',
+     r'''
+theorem witness_T_f : ¬ P_ConeTailStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_tail_factor
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 100) (fun _ => by norm_num) 0 u hu (1 / 20) 1000000
+    (by norm_num))
+'''),
+    # ---------------------------------------------------------------- CONE-A
+    ('A-a', A, [(A, '/ coneWeight d q (x - y))', '/ coneWeight d q (x - y) ^ 2)', 1)],
+     'w_q² in place of w_q', 'not',
+     '`{e, −e}`, `h = 1`, `q = 20`, `t = 1/10`, `x = e`: `exp(399/200)/400 < e²/400 < 2/25 ≤ |u|` (PROP-P)',
+     r'''
+theorem witness_A_a : ¬ P_ConeAmplitudeStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_amp_square
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 20) (fun _ => by norm_num) 0 u hu (1 / 10) ![1])
+'''),
+    ('A-b', A, [(A, '(∀ j, 0 < q j)', '(∀ j, 0 ≤ q j)', 1)],
+     'q_j ≥ 0 in place of q_j > 0', 'not',
+     '`{e, −e}`, `h = 1`, `q = 0`, `t = 1/10`, `x = e`: `w_0(e) = 0`, bound `min 1 0 = 0 < 2/25 ≤ |u|`',
+     r'''
+theorem witness_A_b : ¬ P_ConeAmplitudeStatement := by
+  intro hP
+  obtain ⟨-, u, hu, hnot⟩ := bite_amp_pos
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 0) (fun _ => le_rfl) 0 u hu (1 / 10) ![1])
+'''),
+    ('A-c', A, [(A, ', IsHermitianHopping d S h →\n', ',\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `h(0) = −i`, `u = e^t δ_0`, `t = 1`: `|u(1, 0)| = e > 1`',
+     r'''
+theorem witness_A_c : ¬ P_ConeAmplitudeStatement := by
+  intro hP
+  exact bite_amp_hermitian (fun _ => 1) (hP 0 {0} (fun _ => -Complex.I) (fun _ => 1) (fun j => j.elim0) 0
+    (expSol (fun _ => -Complex.I) (lp.single 2 0 1)) (expSol_solution _ _) 1 0)
+'''),
+    ('A-d', A, [(A, 'Real.exp (|t| * coneRate d S h q)', 'Real.exp (t * coneRate d S h q)', 1)],
+     't in place of |t|', 'not',
+     '`{e, −e}`, `h = 1`, `q = 20`, `t = −1/10`, `x = e`: `exp(−399/200)/20 < 1/90 < 2/25 ≤ |u|` (PROP-P)',
+     r'''
+theorem witness_A_d : ¬ P_ConeAmplitudeStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_amp_time
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 20) (fun _ => by norm_num) 0 u hu (-1 / 10) ![1])
+'''),
+    ('A-e', A, [(A, 'Real.exp (|t| * coneRate d S h q)', 'Real.exp (|t| * coneRate d S h q / 2)', 1)],
+     'exponent halved (exp(|t| B_q/2))', 'not',
+     '`{e, −e}`, `h = 1`, `q = 100`, `t = 3/50`, `x = 3e`: `exp(29997/10000)/10⁶ < e³/10⁶ < 3.57 · 10⁻⁵ ≤ |u|` (PROP-P)',
+     r'''
+theorem witness_A_e : ¬ P_ConeAmplitudeStatement := by
+  intro hP
+  obtain ⟨u, hu, hnot⟩ := bite_amp_half
+  exact hnot (hP 1 pmS pmH isHermitian_pm (fun _ => 100) (fun _ => by norm_num) 0 u hu (3 / 50) ![3])
+'''),
+    # ---------------------------------------------------------------- CONE-X
+    ('X-a', X, [(X, 'x / 2 ^ j < (n : ℝ) + 2 →', 'x / 2 ^ j ≤ (n : ℝ) + 2 →', 1)],
+     'x/2^j ≤ n + 2 in place of x/2^j < n + 2', 'not',
+     '`x = 2`, `n = j = 0`: `E_{0,0}(2) = 1 < e²` (the tail divides by `0`)',
+     r'''
+theorem witness_X_a : ¬ P_ConeExpStatement := by
+  intro hP
+  exact absurd (hP 2 0 0 (by norm_num) bite_exp_hyp.1.le) (not_le.2 bite_exp_hyp.2)
+'''),
+    ('X-b', X, [(EXPM, '((n : ℝ) + 2)))) ^ (2 ^ j)', '((n : ℝ) + 1)))) ^ (2 ^ j)', 1)],
+     'tail denominator 1 − x₀/(n + 1) in place of 1 − x₀/(n + 2)', 'not',
+     '`x = 1`, `n = j = 0`: the planted majorant is `1 + 1/0 = 1 < e`',
+     r'''
+theorem witness_X_b : ¬ P_ConeExpStatement := by
+  intro hP
+  have h := hP 1 0 0 zero_le_one (by norm_num)
+  have e : P_coneExpMajorant 1 0 0 = 1 := by simp [P_coneExpMajorant]
+  rw [e] at h
+  have := Real.add_one_le_exp 1
+  linarith
+'''),
+    ('X-c', X, [(EXPM, ' +\n      (x / 2 ^ j) ^ (n + 1) / (((n + 1).factorial : ℝ) * (1 - x / 2 ^ j / ((n : ℝ) + 2)))) ^ (2 ^ j)',
+                 ') ^ (2 ^ j)', 1)],
+     'tail term dropped (partial sum only)', 'not',
+     '`x = 1`, `n = 1`, `j = 0`: the planted majorant is `1 + 1 = 2 < e`',
+     r'''
+theorem witness_X_c : ¬ P_ConeExpStatement := by
+  intro hP
+  have h := hP 1 1 0 zero_le_one (by norm_num)
+  have e : P_coneExpMajorant 1 1 0 = 2 := by
+    simp [P_coneExpMajorant, Finset.sum_range_succ]
+    norm_num
+  rw [e] at h
+  have := Real.exp_one_gt_d9
+  linarith
+'''),
+    ('X-d', X, [(X, '0 ≤ x → ', '', 1)],
+     'hypothesis 0 ≤ x dropped', 'not',
+     '`x = −1`, `n = j = 0`: `E_{0,0}(−1) = 1/3 < e⁻¹`',
+     r'''
+theorem witness_X_d : ¬ P_ConeExpStatement := by
+  intro hP
+  exact absurd (hP (-1) 0 0 bite_exp_nonneg.1) (not_le.2 bite_exp_nonneg.2.2)
+'''),
+    ('X-e', X, [(EXPM, '((n : ℝ) + 2)))) ^ (2 ^ j)', '((n : ℝ) + 3)))) ^ (2 ^ j)', 1)],
+     'tail denominator 1 − x₀/(n + 3) in place of 1 − x₀/(n + 2)', 'not',
+     '`x = 1/2`, `n = j = 0`: the planted majorant is `8/5 < 1 + 1/2 + 1/8 ≤ e^{1/2}`',
+     r'''
+theorem witness_X_e : ¬ P_ConeExpStatement := by
+  intro hP
+  have h := hP (1 / 2) 0 0 (by norm_num) (by norm_num)
+  have e : P_coneExpMajorant (1 / 2) 0 0 = 8 / 5 := by
+    simp [P_coneExpMajorant]
+    norm_num
+  rw [e] at h
+  have := Real.quadratic_le_exp_of_nonneg (x := 1 / 2) (by norm_num)
+  norm_num at this
+  linarith
+'''),
+    ('X-f', X, [(EXPM, '(((n + 1).factorial : ℝ) *', '((n.factorial : ℝ) *', 1)],
+     'tail factorial n! in place of (n + 1)!', 'weak',
+     'draft → planted compiled: `n! ≤ (n + 1)!` enlarges the tail (base nonnegative, power monotone)',
+     r'''
+theorem witness_X_f (hX : ConeExpStatement) : P_ConeExpStatement := by
+  intro x n j hx hxn
+  refine (hX x n j hx hxn).trans ?_
+  unfold coneExpMajorant P_coneExpMajorant
+  have h2 : (0 : ℝ) < 2 ^ j := by positivity
+  have hx0 : 0 ≤ x / 2 ^ j := div_nonneg hx h2.le
+  have hn : (0 : ℝ) < (n : ℝ) + 2 := by positivity
+  have hd : 0 < 1 - x / 2 ^ j / ((n : ℝ) + 2) := by rw [sub_pos, div_lt_one hn]; exact hxn
+  have hf : (0 : ℝ) < (n.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos n
+  have hff : (n.factorial : ℝ) ≤ ((n + 1).factorial : ℝ) := by exact_mod_cast Nat.factorial_le (Nat.le_succ n)
+  have hf1 : (0 : ℝ) < ((n + 1).factorial : ℝ) := by exact_mod_cast Nat.factorial_pos (n + 1)
+  refine pow_le_pow_left₀ (add_nonneg (Finset.sum_nonneg fun k _ => by positivity)
+    (div_nonneg (pow_nonneg hx0 _) (mul_pos hf1 hd).le)) (add_le_add le_rfl ?_) _
+  exact div_le_div_of_nonneg_left (pow_nonneg hx0 _) (mul_pos hf hd) (mul_le_mul_of_nonneg_right hff hd.le)
+'''),
+    # ---------------------------------------------------------------- CONE-E
+    ('E-a', E, [(E, 'min 1 (coneExpMajorant (2 * |t| * coneGaussRate d S c D q) n j / Q ^ 2)',
+                 'min 1 (coneExpMajorant (|t| * coneGaussRate d S c D q) n j / Q ^ 2)', 1)],
+     'tail bound E_{n,j}(|t| B′) in place of E_{n,j}(2|t| B′)', 'not',
+     '`{e, −e}` as `c = 1`, `D = 1`, `q = 100`, `t = 1/20`, `n = 1`, `j = 2`, `Q = 10⁶`: '
+     '`E_{1,2}(9999/2000) < 166`, `|u(t, 3e)|² > 166/10¹²` (PROP-P)',
+     r'''
+theorem witness_E_a : ¬ P_HopTailStatement := by
+  intro hP
+  obtain ⟨hj, u, hu, hnot⟩ := bite_hopTail_factor
+  exact hnot (((hP 1 pmS pmH pmC 1 one_pos pmH_eq isHermitian_pm (fun _ => 100) (fun _ => by norm_num) 0 (1 / 20)
+    1 2 hj).2 u hu).1 1000000 (by norm_num))
+'''),
+    ('E-b', E, [(E, '(n j : ℕ), 2 * |t| * coneGaussRate d S c D q / 2 ^ j < (n : ℝ) + 2 →', '(n j : ℕ),', 1)],
+     'hypothesis 2|t| B′/2^j < n + 2 dropped', 'not',
+     '`{e, −e}` as `c = 1`, `D = 1`, `q = 2`, `t = 2`, `n = j = 0`: `E_{0,0}(|t| B′) = E_{0,0}(3) = −5`, '
+     'a negative bound at every site',
+     r'''
+theorem witness_E_b : ¬ P_HopTailStatement := by
+  intro hP
+  obtain ⟨-, u, hu, hnot⟩ := bite_hopTail_j
+  exact hnot 0 (((hP 1 pmS pmH pmC 1 one_pos pmH_eq isHermitian_pm (fun _ => 2) (fun _ => by norm_num) 0 2 0 0).2
+    u hu).2 0)
+'''),
+    ('E-c', E, [(E, 'coneGaussRate d S c D q', 'coneRate d S h q', 3)],
+     'rate B_q in place of B′_q (|h| in place of (|Re c| + |Im c|)/D)', 'strong',
+     'planted → draft compiled (`B_q ≤ B′_q`, `E_{n,j}` nondecreasing): a strengthening; it follows from CONE-T, '
+     'CONE-A and CONE-X by the argument of CONE-E itself (not compiled), so no datum can refute it if those hold',
+     r'''
+theorem witness_E_c (hP : P_HopTailStatement) : HopTailStatement := by
+  intro d S h c D hD hc hh q hq y t n j hj
+  have hBB := coneRate_le_gaussRate d S h c D hc q
+  have hB0 := coneRate_nonneg d S h q
+  have ht := abs_nonneg t
+  have h2 : (0 : ℝ) < 2 ^ j := by positivity
+  have hj' : 2 * |t| * coneRate d S h q / 2 ^ j < (n : ℝ) + 2 :=
+    lt_of_le_of_lt (div_le_div_of_nonneg_right (by nlinarith) h2.le) hj
+  obtain ⟨hex, hall⟩ := hP d S h c D hD hc hh q hq y t n j hj'
+  refine ⟨hex, fun u hu => ?_⟩
+  obtain ⟨htail, hamp⟩ := hall u hu
+  have m1 : coneExpMajorant (2 * |t| * coneRate d S h q) n j ≤
+      coneExpMajorant (2 * |t| * coneGaussRate d S c D q) n j :=
+    coneExpMajorant_mono n j (by positivity) (by nlinarith) hj
+  have hj2 : |t| * coneGaussRate d S c D q / 2 ^ j < (n : ℝ) + 2 :=
+    lt_of_le_of_lt (div_le_div_of_nonneg_right (by nlinarith) h2.le) hj
+  have m2 : coneExpMajorant (|t| * coneRate d S h q) n j ≤ coneExpMajorant (|t| * coneGaussRate d S c D q) n j :=
+    coneExpMajorant_mono n j (by positivity) (by nlinarith) hj2
+  refine ⟨fun Q hQ => ?_, fun x => ?_⟩
+  · obtain ⟨hs, hle⟩ := htail Q hQ
+    exact ⟨hs, hle.trans (min_le_min le_rfl (div_le_div_of_nonneg_right m1 (by positivity)))⟩
+  · exact (hamp x).trans (min_le_min le_rfl (div_le_div_of_nonneg_right m2 (coneWeight_pos d q hq _).le))
+'''),
+    ('E-d', E, [(E, '(D : ℕ), 0 < D →\n', '(D : ℕ),\n', 1)],
+     'hypothesis 0 < D dropped', 'equiv',
+     'both directions compiled: at `D = 0`, `h = 0` on `S`, `B′ = 0`, the solution is constant and the conclusion holds '
+     '(`hopTail_D_zero`)',
+     r'''
+theorem witness_E_d : HopTailStatement ↔ P_HopTailStatement := by
+  constructor
+  · intro hE d S h c D hc hh q hq y t n j hj
+    rcases Nat.eq_zero_or_pos D with rfl | hD
+    · exact hopTail_D_zero d S h c hc q hq y t n j
+    · exact hE d S h c D hD hc hh q hq y t n j hj
+  · intro hP d S h c D _ hc hh q hq y t n j hj
+    exact hP d S h c D hc hh q hq y t n j hj
+'''),
+    ('E-e', E, [(E, '    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →',
+                 '    IsHermitianHopping d S h →', 1)],
+     'hypothesis h = c/D on S dropped', 'not',
+     '`{e, −e}`, `h = 1`, numerators `c = 0`, `D = 1`, `q = 20`, `t = 1/10`, `x = e`: `B′ = 0`, bound `1/20 < 2/25 ≤ |u|`',
+     r'''
+theorem witness_E_e : ¬ P_HopTailStatement := by
+  intro hP
+  obtain ⟨-, u, hu, hnot⟩ := bite_hopTail_numerators
+  have hj : 2 * |(1 / 10 : ℝ)| * coneGaussRate 1 pmS (fun _ => 0) 1 (fun _ => 20) / 2 ^ 0 < ((0 : ℕ) : ℝ) + 2 := by
+    rw [(coneGaussRate_zero 1 pmS pmC 1 (fun _ => 20) {0} (fun _ => 0) (fun _ => 0)).1]
+    norm_num
+  exact hnot (((hP 1 pmS pmH (fun _ => 0) 1 one_pos isHermitian_pm (fun _ => 20) (fun _ => by norm_num) 0 (1 / 10)
+    0 0 hj).2 u hu).2 ![1])
+'''),
+    ('E-f', E, [(E, '(D : ℂ)) → IsHermitianHopping d S h →\n', '(D : ℂ)) →\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `c(0) = −i`, `D = 1`, `u = e^t δ_0`, `t = 1`: `B′ = 0`, `|u(1, 0)| = e > 1`',
+     r'''
+theorem witness_E_f : ¬ P_HopTailStatement := by
+  intro hP
+  obtain ⟨hc, -, hnot⟩ := bite_hopTail_hermitian (fun _ => 1)
+  have hj : 2 * |(1 : ℝ)| * coneGaussRate 0 {0} (fun _ => ⟨0, -1⟩) 1 (fun _ => 1) / 2 ^ 0 < ((0 : ℕ) : ℝ) + 2 := by
+    rw [(coneGaussRate_zero 0 ∅ (fun _ => 0) 1 (fun _ => 1) {0} (fun _ => ⟨0, -1⟩) (fun _ => 1)).2.2]
+    norm_num
+  exact hnot (((hP 0 {0} (fun _ => -Complex.I) (fun _ => ⟨0, -1⟩) 1 one_pos hc (fun _ => 1) (fun j => j.elim0) 0 1 0
+    0 hj).2 (expSol (fun _ => -Complex.I) (lp.single 2 0 1)) (expSol_solution _ _)).2 0)
+'''),
+]

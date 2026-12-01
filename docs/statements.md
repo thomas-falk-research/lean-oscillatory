@@ -2658,7 +2658,7 @@ What the statements say and do not say.
 3. **Only one weight at a time.** The bounds hold for each `q`; a consumer who optimises `q` must use the `q` it
    reports. Tail events for several `q` (several faces) are not combined here; a union bound is the consumer's.
 4. **Onsite terms cancel** (`w_q(0) = 1`); `q_j = 1` for every `j` gives `B_q = 0` and only the trivial bound; `q` and
-   `q⁻¹` give the same rate. `d = 0` and `S = ∅` are included (then `B_q = 0`, `w_q ≡ 1`).
+   `q⁻¹` give the same rate. `d = 0` and `S = ∅` are included (for `S = ∅`, `B_q = 0`; for `d = 0`, also `w_q ≡ 1`).
 5. **CONE-X** is a statement about real numbers: no rounding, no program. `x/2^j < n + 2` is what the geometric tail
    needs; the packet's reduction to `x₀ ≤ 1` is a choice of the checker, not of the statement.
 6. **CONE-E** is a statement about the mathematics of a kind, as HOP-E is: real `t`, `q`, `Q` (a checker's rationals
@@ -2667,6 +2667,21 @@ What the statements say and do not say.
 7. **Not stated:** finite devices (open compression `P H P`, for which the packet claims the same bound) and periodic
    boxes (the weight does not descend to a quotient); data other than `δ_y`; the Fourier-multiplier rate; matrix
    hopping.
+8. **Sanity findings** (the sanity agent, before the freeze; `OscInt/Front/FiniteRangeConeSanity.lean`, 94 theorems,
+   and `docs/replay/plants/2026-12-01-CONE/`, 30 plants: 21 detected, 5 true weakenings, 3 equivalent, 1
+   strengthening). (a) CONE-T and CONE-A follow from CONE-W and the proved FRG-N in a few lines (Chebyshev's
+   inequality with the cap `‖u(t)‖ = 1`, and one term of the series); both derivations are compiled in the sanity layer
+   (`tail_of_weighted`, `amplitude_of_weighted`), at the lead's request, before the freeze. So CONE-T and CONE-A carry
+   no analytic content beyond CONE-W, and for them "statement before proof" holds only relative to CONE-W, whose proof
+   is the work of the batch. (b) CONE-E's hypothesis `0 < D` does no work: at `D = 0` Lean's division makes `h = 0` on
+   `S`, the solution is constant and both conclusions hold (compiled, `hopTail_D_zero`); it is kept to match HOP-E.
+   (c) The factor `2` in CONE-W's exponent bites already at small `t` with a large weight (`q = 100`, `t = 1/50`: three
+   sites of the PROP-P enclosure give a weighted sum above `e²`), as do CONE-T's factor `2` and CONE-A's constant `1`.
+   (d) `q_j > 0` bites for CONE-W only from `d = 2` (in `d = 1`, `q = 0` reduces it to `|u(t, y)|² ≤ 1`), for CONE-A and
+   CONE-E already in `d = 1`. (e) Equivalent plants: the event `Q < w` in place of `Q ≤ w` (by a limit in `Q`), and
+   `w_q(y − x)` in place of `w_q(x − y)` (by `q ↔ q⁻¹`, over all `q`). (f) CONE-E with `B_q` in place of `B′_q` is a
+   strengthening and true (`B_q ≤ B′_q`); the rational rate is a convenience for a checker. (g) The majorant is loose
+   near the edge of CONE-E's hypothesis (`E_{1,2}(10) ≈ 2.4·10⁵` against `e¹⁰ ≈ 2.2·10⁴`) and tight inside it.
 
 Prior art (searched 2026-11-30 with the alphaXiv index; the papers named were read at the passages cited). The
 method is classical. Conjugating the evolution by an exponential weight and bounding the conjugated generator is the

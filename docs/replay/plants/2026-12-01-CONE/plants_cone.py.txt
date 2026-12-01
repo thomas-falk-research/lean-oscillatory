@@ -1,0 +1,257 @@
+#!/usr/bin/env python3
+"""Generate and compile planted copies of the DRAFT batch-CONE statements (docs/lessons.md, rules 8 and 9).
+
+Format as batch SPLIT (docs/replay/plants/2026-11-30-SPLIT/), extended to plants in a definition of the statement
+file: the brief's compile command (`lake env lean` on one file) writes no .olean, so the sanity layer is not imported
+but INLINED. Every generated file is: the imports of the sanity layer, then the whole body of
+FiniteRangeConeSanity.lean (namespace OscInt.API.FiniteRangeConeSanity, verbatim), then the copies.
+
+  ok-<id>      : the UNPLANTED copy (prefix O_) of the statement, preceded by unplanted copies (prefix O_) of the
+                 definitions the plant mutates (if any), theorems `O_eq_<name> : O_<name> = <name> := rfl` for each
+                 copy (the copies are the draft; the unplanted statement copy names the original definitions, so that
+                 the copied sanity proofs apply), and renamed copies (prefix O_) of every sanity declaration whose
+                 text names the statement or an earlier copied declaration. Must compile.
+  plant-<id>   : the same with the plant's textual mutations (prefix P_; a mutated definition is copied as P_<def> and
+                 the planted statement names it), without the rfl theorem. Compiled and recorded; a rejection here is
+                 never counted as a detection.
+  witness-<id> : the planted copy (and planted definitions) and compiled witness theorems, each followed by
+                 `#print axioms`:
+                   not    : ¬ planted statement, from closed data and proved theorems -> DETECTED
+                   weak   : draft statement → planted statement                      -> TRUE WEAKENING
+                   equiv  : draft statement ↔ planted statement                      -> EQUIVALENT (NOT DETECTABLE)
+                   strong : planted statement → draft statement                      -> NOT DETECTED (a strengthening)
+A witness counts only if its file compiles and every witness theorem depends on a subset of propext,
+Classical.choice and Quot.sound. No witness proves, or uses a proof of, a CONE statement: every theorem about a draft
+takes it as a hypothesis. Compiler output is recorded with the scratch directory removed from paths.
+Usage: plants_cone.py ROOT   (ROOT holds stmt/FiniteRangeCone.lean, FiniteRangeConeSanity.lean, gen/lean.sh; writes
+ROOT/plants and ROOT/run; env ONLY=id,id for a partial run written to SUMMARY-partial.txt; env TEST=1 compiles all
+witnesses in one file run/witness-all.lean, each in its own namespace, and writes nothing to plants/)
+"""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import textwrap
+import time
+
+ROOT = os.path.abspath(sys.argv[1])
+OUT, SCR = os.path.join(ROOT, 'plants'), os.path.join(ROOT, 'run')
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(SCR, exist_ok=True)
+STMT_PATH = os.path.join(ROOT, 'stmt/FiniteRangeCone.lean')
+STMT_SHA = '0976100a670d1aa755c04a472d7b6898301d083aa1045e3e4d914a692026fb94'
+assert hashlib.sha256(open(STMT_PATH, 'rb').read()).hexdigest() == STMT_SHA, 'statement copy changed'
+STMT = open(STMT_PATH).read().split('\n')
+SAN_ALL = open(os.path.join(ROOT, 'FiniteRangeConeSanity.lean')).read()
+NS = 'OscInt.API.FiniteRangeConeSanity'
+IMPORTS = '\n'.join(l for l in SAN_ALL.split('\n') if l.startswith('import '))
+BODY = SAN_ALL[SAN_ALL.index('namespace ' + NS):SAN_ALL.index('end ' + NS)].rstrip('\n')
+SAN = BODY.split('\n')
+DECL = re.compile(r"^(?:noncomputable )?(theorem|def) ([^\s:({\[]+)")
+WORD = re.compile(r"[^\W\d][\w']*")
+ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
+TAG = {'ConeWeightedStatement': 'W', 'ConeTailStatement': 'T', 'ConeAmplitudeStatement': 'A',
+       'ConeExpStatement': 'X', 'HopTailStatement': 'E'}
+LABEL = {'W': 'CONE-W', 'T': 'CONE-T', 'A': 'CONE-A', 'X': 'CONE-X', 'E': 'CONE-E'}
+
+
+def block(lines, name):
+    """The declaration `name` (from its `def`/`theorem` line to the next blank line, docstring excluded)."""
+    for i, l in enumerate(lines):
+        m = DECL.match(l)
+        if m and m.group(2) == name:
+            j = i
+            while j < len(lines) and lines[j].strip() != '':
+                j += 1
+            return '\n'.join(lines[i:j])
+    raise SystemExit(f'not found: {name}')
+
+
+def words(t):
+    ls = t.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    return set(WORD.findall('\n'.join(ls[k:])))
+
+
+def data_blocks():
+    """Every sanity declaration with its docstring, in file order."""
+    res, cur = {}, []
+    for l in SAN[1:] + ['']:
+        if l.strip() == '':
+            for c in cur:
+                m = DECL.match(c)
+                if m:
+                    res[m.group(2)] = (len(res), '\n'.join(cur))
+                    break
+            cur = []
+        else:
+            cur.append(l)
+    return res
+
+
+DATA = data_blocks()
+
+
+def through(names):
+    """Sanity declarations that name one of `names` or an earlier selected declaration (transitively)."""
+    sel, known = [], set(names)
+    for n, (_, t) in sorted(DATA.items(), key=lambda kv: kv[1][0]):
+        if words(t) & known:
+            sel.append(n)
+            known.add(n)
+    return sel
+
+
+def wrap(s):
+    return '\n'.join(textwrap.wrap('/-- ' + s + ' -/', 118))
+
+
+def rename(text, names, pre):
+    ls = text.split('\n')
+    k = next(i for i, l in enumerate(ls) if DECL.match(l))
+    doc, decl = '\n'.join(ls[:k]), '\n'.join(ls[k:])
+    for n in sorted(names, key=len, reverse=True):
+        decl = re.sub(r"(?<![\w.'])" + re.escape(n) + r"(?![\w'])", pre + n, decl)
+    return (doc + '\n' if doc else '') + decl
+
+
+def mutate(b, name, muts, planted):
+    if planted:
+        for (t, old, new, count) in muts:
+            if t == name:
+                assert b.count(old) == count, (name, old, b.count(old))
+                b = b.replace(old, new)
+    return b
+
+
+def copy_text(stmt, muts, planted, note):
+    pre = 'P_' if planted else 'O_'
+    defs = list(dict.fromkeys(t for (t, _, _, _) in muts if t != stmt))
+    parts = []
+    for dn in defs:
+        b = mutate(block(STMT, dn), dn, muts, planted)
+        doc = (f'PLANTED copy of `{dn}`, used by the planted `{stmt}`: {note}.' if planted
+               else f'Unplanted copy of `{dn}`.')
+        parts.append(rename(wrap(doc) + '\n' + b, [dn], pre))
+    b = mutate(block(STMT, stmt), stmt, muts, planted)
+    doc = f'PLANTED copy of `{stmt}`: {note}.' if planted else f'Unplanted copy of `{stmt}`.'
+    # The planted statement names the planted definitions; the unplanted statement names the original ones (so that
+    # the copied sanity proofs, which rewrite with lemmas about the original definitions, apply to it), and each
+    # unplanted definition copy is checked by its own `rfl` theorem in `make`.
+    parts.append(rename(wrap(doc) + '\n' + b, [stmt] + (defs if planted else []), pre))
+    return '\n\n'.join(parts)
+
+
+def make(kind, stmt, muts, note, witness=None, wrap_ns=None):
+    planted = kind != 'ok'
+    pre = 'P_' if planted else 'O_'
+    parts = [copy_text(stmt, muts, planted, note)]
+    if kind == 'ok':
+        for dn in dict.fromkeys(t for (t, _, _, _) in muts if t != stmt):
+            parts.append(f'theorem O_eq_{dn} : O_{dn} = {dn} := rfl')
+        parts.append(f'theorem O_eq_{stmt} : O_{stmt} = {stmt} := rfl')
+    if kind in ('ok', 'plant'):
+        th = through([stmt])
+        parts += [rename(DATA[n][1], [stmt] + th, pre) for n in th]
+    text = '\n\n'.join(parts)
+    if kind == 'witness':
+        text += '\n\n' + witness.strip('\n')
+        for n in re.findall(r'^theorem ([A-Za-z_0-9]+)', witness, re.M):
+            text += f'\n\n#print axioms {n}'
+    if wrap_ns:
+        return f'namespace {wrap_ns}\n\n{text}\n\nend {wrap_ns}'
+    return IMPORTS + '\n\n' + BODY + '\n\n' + text + f'\n\nend {NS}\n'
+
+
+def compile_text(tag, text):
+    src = os.path.join(SCR, tag + '.lean')
+    open(src, 'w').write(text)
+    t0 = time.time()
+    try:
+        r = subprocess.run([os.path.join(ROOT, 'gen/lean.sh'), src], capture_output=True, text=True, timeout=1800)
+        code, out = r.returncode, r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        code, out = 124, 'TIMEOUT after 1800 s\n'
+    out = out.replace(SCR + os.sep, '').replace(ROOT + os.sep, '')
+    return code, out, time.time() - t0
+
+
+def errors(out):
+    return [l for l in out.split('\n') if re.search(r':\d+:\d+: error', l)]
+
+
+def warnings(out):
+    return [l for l in out.split('\n') if re.search(r':\d+:\d+: warning', l)]
+
+
+def axioms_ok(out, wit):
+    for n in re.findall(r'^theorem ([A-Za-z_0-9]+)', wit, re.M):
+        m = re.search(r"'(?:[\w.]*\.)?" + re.escape(n) + r"' depends on axioms: \[([^\]]*)\]", out)
+        if m:
+            if not {a.strip() for a in m.group(1).split(',') if a.strip()} <= ALLOWED:
+                return False
+        elif not re.search(r"'(?:[\w.]*\.)?" + re.escape(n) + r"' does not depend on any axioms", out):
+            return False
+    return True
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plants_list import PLANTS  # noqa: E402  (the plant table and witness texts)
+
+VERDICT = {
+    'not': 'DETECTED (witness compiled: ¬ planted statement)',
+    'weak': 'TRUE WEAKENING (compiled: draft → planted); no datum can refute it',
+    'equiv': 'NOT DETECTABLE: EQUIVALENT under the statement\'s hypotheses (compiled: draft ↔ planted)',
+    'strong': 'NOT DETECTED: a STRENGTHENING (compiled: planted → draft); no counterexample found',
+}
+
+if __name__ == '__main__':
+    ids = [p[0] for p in PLANTS]
+    assert len(ids) == len(set(ids))
+    if os.environ.get('TEST'):
+        only = set(os.environ.get('ONLY', '').split(',')) - {''}
+        secs = [make('witness', s, m, n, w, wrap_ns='W_' + pid.replace('-', '_'))
+                for pid, s, m, n, k, why, w in PLANTS if not only or pid in only]
+        text = IMPORTS + '\n\n' + BODY + '\n\n' + '\n\n'.join(secs) + f'\n\nend {NS}\n'
+        code, out, dt = compile_text('witness-all', text)
+        print(out)
+        print(f'exit {code} [{dt:.1f} s]')
+        sys.exit(0)
+    only = set(os.environ.get('ONLY', '').split(',')) - {''}
+    log = []
+    t_start = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    bad = 0
+    for pid, stmt, muts, note, kind, why, wit in PLANTS:
+        if only and pid not in only:
+            continue
+        for k in ('ok', 'plant', 'witness'):
+            tag = f'{k}-{pid}'
+            text = make(k, stmt, muts, note, wit)
+            code, out, dt = compile_text(tag, text)
+            open(os.path.join(OUT, tag + '.lean.txt'), 'w').write(text)
+            open(os.path.join(OUT, tag + '.out'), 'w').write(out + f'exit code {code}\n')
+            acc = code == 0 and not errors(out)
+            want = {'ok': 'accepted', 'plant': 'recorded', 'witness': 'accepted'}[k]
+            log.append(f'{tag}: {"accepted" if acc else "rejected"} (want {want}) [{dt:.1f} s]')
+            if not acc:
+                e = errors(out)
+                log.append(f'    first error: {e[0] if e else out.strip().splitlines()[0] if out.strip() else "?"}')
+            elif k != 'plant' and warnings(out):
+                bad += 1
+                log.append(f'    WARNING in an accepted file: {warnings(out)[0]}')
+            if k == 'ok' and not acc:
+                bad += 1
+                log.append(f'  {pid}: UNPLANTED COPY REJECTED (harness problem)')
+            if k == 'witness':
+                if acc and axioms_ok(out, wit):
+                    log.append(f'  {pid} [{note}] ({LABEL[TAG[stmt]]}): {VERDICT[kind]}')
+                else:
+                    bad += 1
+                    log.append(f'  {pid} [{note}] ({LABEL[TAG[stmt]]}): NOT DETECTED (witness rejected or axioms '
+                               f'not clean; tool errors are not rejections)')
+            print(log[-1] if k != 'witness' else '\n'.join(log[-2:]), flush=True)
+    log.append(f'generator run {t_start} to {time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())} UTC')
+    name = 'SUMMARY-partial.txt' if only else 'SUMMARY.txt'
+    open(os.path.join(OUT, name), 'w').write('\n'.join(log) + '\n')
+    print(f'problems: {bad}')

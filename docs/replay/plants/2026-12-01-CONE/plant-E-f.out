@@ -1,0 +1,29 @@
+plant-E-f.lean:1222:89: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  Fin 1 → ℝ
+of sort `Type` in the application
+  hE 1 hermS1 hermH1 herm1C 15 ?m.166 herm1_eq_c isHermitian_herm1
+plant-E-f.lean:1223:27: error: unsolved goals
+hE : P_HopTailStatement
+x✝ : Fin 1
+⊢ ℤ
+plant-E-f.lean:1222:9: error: Tactic `rcases` failed: `x✝ : ?m.187` is not an inductive datatype
+plant-E-f.lean:1253:56: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  Fin 1 → ℝ
+of sort `Type` in the application
+  hE 1 pmS pmH pmC 1 one_pos pmH_eq isHermitian_pm
+plant-E-f.lean:1253:96: error: unsolved goals
+hE : P_HopTailStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+x✝ : Fin 1
+⊢ ℤ
+plant-E-f.lean:1253:9: error: Tactic `rcases` failed: `x✝ : ?m.297` is not an inductive datatype
+exit code 1

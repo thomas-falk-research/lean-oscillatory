@@ -1,0 +1,27 @@
+plant-T-b.lean:1227:15: error: Application type mismatch: The argument
+  le_min ?m.365 ?m.366
+has type
+  ?m.364 ≤ min ?m.362 ?m.363
+but is expected to have type
+  (∑' (x : Fin d → ℤ), if Q ≤ coneWeight d q (x - y) then ‖↑(u t) x‖ ^ 2 else 0) ≤
+    Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2
+in the application
+  ⟨hsg, le_min ?m.365 ?m.366⟩
+plant-T-b.lean:1255:21: error: Application type mismatch: The argument
+  min_le_right ?m.443 ?m.444
+has type
+  min ?m.443 ?m.444 ≤ ?m.444
+but is expected to have type
+  Real.exp (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) / 10000 ^ 2 ≤
+    Real.exp (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) / 10000 ^ 2
+in the application
+  LE.le.trans hle (min_le_right ?m.443 ?m.444)
+plant-T-b.lean:1269:35: error: Application type mismatch: The argument
+  min_le_left ?m.295 ?m.296
+has type
+  min ?m.295 ?m.296 ≤ ?m.295
+but is expected to have type
+  Real.exp (2 * |1 / 50| * coneRate 1 pmS pmH fun x => 100) / (1 / 2) ^ 2 ≤ 1
+in the application
+  LE.le.trans hle (min_le_left ?m.295 ?m.296)
+exit code 1

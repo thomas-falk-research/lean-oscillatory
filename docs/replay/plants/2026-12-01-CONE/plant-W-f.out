@@ -1,0 +1,92 @@
+plant-W-f.lean:1219:9: error: Application type mismatch: The argument
+  h1
+has type
+  ∑' (x : Fin d → ℤ), ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * P_coneRate d S h fun x => 1)
+but is expected to have type
+  ∑' (x : Fin d → ℤ), ‖↑(u t) x‖ ^ 2 ≤ 1
+in the application
+  And.intro h1
+plant-W-f.lean:1218:47: warning: This simp argument is unused:
+  coneRate_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coneWeight_one, one_pow, one_mul, mul_zero, Real.exp_zero] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-f.lean:1218:61: warning: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coneWeight_one, one_pow, one_mul, coneRate_one, Real.exp_zero] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-f.lean:1218:71: warning: This simp argument is unused:
+  Real.exp_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coneWeight_one, one_pow, one_mul, coneRate_one, mul_zero] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-f.lean:1234:2: error: linarith failed to find a contradiction
+hW : P_ConeWeightedStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+hs : Summable fun x => coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+hle :
+  ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2 ≤
+    Real.exp (2 * |1 / 50| * P_coneRate 1 pmS pmH fun x => 100)
+he :
+  Real.exp (1 / 25 * coneRate 1 pmS pmH fun x => 100) <
+    34123843777793029748544875305108782813601 / 625000000000000000000000000000000000000
+a✝ : 546 / 10 ≤ ∑' (x : Fin 1 → ℤ), coneWeight 1 (fun x => 100) (x - 0) ^ 2 * ‖↑(u (1 / 50)) x‖ ^ 2
+⊢ False
+failed
+plant-W-f.lean:1258:2: error: unsolved goals
+case refine_2.calc.step
+hW : P_ConeWeightedStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+q : Fin d → ℝ
+hq : ∀ (j : Fin d), 0 < q j
+y : Fin d → ℤ
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 y 1) u
+t Q : ℝ
+hQ : 0 < Q
+hs : Summable fun x => coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2
+hle : ∑' (x : Fin d → ℤ), coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * P_coneRate d S h q)
+h1 : HasSum (fun x => ‖↑(u t) x‖ ^ 2) 1
+g0 : ∀ (x : Fin d → ℤ), 0 ≤ if Q ≤ coneWeight d q (x - y) then ‖↑(u t) x‖ ^ 2 else 0
+g1 : ∀ (x : Fin d → ℤ), (if Q ≤ coneWeight d q (x - y) then ‖↑(u t) x‖ ^ 2 else 0) ≤ ‖↑(u t) x‖ ^ 2
+g2 :
+  ∀ (x : Fin d → ℤ),
+    (if Q ≤ coneWeight d q (x - y) then ‖↑(u t) x‖ ^ 2 else 0) ≤ coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2 / Q ^ 2
+hsg : Summable fun b => if Q ≤ coneWeight d q (b - y) then ‖↑(u t) b‖ ^ 2 else 0
+⊢ Real.exp (2 * |t| * P_coneRate d S h q) / Q ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2
+plant-W-f.lean:1271:2: error: Type mismatch
+  h1
+has type
+  (Summable fun x => coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤
+      Real.exp (2 * |t| * P_coneRate d S h fun j => (q j)⁻¹)
+but is expected to have type
+  (Summable fun x => coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2) ∧
+    ∑' (x : Fin d → ℤ), coneWeight d q (y - x) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+plant-W-f.lean:1270:38: warning: This simp argument is unused:
+  coneRate_inv
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coneWeight_inv, neg_sub] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-W-f.lean:1282:56: error: Application type mismatch: The argument
+  hle
+has type
+  ∑' (x : Fin d → ℤ), coneWeight d q (x - y) ^ 2 * ‖↑(u t) x‖ ^ 2 ≤ Real.exp (2 * |t| * P_coneRate d S h q)
+but is expected to have type
+  ∑' (i : Fin d → ℤ), coneWeight d q (i - y) ^ 2 * ‖↑(u t) i‖ ^ 2 ≤ Real.exp (2 * |t| * coneRate d S h q)
+in the application
+  LE.le.trans (Summable.le_tsum hs x fun x_1 x => ?m.124) hle
+exit code 1
