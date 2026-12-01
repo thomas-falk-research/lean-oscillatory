@@ -89,6 +89,13 @@ def main(argv):
         return 1
     if mode == "memory":                        # a MemoryError that the command line does not catch
         raise MemoryError()
+    if mode == "transport-memory":              # a MemoryError that the checker reports as a transport error
+        sys.stderr.write("oscint_cert: error: transport: certificate (contract 0.3, section 2, step 9): the verdict "
+                         "format could not be chosen (internal failure of the checker: MemoryError: )\\n")
+        return 3
+    if mode == "transport":                     # an ordinary transport error
+        sys.stderr.write("oscint_cert: error: transport: certificate: longer than 1048576 bytes\\n")
+        return 3
     return 3
 """
 
@@ -157,6 +164,15 @@ class WorkerBootstrapTest(unittest.TestCase):
     def test_a_memory_error_outside_the_checker_is_memory(self):
         o = self.run_fake("memory")
         self.assertEqual((o.kind, o.exit_code, o.verdict), ("memory", W.BOOT_MEMORY_EXIT, None))
+
+    def test_a_memory_error_reported_with_exit_3_is_memory(self):
+        """Round 3, N1: an exit 3 whose standard error names a MemoryError (the checker reports one while it chooses
+        the verdict format under contract 0.3 pins as a transport error) is "memory"; another exit 3 is "transport"."""
+        o = self.run_fake("transport-memory")
+        self.assertEqual((o.kind, o.exit_code, o.verdict), ("memory", 3, None))
+        self.assertIn("internal failure of the checker: MemoryError", o.stderr)
+        o = self.run_fake("transport")
+        self.assertEqual((o.kind, o.exit_code, o.verdict), ("transport", 3, None))
 
     def test_a_real_memory_limit_at_start_up_is_memory(self):
         """A REAL limit far too small for the interpreter to import the checker: "memory" (the bootstrap catches the

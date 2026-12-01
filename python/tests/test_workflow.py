@@ -2,10 +2,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the experimental workflow facade `oscint_cert.workflow` and its exact model `oscint_cert.model` (packet
-ADOPT, milestone M1, first slice, with the review round 2 decisions K1 to K8). Every invariant has a negative control;
-the suite is run normally and under -O (the facade's invariants are explicit tests, not `assert` statements). The
-worker's limits are exercised with REAL limits where a limit is the subject (memory at start-up and during a check,
-the deadline); mocks only stand in for a worker output that the real checker cannot print."""
+ADOPT, milestone M1, first slice, with the review round 2 decisions K1 to K8 and the round 3 decisions N1 to N8).
+Every invariant has a negative control; the suite is run normally and under -O (the facade's invariants are explicit
+tests, not `assert` statements). The worker's limits are exercised with REAL limits where a limit is the subject
+(memory at start-up and during a check, the deadline); mocks only stand in for a worker output that the real checker
+cannot print."""
 import ast
 import copy
 import dataclasses
@@ -653,9 +654,32 @@ class OutcomeTest(unittest.TestCase):
         for t in (0, -1, float("nan"), float("inf"), True, "1"):
             with self.assertRaises(A.UsageError, msg=repr(t)):
                 W.WorkerLimits(t)
-        for m in (0, W.WORKER_MIN_MEMORY - 1, True, float(1 << 30)):
+        for m in (0, W.WORKER_MIN_MEMORY - 1, True, float(1 << 30), 1 << 63, (1 << 64) - 1, 1 << 64):
             with self.assertRaises(A.UsageError, msg=repr(m)):
                 W.WorkerLimits(1.0, m)
+        # round 3, NIT: 2^63 - 1 is the largest limit (from 2^63 on, setrlimit overflows or, at 2^64 - 1, means none)
+        self.assertEqual(W.WORKER_MAX_MEMORY, (1 << 63) - 1)
+        self.assertEqual(W.WorkerLimits(1.0, W.WORKER_MAX_MEMORY).to_json()["memory_bytes"], (1 << 63) - 1)
+
+    def test_no_outcome_type_and_no_binding_can_be_subclassed(self):
+        """Round 3, N3 (attack a12, cases 3a and 3b): a subclass of Verdict (or of any outcome type, or of
+        RunBinding) could skip the checks of __post_init__ and still pass isinstance; every such class statement
+        raises TypeError."""
+        for base in (W.RunOutcome,) + W._OUTCOMES:
+            with self.assertRaisesRegex(TypeError, "cannot be subclassed", msg=base.__name__):
+                type("Sub", (base,), {})
+        with self.assertRaisesRegex(TypeError, "cannot be subclassed"):
+            class EvilVerdict(W.Verdict):  # noqa: F841 -- a12 case 3a
+                def __post_init__(self, _token):
+                    pass
+        with self.assertRaisesRegex(TypeError, "cannot be subclassed"):
+            class EvilBinding(W.RunBinding):  # noqa: F841 -- a12 case 3b
+                def __post_init__(self, _token):
+                    pass
+        with self.assertRaisesRegex(TypeError, "cannot be subclassed"):
+            type("Sub", (W.RunBinding,), {})
+        self.assertEqual(W.OUTCOME_TAGS, ("verdict", "transport-failure", "worker-limit", "producer-failure",
+                                          "not-run", "facade-error"))
 
     def test_the_facade_writes_no_status(self):
         """No string in the facade's code (docstrings aside) names a status: CERTIFIED, REJECTED or UNRESOLVED
@@ -800,6 +824,61 @@ class WorkerRouteTest(unittest.TestCase):
         v = json.loads(W.execute_entry(le_request(t="3"), trust()).verdict_bytes)  # a genuine verdict, other bytes
         with self.assertRaisesRegex(W.WorkflowDefect, "not about the bytes the producer wrote"):
             self.worker_says(v)
+
+    def test_the_worker_verdict_must_name_the_requests_kind(self):
+        """Round 3, N7 (attack a13): a verdict in the checker's format, about these bytes, of this trust context,
+        with the right exit code, but naming another kind (or none) is a defect, never a Verdict."""
+        v = json.loads(W.execute_entry(le_request(), trust()).verdict_bytes)
+        for kind in ("hop-entry", None):
+            with self.assertRaisesRegex(W.WorkflowDefect, "not about the request's kind", msg=kind):
+                self.worker_says(dict(v, kind=kind))  # printed exactly as the checker prints a verdict
+        o = self.worker_says(v)  # the genuine verdict (the control)
+        self.assertEqual((type(o), o.status, o.result.verdict["kind"]), (W.Verdict, "CERTIFIED", "lattice-envelope"))
+
+    def test_under_contract_03_accepted_must_be_coherent_with_the_status(self):
+        """Round 3, N7 (attack a13): under contract 0.3, `accepted` is null, true or false, and a CERTIFIED verdict
+        (exit code 0) has `accepted` true (rule 7); otherwise the worker's verdict is a defect."""
+        req, tr = le_request(d=2, t="-5/2"), fixture_trust()
+        v3 = json.loads(W.execute_entry(req, tr).verdict_bytes)
+        self.assertEqual((v3["status"], v3["accepted"]), ("CERTIFIED", True))
+        cases = [(dict(v3, accepted=False), 0), (dict(v3, accepted=None), 0), (dict(v3, accepted=1), 0),
+                 (dict(v3, status="REJECTED", reasons=["x"], accepted="yes"), 1)]
+        for obj, code in cases:
+            with self.assertRaisesRegex(W.WorkflowDefect, "accepted", msg=(obj["status"], obj["accepted"])):
+                self.worker_says(obj, code, req=req, tr=tr)
+        # coherent: REJECTED with accepted false or null, UNRESOLVED with accepted true, and the genuine verdict
+        for obj, code, status in ((dict(v3, status="REJECTED", reasons=["x"], accepted=False), 1, "REJECTED"),
+                                  (dict(v3, status="REJECTED", reasons=["x"], accepted=None), 1, "REJECTED"),
+                                  (dict(v3, status="UNRESOLVED", reasons=["x"]), 2, "UNRESOLVED"),
+                                  (v3, 0, "CERTIFIED")):
+            o = self.worker_says(obj, code, req=req, tr=tr)
+            self.assertEqual((type(o), o.status), (W.Verdict, status))
+
+    def test_a_memory_error_reported_as_a_transport_error_is_a_worker_limit(self):
+        """Round 3, N1 (attack a18), with REAL limits under a contract 0.3 trust: the heavy certificate of attack a4
+        makes the worker's checker run out of memory while it chooses the verdict format; with acceptance pins the
+        checker reports that as a transport error (exit 3, "internal failure of the checker: MemoryError"), which is
+        a WorkerLimit "memory", never a TransportFailure. Limits are swept: the window in which the format choice
+        fails depends on the platform (52 to 64 MiB on CPython 3.13, Linux x86-64, observed)."""
+        tr = fixture_trust()
+        req = le_request(d=2, t="-5/2")
+        o = W.execute_entry(req, tr)
+        cert = json.loads(o.certificate)
+        cert["producer"] = [{} for _ in range(((1 << 20) - len(json.dumps(cert)) - 64) // 3)]
+        heavy = json.dumps(cert, separators=(",", ":")).encode()
+        self.assertIsNone(W._certificate_problem(heavy, req, tr))  # a certificate of the request
+        seen = {}
+        with mock.patch.object(A, "make_certificate", return_value=heavy):
+            for mib in (48, 52, 56, 60, 64, 72, 80):
+                r = W.execute_entry(req, tr, worker_limits=W.WorkerLimits(60.0, mib << 20))
+                self.assertIsNot(type(r), W.TransportFailure, (mib, getattr(r, "diagnostic", "")[-200:]))
+                self.assertFalse(hasattr(r, "status") and r.status == "CERTIFIED", mib)
+                seen[mib] = (type(r).__name__, getattr(r, "kind", None), getattr(r, "exit_code", None))
+        exit3 = [m for m, (name, kind, code) in seen.items() if code == 3]
+        if not exit3:
+            self.skipTest(f"no limit reached the format choice on this platform: {seen}")
+        for m in exit3:
+            self.assertEqual(seen[m][:2], ("WorkerLimit", "memory"), seen)
 
     def test_a_worker_verdict_that_is_not_the_checkers_is_a_defect(self):
         good = W.execute_entry(le_request(), trust())
@@ -1427,6 +1506,137 @@ class CapsuleBindingTest(unittest.TestCase):
             W.Verdict(binding=self.oA.binding, result=self.oB.result, certificate=self.oB.certificate,
                       verdict_bytes=self.oB.verdict_bytes, route="in-process")
 
+    def forged_verdict(self, **fields):
+        """A Verdict made without its constructor (object.__new__ and object.__setattr__: an in-process bypass,
+        outside the documented trust boundary), with A's genuine fields except `fields`."""
+        v = object.__new__(W.Verdict)
+        values = dict(binding=self.oA.binding, result=self.oA.result, certificate=self.oA.certificate,
+                      verdict_bytes=self.oA.verdict_bytes, route="in-process", limits=None, elapsed_ms=None)
+        values.update(fields)
+        for k, x in values.items():
+            object.__setattr__(v, k, x)
+        return v
+
+    def refused(self, name, outcome, why):
+        with self.assertRaisesRegex(W.CapsuleError, why, msg=name):
+            W.write_capsule(self.path(name), outcome, self.A, trust())
+        self.assertFalse(os.path.exists(self.path(name)), name)
+
+    def test_write_capsule_rederives_a_verdict_from_its_result(self):
+        """Round 3, N2 (attack a12, cases 4a and 5b): write_capsule re-derives the binding from the request, the trust
+        context and the Verdict's own CheckResult, and checks the Verdict's certificate digest and verdict bytes
+        against that result, before anything is written. Each forged Verdict below differs from a genuine one in one
+        respect, and every other check passes for it."""
+        self.assertEqual(os.path.basename(W.write_capsule(self.path("genuine"), self.forged_verdict(), self.A,
+                                                          trust())), "genuine")  # the control: A's own fields
+        # 5b: A's binding and certificate, B's result and verdict bytes (the certificate digest is not the result's)
+        self.refused("5b", self.forged_verdict(result=self.oB.result, verdict_bytes=self.oB.verdict_bytes),
+                     r"certificate is not the bytes its result is about \(SHA-256\)")
+        # 4a: the same fields given to a plain object whose __class__ was then set to Verdict
+        plain = type("Plain", (), {})()
+        plain.__dict__.update(binding=self.oA.binding, result=self.oB.result, certificate=self.oA.certificate,
+                              verdict_bytes=self.oB.verdict_bytes, route="in-process", limits=None, elapsed_ms=None)
+        plain.__class__ = W.Verdict
+        self.refused("4a", plain, r"\(SHA-256\)")
+        # A's result and certificate, B's verdict bytes (written as verdict.json, the checker's raw output)
+        self.refused("bytes", self.forged_verdict(verdict_bytes=self.oB.verdict_bytes),
+                     "verdict bytes are not its result's verdict text")
+        # a genuine certificate, result and verdict bytes of another trust context (another statement list), under
+        # the binding of this one: the binding derived from the result disagrees with this trust context
+        other = W.execute_entry(self.A, fixture_trust(acceptance=False))
+        self.assertIsNone(W._certificate_problem(other.certificate, self.A, trust()))
+        self.refused("trust", self.forged_verdict(result=other.result, certificate=other.certificate,
+                                                  verdict_bytes=other.verdict_bytes),
+                     "result disagrees with this trust context")
+        self.refused("result", self.forged_verdict(result=json.loads(self.oA.verdict_bytes)), "not a CheckResult")
+        self.refused("no certificate", self.forged_verdict(certificate=None), "certificate is not bytes")
+
+    def certificate_of_kind(self, kind):
+        """A's certificate with only its kind changed (its inputs and format are still those of request A)."""
+        c = json.loads(self.oA.certificate)
+        c["kind"] = kind
+        return (json.dumps(c, indent=1, sort_keys=True) + "\n").encode()
+
+    def test_the_certificates_kind_must_be_the_requests(self):
+        """Round 3, N5: an isolated control of the comparison of the certificate's kind with the request's (review
+        round 2, mutation M02): a certificate that differs from one of the request only in its kind."""
+        other = self.certificate_of_kind("hop-entry")
+        self.assertEqual(W._certificate_problem(other, self.A, trust()),
+                         "its kind 'hop-entry' is not the request's (lattice-envelope)")
+        self.assertIsNone(W._certificate_problem(self.certificate_of_kind("lattice-envelope"), self.A, trust()))
+        with mock.patch.object(A, "make_certificate", return_value=other):  # at the source: a defect
+            with self.assertRaisesRegex(W.WorkflowDefect, "its kind 'hop-entry' is not the request's"):
+                W.execute_entry(self.A, trust())
+        self.refused("kind", W.TransportFailure(binding=self.oA.binding, diagnostic="x", certificate=other),
+                     "its kind 'hop-entry' is not the request's")
+        p = copy_capsule(self.pA, self.path("kind-capsule"), lambda run: run.update(certificate_sha256=sha(other)),
+                         {"certificate.json": other})
+        rep = W.verify_capsule(p, trust())
+        self.assertIsNone(rep.replay)
+        self.assertEqual(rep.problems, ("certificate.json is not bound to request.json: its kind 'hop-entry' is not "
+                                        "the request's (lattice-envelope); it was not replayed",))
+
+    def test_request_json_is_parsed_strictly(self):
+        """Round 3, N5: an isolated control of the strict parse of request.json (review round 2, attack a22 and
+        mutation M36): nesting deeper than 32 levels, an integer of 5000 digits and a duplicate key are each a named
+        problem (a plain json.loads raises RecursionError or ValueError on the first two and accepts the third)."""
+        canon = _read(os.path.join(self.pA, "request.json"))
+        cases = {"deep": (b"[" * 100000 + b"]" * 100000, "JSON nested deeper than 32 levels"),
+                 "big int": (b"1" * 5000, "a number of more than 300 digits"),
+                 "duplicate key": (canon.replace(b'{\n "algorithm"', b'{\n "algorithm": "x",\n "algorithm"', 1),
+                                   "duplicate key 'algorithm'")}
+        for name, (data, why) in cases.items():
+            self.assertLessEqual(len(data), 1 << 20)
+            p = copy_capsule(self.pA, self.path("strict-" + name), lambda run, d=data: run.update(
+                request_sha256=sha(d)), {"request.json": data})
+            rep = W.verify_capsule(p, trust())  # a report, never an exception
+            self.assertIsNone(rep.replay, name)
+            self.assertIn(f"request.json is not strict JSON: {why}", rep.problems, name)
+
+    def test_a_recorded_transport_failure_contradicted_by_the_in_process_replay(self):
+        """Round 3, N4 as corrected by the lead (attacks a17 and a12, cases 2b and 2c): a capsule that records a
+        transport-failure (resource-independent: the checker did not examine the certificate) whose certificate
+        replays in process, under the same pins, to a verdict is inconsistent; the replay is reported. A recorded
+        worker-limit depends on the worker's resources and is not compared with the unbounded replay: it stays a
+        claim checked for form (also when it hides a certifiable certificate, a17 and a12 2c)."""
+        def relabel(tag, detail, code):
+            def edit(run):
+                run.update(outcome=tag, outcome_detail=detail, exit_code=code, verdict_sha256=None,
+                           limits={"timeout_ms": 1000, "memory_bytes": 1 << 30} if tag == "worker-limit" else None)
+            p = copy_capsule(self.pA, self.path("relabel-" + tag), edit)
+            os.remove(os.path.join(p, "verdict.json"))
+            return p
+        c = json.loads(self.oA.certificate)
+        c["claim"] = {"lo": "1/2", "hi": "1/2"}  # a certificate of A with another claim (the true bound is 1)
+        forged = (json.dumps(c, indent=1, sort_keys=True) + "\n").encode()
+        self.assertIsNone(W._certificate_problem(forged, self.A, trust()))
+        tf_forged = W.write_capsule(self.path("2b"), W.TransportFailure(binding=self.oA.binding, diagnostic="forged",
+                                                                        certificate=forged), self.A, trust())
+        tf_certifiable = W.write_capsule(self.path("tf"), W.TransportFailure(
+            binding=self.oA.binding, diagnostic="forged", certificate=self.oA.certificate), self.A, trust())
+        for p, status in ((relabel("transport-failure", {"code": 3, "diagnostic": "x"}, 3), "CERTIFIED"),
+                          (tf_certifiable, "CERTIFIED"), (tf_forged, "REJECTED")):
+            rep = W.verify_capsule(p, trust())
+            self.assertEqual(rep.replay.status, status, p)
+            self.assertIsNone(rep.recorded_outcome, p)
+            self.assertEqual(rep.problems, ("run.json records the outcome transport-failure (the checker did not "
+                                            "examine the certificate), but certificate.json replays in process, under "
+                                            "the same pins, to a verdict (exit code "
+                                            f"{rep.replay.exit_code}): the recorded outcome contradicts the replay",),
+                             p)
+        # recorded worker-limits over a certifiable certificate: claims checked for form, consistent, replay reported
+        wl = W.write_capsule(self.path("2c"), W.WorkerLimit(binding=self.oA.binding, kind="timeout", diagnostic="",
+                                                           exit_code=None, certificate=self.oA.certificate,
+                                                           limits=W.WorkerLimits(1.0)), self.A, trust())
+        for p in (relabel("worker-limit", {"kind": "timeout", "diagnostic": "x"}, None), wl):
+            for limits in (None, W.WorkerLimits(60.0)):
+                rep = W.verify_capsule(p, trust(), worker_limits=limits)
+                self.assertTrue(rep.consistent, (p, rep.problems))
+                self.assertEqual((rep.recorded_outcome, rep.replay.status), ("worker-limit", "CERTIFIED"), p)
+        # a transport-failure replayed in a worker is not compared either (only the in-process replay is)
+        rep = W.verify_capsule(tf_certifiable, trust(), worker_limits=W.WorkerLimits(60.0))
+        self.assertTrue(rep.consistent, rep.problems)
+
     def test_the_producers_bytes_must_be_a_certificate_of_the_request(self):
         """The same binding at the source: a producer that writes a certificate of other inputs is a defect."""
         other = W.execute_entry(self.B, trust()).certificate
@@ -1562,6 +1772,12 @@ class RunJsonTest(unittest.TestCase):
             "unit_metadata": lambda r: r.update(unit_metadata="metres"),
             "huge value": lambda r: r.update(checker_version="v" * 500000),
             "exit bool": lambda r: r.update(exit_code=True),
+            # round 3, NITs: the limits' memory below 2^63, the interpreter's version and implementation non-empty
+            "memory 2^63": lambda r: r.update(limits={"timeout_ms": 1000, "memory_bytes": 1 << 63},
+                                              outcome_detail={"route": "worker"}),
+            "python empty": lambda r: r.update(toolchain_or_release=dict(r["toolchain_or_release"], python="")),
+            "implementation empty": lambda r: r.update(toolchain_or_release=dict(r["toolchain_or_release"],
+                                                                                implementation="")),
         }
         for name, edit in cases.items():
             rep = self.variant(self.base_hop, "f-" + name, edit)
@@ -1573,6 +1789,33 @@ class RunJsonTest(unittest.TestCase):
         self.assertTrue(any("limits for a run without a worker" in x for x in rep.problems))
         rep = self.variant(self.base_pf, "pf-exit", lambda r: r.update(exit_code=1))
         self.assertTrue(any("exit_code 1 is not null" in x for x in rep.problems))
+        rep = self.variant(self.base_hop, "f-memory 2^63 again", cases["memory 2^63"])
+        self.assertTrue(any("is not null or the JSON form of WorkerLimits" in x for x in rep.problems), rep.problems)
+        for name in ("python empty", "implementation empty"):
+            rep = self.variant(self.base_hop, "f-" + name + " again", cases[name])
+            self.assertEqual(rep.problems, ("run.json: toolchain_or_release is not an object with exactly python and "
+                                            "implementation (each a non-empty short printable text), oscint_cert (the "
+                                            "checker_version) and source_commit (null or a hexadecimal commit)",), name)
+        # the controls: the largest limit, and a forged but well-formed toolchain, are recorded claims of valid form
+        rep = self.variant(self.base_hop, "f-memory max", lambda r: r.update(
+            limits={"timeout_ms": 1000, "memory_bytes": (1 << 63) - 1}, outcome_detail={"route": "worker"}))
+        self.assertTrue(rep.consistent, rep.problems)
+        rep = self.variant(self.base_hop, "f-toolchain other", lambda r: r.update(toolchain_or_release=dict(
+            r["toolchain_or_release"], python="3.99.0", implementation="PyPy")))
+        self.assertTrue(rep.consistent, rep.problems)
+
+    def test_the_toolchain_is_never_empty(self):
+        """Round 3, NIT: run.json's toolchain_or_release.python (and implementation) is never empty, also where the
+        platform module reports none."""
+        with mock.patch.object(W.platform, "python_version", return_value=""), \
+                mock.patch.object(W.platform, "python_implementation", return_value=""):
+            p = W.write_capsule(os.path.join(self.tmp.name, "toolchain"), W.execute_entry(self.hop, trust()),
+                                self.hop, trust())
+        tr = json.loads(_read(os.path.join(p, "run.json")))["toolchain_or_release"]
+        self.assertEqual((tr["python"], tr["implementation"]),
+                         ("{}.{}.{}".format(*sys.version_info[:3]), sys.implementation.name))
+        rep = W.verify_capsule(p, trust())
+        self.assertTrue(rep.consistent, rep.problems)
 
     def test_the_pin_origin_of_a_local_self_pin_is_reported(self):
         """K7 / MINOR-5: a local self-pin's verdict says statements_pinned true (it cannot show the origin); the
@@ -1595,7 +1838,8 @@ class RunJsonTest(unittest.TestCase):
 class CapsuleMemoryTest(unittest.TestCase):
     """K3 (MAJOR-2) with a REAL limit: attack a4's capsule, whose certificate (strict JSON, under 1 MiB) makes the
     worker's checker run out of memory at 64 MiB, gives WorkerLimit("memory"), never WorkflowDefect, and the parent
-    does not re-run the check."""
+    does not re-run the check. Round 3, N6: the control also requires that the worker's checker itself reported the
+    exception (exit code 2), so it fails when the worker never got as far as the certificate."""
 
     def test_heavy_capsule_under_a_worker_limit(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1618,6 +1862,11 @@ class CapsuleMemoryTest(unittest.TestCase):
             self.assertIs(type(rep.replay), W.WorkerLimit)
             self.assertEqual(rep.replay.kind, "memory")
             self.assertIn("MemoryError", rep.replay.diagnostic)
+            # round 3, N6: the worker's checker started and reported the exception in its own verdict (exit code 2,
+            # UNRESOLVED), so the limit was hit while the certificate was examined, not while the interpreter started
+            # (a worker that never started, BOOT_MEMORY_EXIT, also gives "memory" and "MemoryError": attack a23)
+            self.assertEqual(rep.replay.exit_code, 2)
+            self.assertIn("the worker's checker reported an exception under the limits", rep.replay.diagnostic)
             self.assertFalse(rep.consistent)
             self.assertIn("the replay gave no verdict (worker-limit); the capsule records one", rep.problems)
 
@@ -1698,6 +1947,54 @@ class RejectFloatsTest(unittest.TestCase):
         cyclic["t"] = [cyclic, 0.5]
         with self.assertRaises(A.FloatInputError):
             A.make_certificate("lattice-envelope", cyclic, reg)
+
+    class Raising(Mapping):
+        """A Mapping whose iteration raises `exc` (it has one key by its length)."""
+        def __init__(self, exc):
+            self.exc = exc
+
+        def __getitem__(self, k):
+            raise self.exc
+
+        def __iter__(self):
+            raise self.exc
+
+        def __len__(self):
+            return 1
+
+    class BadRepr:
+        def __repr__(self):
+            raise RuntimeError("repr")
+
+    class BadClass:
+        @property
+        def __class__(self):
+            raise RuntimeError("__class__")
+
+    def test_an_exception_while_traversing_an_input_is_a_producer_error(self):
+        """Round 3, N8 (attack a19): whatever a custom Mapping or Sequence (or a key's repr, or an object's
+        __class__) raises while make_certificate looks for floats becomes a ProducerError naming the exception's
+        type, never a raw exception (MemoryError included: the decision says any exception)."""
+        reg = A.PinnedRegistry.from_bytes(RAW, PIN)
+
+        class BadSeq(self.Seq):
+            def __getitem__(self, i):
+                raise KeyError(i)
+        cases = [({"d": 1, "t": "2", "x": self.Raising(RuntimeError("iter"))}, "RuntimeError"),
+                 (self.Raising(ValueError("top")), "ValueError"),
+                 ({"d": 1, "t": BadSeq(["2"])}, "KeyError"),
+                 ({"d": 1, "t": "2", "x": {self.BadRepr(): 1}}, "RuntimeError"),
+                 ({"d": 1, "t": "2", "x": [self.BadClass()]}, "RuntimeError"),
+                 ({"d": 1, "t": "2", "x": self.Raising(MemoryError())}, "MemoryError")]
+        for inputs, name in cases:
+            with self.assertRaises(A.ProducerError, msg=name) as cm:
+                A.make_certificate("lattice-envelope", inputs, reg)
+            self.assertNotIsInstance(cm.exception, A.FloatInputError)
+            self.assertIn(f"could not be traversed ({name} raised by an input)", str(cm.exception))
+        with self.assertRaises(A.FloatInputError):  # a float found before the failing container is still reported
+            A.make_certificate("lattice-envelope", {"d": 1, "t": [self.Raising(RuntimeError("x")), 0.5]}, reg)
+        with self.assertRaisesRegex(A.ProducerError, "budget"):  # and the budget is still the budget
+            A.make_certificate("lattice-envelope", {"d": 1, "t": "2", "x": [0] * (1 << 21)}, reg)
 
 
 # ---------------------------------------------------------------------------------------------- packaging

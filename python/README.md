@@ -284,9 +284,9 @@ and its mutation controls (copies of the package with one deliberate defect each
 ## Workflow facade (experimental)
 
 `oscint_cert.model` and `oscint_cert.workflow` (packet ADOPT, milestone M1, first slice, with the decisions of its
-review round 2; not released) put a typed, exact front end over the producer and the checker. They are additive and
-may change or go away until accepted: no existing signature changes, nothing is exported from `oscint_cert` (import
-the two modules by name), standard library only. There is no Rust counterpart yet.
+review rounds 2 and 3; not released) put a typed, exact front end over the producer and the checker. They are
+additive and may change or go away until accepted: no existing signature changes, nothing is exported from
+`oscint_cert` (import the two modules by name), standard library only. There is no Rust counterpart yet.
 
 ```python
 from oscint_cert import model as M, workflow as W
@@ -339,19 +339,24 @@ W.verify_capsule("run-1", trust).consistent        # True: bound to its request,
   `Verdict` has a `status`; no outcome, request, binding, batch item, plan, report or trust context has a truth
   value; the facade's code contains no status string, it passes on what the checker returned. Every outcome carries a
   `RunBinding` that only the facade makes (calling `RunBinding(...)` or `Verdict(...)`, or `dataclasses.replace` on
-  either, raises `TypeError`): the request's digest from the request, the pins from the trust context, and for a
-  `Verdict` the format and acceptance digest from the `CheckResult`, which must agree with the trust context (else
-  `WorkflowDefect`). The checker always receives the bytes the producer wrote, which must be a certificate of the
-  request (its kind and producer inputs, the trust context's format) and whose SHA-256 must be the verdict's
-  `certificate_sha256`, else `WorkflowDefect` (explicit tests, kept under `python -O`).
+  either, raises `TypeError`, and so does a subclass of `RunBinding` or of any outcome type): the request's digest
+  from the request, the pins from the trust context, and for a `Verdict` the format and acceptance digest from the
+  `CheckResult`, which must agree with the trust context (else `WorkflowDefect`). The checker always receives the
+  bytes the producer wrote, which must be a certificate of the request (its kind and producer inputs, the trust
+  context's format) and whose SHA-256 must be the verdict's `certificate_sha256`, else `WorkflowDefect` (explicit
+  tests, kept under `python -O`).
 - **The worker route.** With `worker_limits` (POSIX), `check` runs in `worker.check_in_worker` on files holding
   those bytes, and `verify_bytes` does not run in this process: the worker's printed verdict becomes the
   `CheckResult` (by the checker's own internal constructor) once the facade has checked that it is in the checker's
-  verdict format (exactly as `check` prints it), is about these bytes, names the trust context's statement list,
-  pin, acceptance manifest and format, and has the exit code of its status. The worker sets its own address-space
-  and CPU limits in the child (no `preexec_fn`), reads the child's output with a bound while it runs, and reports a
-  MemoryError at start-up as `memory`. The deadline and the memory limit bound the worker only: the producer runs in
-  this process, under the checker's algorithmic budgets but with no deadline.
+  verdict format (exactly as `check` prints it), is about these bytes, names the request's kind and the trust
+  context's statement list, pin, acceptance manifest and format, has the exit code of its status and, under contract
+  0.3, an `accepted` coherent with its status (null, true or false, and true for CERTIFIED: both kinds the facade
+  requests are theorem-bearing). The worker sets its own address-space and CPU limits in the child (no
+  `preexec_fn`), reads the child's output with a bound while it runs, and reports as `memory` a MemoryError at
+  start-up and one that the checker reports as a transport error (exit 3 with a MemoryError named on standard
+  error; under contract 0.3 pins, a MemoryError while the checker chooses the verdict format is reported so). A
+  memory limit is an int between 1 MiB and 2^63 − 1. The deadline and the memory limit bound the worker only: the
+  producer runs in this process, under the checker's algorithmic budgets but with no deadline.
 - **Batches.** `execute_many(requests, trust, *, max_items, per_item_deadline, total_deadline, total_output_cap)`
   runs sequentially, every check in a worker, keeps input order and index and never loses an item: an exception
   while an item runs (no file descriptor left, a `WorkflowDefect`, any other `Exception`) becomes a `FacadeError` at
@@ -363,26 +368,34 @@ W.verify_capsule("run-1", trust).consistent        # True: bound to its request,
 - **Planner.** `plan_entry(req, tolerance, budget)` is advice only: the smallest degree N ≤ `budget` whose radius
   `(|t| M′)^{N+1}/(N+1)!` (contract 0.2, section 8, computed exactly) is at most the tolerance, with whether the
   planned request lies in the conformance envelope; else `NoFeasiblePlan`. The checker knows nothing of it.
-- **Evidence capsule `oscint-run/1`.** `write_capsule(directory, outcome, request, trust)` refuses an outcome
-  computed for another request or trust context and certificate bytes that are not a certificate of `request`,
-  then creates the new directory and writes, each file created exclusively relative to it, `request.json`, the raw
-  `certificate.json` and `verdict.json` (when there are any), then `run.json` with the keys of the packet's list
-  (hashes, the pins given, `pin_origin`, checker, contract, check, exit code, outcome, `elapsed_ms` labelled as
-  observed and not evidence, assumptions, units, toolchain, algorithm, limits). A failure after the directory was
-  made raises `CapsuleWriteError`, which names the partial directory and leaves it in place (incomplete: no
-  `run.json`). `verify_capsule(directory, trust)` opens the directory once without following a link and reads
+- **Evidence capsule `oscint-run/1`.** `write_capsule(directory, outcome, request, trust)` refuses an outcome computed
+  for another request or trust context (the binding is derived again from the request, the trust context and, for a
+  `Verdict`, its own `CheckResult`, which must agree with the trust context), a `Verdict` whose certificate is not the
+  bytes its result is about (SHA-256) or whose verdict bytes are not its result's text, and certificate bytes that are
+  not a certificate of `request`, then creates the new directory and writes, each file created exclusively relative to
+  it, `request.json`, the raw `certificate.json` and `verdict.json` (when there are any), then `run.json` with the keys
+  of the packet's list (hashes, the pins given, `pin_origin`, checker, contract, check, exit code, outcome, `elapsed_ms`
+  labelled as observed and not evidence, assumptions, units, toolchain, algorithm, limits). A failure after the
+  directory was made raises `CapsuleWriteError`, which names the partial directory and leaves it in place (incomplete:
+  no `run.json`). `verify_capsule(directory, trust)` opens the directory once without following a link and reads
   everything relative to it, lists at most 16 entries (more is one problem), reads only regular files with the fixed
   names, rebuilds the request from `request.json` (whose bytes must be its canonical serialisation), requires the
   certificate to be one of that request, validates every key of `run.json` (types, the outcome's tag and what it
   implies, the pins equal to the replayer's own `trust`, never used as pins, the contract and check, and the fields
   derived from the request), re-runs the checker on the saved certificate bytes and compares the result with
-  `verdict.json` byte for byte. The replay's own outcome is reported separately; `recorded_outcome` and `pin_origin`
-  are reported only for a consistent capsule. A capsule certifies nothing, and what `run.json` records that cannot
-  be derived (elapsed time, the worker's limits, the toolchain, `pin_origin`) is checked for form and consistency
-  only; likewise a request's sign label is a description that anyone writing files can choose.
+  `verdict.json` byte for byte. A capsule that records a `transport-failure` (the checker did not examine the
+  certificate, which does not depend on resources) whose certificate replays in process (no `worker_limits`), under the
+  same pins, to a verdict is inconsistent: the replay contradicts the recorded outcome. A recorded `worker-limit` is not
+  compared with the replay: a worker limit depends on the worker's resources, so a replay without limits (or with other
+  limits) that completes to a verdict does not contradict it. The replay's own outcome is reported separately;
+  `recorded_outcome` and `pin_origin` are reported only for a consistent capsule, and both are recorded claims checked
+  for form, not facts the capsule can prove: the recorded outcome is compared with the replay only as just described (a
+  recorded verdict must be the replayed one, a recorded transport-failure must not replay in process to a verdict), and
+  a recorded `worker-limit`, like an outcome without a certificate (`producer-failure`, `not-run`, `facade-error`), is
+  not compared at all. A capsule certifies nothing, and what `run.json` records that cannot be derived (elapsed time,
+  the worker's limits, the toolchain, whose `python` and `implementation` are never empty, `pin_origin`) is checked for
+  form and consistency only; likewise a request's sign label is a description that anyone writing files can choose.
 
 Tests: `tests/test_workflow.py` and `tests/test_worker.py` (in CI's unittest line; they also pass under
-`python3 -O`), with negative controls for the invariants listed above (worker limits exercised with real limits; two
-checks have no isolated control yet: the comparison of the certificate's kind with the request's, and the strict
-parse of `request.json`);
+`python3 -O`), with negative controls for the invariants listed above (worker limits exercised with real limits);
 `examples/python/workflow_capsule.py` runs the facade end to end.

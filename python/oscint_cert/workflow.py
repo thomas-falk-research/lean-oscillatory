@@ -22,11 +22,11 @@ obtained, never REJECTED or UNRESOLVED. No outcome, plan, request, binding, batc
 a truth value (`bool()` raises TypeError).
 
 Binding: every outcome carries a `RunBinding`, made only here (a module-private token; calling `RunBinding(...)` or
-`Verdict(...)`, or `dataclasses.replace` on either, raises TypeError) and derived, never supplied: the request's
-digest from the request, the pins from the trust context, and for a `Verdict` the format and acceptance digest from
-the `CheckResult` (a disagreement with the trust context raises `WorkflowDefect`). A `Verdict` is bound to a request
-only if the certificate it is about parses (strictly, at most 1 MiB) to the request's kind and producer inputs, in
-the format the trust context asks for.
+`Verdict(...)`, or `dataclasses.replace` on either, raises TypeError, and so does a subclass of `RunBinding` or of any
+outcome type) and derived, never supplied: the request's digest from the request, the pins from the trust context,
+and for a `Verdict` the format and acceptance digest from the `CheckResult` (a disagreement with the trust context
+raises `WorkflowDefect`). A `Verdict` is bound to a request only if the certificate it is about parses (strictly, at
+most 1 MiB) to the request's kind and producer inputs, in the format the trust context asks for.
 
 Trust: a `TrustContext` is made only by the existing validated factories, `PinnedRegistry.from_bytes` with an expected
 SHA-256 and optionally `PinnedAcceptance.from_bytes`; there is no network access, no digest map and no unpinned
@@ -50,6 +50,7 @@ import os
 import platform
 import re
 import stat
+import sys
 import tempfile
 import time
 from dataclasses import InitVar, dataclass
@@ -68,7 +69,8 @@ __all__ = ["ALGORITHM_HOP_ENTRY", "ALGORITHM_LATTICE_ENVELOPE", "ALGORITHMS", "C
            "RunOutcome", "Verdict", "TransportFailure", "WorkerLimit", "ProducerFailure", "NotRun", "FacadeError",
            "OUTCOME_TAGS", "FACADE_ERROR_KINDS", "execute_entry", "execute_many", "BatchItem", "Plan",
            "NoFeasiblePlan", "plan_entry", "write_capsule", "verify_capsule", "CapsuleReport", "CapsuleError",
-           "CapsuleWriteError", "WorkflowDefect", "PIN_EXPECTED_GIVEN", "PIN_LOCAL_SELF", "WORKER_MIN_MEMORY"]
+           "CapsuleWriteError", "WorkflowDefect", "PIN_EXPECTED_GIVEN", "PIN_LOCAL_SELF", "WORKER_MIN_MEMORY",
+           "WORKER_MAX_MEMORY"]
 
 # ---- algorithm tags: which producer route (certificate kind) a request asks for ----
 
@@ -90,11 +92,14 @@ PIN_EXPECTED_GIVEN = "expected-hash-given"  # the caller gave the expected SHA-2
 PIN_LOCAL_SELF = "local-self-pin"           # hashed from the bytes themselves: byte identity only, not trust
 PLAN_BITS = 1 << 16               # the planner's arithmetic budget (bits of the integers it compares)
 WORKER_MIN_MEMORY = 1 << 20       # the smallest address-space limit of a worker that WorkerLimits accepts (1 MiB)
+WORKER_MAX_MEMORY = (1 << 63) - 1  # the largest: from 2^63 on, setrlimit raises OverflowError (CPython 3.11, 3.12)
+                                  # or, at 2^64 - 1 (CPython 3.13), sets RLIM_INFINITY, i.e. no limit at all
 FACADE_ERROR_KINDS = ("defect", "os-error", "memory", "exception")
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 _TOKEN = object()                 # module-private: only this module makes a RunBinding or a Verdict
-_UNDECIDED_EXIT = 2               # the checker's exit code for the status UNRESOLVED (contract 0.2, section 5)
+_CERTIFIED_EXIT = 0               # the checker's exit codes (contract 0.2, section 5): 0 for the status CERTIFIED,
+_UNDECIDED_EXIT = 2               # 2 for UNRESOLVED
 _CONTRACT_OF_VERDICT = {VERDICT_FORMAT: "0.2", VERDICT_FORMAT_03: "0.3"}
 # the key sets of the checker's two verdict formats, taken from the checker's own verdict builders
 _VERDICT_KEYS = {VERDICT_FORMAT: frozenset(_C._verdict_fields(VERDICT_FORMAT, "?", {}, [], None)),
@@ -482,11 +487,17 @@ def _certificate_problem(raw, req, trust):
 
 # ---- outcomes ----
 
+def _memory_ok(m):
+    """Whether `m` is an address-space limit that WorkerLimits accepts (and the JSON form of one in run.json)."""
+    return _is_int(m) and WORKER_MIN_MEMORY <= m <= WORKER_MAX_MEMORY
+
+
 @dataclass(frozen=True)
 class WorkerLimits:
     """Limits of the worker process that runs `check` (`worker.check_in_worker`, POSIX): a wall-clock deadline in
-    seconds (also the CPU limit, rounded up) and an address-space limit in bytes, at least `WORKER_MIN_MEMORY`
-    (1 MiB). A limit below what the interpreter needs to import the checker (about 40 to 48 MiB on CPython 3.12 and
+    seconds (also the CPU limit, rounded up) and an address-space limit in bytes, an int between `WORKER_MIN_MEMORY`
+    (1 MiB) and `WORKER_MAX_MEMORY` (2^63 - 1; a larger value is refused, as it would not be a limit the child can
+    set). A limit below what the interpreter needs to import the checker (about 40 to 48 MiB on CPython 3.12 and
     3.13 on Linux x86-64, observed) gives a `WorkerLimit` ("memory", or "crash" when the interpreter reports the
     failure as another exception), never a verdict."""
     timeout_s: float
@@ -496,8 +507,9 @@ class WorkerLimits:
         t = self.timeout_s
         if type(t) not in (int, float) or not math.isfinite(t) or t <= 0:
             raise _usage("WorkerLimits.timeout_s must be a finite positive number of seconds")
-        if not _is_int(self.memory_bytes) or self.memory_bytes < WORKER_MIN_MEMORY:
-            raise _usage(f"WorkerLimits.memory_bytes must be an int of at least {WORKER_MIN_MEMORY}")
+        if not _memory_ok(self.memory_bytes):
+            raise _usage(f"WorkerLimits.memory_bytes must be an int between {WORKER_MIN_MEMORY} and "
+                         f"{WORKER_MAX_MEMORY} (2^63 - 1)")
 
     def to_json(self) -> dict:
         return {"timeout_ms": math.ceil(self.timeout_s * 1000), "memory_bytes": self.memory_bytes}
@@ -511,7 +523,7 @@ class RunBinding:
     request, the pins and `pin_origin` from the trust context, and for a `Verdict` the contract (from the verdict's
     format) and `acceptance_sha256` from the `CheckResult`, which must agree with the trust context (else
     WorkflowDefect). `write_capsule` refuses an outcome whose binding is not that of the request and trust it is
-    given. No truth value; not picklable."""
+    given. No truth value; not picklable; cannot be subclassed (TypeError)."""
     request_sha256: str
     registry_sha256: str
     expected_registry_sha256: str
@@ -536,6 +548,9 @@ class RunBinding:
         if self.pin_origin not in (PIN_EXPECTED_GIVEN, PIN_LOCAL_SELF) or self.contract not in ("0.2", "0.3") or \
                 not _is_int(self.check_digits):
             raise _usage("RunBinding: pin_origin, contract or check_digits out of range")
+
+    def __init_subclass__(cls, **kwargs):
+        raise TypeError("RunBinding cannot be subclassed: a binding is made only by oscint_cert.workflow")
 
     __bool__ = _no_truth
 
@@ -566,12 +581,16 @@ def _binding(req: EntryRequest, trust: TrustContext, result: _api.CheckResult | 
                       trust.expected_acceptance_sha256, trust.pin_origin, contract, req.check_digits, _token=_TOKEN)
 
 
+_OUTCOMES_SEALED = False  # True once the six variants below are defined: no further subclass of an outcome type
+
+
 @dataclass(frozen=True, kw_only=True)
 class RunOutcome:
     """The result of one run: exactly one of `Verdict`, `TransportFailure`, `WorkerLimit`, `ProducerFailure`,
     `NotRun`, `FacadeError` (a disjoint tagged union; `tag` names the variant). Only `Verdict` has a `status`. No
-    outcome has a truth value. `elapsed_ms` is the wall time observed with a monotonic clock in this process: an
-    observation, not evidence."""
+    outcome has a truth value. No outcome type (this base or a variant) can be subclassed once this module is
+    loaded (TypeError): the six variants are the only ones. `elapsed_ms` is the wall time observed with a monotonic
+    clock in this process: an observation, not evidence."""
     tag: ClassVar[str] = ""
     binding: RunBinding
     elapsed_ms: int | None = None
@@ -589,6 +608,13 @@ class RunOutcome:
         raise TypeError(f"a {type(self).__name__} has no truth value: test its type (or, for a Verdict, compare "
                         "its status)")
 
+    def __init_subclass__(cls, **kwargs):  # inherited by every variant: also Verdict(...) cannot be subclassed
+        if _OUTCOMES_SEALED:
+            raise TypeError(f"{cls.__mro__[1].__name__} cannot be subclassed: the outcome variants are Verdict, "
+                            "TransportFailure, WorkerLimit, ProducerFailure, NotRun and FacadeError, made by "
+                            "oscint_cert.workflow")
+        super().__init_subclass__(**kwargs)
+
 
 def _check_diagnostic(text):
     if type(text) is not str or len(text) > DIAGNOSTIC_LIMIT:
@@ -604,7 +630,7 @@ class Verdict(RunOutcome):
     the verdict's `certificate_sha256`, that the verdict bytes are the result's text and that the binding is the
     result's (statement list, format, acceptance manifest). `route` "in-process": `verify_bytes` in this process;
     "worker": the checker's command line in a worker within `limits` (`verify_bytes` did not run in this process).
-    Not picklable."""
+    Not picklable; cannot be subclassed (TypeError)."""
     tag: ClassVar[str] = "verdict"
     result: _api.CheckResult
     certificate: bytes
@@ -658,7 +684,8 @@ class Verdict(RunOutcome):
 @dataclass(frozen=True, kw_only=True)
 class TransportFailure(RunOutcome):
     """No verdict: the checker did not examine the certificate (contract 0.2, section 5; exit code 3), e.g. bytes
-    over a limit, or a trust input refused in the worker. `certificate`: the bytes the producer wrote, if any."""
+    over a limit, or a trust input refused in the worker (an exit 3 of the worker whose standard error names a
+    MemoryError is a `WorkerLimit` "memory" instead). `certificate`: the bytes the producer wrote, if any."""
     tag: ClassVar[str] = "transport-failure"
     code: int = 3
     diagnostic: str
@@ -679,9 +706,9 @@ class TransportFailure(RunOutcome):
 @dataclass(frozen=True, kw_only=True)
 class WorkerLimit(RunOutcome):
     """No verdict: the worker running `check` hit its deadline ("timeout"), ran out of memory ("memory": also a
-    verdict of the worker's checker that reports a MemoryError) or ended otherwise ("crash": also a verdict of the
-    worker's checker that reports an internal failure). Distinct from UNRESOLVED: the certificate was not examined
-    to the end within the limits."""
+    verdict of the worker's checker that reports a MemoryError, and an exit 3 whose standard error names one) or
+    ended otherwise ("crash": also a verdict of the worker's checker that reports an internal failure). Distinct from
+    UNRESOLVED: the certificate was not examined to the end within the limits."""
     tag: ClassVar[str] = "worker-limit"
     kind: str
     diagnostic: str
@@ -749,6 +776,7 @@ class FacadeError(RunOutcome):
 
 _OUTCOMES = (Verdict, TransportFailure, WorkerLimit, ProducerFailure, NotRun, FacadeError)
 OUTCOME_TAGS = tuple(c.tag for c in _OUTCOMES)
+_OUTCOMES_SEALED = True
 
 
 # ---- execution ----
@@ -816,6 +844,16 @@ def _limit_failure(v):
     return None
 
 
+def _accepted_coherent(v):
+    """Contract 0.3, sections 4 and 5, for a verdict of format 0.3 under the facade's trust context (which then has
+    an acceptance manifest): `accepted` is null, true or false, and a verdict whose status has exit code 0 has
+    `accepted` true (rule 7; both kinds the facade requests, lattice-envelope and hop-entry, are theorem-bearing)."""
+    a = v.get("accepted")
+    if a is not None and a is not True and a is not False:
+        return False
+    return _api._EXIT[v["status"]] != _CERTIFIED_EXIT or a is True
+
+
 def _make_verdict(req, trust, res, raw, route, limits, t0):
     return Verdict(binding=_binding(req, trust, res), result=res, certificate=raw,
                    verdict_bytes=res.verdict_json.encode("utf-8"), route=route, limits=limits,
@@ -868,6 +906,11 @@ def _check_bound(raw, trust, req, limits, t0):
             return WorkerLimit(binding=binding, kind=kind, exit_code=o.exit_code, certificate=raw, limits=limits,
                                diagnostic=_bounded("the worker's checker reported an exception under the limits: " +
                                                    "; ".join(str(r) for r in v["reasons"])), elapsed_ms=_elapsed(t0))
+        if v.get("kind") != req.kind:
+            raise WorkflowDefect("the worker's verdict is not about the request's kind")
+        if v["format"] == VERDICT_FORMAT_03 and not _accepted_coherent(v):
+            raise WorkflowDefect("the worker's verdict has an `accepted` that is not coherent with its status "
+                                 "(contract 0.3, rule 7)")
         # the checker's own constructor on the checker's own printed verdict; verify_bytes does not run again here
         return _make_verdict(req, trust, _api._result(text), raw, "worker", limits, t0)
     if o.kind == "transport":
@@ -902,7 +945,11 @@ def execute_entry(req: EntryRequest, trust: TrustContext, *, worker_limits: Work
     these bytes, names the trust context's statement list, pin, acceptance manifest and format, and that the exit
     code is its status's (else WorkflowDefect). A worker verdict that reports an exception inside the checker (an
     internal failure, or a MemoryError) is a `WorkerLimit` ("memory" for a MemoryError, else "crash"), never a
-    `Verdict`; "timeout", "memory" and "crash" of the worker are `WorkerLimit`s, exit code 3 a `TransportFailure`.
+    `Verdict`; any other worker verdict must also name the request's kind and, under contract 0.3, have an `accepted`
+    coherent with its status (null, true or false; true for a status of exit code 0), else WorkflowDefect.
+    "timeout", "memory" and "crash" of the worker are `WorkerLimit`s, exit code 3 a `TransportFailure` (or a
+    `WorkerLimit` "memory" when the worker's standard error names a MemoryError: the checker reports some
+    MemoryErrors as transport errors, e.g. while it chooses the verdict format under contract 0.3 pins).
     The deadline and the memory limit bound the worker only: the producer always runs in this process, under the
     checker's algorithmic budgets but with no deadline. A `ProducerError` becomes a `ProducerFailure`."""
     if type(req) is not EntryRequest:
@@ -1146,6 +1193,17 @@ _DETAIL = {"verdict": lambda o: {"route": o.route},
            "facade-error": lambda o: {"kind": o.kind, "diagnostic": o.diagnostic}}
 
 
+def _python_version():
+    """The interpreter's version, never empty: `platform.python_version()`, or else the one of `sys.version_info`."""
+    return platform.python_version() or "{}.{}.{}".format(*sys.version_info[:3])
+
+
+def _python_implementation():
+    """The interpreter's implementation, never empty: `platform.python_implementation()`, or else
+    `sys.implementation.name`."""
+    return platform.python_implementation() or sys.implementation.name
+
+
 def _run_record(outcome, req, cert, verdict, source_commit):
     b = outcome.binding
     exit_code = {"verdict": lambda o: o.exit_code, "transport-failure": lambda o: o.code,
@@ -1172,8 +1230,7 @@ def _run_record(outcome, req, cert, verdict, source_commit):
         "elapsed_ms": outcome.elapsed_ms,
         "assumptions": _assumptions(req),
         "unit_metadata": req.unit_metadata,
-        "toolchain_or_release": {"python": platform.python_version(),
-                                 "implementation": platform.python_implementation(),
+        "toolchain_or_release": {"python": _python_version(), "implementation": _python_implementation(),
                                  "oscint_cert": __version__, "source_commit": source_commit},
         "algorithm": req.algorithm,
         "limits": None if limits is None else limits.to_json(),
@@ -1185,15 +1242,17 @@ def write_capsule(directory, outcome: RunOutcome, request: EntryRequest, trust: 
                   source_commit: str | None = None) -> str:
     """Write the evidence capsule `oscint-run/1` of `outcome` into the NEW directory `directory` (its parent must
     exist; an existing path, even an empty directory, raises CapsuleError: nothing is overwritten). Before anything is
-    written: `outcome` must have been computed for `request` and `trust` (its binding), and certificate bytes it
-    carries must be a certificate of `request` (at most 1 MiB, strict JSON, the request's kind and producer inputs,
-    the trust context's format), else CapsuleError. Files, in this order, each created exclusively, relative to the
-    new directory opened without following a symbolic link, and synced: `request.json` (the request's canonical
-    description), `certificate.json` (the producer's raw bytes, when there are any), `verdict.json` (the checker's raw
-    bytes, for a `Verdict`), and last `run.json` (the record; a directory without it is incomplete). A failure after
-    the directory was created raises `CapsuleWriteError`, which names the partial directory and leaves it in place.
-    `source_commit`: None, or the 40- or 64-character lower-case hexadecimal commit of the source used. Returns the
-    directory's path."""
+    written: `outcome` must have been computed for `request` and `trust` (its binding, derived again here from the
+    request, the trust context and, for a `Verdict`, its `CheckResult`, which must agree with the trust context);
+    for a `Verdict`, the SHA-256 of its certificate must be its result's `certificate_sha256` and its verdict bytes
+    its result's verdict text; and certificate bytes the outcome carries must be a certificate of `request` (at most
+    1 MiB, strict JSON, the request's kind and producer inputs, the trust context's format), else CapsuleError.
+    Files, in this order, each created exclusively, relative to the new directory opened without following a symbolic
+    link, and synced: `request.json` (the request's canonical description), `certificate.json` (the producer's raw
+    bytes, when there are any), `verdict.json` (the checker's raw bytes, for a `Verdict`), and last `run.json` (the
+    record; a directory without it is incomplete). A failure after the directory was created raises
+    `CapsuleWriteError`, which names the partial directory and leaves it in place. `source_commit`: None, or the 40-
+    or 64-character lower-case hexadecimal commit of the source used. Returns the directory's path."""
     if type(outcome) not in _OUTCOMES:
         raise _usage("outcome must be a RunOutcome (Verdict, TransportFailure, WorkerLimit, ProducerFailure, NotRun, "
                      "FacadeError)")
@@ -1202,7 +1261,23 @@ def write_capsule(directory, outcome: RunOutcome, request: EntryRequest, trust: 
     _require_trust(trust)
     if source_commit is not None and (type(source_commit) is not str or not _COMMIT.fullmatch(source_commit)):
         raise _usage("source_commit must be None or 40 or 64 lower-case hexadecimal characters")
-    if outcome.binding != _binding(request, trust):
+    result = None
+    if type(outcome) is Verdict:  # re-checked here, also for an object that was not made by the facade's path
+        result = getattr(outcome, "result", None)
+        if type(result) is not _api.CheckResult:
+            raise CapsuleError("the Verdict's result is not a CheckResult made by the checker")
+        if type(getattr(outcome, "certificate", None)) is not bytes:
+            raise CapsuleError("the Verdict's certificate is not bytes")
+        if _sha(outcome.certificate) != result.certificate_sha256:
+            raise CapsuleError("the Verdict's certificate is not the bytes its result is about (SHA-256)")
+        if getattr(outcome, "verdict_bytes", None) != result.verdict_json.encode("utf-8"):
+            raise CapsuleError("the Verdict's verdict bytes are not its result's verdict text")
+    try:
+        want = _binding(request, trust, result)  # for a Verdict, derived from its result as well
+    except WorkflowDefect:
+        raise CapsuleError("the Verdict's result disagrees with this trust context (its format, statement list, pin "
+                           "or acceptance manifest)") from None
+    if getattr(outcome, "binding", None) != want:
         raise CapsuleError("the outcome was not computed for this request and trust context (its binding differs)")
     cert = getattr(outcome, "certificate", None)
     if cert is not None:
@@ -1251,8 +1326,11 @@ class CapsuleReport:
     """The result of `verify_capsule`. `problems`: empty exactly when the capsule is consistent. `replay`: the
     independent outcome of this replay, or None when the capsule has no certificate or its certificate is not bound
     to its request. `recorded_outcome` and `pin_origin`: the outcome tag and the pin origin that run.json records,
-    only when the capsule is consistent (every check passed; else None); they are recorded claims checked for form,
-    not facts the capsule can prove. No truth value: read `consistent` or `problems`."""
+    only when the capsule is consistent (every check passed; else None); they are recorded claims checked for form
+    (and the recorded outcome, where the replay can contradict it, against the replay: a recorded verdict must be
+    the replayed one, and a recorded transport-failure must not replay in process to a verdict; a recorded
+    worker-limit depends on the worker's resources and is checked for form only), not facts the capsule can prove.
+    No truth value: read `consistent` or `problems`."""
     directory: str
     problems: tuple[str, ...]
     replay: RunOutcome | None
@@ -1281,6 +1359,11 @@ _DETAIL_VALUES = {("verdict", "route"): ("in-process", "worker"), ("transport-fa
 
 def _short_text(v, n):
     return type(v) is str and len(v) <= n and v.isprintable()
+
+
+def _label_text(v):
+    """A non-empty printable text of at most 64 characters (the interpreter's version and implementation)."""
+    return _short_text(v, 64) and v != ""
 
 
 def _run_problems(run, req, trust):
@@ -1366,9 +1449,9 @@ def _run_problems(run, req, trust):
     lim = run["limits"]
     if lim is not None and (type(lim) is not dict or set(lim) != {"timeout_ms", "memory_bytes"} or
                             type(lim["timeout_ms"]) is not int or lim["timeout_ms"] < 1 or
-                            type(lim["memory_bytes"]) is not int or lim["memory_bytes"] < WORKER_MIN_MEMORY):
+                            not _memory_ok(lim["memory_bytes"])):
         p.append(f"run.json: limits {_show(lim)} is not null or the JSON form of WorkerLimits (timeout_ms >= 1, "
-                 f"memory_bytes >= {WORKER_MIN_MEMORY})")
+                 f"memory_bytes between {WORKER_MIN_MEMORY} and {WORKER_MAX_MEMORY})")
     route = detail.get("route") if tag == "verdict" and type(detail) is dict else None
     if (tag == "worker-limit" or route == "worker") and lim is None:
         p.append("run.json records a worker run without limits")
@@ -1376,12 +1459,13 @@ def _run_problems(run, req, trust):
         p.append(f"run.json records limits for a run without a worker (outcome {tag})")
     tr = run["toolchain_or_release"]
     if type(tr) is not dict or set(tr) != {"python", "implementation", "oscint_cert", "source_commit"} or \
-            not _short_text(tr["python"], 64) or not _short_text(tr["implementation"], 64) or \
+            not _label_text(tr["python"]) or not _label_text(tr["implementation"]) or \
             tr["oscint_cert"] != run["checker_version"] or \
             not (tr["source_commit"] is None or (type(tr["source_commit"]) is str and
                                                  _COMMIT.fullmatch(tr["source_commit"]))):
-        p.append("run.json: toolchain_or_release is not an object with exactly python, implementation, oscint_cert "
-                 "(the checker_version) and source_commit (null or a hexadecimal commit)")
+        p.append("run.json: toolchain_or_release is not an object with exactly python and implementation (each a "
+                 "non-empty short printable text), oscint_cert (the checker_version) and source_commit (null or a "
+                 "hexadecimal commit)")
     if run["labels"] != _LABELS:
         p.append("run.json: labels are not the facade's labels")
     if req is not None:
@@ -1450,9 +1534,14 @@ def verify_capsule(directory, trust: TrustContext, *, worker_limits: WorkerLimit
       `trust`). Only then is the certificate replayed: the checker runs again (`verify_bytes`, or a worker with
       `worker_limits`) on the saved bytes with the request's `check_digits`, bound to that request, and when the
       capsule records a verdict the replay must be a verdict equal to verdict.json byte for byte, with the recorded
-      exit code.
-    The replay's own outcome is returned separately (`replay`). Reads only; extracts no archive; executes nothing from
-    the capsule. CapsuleError if `directory` cannot be opened as a directory."""
+      exit code; when it records a transport-failure (which does not depend on resources) and the replay ran in
+      process (no `worker_limits`) under the same pins as recorded, the replay must not be a verdict (a verdict
+      contradicts the recorded outcome; a replay in a worker is not compared with it).
+    The replay's own outcome is returned separately (`replay`). What run.json records that no replay determines
+    (elapsed time, the limits, the toolchain, `pin_origin`, a worker-limit, which depends on the worker's resources
+    and is never compared with the replay, and an outcome without a certificate) is checked for form and consistency
+    only. Reads only; extracts no archive; executes nothing from the capsule. CapsuleError if
+    `directory` cannot be opened as a directory."""
     _require_trust(trust)
     if worker_limits is not None and type(worker_limits) is not WorkerLimits:
         raise _usage("worker_limits must be None or WorkerLimits")
@@ -1554,6 +1643,15 @@ def _verify_at(path, dfd, trust, worker_limits):
                     if run.get("outcome") == "verdict" and run.get("exit_code") != replay.exit_code:
                         problems.append(f"run.json: exit_code {_show(run.get('exit_code'))} is not the replayed "
                                         f"verdict's exit code ({replay.exit_code})")
+            elif keys_ok and worker_limits is None and type(replay) is Verdict and \
+                    run.get("outcome") == "transport-failure" and \
+                    run.get("registry_sha256") == trust.registry_sha256 and \
+                    run.get("acceptance_sha256") == trust.acceptance_sha256:
+                # a transport failure does not depend on resources; a worker limit does, so a recorded worker-limit
+                # is never compared with this unbounded replay (it stays a claim checked for form)
+                problems.append("run.json records the outcome transport-failure (the checker did not examine the "
+                                "certificate), but certificate.json replays in process, under the same pins, to a "
+                                f"verdict (exit code {replay.exit_code}): the recorded outcome contradicts the replay")
     ok = not problems
     return CapsuleReport(path, tuple(problems), replay, run["outcome"] if ok else None,
                          run["pin_origin"] if ok else None)

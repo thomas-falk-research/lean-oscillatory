@@ -567,7 +567,18 @@ _REJECT_FLOATS_BUDGET = 1 << 20  # values visited; a certificate's inputs have a
 def _reject_floats(inputs):
     """FloatInputError for a Python float anywhere in `inputs`: in every Mapping (a dict or any other) and every
     Sequence that is not text or bytes (a list, a tuple or any other), each visited once. More than
-    `_REJECT_FLOATS_BUDGET` values is a ProducerError (not examined further)."""
+    `_REJECT_FLOATS_BUDGET` values is a ProducerError (not examined further). Any other exception raised while the
+    inputs are traversed (by a custom Mapping or Sequence, a key's repr, ...) is a ProducerError that names its type:
+    such inputs cannot be examined."""
+    try:
+        _find_floats(inputs)
+    except ProducerError:  # FloatInputError, or the budget
+        raise
+    except Exception as e:  # noqa: BLE001 -- raised by the caller's own containers: never a raw exception
+        raise ProducerError(f"inputs: they could not be traversed ({type(e).__name__} raised by an input)") from None
+
+
+def _find_floats(inputs):
     stack, seen, n = [("inputs", inputs)], set(), 0
     while stack:
         where, v = stack.pop()

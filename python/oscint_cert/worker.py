@@ -18,10 +18,12 @@ A worker failure is never a verdict. `outcome.kind` is one of:
                1 REJECTED, 2 UNRESOLVED); `outcome.verdict` is the parsed verdict object and `outcome.stdout` the
                raw bytes printed;
   "transport"  exit 3: a command-line, transport or registry error; no verdict (the checker's own message is in
-               `outcome.stderr`);
+               `outcome.stderr`); an exit 3 whose standard error names a MemoryError is "memory" instead;
   "timeout"    the wall-clock deadline passed (the worker was killed) or the CPU-time limit was reached; no verdict;
   "memory"     the worker ran out of memory: a MemoryError that the checker did not turn into a verdict (also while
-               the interpreter imports the checker under the limit), or the worker was killed by the kernel; no
+               the interpreter imports the checker under the limit, and also one that the checker reported as a
+               transport error, exit 3, e.g. "the verdict format could not be chosen (internal failure of the
+               checker: MemoryError ...)" under contract 0.3 pins), or the worker was killed by the kernel; no
                verdict;
   "crash"      any other end (a signal, an unexpected exit code, output that is not a verdict, a verdict whose exit
                code is not its status's, standard output longer than `STDOUT_CAP`, limits that could not be set);
@@ -165,8 +167,8 @@ def check_in_worker(certificate, statements, *, extra_args=(), timeout_s=60.0, m
         if type(verdict) is dict and verdict.get("status") in _EXIT and _EXIT[verdict["status"]] == rc:
             return WorkerOutcome("verdict", rc, verdict, text, out)
         return WorkerOutcome("memory" if "MemoryError" in text else "crash", rc, None, text, out)
-    if rc == 3:
-        return WorkerOutcome("transport", rc, None, text, out)
+    if rc == 3:  # a MemoryError the checker reported as a transport error (e.g. while choosing the verdict format)
+        return WorkerOutcome("memory" if "MemoryError" in text else "transport", rc, None, text, out)
     if rc == -signal.SIGXCPU:
         return WorkerOutcome("timeout", rc, None, text, out)
     if "MemoryError" in text or rc == -signal.SIGKILL:
