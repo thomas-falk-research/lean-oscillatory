@@ -9,7 +9,47 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 20, 2026-11-30/12-01, branch `claude/nice-johnson-1vq2nh`, pull request 29, open; read first)
+## Resume here (session-20 wrap-up, 2026-12-02, branch `claude/nice-johnson-1vq2nh` at main ba6df4c plus one records commit, no pull request; read first)
+
+- **v0.8.0 is published** (by the owner, 2026-12-02T05:16:49Z, with `tools/publish_release.sh`): the annotated tag
+  `v0.8.0` points at ba6df4c, the merge of pull request 29 into `main`. Its tree equals that of 96c1ca3 (the pull
+  request's head, the evidence commit) and of the merge-test commit 276c43c that the final verify run tested. The
+  release's assets and body are byte for byte those of `release-candidate` run 46721147907 (44 of 44 jobs passed);
+  the comparator check (owner decision 15) passed on that run and on the pull request's final verify run (46680599806,
+  attempt 2; attempt 1 was cancelled by a runner hang and is kept). c4e4576 is the replayed commit, not the tagged
+  one. Details: session log rows from 15:25 on 2026-12-01; ledger row REL-080.
+- **First thing to do:** read `post-release.yml` run 46815947021 (at the wrap-up `check` had passed and
+  `consumer-release` was running; `pins-pr` follows). The owner merges `release/v0.8.0-pins` when `ci` and `verify`
+  are green and records the Zenodo version DOI (`CITATION.cff`, README).
+- **Order of work now** (`docs/decisions/2026-12-01-session20-owner-decisions.md`, "Order after the release"): REP-C
+  item 7 (early stale-build inventory; the new lesson goes through the rule-file procedure) and item 5 (one consumer
+  verification); then items 6, 10, 8, 9, interleaved with CONE's return from 01d8042 and its freeze, and the fresh
+  review of ACCEPT-R14, under the exclusive Lean lock. The research programme continues alongside (decision 11).
+- **Comparator check:** `tools/check_comparator_jobs.py` is the script used for the release, committed byte for byte
+  (SHA-256 8874d003…9cdc, read-only, not wired into CI; its docstring states the rule). It passes runs 46592820593,
+  46680599806 (attempt 2) and 46721147907, and fails 46461649501 (CHEB and SPLIT skipped), 46552605211, a wrong subject
+  or workflow, `ci.yml` run 46592820546 and 46680599806 attempt 1. Its raw material (the recorded API responses of
+  46461649501, the 15 mutations and their stub `gh` scripts, which hold the old session's scratch paths) is in the
+  owner's private archive `session20-release080-evidence.tar.gz` (SHA-256 ca69a06e…2d9f); REP-C item 10 makes
+  path-clean committed fixtures from it. Ask the owner for it; the public runs' logs can also be recorded again from
+  GitHub while GitHub keeps them.
+- **ACCEPT-R14:** the original archive (tarball SHA-256 2e5bc475…f680, 88 files) is the owner's private copy and
+  never enters the repository. The repository-safe derivative (owner decision 16) needs that archive from the owner.
+  Known: `accept-r14.patch` changes six files (`Makefile`, `docs/acceptance/README.md`, `tools/acceptance.py`,
+  `tools/test_acceptance.py`, `tools/release_preflight.sh`, `tools/src/bin/verify_all.rs`) and adds a seventh, the
+  receipt producer replay_receipt.py in the tools directory (not in the tree); its base blobs are unchanged from a5ade5e through ba6df4c, and `git apply --check`
+  passes on ba6df4c. Leave out the brief, the agent's report and `start.txt`; the outputs hold scratch paths; inspect
+  every other file before anything enters the tree. R14 stays unaccepted until its fresh review.
+- **Follow-ups from this release (for REP-C):** a timeout and retries on the `apt-get` step of `setup-lean`; the replay
+  job's runtime varies by runner (lean-replay step 48.5 and 77.3 min on the same commit; the release-candidate replay
+  job 85 of its 120 min); `tools/publish_release.sh` portability (GNU `find -printf` and `sha256sum --strict --quiet`
+  stopped the owner's macOS dry run for v0.7.0 and again for v0.8.0; GNU findutils and coreutils first on the path
+  worked both times) and its tool requirements in the notes' publishing section, which the lead's hand-off of
+  v0.8.0 omitted (process deviation, logged).
+- **Still current from the block below:** the owner decisions open (FRG C-1; HOP-E activation), CONE's state, the
+  development checkers, and the open items carried.
+
+## Resume here (session 20, 2026-11-30/12-01, branch `claude/nice-johnson-1vq2nh`, pull request 29, merged 2026-12-01; historical up to the release)
 
 - **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's directives and
   decisions of 2026-11-30 and 2026-12-01 (`docs/decisions/2026-11-30-session20-owner-decisions.md`; later decisions in
