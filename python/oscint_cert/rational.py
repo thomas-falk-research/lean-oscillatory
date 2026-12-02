@@ -22,7 +22,15 @@ MAX_NUMERAL = 4000  # a numeral longer than this is beyond the supported range (
 _NUM = re.compile(r"-?[0-9]+(?:/[0-9]+|\.[0-9]+)?", re.ASCII)
 
 
-_REPR = reprlib.Repr(maxlevel=3, maxlist=6, maxdict=6, maxstring=60, maxother=60, maxlong=60)
+# The limits are set as attributes: `reprlib.Repr` takes them as keyword arguments only from Python 3.12, and the
+# package supports 3.11 (session 21: with keyword arguments the package could not be imported on 3.11).
+_REPR = reprlib.Repr()
+_REPR.maxlevel = 3
+_REPR.maxlist = 6
+_REPR.maxdict = 6
+_REPR.maxstring = 60
+_REPR.maxother = 60
+_REPR.maxlong = 60
 
 
 def show(v) -> str:
