@@ -1,0 +1,1 @@
+{"format":"oscint-residual-output/0","development_only":true,"d":1,"degree":0,"digits":6,"residual_sites":60,"exterior_sites":56,"e0sq":"4","residual_sq":["60"],"E":"60","bernstein_sq":["60"],"B2":"60","up_e0":"2","up_E":"7745967/1000000","up_bernstein":["7745967/1000000"],"radius_gram":"9745967/1000000","radius_l1":"9745967/1000000"}
