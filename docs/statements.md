@@ -2626,6 +2626,27 @@ and the plant record are documentation; nothing here is a claim of the repositor
 `Challenge.lean` that the removal had taken out. The statements are those drafted and tested in session 20; nothing
 in them was changed, and no proof of them exists. The paragraph above stays as the record of release 0.8.0.
 
+**Frozen on 2026-12-02** (stamp `stamps/20261202T165633Z-21affbe4ee5e`, commit 21affbe; pins in 567ca1d). From here on
+the five statements are claims of the repository in the sense of `docs/STATUS.md`: stated and frozen, not proved.
+
+**Clarifications of 2026-12-02, after the blind pre-proof review** (`review/2026-12-02-CONE-preproof-answers.md`; the
+Lean text is frozen and unchanged; the numbered items below are left as written and are read with these notes).
+- Order (items 8(a), 8(b)): the header of the Lean file says that no Lean proof of these statements existed before
+  the stamp. Exactly: no proof of CONE-W, CONE-X or CONE-E existed; the implications CONE-W ⇒ CONE-T and
+  CONE-W ⇒ CONE-A and the case `D = 0` of CONE-E were compiled in the sanity layer before the freeze. The same header
+  lists `GaussianInt.toComplex` among the frozen definitions of FRG and PRP; it is Mathlib's, and CONE-X reuses none.
+- Item 1: `I₀(2|t|) > 1` for `t ≠ 0` (at `t = 0` it is 1).
+- Item 8(c): the instance `q = 100`, `t = 1/50` is for the hopping `h(±1) = 1` and shows the factor `2` of CONE-W only
+  (three sites give at least 9.77 against `e² ≈ 7.39`). At that instance the corresponding variants of CONE-T and
+  CONE-A are not violated. Their instances in the sanity layer are `bite_tail_factor` (`q = 100`, `t = 1/20`,
+  `Q = 10⁶`) and `bite_amp_half` (`q = 100`, `t = 3/50`, site 3); "CONE-A's constant 1" means the coefficient 1 of
+  `|t| B_q` in the exponent, against 1/2.
+- Item 8(d): for CONE-T, as for CONE-W, `q_j > 0` bites only from `d = 2`. For CONE-W a negative nonzero `q_j` gives the
+  same squared weights and the same rate as `|q_j|`, so positivity is more than that statement needs; it is kept.
+- Item 8(g): `E_{1,2}(10) = 62742241/256 ≈ 2.45·10⁵` (not `2.4·10⁵`).
+- CONE-E: the hypothesis `D > 0` of the Lean text is part of the statement (the bold paragraph gives it only through
+  the notation).
+
 Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
 planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
 registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
