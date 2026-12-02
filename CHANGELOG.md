@@ -21,17 +21,22 @@ reviews pending. No existing entry changes.
 
 ### Process and tooling
 
-- `tools/publish_release.sh` runs on macOS as shipped (bash 3.2 and the BSD tools) plus `git` and `gh`: the dry runs
-  of v0.7.0 and v0.8.0 stopped there at `find -printf` and `sha256sum --strict --quiet`, and worked only with GNU
-  findutils and coreutils first on `PATH`. The asset listing now uses POSIX `find`, and `SHA256SUMS` is checked by a
-  verifier in the script that hashes with the first of `sha256sum`, `shasum` and `openssl` that passes a known-answer
-  test. No check is weaker: the verifier also refuses what `sha256sum --strict` accepts (blank lines, CRLF, comment
+- `tools/publish_release.sh` no longer uses GNU-only options: the dry runs of v0.7.0 and v0.8.0 stopped on macOS at
+  `find -printf` and `sha256sum --strict --quiet`, and worked only with GNU findutils and coreutils first on `PATH`.
+  The asset listing uses POSIX `find`, and `SHA256SUMS` is checked by a verifier in the script that hashes with the
+  first of `sha256sum`, `shasum` and `openssl` that passes a known-answer test. Every run first checks its tools and
+  stops with the list of what is missing (`--requirements` does only that). Not yet run on a Mac: the self-test
+  passes under three simulated BSD userlands (scripts that refuse GNU-only options; no `sha256sum`; `openssl` only),
+  which is not macOS; it now ends with a summary to compare (`CONTRIBUTING.md` has the command for the owner's Mac).
+  `tools/release_preflight.sh` still needs GNU coreutils and sed.
+- The asset checks of `tools/publish_release.sh` are stricter, none is weaker: the artifact's `dist/` must hold
+  exactly the three assets, each a regular file with one hard link (no symbolic link, directory, FIFO or other
+  entry; no name with a path separator, `..`, a leading dash, a control character or a newline; names compared as
+  lines); `SHA256SUMS` must list exactly `statements.json` and `oscint_check.py`, once each, in the lines GNU
+  `sha256sum` writes (64 lowercase hex digits, two spaces, the name), and every line is judged as text before any
+  listed file is opened. What `sha256sum --strict` accepts and the verifier refuses: blank lines, CRLF, comment
   lines, uppercase digests, the binary marker, BSD-style lines, a name with a directory part or `..`, a name listed
-  twice), and asset names are compared as lines, so a name with a space or a newline cannot pass. Every run first
-  checks its tools and stops with the list of what is missing (`--requirements` does only that). The self-test
-  compares each replacement with the GNU form where that exists and runs again under three simulated BSD userlands
-  (GNU-only options refused; no `sha256sum`; `openssl` only). Not yet run on a real macOS machine.
-  `tools/release_preflight.sh` still calls `sha256sum` and, in its self-test, `sed -i` (it runs in CI and on Linux).
+  twice. The comparisons with the files of the release commit, the release body and the attestations are unchanged.
 
 ## v0.8.0 — 2026-12-02
 
