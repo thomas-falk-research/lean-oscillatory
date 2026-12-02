@@ -113,6 +113,11 @@ jobs:
           then run the same command without \`--dry-run\`, which checks again, tags, creates the release as a draft,
           checks its assets and publishes it. Never create the tag or the release by hand.
 
+          The script first checks its tools and stops if one is missing (\`tools/publish_release.sh --requirements\`
+          does only that): bash 3.2 or newer, \`git\`, \`gh\` 2.49 or newer, one of \`shasum\`, \`sha256sum\` and
+          \`openssl\`, and standard POSIX tools. macOS as shipped plus \`git\` and \`gh\` is enough; GNU coreutils and
+          findutils are not needed.
+
           \`\`\`bash
           git fetch origin && git switch --detach $SHA
           tools/publish_release.sh $TAG $SHA ${{ github.run_id }} --dry-run

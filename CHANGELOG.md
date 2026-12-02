@@ -19,6 +19,20 @@ CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped
 `stamps/20261202T180034Z-4ba28023dd56`; proved in Lean on 2026-12-02 (route `docs/proof-CONE.md`); replay and post-proof
 reviews pending. No existing entry changes.
 
+### Process and tooling
+
+- `tools/publish_release.sh` runs on macOS as shipped (bash 3.2 and the BSD tools) plus `git` and `gh`: the dry runs
+  of v0.7.0 and v0.8.0 stopped there at `find -printf` and `sha256sum --strict --quiet`, and worked only with GNU
+  findutils and coreutils first on `PATH`. The asset listing now uses POSIX `find`, and `SHA256SUMS` is checked by a
+  verifier in the script that hashes with the first of `sha256sum`, `shasum` and `openssl` that passes a known-answer
+  test. No check is weaker: the verifier also refuses what `sha256sum --strict` accepts (blank lines, CRLF, comment
+  lines, uppercase digests, the binary marker, BSD-style lines, a name with a directory part or `..`, a name listed
+  twice), and asset names are compared as lines, so a name with a space or a newline cannot pass. Every run first
+  checks its tools and stops with the list of what is missing (`--requirements` does only that). The self-test
+  compares each replacement with the GNU form where that exists and runs again under three simulated BSD userlands
+  (GNU-only options refused; no `sha256sum`; `openssl` only). Not yet run on a real macOS machine.
+  `tools/release_preflight.sh` still calls `sha256sum` and, in its self-test, `sed -i` (it runs in CI and on Linux).
+
 ## v0.8.0 — 2026-12-02
 
 A minor release (prepared; the owner publishes). Before 1.0.0 a minor release may change statements; this one changes no
