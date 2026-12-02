@@ -470,3 +470,16 @@ bounds (arXiv:2611.27359); none is about the Taylor remainder of a single matrix
 identity. Recalled, not re-read: SPLIT-T and SPLIT-G are self-adjointness applied `p` times; RES-M is Taylor's
 remainder in integral form with the Cauchy–Schwarz inequality and unitarity. Conclusion: classical; nothing is claimed
 as new.
+
+## Batch CONE: prior art found before the freeze (2026-12-02, session 21)
+
+Search by the lead on 2026-12-02 (alphaXiv `discover_papers`, one query: exponentially weighted `ℓ²` bounds for the
+unitary group of a finite-range lattice hopping operator, of Combes–Thomas or Lieb–Robinson type, with explicit
+constants). Found, by title and abstract only (none read in full in this session): Lieb–Robinson bounds derived from
+the Combes–Thomas estimate for quantum spin systems (arXiv:2610.28927); maximal-velocity bounds for few-body quantum
+mechanics with general dispersion relations (arXiv:2409.01473); Lieb–Robinson bounds for quantum walks in electric
+fields (arXiv:2611.20516). The mechanism of CONE-W, conjugating the generator by an exponential weight and bounding the
+anti-Hermitian part of the conjugated operator, is the Combes–Thomas argument (J. M. Combes and L. Thomas, Comm.
+Math. Phys. 34, 251–270 (1973), recalled, not re-read), standard for lattice Schrödinger operators. Nothing new is
+claimed for the bound. Not found: a machine-checked statement of it, or the rational majorant CONE-X as a checkable
+form. One search of one index is not a survey; absence of a result here is not evidence of novelty.

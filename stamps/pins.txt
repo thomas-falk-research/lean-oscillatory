@@ -167,3 +167,9 @@ OscInt.Statements.SplitGaussWalkStatement stamps/20261130T140411Z-2ca5fddf5271
 OscInt.Statements.SplitMomentStatement stamps/20261130T140411Z-2ca5fddf5271
 challenge:comparator-CHEB.json stamps/20261130T140411Z-2ca5fddf5271
 challenge:comparator-SPLIT.json stamps/20261130T140411Z-2ca5fddf5271
+OscInt.Statements.ConeWeightedStatement stamps/20261202T165633Z-21affbe4ee5e
+OscInt.Statements.ConeTailStatement stamps/20261202T165633Z-21affbe4ee5e
+OscInt.Statements.ConeAmplitudeStatement stamps/20261202T165633Z-21affbe4ee5e
+OscInt.Statements.ConeExpStatement stamps/20261202T165633Z-21affbe4ee5e
+OscInt.Statements.HopTailStatement stamps/20261202T165633Z-21affbe4ee5e
+challenge:comparator-CONE.json stamps/20261202T165633Z-21affbe4ee5e
