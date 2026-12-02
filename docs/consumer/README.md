@@ -127,7 +127,9 @@ files only, without their support modules and fixtures; run the tests from a che
 Python versions, observed 2026-12-02 on that machine: 3.13.18 and 3.12.3 run the workflow and the test-suite; under
 3.11.18 the package cannot be imported (a `TypeError` from `reprlib.Repr` in `oscint_cert/rational.py`), so every
 command ends with a traceback, exit code 1 and nothing on standard output, although the metadata declares 3.11.
-Use 3.12 or later until that is fixed, and never read an exit code without the verdict it belongs to.
+That was fixed on the same day, with a regression test (the limits are now set as attributes); after the fix the
+package imports and the CI test line passes under 3.11.18 (531 tests). A checkout older than the fix needs 3.12 or
+later. Never read an exit code without the verdict it belongs to.
 
 Rust, from `rust/oscint-cert/` (dependencies are pinned in `Cargo.lock` and fetched from crates.io; the crate
 itself is `publish = false`):
@@ -182,7 +184,7 @@ standard output (contract 0.1, section 5, "Exit codes"; contract 0.2, section 5,
 No input of this run reached CERTIFIED for `hop-entry`. With the SYNTHETIC fixture list and manifest (matrix row
 N03) the fixture `lattice-envelope` certificate of format 0.3 is CERTIFIED by both checkers, as the matrix expects;
 that shows the mechanism and is not an acceptance. An exit code alone is not a verdict: exit code 1 is also what the
-Python interpreter returns for an uncaught error (the Python 3.11 case above), so read the status from the verdict
+Python interpreter returns for an uncaught error (the Python 3.11 case above, before its fix), so read the status from the verdict
 on standard output and treat an empty standard output as "no verdict".
 
 In Python code use `PinnedRegistry`, `make_certificate` and `verify_bytes` (the [Python instructions](../../python/README.md)
