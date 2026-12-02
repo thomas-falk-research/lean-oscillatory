@@ -2120,7 +2120,7 @@
     "FRG-N"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ConeWeightedStatement) : ConeWeightedStatement := h"
+   "snippet": "example : ConeWeightedStatement := OscInt.API.coneWeighted"
   },
   "CONE-T": {
    "hypotheses": [
@@ -2138,7 +2138,7 @@
     "CONE-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ConeTailStatement) : ConeTailStatement := h"
+   "snippet": "example : ConeTailStatement := OscInt.API.coneTail"
   },
   "CONE-A": {
    "hypotheses": [
@@ -2156,7 +2156,7 @@
     "PROP-S"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ConeAmplitudeStatement) : ConeAmplitudeStatement := h"
+   "snippet": "example : ConeAmplitudeStatement := OscInt.API.coneAmplitude"
   },
   "CONE-X": {
    "hypotheses": [
@@ -2170,7 +2170,7 @@
     "CONE-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : ConeExpStatement) : ConeExpStatement := h"
+   "snippet": "example : ConeExpStatement := OscInt.API.coneExp"
   },
   "CONE-E": {
    "hypotheses": [
@@ -2188,7 +2188,7 @@
     "HOP-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : HopTailStatement) : HopTailStatement := h"
+   "snippet": "example : HopTailStatement := OscInt.API.hopTail"
   }
  },
  "helpers": [

@@ -3201,7 +3201,7 @@
     "CONE-A",
     "FRG-N"
    ],
-   "snippet": "example (h : ConeWeightedStatement) : ConeWeightedStatement := h",
+   "snippet": "example : ConeWeightedStatement := OscInt.API.coneWeighted",
    "status": "see docs/STATUS.md (row CONE-W)"
   },
   {
@@ -3227,7 +3227,7 @@
     "CONE-W",
     "CONE-E"
    ],
-   "snippet": "example (h : ConeTailStatement) : ConeTailStatement := h",
+   "snippet": "example : ConeTailStatement := OscInt.API.coneTail",
    "status": "see docs/STATUS.md (row CONE-T)"
   },
   {
@@ -3253,7 +3253,7 @@
     "CONE-W",
     "PROP-S"
    ],
-   "snippet": "example (h : ConeAmplitudeStatement) : ConeAmplitudeStatement := h",
+   "snippet": "example : ConeAmplitudeStatement := OscInt.API.coneAmplitude",
    "status": "see docs/STATUS.md (row CONE-A)"
   },
   {
@@ -3275,7 +3275,7 @@
    "see_also": [
     "CONE-E"
    ],
-   "snippet": "example (h : ConeExpStatement) : ConeExpStatement := h",
+   "snippet": "example : ConeExpStatement := OscInt.API.coneExp",
    "status": "see docs/STATUS.md (row CONE-X)"
   },
   {
@@ -3301,7 +3301,7 @@
     "CONE-X",
     "HOP-E"
    ],
-   "snippet": "example (h : HopTailStatement) : HopTailStatement := h",
+   "snippet": "example : HopTailStatement := OscInt.API.hopTail",
    "status": "see docs/STATUS.md (row CONE-E)"
   }
  ]
