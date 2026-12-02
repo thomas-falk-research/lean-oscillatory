@@ -88,6 +88,8 @@ jobs:
           SHA: ${{ needs.check.outputs.sha }}
         run: |
           set -euo pipefail
+          # a build-time edit of this checkout only, of the pin value only; not tools/release_pins.py, which a
+          # re-check of a tag older than that file does not have in its tree
           sed -i -E "s/rev = \"v[0-9]+\.[0-9]+\.[0-9]+\"/rev = \"$TAG\"/" lakefile.toml
           lake update
           for _ in 1 2 3; do lake exe cache get && break; sleep 30; done
@@ -131,15 +133,20 @@ jobs:
           else
             git switch -c "$b"
             echo "$SHA" > "docs/release-notes/$TAG.commit"
-            # on every line that pins a tag (`rev = "vX.Y.Z"`), the old tag becomes the new one, comments included.
-            # The files are found by the rule `tools/check_docs.py` uses for its pins check (tracked README.md and
-            # docs/**/*.md outside docs/release-notes/), plus the release consumer's lakefile. A fixed list missed
-            # docs/downstream.md in the v0.5.0 pins pull request. The rule is written twice, here and in
-            # check_docs.py: change both together.
-            mapfile -t pinned < <(git grep -lE 'rev = "v[0-9]+\.[0-9]+\.[0-9]+"' -- README.md 'docs/*.md' ':!docs/release-notes/*')
-            sed -i -E "/rev = \"v[0-9]+\.[0-9]+\.[0-9]+\"/ s/v[0-9]+\.[0-9]+\.[0-9]+/$TAG/g" \
-              "${pinned[@]}" examples/consumer-release/lakefile.toml
+            # The managed pin lines of tools/release_pins.py move to $TAG, inside their tag slots and nowhere else.
+            # It is the one definition the docs check and tools/check_release_pin.sh use too; records are never
+            # rewritten, and a pin it does not classify fails the check below (owner decision of 2026-12-02,
+            # docs/decisions/2026-12-02-release-pins-correction.md: the earlier line-wide substitution also rewrote a
+            # session log).
+            python3 -I tools/release_pins.py rewrite "$TAG"
             git add -A
+            python3 -I tools/release_pins.py check
+            # the commit holds the release-commit record and managed files only
+            allowed=$(printf '%s\n' "docs/release-notes/$TAG.commit"; python3 -I tools/release_pins.py files)
+            unexpected=$(git diff --cached --name-only | grep -vxF -f <(printf '%s\n' "$allowed") || true)
+            if [ -n "$unexpected" ]; then
+              echo "::error::the pins commit would change files outside tools/release_pins.py: $unexpected"; exit 1
+            fi
             if git diff --cached --quiet; then
               echo "::notice::main already records $TAG and its pins (pins pull request merged); nothing to do"; exit 0; fi
             git config user.name "github-actions[bot]"

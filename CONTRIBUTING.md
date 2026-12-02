@@ -105,7 +105,10 @@ creates the tag and the release, as a draft until its assets are checked (CI nev
 create them by hand). Publishing triggers `post-release`: the tag must be on `main` and have a
 successful candidate run, the published assets must be exactly the attested ones, `examples/consumer-release` is
 built against the tag and checks every proved statement, and a pull request records
-`docs/release-notes/vX.Y.Z.commit` and moves the pins (merge it when `ci` and `verify` are green). Zenodo then mints
+`docs/release-notes/vX.Y.Z.commit` and moves the pins (merge it when `ci` and `verify` are green). The pins it moves
+are the managed lines of `tools/release_pins.py`, the one definition that `make docs-check` and
+`tools/check_release_pin.sh` use as well: a new installation instruction with a pin is added there as a managed line
+in the same change, records keep their pins as history, and a pin of no class fails `make docs-check`. Zenodo then mints
 the version DOI; record it in `CITATION.cff` and the README.
 
 CI (`docs/decisions/2026-11-08-ci-release-review.md`): `ci.yml` (quick, tools, consumer) on every pull request and on
