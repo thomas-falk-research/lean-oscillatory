@@ -27,6 +27,12 @@ the replay refuses a build directory that holds them (lessons 5). `make verify-a
 before its first step (`tools/src/inventory.rs`, mode `prebuild`: an unbuilt tree passes, an orphaned product fails)
 and prints the exact files with the `mv` commands that take them out of the build directory; it never moves or
 deletes anything itself. Reconcile the products in the same operation as the removal, rename or move.
+`verify_all` uses mode `prebuild` only; the strict check after the build remains the replay's own step "no stale
+build products". The modes `prebuilt` and `postbuild` (missing outputs fail too) have no automatic caller yet: run
+them by hand with `make inventory MODE=prebuilt` or `MODE=postbuild` until a declared prebuilt environment is wired
+into the replay. A symbolic link is accepted at `.lake` and at `.lake/build` only (worktrees that share one build
+directory); it is named in a note. When the check passes, `verify_all` prints one line `verify-all: INVENTORY PASS
+…` before its first step: one more line containing "PASS" for whoever counts lines in a replay record.
 
 ## Hard rules (checked by `make guard` and the audit)
 - No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`, `@[extern]`, `opaque`, `macro`,

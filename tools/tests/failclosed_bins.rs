@@ -196,7 +196,7 @@ fn inventory_binary_modes_and_exit_statuses() {
     checkout(&d);
     let root = d.to_str().unwrap();
     let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_inventory")).args(args).output().unwrap();
-    for bad in [&[][..], &["prebuild"], &["build", root], &["prebuild", root, "extra"], &["", root]] {
+    for bad in [&[][..], &["prebuild"], &["build", root], &["prebuild", root, "extra"], &["", root], &["prebuild", ""]] {
         let o = run(bad);
         assert_eq!(o.status.code(), Some(2), "{bad:?}: {}", text(&o));
         assert!(text(&o).contains("usage: inventory prebuild|prebuilt|postbuild ROOT"));
@@ -228,6 +228,17 @@ fn inventory_binary_modes_and_exit_statuses() {
         assert!(out.lines().last().unwrap().contains(" orphan-olean=1 missing-olean=0 orphan-companion=1 "), "{out}");
     }
     assert!(d.join(".lake/build/lib/lean/OscInt/Gone.olean").is_file() && d.join(".lake/build/ir/OscInt/Gone.c").is_file());
+    // a report that cannot be written is a FAIL with exit status 1, on a tree that passes too (not a panic, 101)
+    #[cfg(target_os = "linux")]
+    if Path::new("/dev/full").exists() {
+        fs::remove_file(d.join(".lake/build/lib/lean/OscInt/Gone.olean")).unwrap();
+        fs::remove_file(d.join(".lake/build/ir/OscInt/Gone.c")).unwrap();
+        assert_eq!(run(&["prebuild", root]).status.code(), Some(0));
+        let full = fs::OpenOptions::new().write(true).open("/dev/full").unwrap();
+        let o = Command::new(env!("CARGO_BIN_EXE_inventory")).args(["prebuild", root]).stdout(full).output().unwrap();
+        assert_eq!(o.status.code(), Some(1), "{}", text(&o));
+        assert!(text(&o).contains("inventory: FAIL: the report could not be written"), "{}", text(&o));
+    }
     let _ = fs::remove_dir_all(&d);
 }
 

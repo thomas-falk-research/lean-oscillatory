@@ -17,8 +17,17 @@
 //!     all (a clean checkout); an orphaned output fails.
 //!   * `prebuilt`  (a declared prebuilt acceptance environment): orphaned and missing outputs both fail.
 //!   * `postbuild` (after the build): orphaned and missing outputs both fail (the relation of the replay's step).
-//! It never writes, moves or deletes anything, and never follows a symbolic link: it lists directories and reads
-//! file types (`lstat`) only.
+//! It never writes, moves or deletes anything: it lists directories and reads file types (`lstat`) only. Its own scan
+//! follows no symbolic link, with one exception: a link at exactly `.lake` or at exactly `.lake/build` (worktrees
+//! share one Lake build directory that way, and the replay accepts it) is resolved once, named in a `note` line with
+//! its target, and the target is scanned with the same link-free rules. A dangling link there reads as "no build
+//! directory" in `prebuild` and is an error in the other two modes. The shared walk of part 1, which computes the
+//! core relation, follows what the replay follows; it runs only after the link-free scan has found no link and no
+//! error.
+//!
+//! Who runs which mode: `verify_all` runs `prebuild` before its first step. The strict check after the build remains
+//! the replay's own step "no stale build products". `prebuilt` and `postbuild` have no automatic caller yet: they are
+//! run by hand (`make inventory MODE=prebuilt`, `MODE=postbuild`) until a declared prebuilt environment is wired.
 //!
 //! What the preflight covers, by category (each counted separately; none can hide another):
 //!   * `orphan-olean`, `missing-olean`: the core relation above, computed by the shared functions of part 1.
@@ -29,17 +38,19 @@
 //!     top-level file: when the root source `OscInt.lean`, `Blueprint.lean` or `Challenge.lean` is gone). The rule
 //!     does not depend on the suffix, so it needs no list of the suffixes Lean and Lake emit. The `.olean` files of
 //!     the `Challenge` library and the root-level `.olean` files are in this category, not in the core relation.
+//!     A stray file that no build wrote (an editor backup, `.DS_Store`) is judged by the same rule: with no `.` or
+//!     nothing before the first `.` it names no module that has a source, so it is reported as an orphan.
 //!   * `missing-root`: `OscInt.olean` or `Blueprint.olean` absent at the top of `.lake/build/lib/lean` (the default
 //!     targets of `lakefile.toml`); fails in `prebuilt` and `postbuild` only. `Challenge` is not a default target
 //!     and is never required.
-//!   * `unsafe`: a symbolic link (dangling or not, to a file or a directory), anything that is neither a directory
-//!     nor a regular file, a directory named like a source or an `.olean`, a file name that is not UTF-8 or holds a
-//!     control character, a source whose stem contains `.` (two files could name one module), a symbolic link on the
-//!     way from ROOT to a scanned directory (the scan would leave ROOT).
+//!   * `unsafe`: a symbolic link (dangling or not, to a file or a directory) anywhere but at `.lake` and
+//!     `.lake/build`, anything that is neither a directory nor a regular file, a directory named like a source or an
+//!     `.olean`, a file name that is not UTF-8 or holds a control character, a source whose stem contains `.` and a
+//!     source or product directory whose name contains `.` (two paths could name one module: `Sub.Deep/D` and
+//!     `Sub/Deep/D`).
 //!   * `error`: a directory or entry that cannot be read, a missing source directory or root source, a duplicate
 //!     module, an empty source inventory, a disagreement between the two enumerations.
-//! With any `unsafe` or `error` entry the core relation is not evaluated (the shared walk follows links) and the
-//! verdict is FAIL.
+//! With any `unsafe` or `error` entry the core relation is not evaluated and the verdict is FAIL.
 //!
 //! Not covered, and said so in the output: missing companions (an `.olean` without its `.ilean`, `.trace`, `.c`…),
 //! the contents and freshness of any product (Lake's traces decide that), and top-level entries of the two product
@@ -232,6 +243,8 @@ pub struct Report {
     pub unobserved_suffixes: BTreeMap<String, usize>,
     /// Top-level entries of the product directories that belong to none of the three libraries.
     pub not_covered: Vec<String>,
+    /// What was accepted and should be seen: a symbolic link at `.lake` or `.lake/build`.
+    pub notes: Vec<String>,
 }
 
 impl Report {
@@ -288,13 +301,14 @@ impl Report {
         if self.mode.complete() {
             out.extend(self.missing_olean.iter().map(|p| format!("missing-olean {p}")));
             out.extend(self.missing_root.iter().map(|p| format!("missing-root {p}")));
-        } else if !self.missing_olean.is_empty() || !self.missing_root.is_empty() {
+        } else if self.core_evaluated && (!self.missing_olean.is_empty() || !self.missing_root.is_empty()) {
             out.push(format!(
                 "inventory: {} source(s) without an .olean and {} root .olean(s) not built yet: allowed in mode prebuild, not listed",
                 self.missing_olean.len(),
                 self.missing_root.len()
             ));
         }
+        out.extend(self.notes.iter().map(|n| format!("inventory: note: {n}")));
         if !self.unobserved_suffixes.is_empty() {
             let s: Vec<String> = self.unobserved_suffixes.iter().map(|(k, n)| format!("{k:?} x{n}")).collect();
             out.push(format!(
@@ -308,10 +322,9 @@ impl Report {
         let orphans = self.orphans();
         if !orphans.is_empty() {
             out.push(format!(
-                "inventory: nothing was changed. To reconcile, move exactly these {} file(s) out of the build directory (kept, not deleted); from ROOT, with DEST a new directory outside the repository:",
+                "inventory: nothing was changed. To reconcile, move exactly these {} file(s) out of the build directory (kept, not deleted); from ROOT, with the variable DEST set to a new, empty directory outside the checkout (unset or empty, the commands stop):",
                 orphans.len()
             ));
-            out.push("  DEST=/path/outside/the/repository".into());
             let mut by_dir: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
             for p in &orphans {
                 let (d, _) = p.rsplit_once('/').unwrap_or((".", p));
@@ -319,13 +332,17 @@ impl Report {
             }
             for (d, files) in by_dir {
                 let q: Vec<String> = files.iter().map(|f| quote(f)).collect();
-                out.push(format!("  mkdir -p \"$DEST\"/{} && mv -n -- {} \"$DEST\"/{}/", quote(d), q.join(" "), quote(d)));
+                out.push(format!("  mkdir -p \"{DEST}\"/{} && mv -n -- {} \"{DEST}\"/{}/", quote(d), q.join(" "), quote(d)));
             }
         }
         out.push(self.verdict_line());
         out
     }
 }
+
+/// How the printed commands name the destination: unset or empty, the shell stops instead of moving files to `/`.
+const DEST: &str = "${DEST:?set DEST to a new, empty directory outside the checkout}";
+const BUILD: &str = ".lake/build";
 
 /// `s` as one word of POSIX shell text.
 fn quote(s: &str) -> String {
@@ -353,21 +370,86 @@ fn kind(p: &Path) -> Result<Kind, String> {
 
 struct Scan<'a> {
     root: &'a Path,
+    /// Where `.lake/build` really is, once `resolve_build` has found it (through a link at `.lake` or `.lake/build`
+    /// or not); `None`: there is no build directory.
+    build: Option<PathBuf>,
     unsafe_paths: Vec<String>,
     errors: Vec<String>,
+    notes: Vec<String>,
 }
 
 impl Scan<'_> {
-    /// Whether the directory `rel` (relative to ROOT, `/`-separated) exists, with every component from ROOT down a
-    /// real directory. A symbolic link or another non-directory on the way is recorded and reads as "not there".
+    /// The directory at `p`, reported as `logical`: `p` itself, the target of a symbolic link at `p` (resolved once,
+    /// with a note), or `None` when there is none (absent; a dangling link before a build; or a recorded error).
+    fn link_or_dir(&mut self, p: PathBuf, logical: &str, mode: Mode) -> Option<PathBuf> {
+        match kind(&p) {
+            Ok(Kind::Dir) => Some(p),
+            Ok(Kind::Absent) => None,
+            Ok(Kind::Symlink) => match fs::canonicalize(&p) {
+                Ok(t) if t.is_dir() => {
+                    self.notes.push(format!("{logical} is a symbolic link to the directory {t:?} (accepted at .lake and .lake/build only; the target is scanned with the same link-free rules)"));
+                    Some(t)
+                }
+                Ok(t) => {
+                    self.errors.push(format!("{logical}: symbolic link to {t:?}, which is not a directory"));
+                    None
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound && !mode.complete() => {
+                    self.notes.push(format!("{logical} is a dangling symbolic link: read as no build directory (mode prebuild)"));
+                    None
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                    self.errors.push(format!("{logical}: dangling symbolic link (no build directory behind it)"));
+                    None
+                }
+                Err(e) => {
+                    self.errors.push(format!("{logical}: symbolic link that cannot be resolved: {e}"));
+                    None
+                }
+            },
+            Ok(_) => {
+                self.errors.push(format!("{logical}: not a directory"));
+                None
+            }
+            Err(e) => {
+                self.errors.push(format!("{logical}: {e}"));
+                None
+            }
+        }
+    }
+
+    /// Finds `.lake/build` once, for every later product path.
+    fn resolve_build(&mut self, mode: Mode) {
+        self.build = self.link_or_dir(self.root.join(".lake"), ".lake", mode).and_then(|lake| self.link_or_dir(lake.join("build"), BUILD, mode));
+    }
+
+    /// The filesystem path of `rel` (relative to ROOT, `/`-separated): under the resolved build directory for a
+    /// product path, under ROOT otherwise.
+    fn phys(&self, rel: &str) -> PathBuf {
+        match (rel.strip_prefix(BUILD), &self.build) {
+            (Some(rest), Some(b)) if rest.is_empty() || rest.starts_with('/') => b.join(rest.trim_start_matches('/')),
+            _ => self.root.join(rel),
+        }
+    }
+
+    /// Whether the directory `rel` (relative to ROOT, `/`-separated) exists, with every component a real directory:
+    /// from ROOT down for a source path, from the resolved build directory down for a product path. A symbolic link
+    /// or another non-directory on the way is recorded and reads as "not there".
     fn dir(&mut self, rel: &str) -> bool {
+        let product = rel == BUILD || rel.starts_with(".lake/build/");
+        if product && self.build.is_none() {
+            return false;
+        }
         let mut at = String::new();
         for c in rel.split('/') {
             if !at.is_empty() {
                 at.push('/');
             }
             at.push_str(c);
-            match kind(&self.root.join(&at)) {
+            if product && at.len() <= BUILD.len() {
+                continue;
+            }
+            match kind(&self.phys(&at)) {
                 Ok(Kind::Dir) => {}
                 Ok(Kind::Absent) => return false,
                 Ok(Kind::Symlink) => {
@@ -390,7 +472,7 @@ impl Scan<'_> {
     /// The entries of the real directory `rel` as (name, kind), sorted by name; names that cannot be reported on
     /// one line are recorded as unsafe and left out, symbolic links and special files likewise (when `strict`).
     fn list(&mut self, rel: &str, strict: bool) -> Vec<(String, bool)> {
-        let dir = self.root.join(rel);
+        let dir = self.phys(rel);
         let rd = match fs::read_dir(&dir) {
             Ok(rd) => rd,
             Err(e) => {
@@ -427,7 +509,9 @@ impl Scan<'_> {
     }
 
     /// Every regular file under the real directory `rel`, recursively, as a path relative to ROOT. A directory whose
-    /// name ends with `dir_suffix` (the name of a file the scan looks for) is recorded as unsafe and not entered.
+    /// name ends with `dir_suffix` (the name of a file the scan looks for) is recorded as unsafe and not entered; a
+    /// directory with any other `.` in its name is recorded as unsafe and still listed, so that what it holds is
+    /// reported too.
     fn files(&mut self, rel: &str, dir_suffix: &str, out: &mut Vec<String>) {
         for (name, is_dir) in self.list(rel, true) {
             let at = format!("{rel}/{name}");
@@ -436,6 +520,9 @@ impl Scan<'_> {
             } else if name.ends_with(dir_suffix) {
                 self.unsafe_paths.push(format!("{at}: a directory where a regular {dir_suffix} file is expected"));
             } else {
+                if name.contains('.') {
+                    self.unsafe_paths.push(format!("{at}: a directory whose name contains '.' (two paths could name one module)"));
+                }
                 self.files(&at, dir_suffix, out);
             }
         }
@@ -454,7 +541,7 @@ fn relative(root: &Path, path: &Path) -> Result<String, String> {
 
 /// The read-only inventory check of ROOT in `mode` (module documentation: what is covered and what is not).
 pub fn preflight(mode: Mode, root: &Path) -> Report {
-    let mut scan = Scan { root, unsafe_paths: Vec::new(), errors: Vec::new() };
+    let mut scan = Scan { root, build: None, unsafe_paths: Vec::new(), errors: Vec::new(), notes: Vec::new() };
     let mut rep = Report {
         mode,
         modules: 0,
@@ -468,6 +555,7 @@ pub fn preflight(mode: Mode, root: &Path) -> Report {
         errors: Vec::new(),
         unobserved_suffixes: BTreeMap::new(),
         not_covered: Vec::new(),
+        notes: Vec::new(),
     };
 
     // 1. Sources, without following any link: the modules of the three libraries and the three root modules.
@@ -515,6 +603,7 @@ pub fn preflight(mode: Mode, root: &Path) -> Report {
 
     // 2. Products, without following any link. A file belongs to the module named by its directories and the part
     //    of its name before the first '.'; the core `.olean` files are only counted here (step 3 relates them).
+    scan.resolve_build(mode);
     let mut strict_core_oleans = 0usize;
     let mut root_oleans: BTreeSet<&str> = BTreeSet::new();
     for base in [LIB_DIR, IR_DIR] {
@@ -529,7 +618,7 @@ pub fn preflight(mode: Mode, root: &Path) -> Report {
                 continue;
             };
             // The entry carries a library's name: from here on everything must be a real directory or regular file.
-            match kind(&root.join(&at)) {
+            match kind(&scan.phys(&at)) {
                 Ok(Kind::Dir) | Ok(Kind::File) => {}
                 Ok(Kind::Symlink) => {
                     scan.unsafe_paths.push(format!("{at}: symbolic link (not followed)"));
@@ -595,10 +684,21 @@ pub fn preflight(mode: Mode, root: &Path) -> Report {
     rep.core_evaluated = scan.errors.is_empty() && scan.unsafe_paths.is_empty();
     rep.unsafe_paths = scan.unsafe_paths;
     rep.errors = scan.errors;
+    rep.notes = scan.notes;
     for v in [&mut rep.orphan_olean, &mut rep.missing_olean, &mut rep.orphan_companion, &mut rep.missing_root, &mut rep.unsafe_paths, &mut rep.errors, &mut rep.not_covered] {
         v.sort();
+        v.dedup();
     }
     rep
+}
+
+/// The files of the modules `names` (an output of `relation`), from the enumeration `table` of (module, file), in
+/// the order of `table`. A name with no file in the table is an error, never a shorter list.
+fn files_of(names: &[String], table: &[(String, String)]) -> Result<Vec<String>, String> {
+    if let Some(n) = names.iter().find(|n| !table.iter().any(|(m, _)| m == *n)) {
+        return Err(format!("module {n} of the relation has no file in the enumeration"));
+    }
+    Ok(table.iter().filter(|(m, _)| names.contains(m)).map(|(_, f)| f.clone()).collect())
 }
 
 fn core(root: &Path, scan: &mut Scan, rep: &mut Report, strict_sources: usize, strict_oleans: usize) -> Result<(), String> {
@@ -625,19 +725,16 @@ fn core(root: &Path, scan: &mut Scan, rep: &mut Report, strict_sources: usize, s
         ));
     }
     let (stale, unbuilt) = relation(&mods, &built);
+    let mut olean_files = Vec::new();
     for (m, o) in built.iter().zip(&found) {
-        if stale.contains(m) {
-            rep.orphan_olean.push(relative(root, o)?);
-        }
+        olean_files.push((m.clone(), relative(root, o)?));
     }
+    let mut source_files = Vec::new();
     for (m, p) in &srcs {
-        if unbuilt.contains(m) {
-            rep.missing_olean.push(relative(root, p)?);
-        }
+        source_files.push((m.clone(), relative(root, p)?));
     }
-    if rep.orphan_olean.len() != stale.len() || rep.missing_olean.len() != unbuilt.len() {
-        return Err("the relation's modules could not all be mapped back to files".into());
-    }
+    rep.orphan_olean = files_of(&stale, &olean_files)?;
+    rep.missing_olean = files_of(&unbuilt, &source_files)?;
     rep.modules = mods.len();
     rep.oleans = found.len();
     Ok(())
@@ -853,6 +950,16 @@ mod tests {
         let _ = fs::remove_dir_all(&dest);
         let script: Vec<String> = preflight(Mode::Prebuild, &d).lines().into_iter().filter(|l| l.starts_with("  mkdir -p ")).collect();
         assert_eq!(script.len(), 4, "one line per directory: {script:?}");
+        // pasted without DEST (unset, or empty) the commands stop and move nothing
+        for empty in [None, Some("")] {
+            let mut c = Command::new("sh");
+            c.arg("-euc").arg(script.join("\n")).env_remove("DEST").current_dir(&d).stderr(std::process::Stdio::null());
+            if let Some(v) = empty {
+                c.env("DEST", v);
+            }
+            assert!(!c.status().unwrap().success());
+            assert_eq!(before, snapshot(&d), "nothing moved without DEST");
+        }
         let st = Command::new("sh").arg("-euc").arg(script.join("\n")).env("DEST", &dest).current_dir(&d).status().unwrap();
         assert!(st.success());
         assert_eq!(verdicts(&d), [true, true, true]);
@@ -892,7 +999,7 @@ mod tests {
         assert!(!r.pass() && r.orphan_olean.is_empty());
         assert_eq!(r.orphan_companion.len(), 9);
         assert!(r.orphan_companion.contains(&format!("{LIB_DIR}/Challenge/Old.olean")));
-        assert!(r.lines().iter().any(|l| l.contains(r#"mv -n -- '.lake/build/ir/OscInt/Gone it'\''s.c.o.export' "$DEST"/'.lake/build/ir/OscInt'/"#)), "{:?}", r.lines());
+        assert!(r.lines().iter().any(|l| l.contains(r#"mv -n -- '.lake/build/ir/OscInt/Gone it'\''s.c.o.export' "${DEST:?set DEST to a new, empty directory outside the checkout}"/'.lake/build/ir/OscInt'/"#)), "{:?}", r.lines());
         assert_eq!(r.unobserved_suffixes.get(".c.o.export"), Some(&1));
         done(d);
         // a root module's source is gone: its root-level products are orphans, and the missing root is an error
@@ -976,7 +1083,7 @@ mod tests {
             done(d);
         }
         // a scanned directory, or a directory on the way to it, that is itself a link: the scan would leave ROOT
-        for (i, dir) in ["OscInt", "Challenge", ".lake", ".lake/build", ".lake/build/lib", ".lake/build/lib/lean", ".lake/build/ir", ".lake/build/lib/lean/OscInt", ".lake/build/ir/Blueprint"].iter().enumerate() {
+        for (i, dir) in ["OscInt", "Challenge", ".lake/build/lib", ".lake/build/lib/lean", ".lake/build/ir", ".lake/build/lib/lean/OscInt", ".lake/build/ir/Blueprint"].iter().enumerate() {
             let d = built(&format!("symlink-dir-{i}"));
             let elsewhere = d.with_extension(format!("elsewhere-{i}"));
             let _ = fs::remove_dir_all(&elsewhere);
@@ -1034,6 +1141,171 @@ mod tests {
             assert!(!r.pass() && !r.core_evaluated);
             assert_eq!(r.errors, vec!["no module found under OscInt/ and Blueprint/"]);
         }
+        done(d);
+    }
+
+    // Worktrees share one Lake build directory through a symbolic link at `.lake` or at `.lake/build`, and the replay
+    // accepts that: the link is resolved once and named in a note, and what is behind it is judged as before.
+    #[test]
+    fn a_link_at_lake_or_lake_build_is_resolved_once_and_scanned() {
+        use std::os::unix::fs::symlink;
+        for (i, link) in [".lake", ".lake/build"].iter().enumerate() {
+            let d = built(&format!("shared-{i}"));
+            let shared = d.with_extension(format!("shared-{i}"));
+            let _ = fs::remove_dir_all(&shared);
+            fs::rename(d.join(link), &shared).unwrap();
+            symlink(&shared, d.join(link)).unwrap();
+            let target = fs::canonicalize(&shared).unwrap();
+            for r in all_modes(&d) {
+                assert!(r.pass(), "{link}: {:?}", r.lines());
+                assert_eq!((r.modules, r.oleans), (4, 4));
+                assert_eq!(r.notes.len(), 1, "one note, once: {:?}", r.notes);
+                assert!(r.notes[0].starts_with(&format!("{link} is a symbolic link to the directory {target:?} ")), "{:?}", r.notes);
+                assert_eq!(r.lines().iter().filter(|l| l.contains("symbolic link")).count(), 1);
+            }
+            // an orphan behind the link still fails in every mode, with its path as seen from ROOT
+            build(&d, "OscInt/Gone");
+            let before = (snapshot(&d), snapshot(&shared));
+            for r in all_modes(&d) {
+                assert!(!r.pass());
+                assert_eq!(r.orphan_olean, vec![format!("{LIB_DIR}/OscInt/Gone.olean")]);
+                assert_eq!(r.orphan_companion.len(), 7);
+            }
+            assert_eq!(before, (snapshot(&d), snapshot(&shared)), "nothing written on either side of the link");
+            unbuild(&d, "OscInt/Gone");
+            // a link one level deeper, behind the accepted one, is still unsafe
+            let lib = shared.join(if *link == ".lake" { "build/lib" } else { "lib" });
+            let moved = d.with_extension(format!("shared-lib-{i}"));
+            let _ = fs::remove_dir_all(&moved);
+            fs::rename(&lib, &moved).unwrap();
+            symlink(&moved, &lib).unwrap();
+            for r in all_modes(&d) {
+                assert!(!r.pass() && !r.core_evaluated);
+                assert_eq!(r.unsafe_paths, vec![".lake/build/lib: symbolic link (not followed; the scan would leave ROOT)"]);
+            }
+            done(moved);
+            done(shared);
+            done(d);
+        }
+        // both at once: two notes
+        let d = built("shared-both");
+        let (lake, build_dir) = (d.with_extension("both-lake"), d.with_extension("both-build"));
+        for x in [&lake, &build_dir] {
+            let _ = fs::remove_dir_all(x);
+        }
+        fs::rename(d.join(".lake/build"), &build_dir).unwrap();
+        fs::rename(d.join(".lake"), &lake).unwrap();
+        symlink(&build_dir, lake.join("build")).unwrap();
+        symlink(&lake, d.join(".lake")).unwrap();
+        let r = preflight(Mode::Postbuild, &d);
+        assert!(r.pass() && r.notes.len() == 2, "{:?}", r.lines());
+        done(lake);
+        done(build_dir);
+        done(d);
+        // a dangling link: no build directory before a build, an error where a complete build is declared
+        for link in [".lake", ".lake/build"] {
+            let d = checkout("shared-dangling");
+            fs::create_dir_all(d.join(link).parent().unwrap()).unwrap();
+            symlink(d.with_extension("nowhere"), d.join(link)).unwrap();
+            let [pre, prebuilt, post] = all_modes(&d);
+            assert!(pre.pass() && pre.missing_olean.len() == 4, "{:?}", pre.lines());
+            assert_eq!(pre.notes, vec![format!("{link} is a dangling symbolic link: read as no build directory (mode prebuild)")]);
+            for r in [prebuilt, post] {
+                assert!(!r.pass() && !r.core_evaluated);
+                assert_eq!(r.errors, vec![format!("{link}: dangling symbolic link (no build directory behind it)")]);
+                assert!(!r.lines().iter().any(|l| l.contains("allowed in mode prebuild")));
+            }
+            done(d);
+        }
+        // a link to something that is not a directory, and a link that cannot be resolved (a loop)
+        let d = checkout("shared-file");
+        symlink("OscInt.lean", d.join(".lake")).unwrap();
+        assert!(preflight(Mode::Prebuild, &d).errors[0].starts_with(".lake: symbolic link to "));
+        fs::remove_file(d.join(".lake")).unwrap();
+        symlink(".lake", d.join(".lake")).unwrap();
+        let r = preflight(Mode::Prebuild, &d);
+        assert!(!r.pass() && r.errors[0].starts_with(".lake: symbolic link that cannot be resolved"), "{:?}", r.errors);
+        assert!(!r.lines().iter().any(|l| l.contains("allowed in mode prebuild")), "not evaluated, so nothing is called allowed");
+        done(d);
+    }
+
+    // A directory whose name contains '.' would alias a module: the products of `Sub.Deep/D` read as those of
+    // `Sub/Deep/D`. Unsafe in the sources and in the products; what the directory holds is still reported.
+    #[test]
+    fn dotted_directories_are_unsafe() {
+        let d = built("dotted-product");
+        unbuild(&d, "OscInt/Sub/Deep/D");
+        build(&d, "OscInt/Sub.Deep/D");
+        for r in all_modes(&d) {
+            assert!(!r.pass() && !r.core_evaluated);
+            assert_eq!(r.unsafe_paths, vec![format!("{IR_DIR}/OscInt/Sub.Deep: a directory whose name contains '.' (two paths could name one module)"), format!("{LIB_DIR}/OscInt/Sub.Deep: a directory whose name contains '.' (two paths could name one module)")]);
+        }
+        done(d);
+        // in the sources, with a twin: the link-free scan names the directory and the duplicate module
+        let d = built("dotted-source");
+        touch(&d.join("OscInt/Sub.Deep/D.lean"));
+        assert_eq!(modules(&d).unwrap_err(), "module OscInt.Sub.Deep.D found twice");
+        for r in all_modes(&d) {
+            assert!(!r.pass() && !r.core_evaluated);
+            assert_eq!(r.unsafe_paths, vec!["OscInt/Sub.Deep: a directory whose name contains '.' (two paths could name one module)"]);
+            assert_eq!(r.errors, vec!["OscInt/Sub.Deep/D.lean: duplicate module OscInt.Sub.Deep.D"]);
+        }
+        done(d);
+        let d = built("dotted-challenge");
+        touch(&d.join("Challenge/v1.2/Y.lean"));
+        assert!(preflight(Mode::Prebuild, &d).unsafe_paths[0].starts_with("Challenge/v1.2: a directory whose name contains '.'"));
+        done(d);
+    }
+
+    // Single causes, each alone in an otherwise complete tree, so that no other category carries the verdict.
+    #[test]
+    fn each_category_decides_alone() {
+        // a lone orphaned .olean, with no companion
+        let d = built("lone-orphan");
+        touch(&d.join(LIB_DIR).join("OscInt/Gone.olean"));
+        for r in all_modes(&d) {
+            assert!(!r.pass());
+            assert_eq!((r.orphan_olean.len(), r.orphan_companion.len(), r.missing_olean.len(), r.missing_root.len(), r.unsafe_paths.len(), r.errors.len()), (1, 0, 0, 0, 0, 0));
+        }
+        done(d);
+        // a lone missing root .olean
+        let d = built("lone-root");
+        fs::remove_file(d.join(LIB_DIR).join("Blueprint.olean")).unwrap();
+        let [pre, prebuilt, post] = all_modes(&d);
+        assert!(pre.pass());
+        for r in [prebuilt, post] {
+            assert!(!r.pass());
+            assert_eq!(r.missing_root, vec![format!("{LIB_DIR}/Blueprint.olean")]);
+            assert_eq!((r.orphan_olean.len(), r.orphan_companion.len(), r.missing_olean.len(), r.unsafe_paths.len(), r.errors.len()), (0, 0, 0, 0, 0));
+        }
+        // a root .olean under ir/ is not the root .olean
+        touch(&d.join(IR_DIR).join("Blueprint.olean"));
+        assert_eq!(preflight(Mode::Postbuild, &d).missing_root, vec![format!("{LIB_DIR}/Blueprint.olean")]);
+        done(d);
+        // an .olean the replay's walk counts and the link-free walk does not: the enumerations disagree
+        let d = built("disagree");
+        touch(&d.join(LIB_DIR).join("OscInt/A.b.olean"));
+        for r in all_modes(&d) {
+            assert!(!r.pass() && !r.core_evaluated);
+            assert_eq!(r.errors, vec!["the two enumerations disagree: 4 sources and 5 .olean files by the replay's walk, 4 and 4 by the link-free walk"]);
+            assert!(r.orphan_olean.is_empty() && r.orphan_companion.is_empty(), "the error alone carries the verdict");
+        }
+        done(d);
+        // a directory that cannot be listed, whoever runs the test: `list` on a path that is a regular file
+        let d = checkout("unlistable");
+        let mut scan = Scan { root: &d, build: None, unsafe_paths: Vec::new(), errors: Vec::new(), notes: Vec::new() };
+        assert!(scan.list("OscInt/A.lean", true).is_empty());
+        assert!(scan.errors.len() == 1 && scan.errors[0].starts_with("OscInt/A.lean: cannot be listed: "), "{:?}", scan.errors);
+        done(d);
+        // a module of the relation with no file in the enumeration is an error, not a shorter list
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let table = vec![("A".to_string(), "a".to_string()), ("B".to_string(), "b".to_string()), ("C".to_string(), "c".to_string())];
+        assert_eq!(files_of(&s(&["C", "A"]), &table), Ok(s(&["a", "c"])));
+        assert_eq!(files_of(&s(&["A", "Z"]), &table), Err("module Z of the relation has no file in the enumeration".to_string()));
+        // a stray file that no build wrote is reported, by the same rule
+        let d = built("stray");
+        touch(&d.join(LIB_DIR).join("OscInt/.DS_Store"));
+        assert_eq!(preflight(Mode::Prebuild, &d).orphan_companion, vec![format!("{LIB_DIR}/OscInt/.DS_Store")]);
         done(d);
     }
 
