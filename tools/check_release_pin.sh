@@ -18,7 +18,9 @@
 # Pins are recognised as `rev = "…"`/`rev = '…'` (any spacing), `@ "…"`, `@ git "…"`, with an optional
 # `refs/tags/` prefix and an optional pre-release suffix; comment lines (`#`, `--`) are ignored; any other
 # `rev =`/`@ git` line that is not a tag or a 40-hex commit is an error, never silently skipped.
-# Files scanned: README.md, docs/policy.md, examples/consumer/lakefile.toml, examples/consumer-release/lakefile.toml.
+# Files scanned: those of `tools/release_pins.py files`, the one definition of the managed pin locations that the
+# post-release rewrite and the docs check also use (README.md, docs/downstream.md, docs/policy.md and the two consumer
+# lakefiles; docs/downstream.md was outside this list until 2026-12-02, docs/decisions/2026-12-02-release-pins-correction.md).
 #
 # Usage: tools/check_release_pin.sh [REMOTE]     (default `origin`; CI passes the repository URL)
 #        tools/check_release_pin.sh --self-test  (negative controls, no network)
@@ -27,6 +29,9 @@
 set -uo pipefail
 
 TAGRE='v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?'
+if ! PIN_FILES=$(python3 -I "$(dirname "$0")/release_pins.py" files) || [ -z "$PIN_FILES" ]; then
+  echo "ERROR release pin: tools/release_pins.py files gave no list"; exit 2
+fi
 
 # in_head COMMIT: COMMIT exists and is an ancestor of (or equal to) HEAD of the repository in the current directory.
 in_head() { git merge-base --is-ancestor "$1" HEAD 2>/dev/null; }
@@ -93,7 +98,7 @@ check_tag() {
 # run_checks NOTES_DIR LS_REMOTE_FILE SHOW_CMD... (pins read from the current directory's files)
 run_checks() {
   local notes=$1 listing=$2; shift 2
-  local files="README.md docs/policy.md examples/consumer/lakefile.toml examples/consumer-release/lakefile.toml"
+  local files=$PIN_FILES
   local all rc=0 f t c
   all=$(for f in $files; do scan "$f"; done)
   if grep -q '^missing ' <<<"$all"; then grep '^missing ' <<<"$all" | sed 's/^/FAIL release pin: /'; rc=1; fi
@@ -122,9 +127,9 @@ if [ "${1:-}" = "--self-test" ]; then
   fake_anc() { [ ! -e "$NOT_IN_HEAD" ] && [ "$1" != "$C3" ]; }
   ANCESTOR=fake_anc
   hs=$(printf S | sha256sum | cut -d' ' -f1); hc=$(printf C | sha256sum | cut -d' ' -f1)
-  setup() { rm -rf "$T/r"; mkdir -p "$T/r/docs/release-notes" "$T/r/examples/consumer" "$T/r/examples/consumer-release"
-    printf 'rev = "v9.9.9"\n' > "$T/r/README.md"; : > "$T/r/docs/policy.md"
-    : > "$T/r/examples/consumer/lakefile.toml"; : > "$T/r/examples/consumer-release/lakefile.toml"
+  setup() { rm -rf "$T/r"; mkdir -p "$T/r/docs/release-notes"
+    local pf; for pf in $PIN_FILES; do mkdir -p "$T/r/$(dirname "$pf")"; : > "$T/r/$pf"; done
+    printf 'rev = "v9.9.9"\n' > "$T/r/README.md"
     printf '| `stamps/statements.json` | `%s` |\n| `tools/oscint_check.py` | `%s` |\n--expect-sha256 %s\n' "$hs" "$hc" "$hs" \
       > "$T/r/docs/release-notes/v9.9.9.md"
     echo "$C1" > "$T/r/docs/release-notes/v9.9.9.commit"
@@ -152,6 +157,13 @@ if [ "${1:-}" = "--self-test" ]; then
   setup; printf 'rev = "v9.9.8"\n' > "$T/r/examples/consumer-release/lakefile.toml"; t 1 "consumer-release lakefile pin of a missing tag rejected"
   setup; : > "$T/r/README.md"; printf 'rev = "v9.9.9"\n' > "$T/r/docs/policy.md"; t 1 "a pin elsewhere does not count for README"
   setup; rm "$T/r/docs/policy.md"; t 1 "a missing scanned file is reported"
+  setup; printf 'rev = "v9.9.8"\n' > "$T/r/docs/downstream.md"; t 1 "docs/downstream.md pin of a missing tag rejected (outside the list until 2026-12-02)"
+  setup; printf 'rev = "v9.9.9"\n' > "$T/r/docs/downstream.md"; t 0 "docs/downstream.md pin of the release tag accepted"
+  setup; rm "$T/r/docs/downstream.md"; t 1 "a missing docs/downstream.md is reported"
+  for want_file in README.md docs/downstream.md docs/policy.md examples/consumer/lakefile.toml examples/consumer-release/lakefile.toml; do
+    if grep -qxF "$want_file" <<<"$PIN_FILES"; then echo "ok   self-test: $want_file is scanned"
+    else echo "FAIL self-test: $want_file is not in tools/release_pins.py files"; fails=$((fails+1)); fi
+  done
   setup; printf "rev = 'v9.9.9'\n" > "$T/r/README.md"; t 0 "single-quoted pin of the release tag is recognised"
   setup; printf 'rev\t=  "v9.9.9"\n' > "$T/r/README.md"; t 0 "tab-spaced pin is recognised"
   setup; printf 'require "o" / "oscint" @ git "v9.9.9"\n' > "$T/r/README.md"; t 0 "@ git pin is recognised"

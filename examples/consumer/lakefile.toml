@@ -8,7 +8,7 @@ defaultTargets = ["Consumer", "ConsumerFormula"]
 
 # A downstream project depending on OscInt. CI uses the checkout itself (`path = "../.."`); a real project writes
 #   git = "https://github.com/thomas-falk-research/lean-oscillatory"
-#   rev = "v0.3.0"
+#   rev = "v0.8.0"
 # instead of `path` (README, "Depending on OscInt").
 [[require]]
 name = "oscint"

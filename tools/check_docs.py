@@ -14,8 +14,10 @@ Checks, each with a negative control run by --self-test:
            the evidence: it begins "machine-checked as stated" only if the statement has a proving theorem and the
            Replay cell does not say pending; it begins "proved in Lean" if the statement has a proving theorem and
            the Replay cell begins "pending"; it begins with neither if there is no proving theorem;
-  pins     every `rev = "vX.Y.Z"` in README.md and docs/ names the same release as README.md (release notes under
-           docs/release-notes/ document their own release and are skipped);
+  pins     tools/release_pins.py, the one definition the post-release rewrite and tools/check_release_pin.sh
+           also use: every managed pin line names the latest release recorded in docs/release-notes/<tag>.commit, and
+           every other pin of a tracked file is a record's, a tool's or a third-party one (fail closed: an
+           unclassified pin is a problem);
   privacy  no file under review/prompts/, and no file directly in review/ other than README.md and *-answers.md
            (owner privacy rule, lessons 46).
 
@@ -30,7 +32,19 @@ import sys
 
 PATH_TOKEN = re.compile(r"`([^`\n]+)`")
 PATTERN = re.compile(r"[<>{}*?\[\]]|X\.Y\.Z|…|\.\.\.")
-REV = re.compile(r'rev = "(v\d+\.\d+\.\d+)"')
+
+
+def _load_release_pins():
+    """tools/release_pins.py, loaded by its path (python3 -I does not put the script's directory on sys.path)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "release_pins", os.path.join(os.path.dirname(os.path.abspath(__file__)), "release_pins.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+RELEASE_PINS = _load_release_pins()
 
 
 def git(repo, *args):
@@ -198,12 +212,8 @@ def check_readme(statements, status_text, readme):
     return bad
 
 
-def check_pins(texts):
-    readme = REV.findall(texts.get("README.md", ""))
-    if not readme:
-        return ["README.md: no `rev = \"vX.Y.Z\"` pin"]
-    want = readme[0]
-    return [f"{f}: pins {v}, README.md pins {want}" for f, t in sorted(texts.items()) for v in REV.findall(t) if v != want]
+def check_pins(repo):
+    return RELEASE_PINS.check(repo)
 
 
 def check_privacy(tracked):
@@ -243,7 +253,7 @@ def run(repo):
         "paths": check_paths(repo, md, tracked, allow, lambda p: in_history(repo, p)),
         "tables": check_tables(repo, md),
         "status": check_status(statements, status_text),
-        "pins": check_pins(texts),
+        "pins": check_pins(repo),
         "readme": check_readme(statements, status_text, texts.get("README.md", "")),
         "privacy": check_privacy(tracked),
     }
@@ -318,8 +328,18 @@ def self_test():
         ("no row\n", 1)]
     results.append(("readme flags counts and words that disagree with the list and STATUS",
                     all(len(check_readme(st3, stx, t)) == want for t, want in readme_cases)))
-    results.append(("pins flags a stale pin",
-                    len(check_pins({"README.md": 'rev = "v0.4.0"', "docs/d.md": 'rev = "v0.3.0"'})) == 1))
+    # the real definition, one stale managed line, then one unclassified pin (tools/test_release_pins.py has the rest)
+    rp = RELEASE_PINS
+    texts = {}
+    for f, tpl in rp.MANAGED:
+        texts[f] = texts.get(f, "") + tpl.replace("{tag}", "v1.2.3") + "\n"
+    tracked = set(texts) | {"docs/release-notes/v1.2.3.md", "docs/release-notes/v1.2.3.commit"}
+    stale = dict(texts, **{"docs/downstream.md": texts["docs/downstream.md"].replace("v1.2.3", "v1.2.2")})
+    loose = dict(texts, **{"docs/new.md": rp.MANAGED[0][1].replace("{tag}", "v1.2.3") + "\n"})
+    got = [rp.check_tree(texts, tracked), rp.check_tree(stale, tracked), rp.check_tree(loose, tracked | {"docs/new.md"})]
+    results.append(("pins flags a stale managed pin and an unclassified pin",
+                    got[0] == [] and got[1] and all(p.startswith("docs/downstream.md:") for p in got[1])
+                    and any("stale managed pin" in p for p in got[1]) and len(got[2]) == 1 and "docs/new.md" in got[2][0] and "unclassified" in got[2][0]))
     results.append(("privacy flags a prompt and a verbatim report",
                     len(check_privacy(["review/prompts/p.md", "review/2026-01-01-X-pre-proof-A.md",
                                        "review/README.md", "review/2026-01-01-X-answers.md"])) == 2))
