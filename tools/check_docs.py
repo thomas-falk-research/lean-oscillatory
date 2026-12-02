@@ -5,7 +5,7 @@
 """Documentation consistency checks (ROADMAP "Standing: repository hygiene"), stdlib only, no network.
 
 Checks, each with a negative control run by --self-test:
-  paths    every backticked repository path in a Markdown file exists in the tree, or in git history (the
+  paths    every backticked repository path in a Markdown file exists in the tree, or in the git history of HEAD (the
            review records removed under lessons 46 are read with `git show 58a86d0:<path>`), or is listed in
            tools/check_docs_allow.txt as planned or as a deliberate future output (lessons 36);
   tables   every Markdown table row has the header's cell count (GitHub splits cells at an unescaped `|`, even in
@@ -225,9 +225,12 @@ def check_privacy(tracked):
 
 
 def in_history(repo, p):
-    """Some commit reachable from any ref touches p. --full-history: without it, git log prunes a side branch whose
-    merge leaves the tree unchanged, so a file added and removed there is missed (seen in CI on 2026-11-10)."""
-    return bool(git(repo, "log", "--all", "--full-history", "--format=%H", "-1", "--", p).strip())
+    """Some commit reachable from HEAD touches p. --full-history: without it, git log prunes a side branch whose
+    merge leaves the tree unchanged, so a file added and removed there is missed (seen in CI on 2026-11-10).
+    Reachable from HEAD, not from any ref: until 2026-12-02 this searched `--all`, so a path that existed only on an
+    unmerged local branch (a scratch worktree of the session) satisfied the check locally and failed in CI's clean
+    checkout of the same commit (docs/lessons.md, entry 75; rule 29: evidence is relative to the subject)."""
+    return bool(git(repo, "log", "HEAD", "--full-history", "--format=%H", "-1", "--", p).strip())
 
 
 def run(repo):
@@ -298,6 +301,15 @@ def self_test():
         sh("merge", "-q", "--no-ff", "-m", "merge", "side")
         sh("branch", "-q", "-D", "side")
         results.append(("paths finds a file that lived only on a merged side branch", in_history(d, "gone.md")))
+        # a file that exists only on an unrelated, unmerged local branch is not in the history of the commit under
+        # check (the regression of 2026-12-02: `--all` accepted it)
+        sh("checkout", "-q", "-b", "scratch")
+        open(os.path.join(d, "elsewhere.md"), "w").write("x\n")
+        sh("add", "elsewhere.md")
+        sh("commit", "-q", "-m", "only here")
+        sh("checkout", "-q", "main")
+        results.append(("paths does not accept a file that exists only on an unmerged local branch",
+                        not in_history(d, "elsewhere.md") and in_history(d, "gone.md")))
     st = [{"label": "S9", "proved_by": None}, {"label": "S8", "proved_by": "OscInt.x"}]
     status = "| S9 | x | r | machine-checked as stated |\n| S8 | x | r | stated |\n| S7 | x | r | stated |\n"
     results.append(("status flags proved/row mismatches and an orphan row", len(check_status(st, status)) == 3))

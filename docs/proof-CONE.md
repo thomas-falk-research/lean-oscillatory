@@ -11,8 +11,9 @@ stamp `stamps/20261202T180034Z-4ba28023dd56`). The blueprint `Blueprint/FiniteRa
 proposition, and the assembly `OscInt/Front/FiniteRangeConeAssembly.lean` derives the five frozen statements from
 them; both compile (`lake build Blueprint`, `lake build OscInt.API`), with no proof of any part, before any part is
 assigned. Every Mathlib name below was `#check`ed at the pin with its full signature and is listed in
-`MathlibNames.lean` (section "Batch CONE"; names listed there by earlier batches are marked "listed"). The route has
-not been read by a route referee yet. Source of the statements: the external packet of 2026-11-30 (work package
+`MathlibNames.lean` (section "Batch CONE"; names listed there by earlier batches are marked "listed"). The route was
+read by a route referee on 2026-12-02, after this text was written (section 7 has the outcome and corrects the
+wording on `β < 0` in sections 3 and 4). Source of the statements: the external packet of 2026-11-30 (work package
 WP-CONE); the argument is the classical one (conjugation by an exponential weight and an energy inequality for the
 conjugated generator; `docs/statements.md`, "Batch CONE", prior art), written for this repository's definitions.
 

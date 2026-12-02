@@ -3293,7 +3293,7 @@
    ],
    "conclusion": "δ_y has exactly one solution; every solution satisfies the tail bound of CONE-T and the amplitude bound of CONE-A with the exponentials replaced by E_{n,j}(2|t| B′_q) and E_{n,j}(|t| B′_q)",
    "rate": "E_{n,j}(2|t| B′_q)/Q², E_{n,j}(|t| B′_q)/w_q(x − y)",
-   "uniform_over": "d, S, c, D, q, y, t, n, j, Q, x",
+   "uniform_over": "d, S, h, c, D, q, y, u, t, n, j, Q, x",
    "smoothness": "—",
    "see_also": [
     "CONE-T",

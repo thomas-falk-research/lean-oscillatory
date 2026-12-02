@@ -10,14 +10,14 @@ import OscInt.Front.FiniteRangeDeriv
 import OscInt.Front.LatticeGroupConv
 
 /-!
-# Batch CONE: the lead's assembly of the five statements from the blueprint parts (route `docs/proof-CONE.md`)
+# Batch CONE: the assembly (by an agent, on the lead's route) of the five statements from the blueprint parts (route `docs/proof-CONE.md`)
 
 No part of `Blueprint/FiniteRangeCone.lean` is proved here. Used as proved: the batch-FRG parts (`opFacts`,
 `expSolutionFacts`, `uniqueFacts`, `powFacts`, `solution_hasDerivAt`), FRG-E (`OscInt.API.finiteRangeExistsUnique`),
 batch LS's coordinate series of the exponential (`exp_coordinate_series`, generic in the operator), and from the
 sanity layer of this batch the facts about the definitions (`coneWeight_zero`, `coneWeight_neg`, `coneWeight_pos`,
-`coneRate_nonneg`, `coneRate_le_gaussRate`, `norm_single_one`) and the two derivations compiled before the freeze
-(`tail_of_weighted`, `amplitude_of_weighted`).
+`coneRate_nonneg`, `coneRate_le_gaussRate`), from the sanity layer of batch PRP `norm_single_one`, and the two
+derivations compiled before the freeze (`tail_of_weighted`, `amplitude_of_weighted`).
 -/
 
 namespace OscInt.FiniteRangeConeAux

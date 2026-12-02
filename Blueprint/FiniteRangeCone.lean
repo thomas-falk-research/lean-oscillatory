@@ -10,7 +10,7 @@ import Blueprint.FiniteRange
 /-!
 # Blueprint of batch CONE (route `docs/proof-CONE.md`)
 
-One proposition per part; the lead's assembly `OscInt/Front/FiniteRangeConeAssembly.lean` derives the five frozen
+One proposition per part; the assembly `OscInt/Front/FiniteRangeConeAssembly.lean` (written by an agent on the lead's route) derives the five frozen
 statements from them, from the proved batch-FRG parts and from facts about the definitions that the sanity layer
 already compiles (`OscInt/Front/FiniteRangeConeSanity.lean`). No unbounded operator appears: the weight enters only
 through the conjugated hopping `coneHopping`, a finite-range hopping on the same offsets.

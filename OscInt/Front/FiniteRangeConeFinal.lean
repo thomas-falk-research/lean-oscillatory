@@ -13,7 +13,7 @@ import OscInt.Front.FiniteRangeConeExpMajorant
 /-!
 # Batch CONE: the final theorems
 
-Route `docs/proof-CONE.md`; blueprint `Blueprint/FiniteRangeCone.lean`; the lead's assembly
+Route `docs/proof-CONE.md`; blueprint `Blueprint/FiniteRangeCone.lean`; the assembly
 `OscInt/Front/FiniteRangeConeAssembly.lean`. Parts, each by a proof agent: `FiniteRangeConeConjugation.lean` (K1),
 `FiniteRangeConeDefect.lean` (K2), `FiniteRangeConeGrowth.lean` (K3), `FiniteRangeConeExpMajorant.lean` (K4).
 -/

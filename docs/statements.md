@@ -2647,6 +2647,37 @@ Lean text is frozen and unchanged; the numbered items below are left as written 
 - CONE-E: the hypothesis `D > 0` of the Lean text is part of the statement (the bold paragraph gives it only through
   the notation).
 
+**Proved in Lean on 2026-12-02** (session 21; route `docs/proof-CONE.md`, final theorems `OscInt.API.coneWeighted`,
+`coneTail`, `coneAmplitude`, `coneExp`, `hopTail`). The sentences above that say no proof exists describe the state
+at the freeze. Whether the batch is machine-checked as stated is what `docs/STATUS.md` says, from the replay record.
+
+**Clarifications of 2026-12-02, after the post-proof review** (`review/2026-12-02-CONE-post-proof-answers.md`; the Lean
+text is unchanged).
+- Item 2, "sharp in the rate": this is shown for `d = 1`, `h(±1) = 1` only (and holds for products of such terms).
+  It is not a statement about other stencils. The exact weighted norm is governed by `sup_k |Im P_q(k)| ≤ B_q`, and the
+  inequality is strict already in `d = 1` once the stencil has more than one pair of offsets: for
+  `h(±1) = h(±2) = 1`, `q = 2` the adversarial referee computed the ratio 0.923 of the two rates, and the left side
+  of CONE-W at `2|t| B_q = 120` at about `2·10⁻⁶` of its bound; for a range-20 stencil with phases, ratio 0.30 (its
+  double-precision quadrature, not certified). So the bound can be exponentially loose in `t`, in every dimension;
+  the words "in `d ≥ 2`" of item 2 place this wrongly. CONE-W is an upper bound with the rate `B_q`, nothing more.
+- With `q_j = e^{μ_j}`: `w_q(z) = e^{μ·z}` and `B_q = Σ_{z ∈ S} |h(z)| · |sinh(μ·z)|`, the form in which bounds of this
+  kind are usually written. For a fixed `q` CONE-A decays in the weight `w_q(x − y)`, not in the distance `|x − y|`;
+  a bound in the distance needs a choice of `q` per site, which is the consumer's and is not stated here.
+- Item 3: an instance where combining faces without a union bound fails (the referee's): `d = 4`, `h(±e_j) = 1`,
+  `t = 1/100`: the mass off the origin is `1 − J₀(1/50)⁸ ≈ 7.997·10⁻⁴`, above the infimum over `q` of a single-face
+  bound, about `7.388·10⁻⁴`.
+- Item 7, data other than `δ_y`: nothing is stated; in particular the bounds do not hold with one centre for a
+  superposition (for `f = (δ_0 + δ_1)/√2` and the centre `0` the weighted sum at `t = 0` is `(1 + q²)/2 > 1` when
+  `q > 1`). By linearity and the triangle inequality one gets `|u(t, x)| ≤ Σ_y |f(y)| e^{|t| B_q}/w_q(x − y)`; this is a
+  remark, not a statement of the batch.
+- Item 8(f): the rational rate `B′_q` can cost a factor up to `exp(2|t| B_q (√2 − 1))` against `B_q` (coefficients
+  `a(1 + i)`); "a convenience" understates that.
+- The registered test of 2026-11-30 (`docs/prereg/2026-11-30-CONE.md`): its cases C04 and C10 are one instance up to
+  gauge and time scaling; its summary lines for CONE-T at the smallest level compare a truncated norm with the cap 1
+  and test FRG-N, not CONE-T (the informative levels are in the detail lines); four cases with `B_q = 0` or `t = 0`
+  read `1 ≤ 1`; its cases in `d ≥ 2` reach `2|t| B_q ≤ 4.7`. The record stands as it is; what it shows is less than
+  its case count suggests.
+
 Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
 planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
 registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
