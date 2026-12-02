@@ -25,18 +25,48 @@ fn fixture_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/dev/residual-fixtures-v0")
 }
 
-/// The example binary, built by `cargo test` next to the test binaries (`target/<profile>/examples`).
+/// The example binary, built by `cargo test` (`<target dir>/<profile>/examples`). The test binary's own location is
+/// not a fixed number of levels below the profile directory: on the CI runner's cargo it was
+/// `target/release/build/oscint-cert/<hash>/…` (session 21, pull request 32: the first version of this function
+/// took two parents and failed there), and with a separate build directory it is not under the target directory at
+/// all. So: every ancestor of the test binary is tried, then `<target dir>/<c>` for every component `c` of the test
+/// binary's path (the profile's directory name is one of them) under each directory where cargo may put final
+/// artifacts.
 fn example_binary() -> PathBuf {
     let exe = std::env::current_exe().expect("path of the test binary");
-    let profile_dir = exe
+    let name = format!("dev_residual{}", std::env::consts::EXE_SUFFIX);
+    let mut tried = Vec::new();
+    for dir in exe.ancestors().skip(1) {
+        let path = dir.join("examples").join(&name);
+        if path.is_file() {
+            return path;
+        }
+        tried.push(path);
+    }
+    // The roots where cargo puts final artifacts: the parent of CARGO_TARGET_TMPDIR, CARGO_TARGET_DIR if the run
+    // sets it, and the default `target` beside the manifest (with a separate build directory the first of these is
+    // the build directory, which holds no example).
+    let mut roots = vec![Path::new(env!("CARGO_TARGET_TMPDIR"))
         .parent()
-        .and_then(Path::parent)
-        .expect("target profile directory");
-    let path = profile_dir
-        .join("examples")
-        .join(format!("dev_residual{}", std::env::consts::EXE_SUFFIX));
-    assert!(path.is_file(), "example binary not found at {}", path.display());
-    path
+        .expect("target directory")
+        .to_path_buf()];
+    if let Some(dir) = std::env::var_os("CARGO_TARGET_DIR") {
+        roots.push(PathBuf::from(dir));
+    }
+    roots.push(Path::new(env!("CARGO_MANIFEST_DIR")).join("target"));
+    for root in &roots {
+        for c in exe.components() {
+            let path = root.join(c.as_os_str()).join("examples").join(&name);
+            if path.is_file() {
+                return path;
+            }
+            tried.push(path);
+        }
+    }
+    panic!(
+        "example binary not found (cargo builds it only when the whole test-suite runs, not with `--test residual` \
+         alone on a fresh target directory); tried {tried:?}"
+    );
 }
 
 fn scratch(name: &str, content: &[u8]) -> PathBuf {
