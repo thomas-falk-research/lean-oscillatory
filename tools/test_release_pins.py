@@ -65,12 +65,13 @@ def commit_all(repo, msg="fixture"):
 
 
 def make_repo(files):
+    """files: path -> text (written as UTF-8) or bytes (written as they are)."""
     d = tempfile.mkdtemp(prefix="release-pins-")
     git(d, "init", "-q", "-b", "main")
     for p, text in files.items():
         os.makedirs(os.path.join(d, os.path.dirname(p)), exist_ok=True)
-        with open(os.path.join(d, p), "w", encoding="utf-8", newline="") as fh:
-            fh.write(text)
+        with open(os.path.join(d, p), "wb") as fh:
+            fh.write(text if isinstance(text, bytes) else text.encode("utf-8"))
     commit_all(d)
     return d
 
@@ -383,9 +384,137 @@ def case_real_tree():
         shutil.rmtree(d)
 
 
+def case_pin_forms():
+    """Every form of pin Lake reads is seen in a new, unclassified file (the independent review of 2026-12-02 found
+    these passing undetected), whatever the file's encoding or git attributes."""
+    forms = {
+        "lakefile.lean, from git ... @": 'require oscint from git "https://x/y" @ "v1.2.3"\n',
+        "lakefile.lean, @ on the next line": 'require oscint from git\n  "https://x/y" @\n  "v1.2.3"\n',
+        "@ git without a space": 'require "o" / "oscint" @ git"v1.2.3"\n',
+        "TOML quoted key": '"rev" = "v1.2.3"\n',
+        "TOML literal key and string": "'rev' = 'v1.2.3'\n",
+        "TOML multi-line basic string": 'rev = """v1.2.3"""\n',
+        "TOML multi-line literal string": "rev = " + "'" * 3 + "v1.2.3" + "'" * 3 + "\n",
+        ":=": 'rev := "v1.2.3"\n',
+        "a branch name": 'rev = "main"\n',
+        "a short hash": 'rev = "ba6df4c"\n',
+        "an upper-case hash": 'rev = "' + HEX.upper() + '"\n',
+        "a no-break space": 'rev = "v1.2.3"\n',
+        "a version without v": 'rev = "1.2.3"\n',
+    }
+    for name, text in forms.items():
+        d = make_repo(synthetic(extra={"docs/install.md": text}))
+        rc, out = cli("check", d)
+        record(f"pin form seen: {name}", rc == 1 and "docs/install.md:" in out and "unclassified" in out, out)
+        shutil.rmtree(d)
+    for name, files in (
+            ("a file that is not UTF-8", {"docs/latin.md": b"caf\xe9: rev = \"v1.2.3\"\n"}),
+            ("a file with a NUL byte", {"docs/nul.md": b"\x00binary-looking\nrev = \"v1.2.3\"\n"}),
+            ("a file git treats as binary (-diff)", {".gitattributes": "docs/opaque.md -diff\n",
+                                                    "docs/opaque.md": 'rev = "v1.2.3"\n'})):
+        d = make_repo(synthetic(extra=files))
+        rc, out = cli("check", d)
+        target = [p for p in files if p != ".gitattributes"][0]
+        record(f"pins are seen in {name}", rc == 1 and f"{target}:" in out and "Traceback" not in out, out)
+        shutil.rmtree(d)
+    d = make_repo(synthetic(extra={"docs/two.md": 'rev = "v1.2.3" then rev = "v1.2.2"\n'}))
+    rc, out = cli("check", d)
+    record("two pins on one line are two problems", rc == 1 and out.count("docs/two.md:1:") == 2, out)
+    shutil.rmtree(d)
+    d = make_repo(synthetic(extra={"docs/new.md": 'rev = "vX.Y.Z", rev = "v…", rev = "<hash>", rev = "v%s", '
+                                                  'rev = "$TAG", rev = "", rev = "v{tag}"\n',
+                                   "tools/x.py": "user, host = s.split('@')[0], ', '\nprev = \"v1.2.2\"\n"}))
+    rc, out = cli("check", d)
+    record("placeholders, prev = ... and a quoted @ in code are not pins", rc == 0, out)
+    shutil.rmtree(d)
+
+
+def case_frozen_and_result_records():
+    records = {
+        "stamps/20260101T000000Z-abc/manifest.txt": 'rev = "v0.1.0"\n',
+        "anchors/x.txt": 'rev = "v0.1.0"\n',
+        "OscInt/Statements/X.lean": '-- rev = "v0.1.0"\n',
+        "Challenge/X.lean": '-- rev = "v0.1.0"\n',
+        "Challenge.lean": '-- rev = "v0.1.0"\n',
+        "numerics/results-2026-01-01.txt": 'rev = "v0.1.0"\n',
+        "python/tests/differential-2026-01-01.txt": 'rev = "v0.1.0"\n',
+    }
+    d = make_repo(synthetic(extra=records))
+    rc0, out0 = cli("check", d)
+    add_release(d, "v1.3.0")
+    rc1, out1 = cli("rewrite", "v1.3.0", d)
+    same = all(read(d, p) == t for p, t in records.items())
+    record("pins in frozen evidence (stamps, anchors, statements, challenges) and result records are classified and "
+           "left byte for byte", rc0 == 0 and rc1 == 0 and same and not scope_violations(d, "v1.3.0"), (out0, out1))
+    shutil.rmtree(d)
+
+
+def case_record_release():
+    d = copy_real_tree()
+    try:
+        write(d, "docs/release-notes/v9.9.9.md", "# notes\n")
+        commit_all(d, "notes v9.9.9 (as on main before publication)")
+        rec = read(d, S20)
+        rc, out = cli("record-release", "v9.9.9", HEX, d)
+        staged = sorted(p for p in git(d, "diff", "--cached", "--name-only").decode().split("\n") if p)
+        changed_managed = sorted({f for f, _ in RP.MANAGED})
+        record("record-release on the real tree stages the commit record and the managed files only, and the "
+               "session-20 record stays byte for byte",
+               rc == 0 and staged == sorted(changed_managed + ["docs/release-notes/v9.9.9.commit"])
+               and read(d, S20) == rec and read(d, "docs/release-notes/v9.9.9.commit") == HEX + "\n", (out, staged))
+        rc2, out2 = cli("check", d)
+        rc3, out3 = cli("record-release", "v9.9.9", HEX, d)
+        staged3 = sorted(p for p in git(d, "diff", "--cached", "--name-only").decode().split("\n") if p)
+        record("record-release a second time changes nothing more", rc2 == 0 and rc3 == 0 and staged3 == staged,
+               (out2, out3))
+    finally:
+        shutil.rmtree(d)
+
+    def refused(name, prepare, tag="v1.3.0", sha=HEX):
+        d = make_repo(synthetic())
+        write(d, "docs/release-notes/v1.3.0.md", "# notes\n")
+        commit_all(d, "notes v1.3.0")
+        prepare(d)
+        rc, out = cli("record-release", tag, sha, d)
+        record(f"record-release refuses {name}", rc == 1 and "refused" in out, out)
+        shutil.rmtree(d)
+        return out
+
+    def other_commit(d):
+        write(d, "docs/release-notes/v1.3.0.commit", "f" * 40 + "\n")
+        commit_all(d, "a different record")
+    out = refused("to rewrite an existing commit record that holds another commit", other_commit)
+    record("record-release names the record it will not rewrite", "a record is never rewritten" in out, out)
+
+    def readme_extra(d):
+        with open(os.path.join(d, "README.md"), "a", encoding="utf-8") as fh:
+            fh.write("an extra edit on a line that is no managed line\n")
+    refused("an extra edit on a non-managed line of a managed file", readme_extra)
+    refused("an unrelated edited file", lambda d: write(d, "docs/other.md", "edited\n"))
+    refused("a tree with an unclassified pin", lambda d: write(d, "docs/install.md", 'rev = "v1.3.0"\n'))
+    refused("a tag that is not vX.Y.Z", lambda d: None, tag="v1.3")
+    refused("a tag with non-ASCII digits", lambda d: None, tag="v１.3.0")
+    refused("a commit that is not 40 lower-case hex digits", lambda d: None, sha=HEX.upper())
+
+
+def case_workflow_wiring():
+    wf = open(os.path.join(ROOT, ".github/workflows/post-release.yml"), encoding="utf-8").read()
+    job = wf.split("\n  pins-pr:\n", 1)[1] if "\n  pins-pr:\n" in wf else ""
+    calls = job.count('python3 -I tools/release_pins.py record-release "$TAG" "$SHA"')
+    record("post-release.yml's pins job moves pins only through record-release",
+           calls == 1 and not re.search(r"\bsed\b|\bmapfile\b|release_pins\.py rewrite|>\s*\"?docs/release-notes", job),
+           job[:400])
+    d = make_repo(synthetic())   # never the checkout the test runs in: a regression here would rewrite it
+    rc, out = cli("rewrite", "v１.2.4", d)
+    record("rewrite refuses a tag with non-ASCII digits and writes nothing", rc == 1 and "not a release tag" in out
+           and status(d) == "", out)
+    shutil.rmtree(d)
+
+
 def main():
     for case in (case_definition, case_synthetic_valid_rewrite_idempotent, case_records_untouched,
-                 case_stale_managed, case_unclassified, case_unrelated_versions, case_malformed, case_real_tree):
+                 case_stale_managed, case_unclassified, case_unrelated_versions, case_malformed, case_real_tree,
+                 case_pin_forms, case_frozen_and_result_records, case_record_release, case_workflow_wiring):
         try:
             case()
         except Exception as e:  # a crash in a case is a failure of that case, never a skipped one

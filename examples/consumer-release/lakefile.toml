@@ -7,8 +7,9 @@ version = "0.1.0"
 defaultTargets = ["ConsumerRelease"]
 
 # A downstream project exactly as README "Depending on OscInt" describes it: OscInt from GitHub at a release tag.
-# CI job `consumer-release` runs `lake update`, builds, and checks it against the SHA-256 in
-# docs/release-notes/v0.8.0.md; it runs only after job `release-pin` has confirmed the tag exists.
+# After a release is published, job `consumer-release` of .github/workflows/post-release.yml builds it against the
+# tag (once job `check` has passed: the tag on main, a release-candidate run, the attested assets) and runs the checker
+# on every proved statement; the release notes, docs/release-notes/v0.8.0.md, give the SHA-256 of the pinned files.
 [[require]]
 name = "oscint"
 git = "https://github.com/thomas-falk-research/lean-oscillatory"
