@@ -1,0 +1,26 @@
+# numerics/review/cone_interface_checks.py, revision 2 (SHA-256 6596cf6796c45681a6cb40d8998914024cbd0f67fbfa77269e01e116c02d9ac6), run with python3 -I from the root of the worktree of branch wt/cone at commit 5ab8330 (which contains the script); supersedes numerics/results-cone-interface-checks-2026-12-02.txt (revision 1)
+python: 3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ] 
+start 2026-12-02T19:12:30Z
+PASS  K1  800 identities exact
+FAIL (as required)  NC-K1  d=1 k=1 S=[(-2,), (0,), (2,)] q=(Fraction(3, 2),) y=(3,)
+PASS  K2a  120 identities exact, real part 0
+FAIL (as required)  NC-K2  d=1 S=[(-2,), (-1,), (1,), (2,)]
+PASS  K2b  124 cases executed; largest (|X|/(s |phi|^2))^2 = 0.990025
+FAIL (as required)  NC-K2b  S=[(-1,), (1,)] |phi|^2=40 (|X|/(s |phi|^2))^2 = 1.4854
+PASS  K2c  396 offsets exact
+PASS  K3h  260 admissibility checks exact; beta attained exactly for 9 matrices (F1, F2, F3)
+PASS  K3  95 cases, all executed; largest certified ratio per family: F1 1.0000000000, F2 1.0000000000, F3 0.9999613772, F4 0.8272355184
+FAIL (as required)  NC-K3a  F1 c=1/2 t=-1/2: certified ratio 1.284025 > 1 after 2 case(s)
+FAIL (as required)  NC-K3b  F1 c=1/2 t=-1/2: certified ratio 2.718282 > 1 after 2 case(s)
+FAIL (as required)  NC-K3c  F3 w=3 t=-1/50: certified ratio 1.026986 > 1 after 6 case(s)
+FAIL (as required)  NC-K3d  u' = A u: certified |u(1/2)|^2 >= 2.7183 against exp(0) |u(0)|^2 = 1
+PASS  K2K3  54 cases, all executed; largest certified ratio 0.901383
+FAIL (as required)  NC-K2K3  lower|p_19|^2 = 11.2980 against exp(|t| B) = e^(9999/5000) ~ 7.388
+PASS  K4a  549 inequalities exact
+PASS  K4b  408 points exact against 1/P_301(-x); smallest E P_301(-x) - 1 at x > 0: 3.616e-09 (n=5 j=0 x=7/16)
+FAIL (as required)  NC-K4  n=0 j=0 x=1/8
+FAIL (as required)  NC-K4c  n=0 j=0 x=1/8: E P_K(-x) = 0.882497 < 1
+PASS  E  2000 cases exact
+OVERALL PASS
+end 2026-12-02T19:12:46Z
+exit code 0

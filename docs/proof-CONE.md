@@ -218,3 +218,76 @@ The statements themselves were tested before the freeze by the registered test `
   holds for every solution in the sense of `IsFiniteRangeSolution`, not only for the exponential.
 - **Order.** CONE-T and CONE-A are obtained from CONE-W by derivations compiled before the freeze; this is disclosed
   in `docs/statements.md` (clarifications of 2026-12-02) and is not changed by this route.
+
+## 7. Revision after the route referee
+
+A route referee read this route, the blueprint and the assembly at commit `e1d2670` (2026-12-02), after the sentence
+"has not been read by a route referee yet" at the top was written. It reported no BLOCKER and no MAJOR. Its findings
+are recorded here; no statement of a part, of the assembly or of the batch was changed.
+
+**NIT 1 (K3, `β < 0`).** Section 3 and the table of section 4 say that for `β < 0` the hypothesis "forces `u = 0`".
+The accurate reading: for `β < 0` the hypothesis of K3 is unsatisfiable, because it is quantified over every vector
+and `ℓ²(ℤ^d)` has a nonzero vector for every `d` (at `φ ≠ 0` it would give `0 ≤ 2β‖φ‖² < 0`). K3 is then vacuously
+true. The proof needs no case split: it never divides by `β`.
+
+**NIT 2 (K1, positivity).** K1 assumes `q_j > 0`; the identity only needs `q_j ≠ 0` (`zpow_add₀`). The stronger
+hypothesis is the one of the frozen statements and of `coneWeight_add`, so the part is stated with it; nothing is lost.
+
+**MINOR 1 to 3 (interface numerics, section 5).** All three are against `numerics/review/cone_interface_checks.py`,
+not against the route. They are answered by revision 2 of that script; its result
+`numerics/results-cone-interface-checks-2026-12-02-r2.txt` (run at commit `5ab8330`, which contains the script)
+**supersedes** the first run `numerics/results-cone-interface-checks-2026-12-02.txt`, which is kept unchanged as a
+record. Why the first run is superseded: its K3 line did not test K3, could pass without executing a case, and had no
+tightness figure; its K2b line had no control; its K4b line compared the majorant with a lower bound of `exp`.
+
+1. *K3.* Revision 1 tested the composite of K2 and K3 on hoppings, with `β` half the defect sum (an upper bound of
+   the constant K3 is about, not the constant itself), counted a case whose certified lower bound of `‖u(t)‖` was not
+   positive as a pass, had one control and printed no ratio. Revision 2 tests K3 alone, for complex `n × n` matrices
+   `A` (an operator acting on finitely many sites) and `u′ = iAu`, with the tight constant `β = ‖A − A*‖/2`: families
+   F1 `H + ic·Id` (`β = |c|`), F2 complex diagonal (`β = max |Im|`), F3 the two-site analogue `[[0, w], [1/w, 0]]`
+   of the conjugated hopping (`β = |w − 1/w|/2`, not normal), where `β` is exact, and F4 random matrices (not
+   normal) with the certified bound `β ≤ (tr K^16)^{1/16}/2`, `K = −i(A − A*)`, at most `n^{1/16}` above the tight
+   value. Line K3h checks exactly that each `β` is admissible on random vectors and, for F1 to F3, attained on a
+   stated vector. A case that cannot be executed fails the line. Controls: `exp(|t|β)` on the right (NC-K3a),
+   `exp(2tβ)` without the absolute value (NC-K3b), the hypothesis weakened to `4β` (NC-K3c), the generator `A` in
+   place of `iA` (NC-K3d). The composite of revision 1 is kept as line K2K3 with the same counting rule.
+2. *K2b.* Revision 2 counts the cases executed (`φ ≠ 0`, positive defect sum), adds plane waves `ω^x`,
+   `ω = (3 + 4i)/5`, on windows of length 40 and 200 with `g(1) = iωr`, `g(−1) = 0` (ratio `(L − 1)/L`), and the
+   control NC-K2b: `0.8` times the defect sum must fail on them.
+3. *K4b.* The partial sum `Σ_{k≤80} x^k/k!` is a lower bound of `exp x`, so "partial sum `≤ E`" did not test
+   `exp x ≤ E`. Revision 2 checks `E_{n,j}(x) · P_K(−x) ≥ 1` exactly with `K = 301`, where
+   `P_K(−x) = Σ_{k≤K} (−x)^k/k! ≤ exp(−x)` for odd `K ≥ x` (alternating series with decreasing terms) and
+   `P_K(−x) > 0` is checked at every point, so `E ≥ 1/P_K(−x) ≥ exp x`. Control NC-K4c: the majorant without its tail
+   term must fail. The upper bounds of `exp` used by K3 and K2K3 are of the same form, so they no longer rest on the
+   inequality K4 is about.
+
+Result of revision 2 (OVERALL PASS, 17 s; exact rationals, one-sided rational bounds of square roots and of `exp`):
+
+| Line | Result |
+|---|---|
+| K1, K2a, K2c, K4a, E | unchanged: 800, 120, 396, 549, 2000 exact |
+| K2b | 124 cases executed; largest ratio² 0.990025 |
+| K3h | 260 admissibility checks exact; `β` attained exactly for 9 matrices (F1, F2, F3) |
+| K3 | 95 cases, all executed; largest certified ratio F1 1.0000000000 (below 1; equality in exact arithmetic), F2 1.0000000000, F3 0.9999613772, F4 0.8272355184 |
+| K2K3 | 54 cases, all executed; largest certified ratio 0.901383 |
+| K4b | 408 points exact against `1/P_301(−x)`; smallest `E·P_301(−x) − 1` at `x > 0`: 3.6e-9 (`n = 5`, `j = 0`, `x = 7/16`) |
+| NC-K1, NC-K2, NC-K2b, NC-K3a, NC-K3b, NC-K3c, NC-K3d, NC-K2K3, NC-K4, NC-K4c | each FAILS by a certified violation, as required (ratios: NC-K2b 1.4854, NC-K3a 1.284, NC-K3b 2.718, NC-K3c 1.027) |
+
+The checks prove nothing. Finite matrices are an analogue of K3 (whose operator acts on `ℓ²(ℤ^d)`), not an instance
+of its Lean text.
+
+## 8. As compiled
+
+Parts (each the exact blueprint type; namespace `OscInt.FiniteRangeConeAux`), all by the route of section 3:
+
+| Part | File | Theorem | Note |
+|---|---|---|---|
+| K1 | `OscInt/Front/FiniteRangeConeConjugation.lean` | `conjugationFacts` | one step `hopApply_coneHopping_weighted`, then induction with `Function.iterate_succ_apply'` |
+| K2 | `OscInt/Front/FiniteRangeConeDefect.lean` | `defectFacts` | `defect_eq_sum`: the defect as `Σ_{z∈S} (g(z) − conj g(−z)) ⟪φ, T_{−z}φ⟫` |
+| K3 | `OscInt/Front/FiniteRangeConeGrowth.lean` | `growthFacts` | main route (no fallback): `norm_sq_hasDerivAt` through `Complex.reCLM`; one lemma for `‖u‖² e^{cs}` used at `c = ∓2β` |
+| K4 | `OscInt/Front/FiniteRangeConeExpMajorant.lean` | `expMajorantFacts` | `exp_tail_term_le`, `exp_le_sum_add_geometric`; the tail is compared by `hasSum_le` |
+
+Final theorems: `OscInt/Front/FiniteRangeConeFinal.lean` (`OscInt.API.coneWeighted`, `coneTail`, `coneAmplitude`,
+`coneExp`, `hopTail`), registered in `StatementTypes.lean`. Names used beyond the list of section 3:
+`HasDerivAt.congr_of_eventuallyEq`, `HasDerivAt.congr_deriv`, `div_le_div_of_nonneg_left`, `div_mul_div_comm`,
+`mul_nonpos_of_nonpos_of_nonneg`.
