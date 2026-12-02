@@ -88,6 +88,8 @@ jobs:
           SHA: ${{ needs.check.outputs.sha }}
         run: |
           set -euo pipefail
+          # a build-time edit of this checkout only, of the pin value only; not tools/release_pins.py, which a
+          # re-check of a tag older than that file does not have in its tree
           sed -i -E "s/rev = \"v[0-9]+\.[0-9]+\.[0-9]+\"/rev = \"$TAG\"/" lakefile.toml
           lake update
           for _ in 1 2 3; do lake exe cache get && break; sleep 30; done
@@ -130,16 +132,13 @@ jobs:
             echo "::notice::$b already exists (an earlier attempt); not committing again"
           else
             git switch -c "$b"
-            echo "$SHA" > "docs/release-notes/$TAG.commit"
-            # on every line that pins a tag (`rev = "vX.Y.Z"`), the old tag becomes the new one, comments included.
-            # The files are found by the rule `tools/check_docs.py` uses for its pins check (tracked README.md and
-            # docs/**/*.md outside docs/release-notes/), plus the release consumer's lakefile. A fixed list missed
-            # docs/downstream.md in the v0.5.0 pins pull request. The rule is written twice, here and in
-            # check_docs.py: change both together.
-            mapfile -t pinned < <(git grep -lE 'rev = "v[0-9]+\.[0-9]+\.[0-9]+"' -- README.md 'docs/*.md' ':!docs/release-notes/*')
-            sed -i -E "/rev = \"v[0-9]+\.[0-9]+\.[0-9]+\"/ s/v[0-9]+\.[0-9]+\.[0-9]+/$TAG/g" \
-              "${pinned[@]}" examples/consumer-release/lakefile.toml
-            git add -A
+            # tools/release_pins.py, the one definition the docs check and tools/check_release_pin.sh use too, writes
+            # docs/release-notes/$TAG.commit (an existing one must already hold $SHA), sets its managed pin lines to
+            # $TAG inside their tag slots, stages, checks every pin of the tree, and refuses unless the staged change is
+            # that record and those lines and nothing else (owner decision of 2026-12-02,
+            # docs/decisions/2026-12-02-release-pins-correction.md: the earlier line-wide substitution also rewrote a
+            # session log)
+            python3 -I tools/release_pins.py record-release "$TAG" "$SHA"
             if git diff --cached --quiet; then
               echo "::notice::main already records $TAG and its pins (pins pull request merged); nothing to do"; exit 0; fi
             git config user.name "github-actions[bot]"

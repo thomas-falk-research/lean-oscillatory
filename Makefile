@@ -142,9 +142,11 @@ api-check:
 	tools/test_gen_api.sh && python3 -I tools/gen_api.py --check .
 
 # Documentation consistency: paths, tables, STATUS vs statements.json, release pins, privacy (tools/check_docs.py,
-# ROADMAP "Standing: repository hygiene"); each check has a negative control in --self-test.
+# ROADMAP "Standing: repository hygiene"); each check has a negative control in --self-test. The release pins are
+# defined once in tools/release_pins.py; tools/test_release_pins.py runs its rewrite and check on disposable
+# repositories (planted defects, the v0.8.0 session-log incident, a full copy of this tree).
 docs-check:
-	python3 -I tools/check_docs.py --self-test && python3 -I tools/check_docs.py .
+	python3 -I tools/check_docs.py --self-test && python3 -I tools/test_release_pins.py && python3 -I tools/check_docs.py .
 
 # stamps/statements.json: the machine-readable list of pinned statements for downstream projects (README).
 statements: tools
