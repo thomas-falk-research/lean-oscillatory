@@ -1,0 +1,57 @@
+lcomp_checks.py: exploration for the draft batch LCOMP (not a registered test); seed 20261202
+python 3.13.18
+
+Counts
+        60  (B) families compared with the brute-force subgroup on a box
+       300  (B) random families (d <= 4, k <= 5)
+       560  (I') (stencil, datum, k) triples, data on several cosets, k <= 6
+       560  (I) (stencil, k) pairs with a basis of a larger subgroup, k <= 6
+       440  (I) d=1: (stencil, k) pairs with H^k delta_y = transported compressed walk, k <= 10
+       330  (I) d=2: (stencil, k) pairs with H^k delta_y = transported compressed walk, k <= 10
+       110  (I) d=3: (stencil, k) pairs with H^k delta_y = transported compressed walk, k <= 10
+      6372  (W) witnesses (w, m) produced and verified on every live offset, m = 0
+      2492  (W) witnesses (w, m) produced and verified on every live offset, m >= 2
+      1819  (Z) d=1: nonzero walk sites checked to lie in the coset
+       520  (Z) d=1: off-coset sites of a box, each with all H^k delta_y = 0 for k <= 12
+        40  (Z) d=1: stencils
+      5653  (Z) d=2: nonzero walk sites checked to lie in the coset
+      5650  (Z) d=2: off-coset sites of a box, each with all H^k delta_y = 0 for k <= 12
+        30  (Z) d=2: stencils
+      4062  (Z) d=3: nonzero walk sites checked to lie in the coset
+      2694  (Z) d=3: off-coset sites of a box, each with all H^k delta_y = 0 for k <= 12
+        10  (Z) d=3: stencils
+        80  (Z) decoupling: data vanishing on y + L, H^k f = 0 on y + L for k <= 6
+         8  edge cases (d = 0, S empty, all h zero, rank 0, onsite, one-sided)
+       537  lattice self-checks (A = C B, B = E A, F B^T = I, rank agreement)
+     30418  membership decisions by three routes (echelon coordinates, rational left inverse, diagonal form)
+
+Planted wrong variants
+  P1 membership by rational span instead of integer span: CAUGHT
+      offsets (+-2,0),(0,+-2), target (1,0): in the Q-span, not in L; witness w=(1, 0), m=2; H^k delta_0 (1,0) = 0 for k <= 12
+  P2 witness (w, m) with w.z not divisible by m for one live z: CAUGHT
+      offsets +-2, +-3, w=1, m=2, target 1: hypothesis fails at z in [(-3,), (3,)]; and (H^2 delta_0)(1) = (2, 0) != 0
+  P3 B with one wrong basis vector: CAUGHT
+      B=[(1, 1), (0, 2)] replaced by [(1, 1), (0, 3)]: A = C B fails; transported walk differs first at k=1
+  P4 C with one wrong coordinate vector: CAUGHT
+      A = C B fails; compressed walk with the wrong coordinates differs first at k=1
+  P5 compressed coefficients h(B c') at the wrong offsets: CAUGHT
+      coefficients permuted cyclically over T: walks differ first at k=1
+  P6a statement with all of S (dead offsets included) in place of the live offsets: TRUE WEAKENING (no datum refutes it)
+      S = {+-1, +-2}, h(+-1) = 0, h(+-2) = 1: L(S) = 1Z, L(S*) = 2Z; the S-form claims no zero, the S*-form claims the odd sites, which do vanish for k <= 12; the S-form is implied, not refuted
+  P6b a live offset treated as dead (test 'Re h != 0' in place of 'h != 0'): CAUGHT
+      h(+-1) = +-i, h(+-2) = 1: the wrong lattice 2Z excludes site 1, but (H^1 delta_0)(1) = (0, 1)
+  P7 'the amplitude is nonzero inside the coset': CAUGHT
+      (a) shift h(1) = 1: -1 in L = Z, H^k delta_0 (-1) = 0 for k <= 12: True; (b) Hermitian real stencil (1,+-1), (1,+-2) and negatives with signs: (1,0) in L = Z^2, H^k delta_0 (odd,0) = 0 for k <= 12, H^k delta_0 (2,0) != 0 at k = 2: True; (c) h(+-1) = 1: u(1,0) in [0.223891, 0.223891], u(3/2,0) in [-0.260052, -0.260052], real, a sign change: True
+  P8 non-injective B (unit data): CAUGHT
+      d=1, r=2, B=(1,1), T={+-e1}: delta_0(B(1,-1)) = 1 but the compressed datum at (1,-1) is 0 (k = 0); at k = 1, n = (0,1): 1 against 0
+  P9 a live offset without coordinates in B, dropped: CAUGHT
+      offsets +-2, +-3, B = (2): on the coset 2Z the walks differ first at k=2 (3 + 3 = 2*3)
+  P10 orientation y - B n in place of y + B n: CAUGHT
+      complex Hermitian stencil: differs first at k=1; for a real symmetric stencil the two orientations agree (k <= 6: True), so only data with h(-z) != h(z) detect it
+  P11 witness evaluated at y - x in place of x - y: EQUIVALENT
+      m | a iff m | -a (checked for |m| <= 6, |a| <= 40); no datum separates the two forms
+  P12 T contains c with B c outside S: CAUGHT
+      S = {+-2}, B = (2), T = {+-1, 2}, h(4) = 5 off S: at k = 1, site 4: 0 against 5
+
+failed checks: 0
+RESULT: all checks passed; plants as recorded
