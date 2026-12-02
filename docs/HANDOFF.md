@@ -9,7 +9,55 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session-20 wrap-up, 2026-12-02, branch `claude/nice-johnson-1vq2nh` at main ba6df4c plus two records commits, no pull request; read first)
+## Resume here (session 21, prepared 2026-12-02; read first)
+
+- **Baseline.** `main` is b7d1db1 (2026-12-02T15:09:59Z): the merge of pull request 31 into ba6df4c, the commit of
+  v0.8.0; its tree bba22a7f is the one verify run 46890243040 checked and the comparator check passed (34 of 34). The
+  session-20 records after ba6df4c (log rows, ledger rows REL-080, PINS-080 and PINS-TXN, this hand-off, and
+  `tools/check_comparator_jobs.py`) are on branch `claude/nice-johnson-1vq2nh`, which has `main` merged in (9265300);
+  no pull request is open for it. They reach `main` through a pull request the owner merges; until then session 21
+  starts from that branch, not from `main` alone. The post-merge CI of b7d1db1 (runs 46911257834 and 46911258579) is
+  in the session log.
+- **v0.8.0 is published and unchanged:** annotated tag `v0.8.0` (81fb6570) on ba6df4c; release 465848230, its body
+  and its three assets checked byte for byte again after the merge (session log, 2026-12-02 15:12–15:13).
+- **Inputs only the owner holds** (private; never in the repository or its history: rule 19, lessons 46, owner
+  decision 16 of 2026-12-01):
+  - the revised research packet for session 21. It was not in the session-20 container (only the session-20 packet
+    was). At intake: record its SHA-256 and check it against the owner's value; write the intake in the lead's words
+    (as `review/2026-11-30-session20-packet-answers.md` did); keep its master prompt and any verbatim text out;
+  - the original R14 archive (SHA-256 2e5bc475…f680), for the repository-safe derivative of decision 16;
+  - `session20-release080-evidence.tar.gz` (SHA-256 ca69a06e…2d9f), for the path-clean fixtures of REP-C item 10.
+- **Decisions in force:** `docs/decisions/2026-11-30-session20-owner-decisions.md`,
+  `docs/decisions/2026-12-01-session20-owner-decisions.md` (decisions 1 to 16 and "Order after the release" under
+  "How the lead applies it"), `docs/decisions/2026-12-02-release-pins-correction.md`, and the session log rows of
+  2026-12-02 (pull request 31 accepted and merged; work package closed; this preparation). Still open for the owner:
+  FRG C-1 and HOP-E activation. Where the revised packet differs from these, ask the owner which governs and record
+  the answer.
+- **Done; do not redo:** release v0.8.0 and its post-release checks; the release-pins correction
+  (`tools/release_pins.py` as the one definition, `tools/test_release_pins.py`, the record above); the comparator
+  check script, committed byte for byte (read-only, not wired into CI); 129 of 129 pinned statements machine-checked
+  as stated (`docs/STATUS.md`); the R14 original exported to the owner; the evidence archive exported to the owner.
+- **Acceptance requirements unchanged.** Nothing here lowers them: the local full acceptance replay is not replaced by
+  CI evidence (decision 9); green aggregate status is not acceptance, and every comparator and mandatory obligation
+  must be shown to have run and been accepted (decisions 3, 10, 15); ACCEPT-R14 stays unaccepted until its fresh
+  review and the other gates pass (decision 16); CONE stays unfrozen until it returns from 01d8042 and is frozen
+  through the normal procedure (decision 1); rule 18 (push gate before every push) and the exclusive Lean lock hold.
+- **Session-21 assurance backlog**, in the owner's order ("Order after the release"): REP-C item 7 (early stale-build
+  inventory; the lesson through the rule-file procedure) and item 5 (one consumer verification); then items 6
+  (sharded replay), 10 (CI aggregation and comparator exit 3; run 46461649501 is the regression case), 8 (comparator
+  scheduler, with REP-B) and 9 (reuse research), interleaved with CONE's return and freeze and the fresh review of
+  R14, under the exclusive Lean lock. Carried items: **PINS-TXN** (new, non-blocking: `record-release` all-or-nothing
+  in the checkout it runs in, files replaced atomically; ledger row PINS-TXN gives the acceptance tests); a lesson on
+  records and repository-wide rewrites (rule-file procedure); `setup-lean` `apt-get` timeout and retries;
+  `tools/publish_release.sh` portability and its tool requirements in the notes; the R14 derivative; ACCEPT-C.
+- **Research alongside** (decision 11): CONE, conditional HOP-E, ADOPT-M1, the computational optimisation work, and
+  the Lattices, Asymptotic Spectra and Certified Propagation bridges through the normal research-packet intake.
+  Verification work must not consume the whole campaign.
+- **Environment.** A fresh container has no Lean toolchain outside the checkout: install the one `lean-toolchain`
+  names, as `.github/actions/setup-lean` does, before `make quick`. The owner's macOS needs GNU findutils and
+  coreutils first on the path for `tools/publish_release.sh`.
+
+## Resume here (session-20 wrap-up, 2026-12-02; historical up to the merge of pull request 31)
 
 - **v0.8.0 is published** (by the owner, 2026-12-02T05:16:49Z, with `tools/publish_release.sh`): the annotated tag
   `v0.8.0` points at ba6df4c, the merge of pull request 29 into `main`. Its tree equals that of 96c1ca3 (the pull
@@ -18,7 +66,7 @@ below it, and every rule is binding.
   the comparator check (owner decision 15) passed on that run and on the pull request's final verify run (46680599806,
   attempt 2; attempt 1 was cancelled by a runner hang and is kept). c4e4576 is the replayed commit, not the tagged
   one. Details: session log rows from 15:25 on 2026-12-01; ledger row REL-080.
-- **Pull request 31 (`release/v0.8.0-pins`) is corrected and merge-ready; the merge is the owner's.**
+- **Pull request 31 (`release/v0.8.0-pins`), corrected before the merge, was merged by the owner as b7d1db1.**
   `post-release.yml` run 46815947021 passed and opened it, but its line-wide pin rewrite had also changed row
   "01:31–01:45" of the session-20 log. Owner decision of 2026-12-02: correct it before the merge, in new commits.
   4f3fecd and 8101a18 (fast-forwards; no force-push, no tag moved) restore the row byte for byte and add
