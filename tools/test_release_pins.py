@@ -14,6 +14,12 @@ template with the new tag; every other file must be byte for byte the committed 
 the rewrite post-release.yml ran until 2026-12-02, kept verbatim below: on the real tree it reproduces, byte for
 byte, the corrupted session-20 log line of pull request 31.
 
+The case_txn_* cases test the transaction of `record-release` and `rewrite`: a refusal writes nothing (HEAD, the
+bytes of .git/index, every file of the working tree and of .git compared before and after), a failure at each step
+boundary of the commit phase is rolled back, and a run killed with SIGKILL is recovered from its journal. They
+set the module's test hook, the environment variable RELEASE_PINS_TEST_FAULT, only in the environment of the one
+subprocess under test.
+
 Usage: python3 -I tools/test_release_pins.py      exit 0 iff every case passes
 """
 import hashlib
@@ -21,9 +27,11 @@ import importlib.util
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -511,10 +519,566 @@ def case_workflow_wiring():
     shutil.rmtree(d)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# The transaction of record-release and rewrite (tools/release_pins.py, "Transaction"): a refusal writes nothing,
+# a failure in the commit phase is rolled back, an interrupted run is recovered from its journal.
+JOURNAL = ".git/release-pins-txn"
+
+
+def cli_env(extra, *args):
+    """cli with extra environment variables; a process killed by a signal has a negative return code."""
+    r = subprocess.run([sys.executable, "-I", TOOL, *args], capture_output=True, text=True,
+                       env=dict(os.environ, **extra))
+    return r.returncode, r.stdout + r.stderr
+
+
+def fault(spec):
+    return {RP.FAULT_ENV: spec}
+
+
+def file_sha(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def snapshot(repo):
+    """The state a refusal or a rollback must leave alone: HEAD; the SHA-256 and the modification time of
+    .git/index; type, mode, SHA-256 (a link: its target) and modification time of everything in the working tree,
+    tracked or not; the files of .git/objects; and, for a refusal, every file of .git with its SHA-256."""
+    tree, gitdir = {}, {}
+    for base, dirs, files in os.walk(repo):
+        rel = os.path.relpath(base, repo)
+        if rel == ".git" or rel.startswith(".git" + os.sep):
+            for f in files:
+                gitdir[os.path.join(rel, f)] = file_sha(os.path.join(base, f))
+            continue
+        for name in dirs + files:
+            full = os.path.join(base, name)
+            st = os.lstat(full)
+            what = os.readlink(full) if os.path.islink(full) else file_sha(full) if os.path.isfile(full) else "dir"
+            tree[os.path.relpath(full, repo)] = (oct(st.st_mode), what, None if what == "dir" else st.st_mtime_ns)
+    tree.pop(".git", None)
+    return {"head": git(repo, "rev-parse", "HEAD").decode().strip(),
+            "index": (gitdir.get(os.path.join(".git", "index")),
+                      os.stat(os.path.join(repo, ".git/index")).st_mtime_ns),
+            "tree": tree, "git": gitdir,
+            "objects": sorted(p for p in gitdir if p.startswith(os.path.join(".git", "objects") + os.sep))}
+
+
+def unchanged(a, b, keys=("head", "index", "tree", "objects", "git")):
+    return [k for k in keys if a[k] != b[k]]
+
+
+RESTORED = ("head", "index", "tree")   # after a rollback: unreachable objects of `git add` may stay, and the lock
+
+
+def txn_repo(extra=None, prepare=None):
+    """A tree on which `record-release v1.3.0 HEX` succeeds: pins at v1.2.3, the notes of v1.3.0 committed. One
+    managed file is executable, and one tracked file has a newer mtime than the index knows (a git command that
+    refreshed the real index would rewrite it)."""
+    d = make_repo(synthetic(extra=extra))
+    write(d, "docs/release-notes/v1.3.0.md", "# notes\n")
+    os.chmod(os.path.join(d, "docs/policy.md"), 0o755)
+    commit_all(d, "notes v1.3.0")
+    if prepare:
+        prepare(d)
+    stale = os.path.join(d, "docs/release-notes/v1.2.3.md")
+    os.utime(stale, (os.stat(stale).st_atime + 100, os.stat(stale).st_mtime + 100))
+    return d
+
+
+def old_record_release(repo, tag, sha):
+    """What record-release did before it was a transaction, written here independently of the module: the record,
+    every managed line set to tag in place, `git add -A`. Returns the tree of the index."""
+    write(repo, f"docs/release-notes/{tag}.commit", sha + "\n")
+    for f, t in RP.MANAGED:
+        lines = read(repo, f).split("\n")
+        write(repo, f, "\n".join(t.replace("{tag}", tag) if oracle_regex(t).fullmatch(x) else x for x in lines))
+    git(repo, "add", "-A")
+    return git(repo, "write-tree").decode().strip()
+
+
+def standin_git(body):
+    """A directory holding a `git` to put first on PATH: it runs the shell lines of body ($REAL: the real git;
+    $add: 1 if an argument is `add`), then the real git with the same arguments."""
+    tmp = tempfile.mkdtemp(prefix="release-pins-git-")
+    with open(os.path.join(tmp, "git"), "w", encoding="utf-8") as fh:
+        fh.write(f'#!/bin/sh\nREAL="{shutil.which("git")}"\nadd=0\n'
+                 f'for a in "$@"; do if [ "$a" = add ]; then add=1; fi; done\n{body}\nexec "$REAL" "$@"\n')
+    os.chmod(os.path.join(tmp, "git"), 0o755)
+    return tmp
+
+
+def managed_bytes(repo):
+    out = {}
+    for f in sorted({f for f, _ in RP.MANAGED}):
+        with open(os.path.join(repo, f), "rb") as fh:
+            out[f] = fh.read()
+    return out
+
+
+def case_txn_refusals():
+    def refused(name, prepare=None, tag="v1.3.0", sha=HEX, extra=None, expect="refused"):
+        d = txn_repo(extra, prepare)
+        before = snapshot(d)
+        rc, out = cli("record-release", tag, sha, d)
+        diff = unchanged(before, snapshot(d))
+        record(f"refusal writes nothing (HEAD, index bytes, working tree, objects, .git): {name}",
+               rc == 1 and "refused" in out and expect in out and "Traceback" not in out and not diff, (rc, out, diff))
+        shutil.rmtree(d)
+
+    def append(path, text):
+        def f(d):
+            with open(os.path.join(d, path), "a", encoding="utf-8") as fh:
+                fh.write(text)
+        return f
+
+    def then(*steps):
+        def f(d):
+            for s in steps:
+                s(d)
+        return f
+
+    def edit(path, old, new):
+        return lambda d: write(d, path, read(d, path).replace(old, new))
+
+    commit = commit_all
+    stage = lambda d: git(d, "add", "-A")   # noqa: E731
+    t0 = RP.MANAGED[0][1].replace("{tag}", "v1.2.3")
+    refused("a tag that is not vX.Y.Z", tag="v1.3", expect="not a release tag")
+    refused("a commit that is not a full lower-case hash", sha=HEX[:39], expect="not a full lower-case commit hash")
+    refused("an existing record of another commit",
+            then(lambda d: write(d, "docs/release-notes/v1.3.0.commit", "f" * 40 + "\n"), commit),
+            expect="a record is never rewritten")
+    refused("an existing, untracked record of another commit",
+            lambda d: write(d, "docs/release-notes/v1.3.0.commit", "f" * 40 + "\n"),
+            expect="a record is never rewritten")
+    refused("the release notes a managed line names are missing",
+            then(lambda d: os.remove(os.path.join(d, "docs/release-notes/v1.3.0.md")), commit),
+            expect="docs/release-notes/v1.3.0.md, which is not a tracked file")
+    refused("an unclassified pin in a committed file", extra={"docs/install.md": 'rev = "v1.2.3"\n'},
+            expect="unclassified pin")
+    refused("an out-of-scope staged change", then(edit("README.md", "intro:", "Intro:"), stage),
+            expect="README.md:1: a change that is not a managed line set to v1.3.0")
+    refused("an out-of-scope unstaged added line", append("README.md", "an extra line\n"),
+            expect="README.md: its number of lines changed")
+    refused("an out-of-scope staged deletion", lambda d: git(d, "rm", "-q", "lakefile.toml"),
+            expect="lakefile.toml: changed, and it holds no managed line")
+    refused("an out-of-scope unstaged modification", append("lakefile.toml", "# edited\n"),
+            expect="lakefile.toml: changed, and it holds no managed line")
+    refused("an untracked extra file", lambda d: write(d, "docs/other.md", "new\n"),
+            expect="docs/other.md: changed, and it holds no managed line")
+    refused("an untracked file with an unclassified pin", lambda d: write(d, "docs/install.md", 'rev = "v1.3.0"\n'),
+            expect="unclassified pin")
+    refused("a managed line is missing", then(edit("README.md", t0 + "\n", ""), commit),
+            expect="no line is the managed")
+    refused("a managed line is duplicated", then(append("README.md", t0 + "\n"), commit),
+            expect="exactly one is required")
+    refused("a managed line is malformed", then(edit("README.md", '"v1.2.3"', '"v1.2"'), commit),
+            expect="malformed managed line")
+    refused("a managed file is not tracked",
+            then(lambda d: git(d, "rm", "-q", "--cached", "docs/policy.md"),
+                 lambda d: git(d, "commit", "-q", "-m", "x")),
+            expect="docs/policy.md: missing or not UTF-8")
+    # the same for rewrite
+    for name, prepare, tag in (("a bad tag", None, "v1.3"),
+                               ("a duplicated managed line", then(append("README.md", t0 + "\n"), commit), "v1.3.0")):
+        d = txn_repo(None, prepare)
+        before = snapshot(d)
+        rc, out = cli("rewrite", tag, d)
+        diff = unchanged(before, snapshot(d))
+        record(f"rewrite refusal writes nothing: {name}", rc == 1 and "refused" in out and not diff, (out, diff))
+        shutil.rmtree(d)
+
+
+def case_txn_success():
+    d, ref = txn_repo(), txn_repo()
+    try:
+        want_tree = old_record_release(ref, "v1.3.0", HEX)
+        want_files = managed_bytes(ref)
+        old_files = managed_bytes(d)
+        readers = {f: open(os.path.join(d, f), "rb") for f in old_files}   # opened before the run, read after it
+        rc, out = cli("record-release", "v1.3.0", HEX, d)
+        seen = {f: fh.read() for f, fh in readers.items()}
+        for fh in readers.values():
+            fh.close()
+        record("a reader that opened a managed file before record-release still reads the whole old file (the file "
+               "is replaced by rename, never written in place)", rc == 0 and seen == old_files
+               and managed_bytes(d) != old_files, out)
+        tree = git(d, "write-tree").decode().strip()
+        record("record-release leaves in the index the tree the earlier in-place implementation left (computed "
+               "independently)", rc == 0 and tree == want_tree, (out, tree, want_tree))
+        mode = os.stat(os.path.join(d, "docs/policy.md")).st_mode & 0o777
+        record("record-release writes the same bytes, keeps the mode of a replaced file, leaves no journal or "
+               "temporary file, and nothing unstaged",
+               managed_bytes(d) == want_files and mode == 0o755 and read(d, "docs/release-notes/v1.3.0.commit")
+               == HEX + "\n" and not os.path.exists(os.path.join(d, JOURNAL))
+               and {p: v[:2] for p, v in snapshot(d)["tree"].items()}
+               == {p: v[:2] for p, v in snapshot(ref)["tree"].items()}
+               and all(ln[1] == " " for ln in status(d).splitlines()), (oct(mode), status(d)))
+        rc_c, out_c = cli("check", d)
+        record("the tree after record-release passes the check", rc_c == 0, out_c)
+        # idempotent: staged but not committed, then committed
+        before = snapshot(d)
+        rc2, out2 = cli("record-release", "v1.3.0", HEX, d)
+        diff2 = unchanged(before, snapshot(d))
+        commit_all(d, "pins")
+        before = snapshot(d)
+        rc3, out3 = cli("record-release", "v1.3.0", HEX, d)
+        diff3 = unchanged(before, snapshot(d))
+        record("record-release again (staged, then committed) succeeds and changes nothing, not even the index bytes",
+               rc2 == 0 and rc3 == 0 and not diff2 and not diff3, (out2, diff2, out3, diff3))
+    finally:
+        shutil.rmtree(d)
+        shutil.rmtree(ref)
+    # a file changed in the second the index was written, its size unchanged, and a git that compares only size and
+    # whole seconds (core.checkStat=minimal): git tells by the time of the index file, which the private copy keeps
+    d, ref = txn_repo(), txn_repo()
+    try:
+        want_tree = old_record_release(ref, "v1.3.0", HEX)
+        git(d, "config", "core.checkStat", "minimal")
+        git(d, "config", "core.trustctime", "false")
+        times = {f: os.stat(os.path.join(d, f)).st_mtime_ns for f in managed_bytes(d)}
+        rc1, out1 = cli("rewrite", "v1.3.0", d)
+        for f, t in times.items():
+            os.utime(os.path.join(d, f), ns=(t, t))
+        os.utime(os.path.join(d, ".git/index"), ns=(min(times.values()), min(times.values())))
+        time.sleep(max(0.0, min(times.values()) // 10**9 + 2.05 - time.time()))
+        rc2, out2 = cli("record-release", "v1.3.0", HEX, d)
+        tree = git(d, "write-tree").decode().strip()
+        record("record-release sees a same-size change made in the second the index was written (the candidate "
+               "index keeps the time of the index file)", rc1 == 0 and rc2 == 0 and tree == want_tree, (out2, tree))
+    finally:
+        shutil.rmtree(d)
+        shutil.rmtree(ref)
+    # the change is in the working tree already but not staged (rewrite, then record-release): the index is staged
+    d, ref = txn_repo(), txn_repo()
+    try:
+        want_tree = old_record_release(ref, "v1.3.0", HEX)
+        rc1, out1 = cli("rewrite", "v1.3.0", d)
+        rc2, out2 = cli("record-release", "v1.3.0", HEX, d)
+        record("record-release after a plain rewrite stages the same tree",
+               rc1 == 0 and rc2 == 0 and git(d, "write-tree").decode().strip() == want_tree, (out1, out2))
+    finally:
+        shutil.rmtree(d)
+        shutil.rmtree(ref)
+
+
+def case_txn_fault_injection():
+    n = len({f for f, _ in RP.MANAGED})
+    points = (["journal-unarmed", "journal-armed"] + [f"replaced-{k}" for k in range(1, n + 1)]
+              + ["created", "git-add", "added", "verified"])
+    for point in points:
+        d = txn_repo()
+        before = snapshot(d)
+        rc, out = cli_env(fault(point + ":raise"), "record-release", "v1.3.0", HEX, d)
+        diff = unchanged(before, snapshot(d), RESTORED)
+        rc_c, out_c = cli("check", d)
+        record(f"an exception at step boundary {point} of record-release is rolled back completely",
+               rc == 1 and f"injected fault at {point}" in out and "rolled back" in out and not diff
+               and not os.path.exists(os.path.join(d, JOURNAL)) and rc_c == 0, (rc, out, diff, out_c))
+        shutil.rmtree(d)
+    d = txn_repo()
+    rc, out = cli_env(fault("replaced-9:raise"), "record-release", "v1.3.0", HEX, d)
+    record(f"there are exactly {n} replacements (a fault at the next boundary never fires) and the hook is inert at "
+           "other points", rc == 0 and "injected" not in out, out)
+    shutil.rmtree(d)
+    # a real failure of git in the commit phase: the index is locked
+    d = txn_repo()
+    write(d, ".git/index.lock", "")
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("a failing `git add -A` in the commit phase (index.lock held) is rolled back completely",
+           rc == 1 and "git add -A failed" in out and "rolled back" in out and not diff
+           and not os.path.exists(os.path.join(d, JOURNAL)), (rc, out, diff))
+    shutil.rmtree(d)
+    # the real `git add -A` stages something other than the validated candidate: the new record is ignored
+    d = txn_repo(extra={".gitignore": "v1.3.0.commit\n"})
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("an index tree other than the validated one (the record is git-ignored) is rolled back completely",
+           rc == 1 and "not the validated" in out and "rolled back" in out and not diff, (rc, out, diff))
+    shutil.rmtree(d)
+    # rewrite uses the same writer
+    for point in ("journal-armed", "replaced-1", f"replaced-{n}", "verified"):
+        d = txn_repo()
+        before = snapshot(d)
+        rc, out = cli_env(fault(point + ":raise"), "rewrite", "v1.3.0", d)
+        diff = unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+        record(f"an exception at step boundary {point} of rewrite is rolled back completely",
+               rc == 1 and f"injected fault at {point}" in out and "rolled back" in out and not diff
+               and not os.path.exists(os.path.join(d, JOURNAL)), (rc, out, diff))
+        shutil.rmtree(d)
+    d = txn_repo()
+    before = snapshot(d)
+    rc, out = cli("rewrite", "v1.3.0", d)
+    after = snapshot(d)
+    record("rewrite does not touch the index or the object database and leaves no journal",
+           rc == 0 and not unchanged(before, after, ("head", "index", "objects")) and before["tree"] != after["tree"]
+           and not os.path.exists(os.path.join(d, JOURNAL)), out)
+    shutil.rmtree(d)
+
+
+def case_txn_interruption():
+    files = sorted({f for f, _ in RP.MANAGED})
+    ref = txn_repo()
+    old_record_release(ref, "v1.3.0", HEX)
+    new_bytes = managed_bytes(ref)
+    shutil.rmtree(ref)
+
+    def killed(point):
+        d = txn_repo()
+        before = snapshot(d)
+        old_bytes = managed_bytes(d)
+        rc, out = cli_env(fault(point + ":kill"), "record-release", "v1.3.0", HEX, d)
+        return d, before, old_bytes, rc, out
+
+    # SIGKILL after two of the replacements
+    d, before, old_bytes, rc, out = killed("replaced-2")
+    now = managed_bytes(d)
+    kinds = ["new" if now[f] == new_bytes[f] else "old" if now[f] == old_bytes[f] else "OTHER" for f in files]
+    record("SIGKILL after 2 replacements: every managed file holds its old or its new bytes, none is partial, and the "
+           "journal is left", rc == -9 and kinds.count("new") == 2 and kinds.count("old") == len(files) - 2
+           and os.path.isfile(os.path.join(d, JOURNAL, "ARMED")), (rc, out, kinds))
+    mid = snapshot(d)
+    for name, args in (("check", ("check", d)), ("record-release", ("record-release", "v1.3.0", HEX, d)),
+                       ("rewrite", ("rewrite", "v1.3.0", d))):
+        rc, out = cli(*args)
+        record(f"with a leftover journal, {name} refuses, names recover and changes nothing",
+               rc == 1 and "release_pins.py recover" in out and "PASS" not in out and not unchanged(mid, snapshot(d)),
+               (rc, out))
+    with open(os.path.join(d, JOURNAL, "backup", "0"), "rb") as fh:
+        backup = fh.read()
+    write(d, JOURNAL + "/backup/0", "damaged\n")
+    mid = snapshot(d)
+    rc, out = cli("recover", d)
+    record("recover verifies the backups first: with a damaged one it fails, restores nothing and keeps the journal",
+           rc == 1 and "kept" in out and unchanged(mid, snapshot(d)) in ([], ["git"])
+           and os.path.isdir(os.path.join(d, JOURNAL)), (rc, out))
+    with open(os.path.join(d, JOURNAL, "backup", "0"), "wb") as fh:
+        fh.write(backup)
+    rc, out = cli("recover", d)
+    diff = unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+    record("recover after SIGKILL restores the exact state before the run (HEAD, index bytes, working tree, objects) "
+           "and removes the journal", rc == 0 and "2 file(s) restored" in out and not diff
+           and not os.path.exists(os.path.join(d, JOURNAL)), (rc, out, diff))
+    after = snapshot(d)
+    rc, out = cli("recover", d)
+    record("a second recover is a no-op", rc == 0 and "nothing to recover" in out and not unchanged(after, snapshot(d)),
+           (rc, out))
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    rc_c, out_c = cli("check", d)
+    record("after recover the same record-release succeeds", rc == 0 and rc_c == 0, (out, out_c))
+    shutil.rmtree(d)
+
+    # SIGKILL between the writing of a temporary file and its rename
+    d, before, old_bytes, rc, out = killed("writing-3")
+    temps = [p for p in snapshot(d)["tree"] if p.endswith(RP.NEW_SUFFIX)]
+    now = managed_bytes(d)
+    rc2, out2 = cli("recover", d)
+    diff = unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+    record("SIGKILL while the third file is being written: the file itself is still the old one, complete; recover "
+           "removes the temporary file and restores the exact state",
+           rc == -9 and len(temps) == 1 and [f for f in files if now[f] != old_bytes[f]] == files[:2] and rc2 == 0
+           and not diff, (rc, temps, out2, diff))
+    shutil.rmtree(d)
+
+    # SIGKILL after `git add -A`: the index is put back too
+    d, before, old_bytes, rc, out = killed("added")
+    changed = snapshot(d)["index"][0] != before["index"][0]
+    rc2, out2 = cli("recover", d)
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("SIGKILL after `git add -A`: recover restores every file, removes the record and restores the index bytes",
+           rc == -9 and changed and rc2 == 0 and "index restored" in out2 and "1 created file(s) removed" in out2
+           and not diff, (rc, out2, diff))
+    shutil.rmtree(d)
+
+    # SIGKILL during recover itself, then recover again
+    d, before, old_bytes, rc, out = killed(f"replaced-{len(files)}")
+    rc2, out2 = cli_env(fault("restored-2:kill"), "recover", d)
+    half = unchanged(before, snapshot(d), RESTORED)
+    rc3, out3 = cli("recover", d)
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("recover killed half-way and run again restores the exact state",
+           rc == -9 and rc2 == -9 and half == ["tree"] and rc3 == 0 and not diff, (rc2, half, rc3, out3, diff))
+    shutil.rmtree(d)
+
+    # SIGKILL before the journal is armed: nothing was changed
+    d, before, old_bytes, rc, out = killed("journal-unarmed")
+    present = os.path.isdir(os.path.join(d, JOURNAL)) and not os.path.exists(os.path.join(d, JOURNAL, "ARMED"))
+    same = not unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+    rc_c, out_c = cli("check", d)
+    rc2, out2 = cli("recover", d)
+    diff = unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+    record("SIGKILL before the journal is armed: nothing was changed, check refuses, recover says so and removes the "
+           "journal", rc == -9 and present and same and rc_c == 1 and "recover" in out_c and rc2 == 0
+           and "not armed" in out2 and "nothing had been changed" in out2 and not diff
+           and not os.path.exists(os.path.join(d, JOURNAL)), (rc, out_c, out2, diff))
+    shutil.rmtree(d)
+
+    # signals a handler catches: rolled back by the process itself
+    for action, signame, point in (("term", "SIGTERM", "replaced-2"), ("int", "SIGINT", "created"),
+                                   ("hup", "SIGHUP", "added"), ("term", "SIGTERM", "journal-unarmed")):
+        d = txn_repo()
+        before = snapshot(d)
+        rc, out = cli_env(fault(f"{point}:{action}"), "record-release", "v1.3.0", HEX, d)
+        diff = unchanged(before, snapshot(d), RESTORED)
+        record(f"{signame} in the commit phase (at {point}) is rolled back by the handler; exit 1",
+               rc == 1 and signame in out and "rolled back" in out and "injected" not in out and not diff
+               and not os.path.exists(os.path.join(d, JOURNAL)), (rc, out, diff))
+        shutil.rmtree(d)
+    d = txn_repo()
+    before = snapshot(d)
+    rc, out = cli_env(fault("replaced-1:term"), "rewrite", "v1.3.0", d)
+    diff = unchanged(before, snapshot(d), ("head", "index", "tree", "objects"))
+    record("SIGTERM during rewrite is rolled back by the handler", rc == 1 and "rolled back" in out and not diff,
+           (rc, out, diff))
+    shutil.rmtree(d)
+
+    # SIGKILL after the last step, before the commit point: the work is all there, and still nothing may run
+    d, before, old_bytes, rc, out = killed("verified")
+    mid = snapshot(d)
+    done = managed_bytes(d) == new_bytes and mid["index"][0] != before["index"][0]
+    rc1, out1 = cli("rewrite", "v1.3.0", d)
+    rc2, out2 = cli("record-release", "v1.3.0", HEX, d)
+    same = not unchanged(mid, snapshot(d))
+    rc3, out3 = cli("recover", d)
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("SIGKILL before the commit point, every step done: rewrite and record-release (which would have nothing "
+           "to write) still refuse; recover restores the exact state",
+           rc == -9 and done and rc1 == 1 and "release_pins.py recover" in out1 and rc2 == 1
+           and "release_pins.py recover" in out2 and same and rc3 == 0 and not diff, (out1, out2, out3, diff))
+    shutil.rmtree(d)
+
+    # another writer during the decision (a stand-in git that edits after the candidate `git add -A`): the run
+    # stops before it changes anything and keeps the other writer's edit
+    for name, action, expect in (
+            ("a managed file", 'printf "concurrent edit\\n" >> README.md', "README.md changed while"),
+            ("the index", '"$REAL" rm -q --cached lakefile.toml', "the index changed while")):
+        d = txn_repo()
+        tmp = standin_git(f'if [ $add = 1 ] && [ -n "${{GIT_INDEX_FILE:-}}" ]; then "$REAL" "$@"; rc=$?; cd "{d}"\n'
+                          f'  unset GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES\n'
+                          f'  {action}; exit $rc; fi')
+        before = snapshot(d)
+        rc, out = cli_env({"PATH": tmp + os.pathsep + os.environ.get("PATH", "")}, "record-release", "v1.3.0", HEX,
+                          d)
+        after = snapshot(d)
+        if name == "a managed file":
+            theirs = read(d, "README.md").endswith("concurrent edit\n") and after["index"] == before["index"]
+        else:
+            theirs = after["index"] != before["index"] and after["tree"] == before["tree"]
+        record(f"another writer changes {name} during the decision: the run stops before any change of its own, "
+               "and the other writer's change stays",
+               rc == 1 and expect in out and "nothing had been changed" in out and theirs
+               and not os.path.exists(os.path.join(d, JOURNAL))
+               and not os.path.exists(os.path.join(d, "docs/release-notes/v1.3.0.commit")), (rc, out))
+        shutil.rmtree(d)
+        shutil.rmtree(tmp)
+
+    # SIGTERM from outside while the real `git add -A` of the commit phase runs (a stand-in git that waits there)
+    d = txn_repo()
+    mark = os.path.join(d, ".git", "in-git-add")
+    tmp = standin_git(f'if [ $add = 1 ] && [ -z "${{GIT_INDEX_FILE:-}}" ]; then : > "{mark}"; exec sleep 60; fi')
+    before = snapshot(d)
+    p = subprocess.Popen([sys.executable, "-I", TOOL, "record-release", "v1.3.0", HEX, d], stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, env=dict(os.environ, PATH=tmp + os.pathsep
+                                                                       + os.environ.get("PATH", "")))
+    for _ in range(600):
+        if os.path.exists(mark) or p.poll() is not None:
+            break
+        time.sleep(0.05)
+    reached = os.path.exists(mark) and p.poll() is None
+    p.send_signal(signal.SIGTERM)
+    try:
+        out = p.communicate(timeout=30)[0]
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out = "timeout: " + p.communicate()[0]
+    diff = unchanged(before, snapshot(d), RESTORED)
+    record("SIGTERM from outside during the real `git add -A` of the commit phase is rolled back by the handler",
+           reached and p.returncode == 1 and "SIGTERM" in out and "rolled back" in out and not diff
+           and not os.path.exists(os.path.join(d, JOURNAL)), (reached, p.returncode, out, diff))
+    shutil.rmtree(d)
+    shutil.rmtree(tmp)
+
+    # a transaction in progress in another process (it holds the lock): no second one, and no recover under it
+    if RP.fcntl is not None:
+        d, before, old_bytes, rc, out = killed("replaced-2")
+        fresh = txn_repo()
+        before_fresh = snapshot(fresh)
+        mid = snapshot(d)
+        fds = []
+        for repo in (d, fresh):
+            fds.append(os.open(os.path.join(repo, ".git", RP.JOURNAL + ".lock"), os.O_RDWR | os.O_CREAT, 0o666))
+            RP.fcntl.flock(fds[-1], RP.fcntl.LOCK_EX)
+        rc1, out1 = cli("record-release", "v1.3.0", HEX, fresh)
+        rc2, out2 = cli("recover", d)
+        diff = unchanged(before_fresh, snapshot(fresh), RESTORED + ("objects",)) + unchanged(mid, snapshot(d))
+        for fd in fds:
+            os.close(fd)
+        rc3, out3 = cli("recover", d)
+        record("while another process holds the transaction lock, record-release refuses and recover does not touch "
+               "the journal; both write nothing",
+               rc1 == 1 and "another release-pins transaction is running" in out1 and rc2 == 1
+               and "is running" in out2 and not diff and rc3 == 0
+               and not unchanged(before, snapshot(d), RESTORED), (out1, out2, diff, out3))
+        shutil.rmtree(d)
+        shutil.rmtree(fresh)
+    d = txn_repo()
+    before = snapshot(d)
+    rc, out = cli("recover", d)
+    record("recover without a journal writes nothing at all", rc == 0 and "nothing to recover" in out
+           and not unchanged(before, snapshot(d)), (rc, out))
+    shutil.rmtree(d)
+
+def case_txn_symlinks():
+    def refused(name, prepare, expect, args=("record-release", "v1.3.0", HEX)):
+        d = txn_repo(None, prepare)
+        before = snapshot(d)
+        rc, out = cli(*args, d)
+        diff = unchanged(before, snapshot(d))
+        record(f"{args[0]} refuses {name} and writes nothing", rc == 1 and "refused" in out and expect in out
+               and not diff, (rc, out, diff))
+        shutil.rmtree(d)
+
+    def link_file(d):
+        os.rename(os.path.join(d, "README.md"), os.path.join(d, "docs/progress-readme.md"))
+        os.symlink("docs/progress-readme.md", os.path.join(d, "README.md"))
+
+    def link_parent(d):
+        os.rename(os.path.join(d, "examples"), os.path.join(d, "examples-real"))
+        os.symlink("examples-real", os.path.join(d, "examples"))
+
+    def link_record(target):
+        def f(d):
+            write(d, "elsewhere.txt", HEX + "\n")
+            os.symlink(target, os.path.join(d, "docs/release-notes/v1.3.0.commit"))
+        return f
+
+    def dangling(d):
+        os.symlink("nowhere", os.path.join(d, "docs/release-notes/v1.3.0.commit"))
+
+    refused("a managed file that is a symbolic link", link_file, "README.md: a symbolic link or not a regular file")
+    refused("a managed file below a symbolic link", link_parent, "examples is a symbolic link or not a directory")
+    refused("a record path that is a symbolic link to a file holding the commit", link_record("../../elsewhere.txt"),
+            "docs/release-notes/v1.3.0.commit: a symbolic link or not a regular file")
+    refused("a record path that is a dangling symbolic link", dangling,
+            "docs/release-notes/v1.3.0.commit: a symbolic link or not a regular file")
+    refused("a taken temporary name", lambda d: write(d, ".README.md" + RP.NEW_SUFFIX, "x\n"), "temporary name")
+    refused("a managed file that is a symbolic link", link_file, "README.md: a symbolic link or not a regular file",
+            args=("rewrite", "v1.3.0"))
+    refused("a managed file below a symbolic link", link_parent, "examples is a symbolic link or not a directory",
+            args=("rewrite", "v1.3.0"))
+
+
 def main():
     for case in (case_definition, case_synthetic_valid_rewrite_idempotent, case_records_untouched,
                  case_stale_managed, case_unclassified, case_unrelated_versions, case_malformed, case_real_tree,
-                 case_pin_forms, case_frozen_and_result_records, case_record_release, case_workflow_wiring):
+                 case_pin_forms, case_frozen_and_result_records, case_record_release, case_workflow_wiring,
+                 case_txn_refusals, case_txn_success, case_txn_fault_injection, case_txn_interruption,
+                 case_txn_symlinks):
         try:
             case()
         except Exception as e:  # a crash in a case is a failure of that case, never a skipped one
