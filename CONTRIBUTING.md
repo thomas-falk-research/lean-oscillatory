@@ -17,9 +17,16 @@ lake exe cache get          # once: Mathlib binaries
 make quick                  # build, guard, axiom audit, statement types, Gamma-free check (minutes)
 make verify-all             # the full replay (three hours or more on 4 cores); CI runs it on main and weekly
 make verify-all ONLY=guard  # one step of verify-all, with the same pass/skip rules
+make inventory              # read-only: build products whose source is gone (also MODE=prebuilt, MODE=postbuild)
 ```
 Use `nice -n 10 lake env lean -DautoImplicit=false <file>` to iterate on one file (`lake env lean` does not apply
 the lakefile's `leanOptions`). Never run `leanchecker` on the root module `OscInt` (lessons 14).
+
+Removing, renaming or moving a module leaves its build products behind under `.lake/build/` (which git ignores), and
+the replay refuses a build directory that holds them (lessons 5). `make verify-all` therefore checks the inventory
+before its first step (`tools/src/inventory.rs`, mode `prebuild`: an unbuilt tree passes, an orphaned product fails)
+and prints the exact files with the `mv` commands that take them out of the build directory; it never moves or
+deletes anything itself. Reconcile the products in the same operation as the removal, rename or move.
 
 ## Hard rules (checked by `make guard` and the audit)
 - No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`, `@[extern]`, `opaque`, `macro`,

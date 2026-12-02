@@ -6,7 +6,9 @@ name: setup-lean
 description: >-
   Install the Lean toolchain pinned in toolchain.sha256 from its hash-checked release archive (no elan, no
   unpinned download), keep the archive in build/toolchain/ for `make verify-toolchain`, and fetch the Mathlib
-  binary cache. Downloads retry; the toolchain is cached by its SHA-256.
+  binary cache. Downloads retry; the toolchain is cached by its SHA-256. System packages are installed by
+  apt-install.sh (time limit per attempt, three attempts). The action runs from the root of a checkout of this
+  repository (it reads toolchain.sha256 and its own script by relative path).
 inputs:
   mathlib-cache:
     description: Run `lake exe cache get` (Mathlib binaries) after installing the toolchain.
@@ -23,7 +25,10 @@ runs:
       if: inputs.verify-tools == 'true'
       shell: bash
       run: |
-        sudo apt-get update -q && sudo apt-get install -y -q bubblewrap zstd
+        set -euo pipefail
+        # bounded: per-attempt time limit, three attempts, a clear failure (apt-install.sh; a hang in apt once
+        # cancelled a release verification)
+        bash .github/actions/setup-lean/apt-install.sh bubblewrap zstd
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
     - name: Read the toolchain pin
       id: pin
@@ -50,7 +55,7 @@ runs:
         # checked on every run, also on a cache hit: the cache is not trusted for the toolchain's identity
         echo "${{ steps.pin.outputs.hash }}  $a" | sha256sum -c -
         mkdir -p build/toolchain && cp "$a" build/toolchain/
-        command -v zstd >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q zstd; }
+        command -v zstd >/dev/null || bash .github/actions/setup-lean/apt-install.sh zstd
         mkdir -p ~/lean && tar --zstd -xf "$a" -C ~/lean
         d=$(ls -d ~/lean/lean-*-linux)
         echo "$d/bin" >> "$GITHUB_PATH"

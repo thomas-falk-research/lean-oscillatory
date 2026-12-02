@@ -174,3 +174,125 @@ fn replay_header_records_failed_git_and_lake() {
     assert!(s.lines().any(|l| l.starts_with("sha256 UNAVAILABLE (`lake env printenv LEAN_SYSROOT` failed) lean")), "{s}");
     let _ = fs::remove_dir_all(&d);
 }
+
+/// A checkout the inventory preflight accepts unbuilt: the three root modules and one module per library.
+fn checkout(d: &Path) {
+    for f in ["OscInt.lean", "Blueprint.lean", "Challenge.lean", "OscInt/A.lean", "Blueprint/B.lean", "Challenge/X.lean"] {
+        fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+        fs::write(d.join(f), "").unwrap();
+    }
+}
+
+fn product(d: &Path, rel: &str) {
+    let p = d.join(".lake/build").join(rel);
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, "").unwrap();
+}
+
+// Owner decision 7 of 2026-12-01: the `inventory` binary's modes, exit statuses and last line.
+#[test]
+fn inventory_binary_modes_and_exit_statuses() {
+    let d = scratch("inventory");
+    checkout(&d);
+    let root = d.to_str().unwrap();
+    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_inventory")).args(args).output().unwrap();
+    for bad in [&[][..], &["prebuild"], &["build", root], &["prebuild", root, "extra"], &["", root]] {
+        let o = run(bad);
+        assert_eq!(o.status.code(), Some(2), "{bad:?}: {}", text(&o));
+        assert!(text(&o).contains("usage: inventory prebuild|prebuilt|postbuild ROOT"));
+    }
+    // unbuilt: accepted before a build, incomplete otherwise
+    for (mode, code) in [("prebuild", 0), ("prebuilt", 1), ("postbuild", 1)] {
+        let o = run(&[mode, root]);
+        assert_eq!(o.status.code(), Some(code), "{mode}: {}", text(&o));
+        let out = String::from_utf8(o.stdout).unwrap();
+        let last = out.lines().last().unwrap();
+        let verdict = if code == 0 { "PASS" } else { "FAIL" };
+        assert!(last.starts_with(&format!("INVENTORY {verdict} mode={mode} modules=2 oleans=0 orphan-olean=0 missing-olean=2 ")), "{out}");
+    }
+    // built and consistent: accepted in every mode
+    for rel in ["lib/lean/OscInt.olean", "lib/lean/Blueprint.olean", "lib/lean/OscInt/A.olean", "lib/lean/Blueprint/B.olean", "ir/OscInt/A.c"] {
+        product(&d, rel);
+    }
+    for mode in ["prebuild", "prebuilt", "postbuild"] {
+        assert_eq!(run(&[mode, root]).status.code(), Some(0), "{mode}");
+    }
+    // an orphaned output: refused in every mode, with its path, and left where it is
+    product(&d, "lib/lean/OscInt/Gone.olean");
+    product(&d, "ir/OscInt/Gone.c");
+    for mode in ["prebuild", "prebuilt", "postbuild"] {
+        let o = run(&[mode, root]);
+        assert_eq!(o.status.code(), Some(1), "{mode}");
+        let out = String::from_utf8(o.stdout).unwrap();
+        assert!(out.contains("\norphan-olean .lake/build/lib/lean/OscInt/Gone.olean\norphan-companion .lake/build/ir/OscInt/Gone.c\n"), "{out}");
+        assert!(out.lines().last().unwrap().contains(" orphan-olean=1 missing-olean=0 orphan-companion=1 "), "{out}");
+    }
+    assert!(d.join(".lake/build/lib/lean/OscInt/Gone.olean").is_file() && d.join(".lake/build/ir/OscInt/Gone.c").is_file());
+    let _ = fs::remove_dir_all(&d);
+}
+
+/// Fake system tools for `verify_all`: every tool it looks for, `git` answering "not shallow", and a `make` that
+/// records each call in `made.txt` and exits 0.
+#[cfg(unix)]
+fn fake_tools(d: &Path) -> String {
+    use std::os::unix::fs::PermissionsExt;
+    let bin = d.join("fakebin");
+    fs::create_dir_all(&bin).unwrap();
+    let made = d.join("made.txt");
+    for (name, body) in [
+        ("lake", "exit 1".to_string()),
+        ("cargo", "exit 1".to_string()),
+        ("zstd", "exit 1".to_string()),
+        ("bwrap", "exit 1".to_string()),
+        ("tar", "exit 1".to_string()),
+        ("git", "echo false".to_string()),
+        ("make", format!("echo \"$*\" >> '{}'", made.display())),
+    ] {
+        fs::write(bin.join(name), format!("#!/bin/sh\n{body}\n")).unwrap();
+        fs::set_permissions(bin.join(name), fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default())
+}
+
+// The 4495da7 failure, before any step: with the build products of two removed modules in the tree, `verify_all`
+// names them and runs nothing (no `make` call), for a full run and for a partial one; without them it runs its steps.
+#[cfg(unix)]
+#[test]
+fn verify_all_stops_on_an_orphaned_build_product_before_any_step() {
+    let d = scratch("verify-all-inventory");
+    let root = d.join("root");
+    checkout(&root);
+    let path = fake_tools(&d);
+    let run = |args: &[&str]| Command::new(env!("CARGO_BIN_EXE_verify_all")).args(args).current_dir(&root).env("PATH", &path).output().unwrap();
+    // control: an unbuilt checkout passes the preflight and every step is handed to make
+    let o = run(&[]);
+    let out = text(&o);
+    assert_eq!(o.status.code(), Some(0), "{out}");
+    assert!(out.contains("verify-all: INVENTORY PASS mode=prebuild modules=2 oleans=0 ") && out.ends_with("RESULT PASS\n"), "{out}");
+    assert_eq!(fs::read_to_string(d.join("made.txt")).unwrap().lines().count(), 9);
+    fs::remove_file(d.join("made.txt")).unwrap();
+    let o = run(&["--only", "guard"]);
+    assert_eq!(o.status.code(), Some(0), "{}", text(&o));
+    assert_eq!(fs::read_to_string(d.join("made.txt")).unwrap(), "--no-print-directory guard\n");
+    fs::remove_file(d.join("made.txt")).unwrap();
+    // the two modules of 4495da7: built once, sources gone
+    for m in ["OscInt/Statements/FiniteRangeCone", "OscInt/Front/FiniteRangeConeSanity"] {
+        for s in [".olean", ".olean.hash", ".ilean", ".ilean.hash", ".trace"] {
+            product(&root, &format!("lib/lean/{m}{s}"));
+        }
+        for s in [".c", ".c.hash", ".setup.json"] {
+            product(&root, &format!("ir/{m}{s}"));
+        }
+    }
+    for args in [&[][..], &["--only", "guard"], &["--only", "lean-replay"]] {
+        let o = run(args);
+        let out = text(&o);
+        assert_eq!(o.status.code(), Some(1), "{out}");
+        assert!(out.contains("orphan-olean .lake/build/lib/lean/OscInt/Front/FiniteRangeConeSanity.olean\norphan-olean .lake/build/lib/lean/OscInt/Statements/FiniteRangeCone.olean\n"), "{out}");
+        assert!(out.contains("INVENTORY FAIL mode=prebuild modules=2 oleans=2 orphan-olean=2 missing-olean=2 orphan-companion=14 "), "{out}");
+        assert!(out.contains("verify-all: FAIL: the build inventory is not clean (16 orphaned build product(s), 0 unsafe path(s), 0 error(s);"), "{out}");
+        assert!(out.ends_with("RESULT FAIL (preflight: 1 problem(s); nothing was run)\n"), "{out}");
+        assert!(!d.join("made.txt").exists(), "a step was run: {out}");
+    }
+    let _ = fs::remove_dir_all(&d);
+}
