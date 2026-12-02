@@ -30,3 +30,4 @@ numerics/results-cheb-checks-2026-11-30.txt  # output of the registered CHEB tes
 numerics/results-split-checks-2026-11-30.txt  # output of the registered SPLIT test (docs/prereg/2026-11-30-SPLIT.md), written by its run
 numerics/results-cone-checks-2026-11-30.txt  # output of the registered CONE test (docs/prereg/2026-11-30-CONE.md), written by its run
 tools/target/release/inventory      # the inventory binary built by `make tools` (a build product, not tracked); cited by the session-21 log
+docs/proof-CONE.md                  # the route of batch CONE, written after the pre-proof answers were stamped (docs/HANDOFF.md, session 21); remove this line when it is in the tree
