@@ -494,3 +494,16 @@ import Mathlib
 #check @Polynomial.aeval_X_pow
 #check @Polynomial.aeval_X
 #check @ContinuousLinearMap.opNorm_le_bound
+
+-- Batch RESG: the Mathlib names the statement file OscInt/Statements/GlobalResidual.lean relies on (2026-12-02,
+-- session 21; `#check`ed at the pin by the sanity agent); `lp.single` is listed above.
+#check @lp
+#check @Finset.image₂
+#check @Finset.range
+#check @Finset.sum
+#check @starRingEnd
+#check @Nat.choose
+#check @Real.sqrt
+#check @Complex.I
+#check @Complex.re
+#check @Complex.ofReal

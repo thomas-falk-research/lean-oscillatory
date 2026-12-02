@@ -1,0 +1,579 @@
+"""The plant table of batch RESG: (id, statement, [(target, old, new, count), ...], note, kind, why, witness).
+
+target is the statement or a definition of the statement file (a mutated definition is copied as P_<def>, with every
+later definition that names it, and the planted statement names the copies). kind: 'not' (compiled ¬ planted from
+closed data and proved theorems), 'weak' (compiled draft → planted), 'equiv' (compiled draft ↔ planted), 'strong'
+(compiled planted → draft). `why` is the one-line evidence for README.md. The witness texts name the planted copy
+`P_<statement>` and the sanity declarations of `GlobalResidualSanity.lean` (inlined before them).
+"""
+
+G, B, D = 'ResidualGramStatement', 'ResidualBernsteinStatement', 'ResidualDualStatement'
+
+# Instances used by several witnesses.
+EMPTY_L = ('hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF) (const_solution_empty 1 hermH1 dataF) 7 1 '
+           'twoT candL candL_supp')
+SHARP = r'''
+theorem witness_%s : ¬ P_ResidualGramStatement := by
+  intro hP
+  have h := hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF) (const_solution_empty 1 hermH1 dataF)
+    7 1 twoT candL candL_supp 1 zero_le_one le_rfl
+  have hE : P_resEnergy 1 ∅ hermH1 7 1 twoT candL = %s := by
+    simp [P_resEnergy, %s, %s, resSupport, hopApply, sum_twoT, Finset.sum_range_succ, candL, twoSite_A,
+      twoSite_B, seq3%s]%s
+  rw [hE] at h
+  exact bite_gram_sharp _ (by norm_num) h
+'''
+DIM0 = ('hP 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 1) _ (expSol_solution oneH0 (lp.single 2 0 1))')
+DUAL_E = ('hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataG (fun _ => dataG) (const_solution_empty 1 hermH1 dataG)\n'
+          '    7 2 twoT candR candR_supp 0 twoT\' dualW dualW_supp')
+DUAL_M = ('hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataG (fun _ => dataG) (const_solution_empty 1 hermH1 dataG)\n'
+          '    7 0 twoT candL candL_supp 1 twoT\' dualW dualW_supp')
+DUAL_0 = ('hP 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 Complex.I) _\n'
+          '    (expSol_solution oneH0 (lp.single 2 0 Complex.I)) 1 0 ∅ (fun _ _ => 0) (fun _ _ _ => rfl) 1 {0}\n'
+          '    (dimCand (seq3 1 Complex.I 0)) (dim0_supp _)')
+CX = ', map_ofNat, Complex.div_ofNat_re, Complex.div_ofNat_im'
+
+PLANTS = [
+    # ---------------------------------------------------------------- RES-G: plants in the definitions
+    ('G-a', G, [('resCoeff', '(if j < N then', '(if j ≤ N then', 1)],
+     'resCoeff: j ≤ N in place of j < N (the entry v_{N+1} is read)', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `N = 0`, `v_0 = 1`, `v_1 = i`: planted `r_0 = v_1 − i v_0 = 0`, `E = 0`, but `|e^{i} − 1| > 1/2`',
+     r'''
+theorem witness_G_a : ¬ P_ResidualGramStatement := by
+  intro hP
+  have h := ''' + DIM0 + r''' 1 0 {0}
+    (dimCand (seq3 1 Complex.I 0)) (dim0_supp _) 1 zero_le_one le_rfl
+  have hE : P_resEnergy 0 {0} oneH0 1 0 {0} (dimCand (seq3 1 Complex.I 0)) = 0 := by
+    rw [P_resEnergy, resSupport_dim0]
+    norm_num [polyPairing, P_resCoeff, hopApply, dimCand, seq3, oneH0]
+  rw [hE, mul_zero, Real.sqrt_zero, one_mul] at h
+  exact bite_dim0 _ _ (by simp [dimCand, seq3]) (by simp [dimCand, seq3]) 0 (by norm_num) h
+'''),
+    ('G-b', G, [('resCoeff', '((j : ℂ) + 1) * v (j + 1) x', '(j : ℂ) * v (j + 1) x', 1)],
+     'resCoeff: factor j in place of j + 1', 'not',
+     '`S = ∅`, `candL` (`N = 1`), `f = v_0`, `s = 1`: planted `r_0 = 0 · v_1`, `E = 0`; the error at the site `2` is `5`',
+     SHARP % ('G_b', '0', 'polyPairing', 'P_resCoeff', '', '')),
+    ('G-c', G, [('resCoeff', '- Complex.I * t * hopApply', '+ Complex.I * t * hopApply', 1)],
+     'resCoeff: + i t H v_j in place of − i t H v_j', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `N = 1`, `V = 1 − s i`: planted `E = 1/3`, but `|e^{i} − (1 − i)| ≥ 1 + sin 1 > 11/6`',
+     r'''
+theorem witness_G_c : ¬ P_ResidualGramStatement := by
+  intro hP
+  have h := ''' + DIM0 + r''' 1 1 {0}
+    (dimCand (seq3 1 (-Complex.I) 0)) (dim0_supp _) 1 zero_le_one le_rfl
+  have hE : P_resEnergy 0 {0} oneH0 1 1 {0} (dimCand (seq3 1 (-Complex.I) 0)) = 1 / 3 := by
+    rw [P_resEnergy, resSupport_dim0]
+    norm_num [polyPairing, P_resCoeff, hopApply, Finset.sum_range_succ, dimCand, seq3, oneH0, Complex.div_ofNat_re]
+  have h1 := (dim0_err_wrong (fun x => ∑ j ∈ Finset.range (1 + 1),
+    ((1 : ℝ) : ℂ) ^ j * dimCand (seq3 1 (-Complex.I) 0) j x)).1 (by
+      simp [Finset.sum_range_succ, dimCand, seq3]
+      ring)
+  have e0 : ‖(1 : ℂ) - dimCand (seq3 1 (-Complex.I) 0) 0 0‖ = 0 := by simp [dimCand, seq3]
+  have h2 : Real.sqrt (1 * (1 / 3)) < 1 := sqrt_lt_of_lt_sq (by norm_num) (by norm_num)
+  rw [hE, dim0_mismatch, e0, one_mul] at h
+  linarith
+'''),
+    ('G-d', G, [('resCoeff', 'Complex.I * t * hopApply', 't * hopApply', 1)],
+     'resCoeff: the factor i dropped (t H v_j in place of i t H v_j)', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `N = 1`, `V = 1 + s`: planted `E = 1/3`, but `|e^{i} − 2| ≥ 2 − cos 1 ≥ 13/9`',
+     r'''
+theorem witness_G_d : ¬ P_ResidualGramStatement := by
+  intro hP
+  have h := ''' + DIM0 + r''' 1 1 {0}
+    (dimCand (seq3 1 1 0)) (dim0_supp _) 1 zero_le_one le_rfl
+  have hE : P_resEnergy 0 {0} oneH0 1 1 {0} (dimCand (seq3 1 1 0)) = 1 / 3 := by
+    rw [P_resEnergy, resSupport_dim0]
+    norm_num [polyPairing, P_resCoeff, hopApply, Finset.sum_range_succ, dimCand, seq3, oneH0, Complex.div_ofNat_re]
+  have h1 := (dim0_err_wrong (fun x => ∑ j ∈ Finset.range (1 + 1),
+    ((1 : ℝ) : ℂ) ^ j * dimCand (seq3 1 1 0) j x)).2.1 (by
+      simp [Finset.sum_range_succ, dimCand, seq3]
+      norm_num)
+  have e0 : ‖(1 : ℂ) - dimCand (seq3 1 1 0) 0 0‖ = 0 := by simp [dimCand, seq3]
+  have h2 : Real.sqrt (1 * (1 / 3)) < 1 := sqrt_lt_of_lt_sq (by norm_num) (by norm_num)
+  rw [hE, dim0_mismatch, e0, one_mul] at h
+  linarith
+'''),
+    ('G-e', G, [('resCoeff', '((j : ℂ) + 1) * v (j + 1) x', '((j : ℂ) + 1) * v j x', 1)],
+     'resCoeff: v_j in place of v_{j+1} in the derivative term', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 1`: planted `r_0 = v_0`, `E = |v_0|² = 10 < 25`; the error at the site `2` is `5`',
+     SHARP % ('G_e', '10', 'polyPairing', 'P_resCoeff', ', map_ofNat', '\n    norm_num')),
+    ('G-f', G, [('resSupport', '(d : ℕ) (S T : Finset (Fin d → ℤ))', '(d : ℕ) (_S T : Finset (Fin d → ℤ))', 1),
+                ('resSupport', 'T ∪ Finset.image₂ (· + ·) T S', 'T', 1)],
+     'resSupport: the interior T only (the exterior T + S dropped)', 'not',
+     '`{e, −e}`, `h = 1`, `f = v_0 = δ_0`, `N = 0`, `t = 1/10`: the interior energy is `0`, but `|u(t, e)| ≥ 2/25` (PROVED FRG-T)',
+     r'''
+theorem witness_G_f : ¬ P_ResidualGramStatement := by
+  intro hP
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  have h := hP 1 pmS pmH isHermitian_pm _ u hu (1 / 10) 0 {0} (fun _ => siteDelta 1 0)
+    (fun _ x hx => siteDelta_of_ne 1 (by simpa using hx)) 1 zero_le_one le_rfl
+  have hS : P_resSupport 1 pmS {0} = {0} := rfl
+  rw [P_resEnergy, hS] at h
+  exact (bite_gram_exterior u hu).2 h
+'''),
+    ('G-g', G, [('polyPairing', '((j + k + 1 : ℕ) : ℂ)', '((j + k + 2 : ℕ) : ℂ)', 1)],
+     'polyPairing: 1/(j + k + 2) in place of 1/(j + k + 1)', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 1`: planted `E = 113/9 < 25`; the error at the site `2` is `5`',
+     SHARP % ('G_g', '113 / 9', 'P_polyPairing', 'resCoeff', CX, '\n    norm_num')),
+    ('G-h', G, [('polyPairing', '((j + k + 1 : ℕ) : ℂ)', '((j + k : ℕ) : ℂ)', 1)],
+     'polyPairing: 1/(j + k) in place of 1/(j + k + 1) (division by 0 at j = k = 0)', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 1`: the only nonzero term is divided by `0`, planted `E = 0`; the error is `≥ 5`',
+     SHARP % ('G_h', '0', 'P_polyPairing', 'resCoeff', '', '')),
+    ('G-i', G, [('resEnergy', '(resCoeff d S h t N v)).re', '(resCoeff d S h t N v)).im', 1)],
+     'resEnergy: imaginary part in place of real part', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 1`: planted `E = 0`; the error is `≥ 5`',
+     SHARP % ('G_i', '0', 'polyPairing', 'resCoeff', CX, '\n    norm_num')),
+    ('G-j', G, [('polyPairing', '(starRingEnd ℂ) (a j x) * b k x', 'a j x * (starRingEnd ℂ) (b k x)', 1)],
+     'polyPairing: the conjugate on the second factor', 'equiv',
+     'both directions compiled: the planted pairing is the conjugate of the draft one, so `E` (a real part) is unchanged; RES-D sees it (plant D-k)',
+     r'''
+theorem P_polyPairing_eq (d : ℕ) (P : Finset (Fin d → ℤ)) (M N : ℕ) (a b : ℕ → (Fin d → ℤ) → ℂ) :
+    P_polyPairing d P M N a b = (starRingEnd ℂ) (polyPairing d P M N a b) := by
+  simp only [P_polyPairing, polyPairing, map_sum, map_div₀, map_mul, Complex.conj_conj, map_natCast]
+
+theorem P_resEnergy_eq (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (t : ℝ) (N : ℕ)
+    (T : Finset (Fin d → ℤ)) (v : ℕ → (Fin d → ℤ) → ℂ) : P_resEnergy d S h t N T v = resEnergy d S h t N T v := by
+  rw [P_resEnergy, resEnergy, P_polyPairing_eq, Complex.conj_re]
+
+theorem witness_G_j : ResidualGramStatement ↔ P_ResidualGramStatement := by
+  constructor
+  · intro hG d S h hh f u hu t N T v hv s hs0 hs1
+    rw [P_resEnergy_eq]
+    exact hG d S h hh f u hu t N T v hv s hs0 hs1
+  · intro hP d S h hh f u hu t N T v hv s hs0 hs1
+    rw [← P_resEnergy_eq]
+    exact hP d S h hh f u hu t N T v hv s hs0 hs1
+'''),
+    ('G-v', G, [('polyPairing', '(starRingEnd ℂ) (a j x) * b k x', 'a j x * b k x', 1)],
+     'polyPairing: bilinear (no conjugate)', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 1`: planted `E = Re((3 + 4i)² + (i/3)²) = −64/9`, root `0`; the error is `≥ 5`',
+     SHARP % ('G_v', '-64 / 9', 'P_polyPairing', 'resCoeff', ', Complex.div_ofNat_re, Complex.div_ofNat_im', '\n    norm_num')),
+    # ---------------------------------------------------------------- RES-G: plants in the statement
+    ('G-k', G, [(G, 'Real.sqrt (s * resEnergy d S h t N T v)', 's * Real.sqrt (resEnergy d S h t N T v)', 1)],
+     's √E in place of √(s E)', 'not',
+     '`S = ∅`, `candQ` (`N = 2`, residual `(1 − σ) c`), `f = v_0`, `s = 1/2`: error at the site `2` is `15/8 > (1/2) √(226/27) ≈ 1.447`',
+     r'''
+theorem witness_G_k : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_root (hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF)
+    (const_solution_empty 1 hermH1 dataF) 7 2 twoT candQ candQ_supp (1 / 2) (by norm_num) (by norm_num))
+'''),
+    ('G-l', G, [(G, 'Real.sqrt (s * resEnergy d S h t N T v)', 'Real.sqrt (resEnergy d S h t N T v)', 1)],
+     '√E in place of √(s E)', 'weak',
+     'draft → planted compiled: `√(s E) ≤ √E` for `s ∈ [0, 1]` (for `E < 0` both roots are `0`)',
+     r'''
+theorem witness_G_l (hG : ResidualGramStatement) : P_ResidualGramStatement := by
+  intro d S h hh f u hu t N T v hv s hs0 hs1
+  refine (hG d S h hh f u hu t N T v hv s hs0 hs1).trans (add_le_add le_rfl ?_)
+  rcases le_or_gt 0 (resEnergy d S h t N T v) with hE | hE
+  · exact Real.sqrt_le_sqrt (by nlinarith)
+  · rw [Real.sqrt_eq_zero_of_nonpos (by nlinarith), Real.sqrt_eq_zero_of_nonpos hE.le]
+'''),
+    ('G-m', G, [(G, '‖f - finiteL2 d T (v 0)‖ + Real.sqrt', 'Real.sqrt', 1)],
+     'the mismatch term ‖f − v_0‖ dropped', 'not',
+     '`S = ∅`, the zero candidate `T = ∅`, `N = 0`, `f = dataF`: `E = 0` and `‖f‖ = √10`',
+     r'''
+theorem witness_G_m : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_mismatch (hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF)
+    (const_solution_empty 1 hermH1 dataF) 7 0 ∅ (fun _ _ => 0) (fun _ _ _ => rfl) 1 zero_le_one le_rfl)
+'''),
+    ('G-n', G, [(G, ', IsHermitianHopping d S h →\n', ',\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `h(0) = −i`, `u = e^{t} δ_0`, `f = v_0 = δ_0`, `N = 0`, `t = s = 1`: `E = 1`, `‖u(1) − δ_0‖ = e − 1 > 1`',
+     r'''
+theorem witness_G_n : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_hermitian.2.2 (hP 0 {0} (fun _ => -Complex.I) (lp.single 2 0 1) _ (expSol_solution _ _) 1 0 {0}
+    (dimCand (seq3 1 0 0)) (dim0_supp _) 1 zero_le_one le_rfl)
+'''),
+    ('G-o', G, [(G, '‖u (s * t) - finiteL2', '‖u t - finiteL2', 1)],
+     'u(t) in place of u(s t)', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `f = v_0 = δ_0`, `N = 0`, `s = 0`: the bound is `0`, but `|e^{i} − 1| > 1/2`',
+     r'''
+theorem witness_G_o : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_time (''' + DIM0 + r''' 1 0 {0}
+    (dimCand (seq3 1 0 0)) (dim0_supp _) 0 le_rfl zero_le_one)
+'''),
+    ('G-p', G, [(G, '‖f - finiteL2 d T (v 0)‖', '‖f - finiteL2 d T (v 1)‖', 1)],
+     'mismatch with v_1 in place of v_0', 'not',
+     '`S = ∅`, `candP` (`v_0 = 5f`, `v_1 = f`), `s = 0`: `‖f − v_1‖ = 0`, bound `0`, error at the site `2` is `4 |2 − i| ≥ 8`',
+     r'''
+theorem witness_G_p : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_initial (hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF)
+    (const_solution_empty 1 hermH1 dataF) 7 1 twoT candP candP_supp 0 le_rfl zero_le_one)
+'''),
+    ('G-q', G, [(G, '(s : ℂ) ^ j * v j x', 'v j x', 1)],
+     'the candidate Σ v_j in place of Σ s^j v_j', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 0`: bound `√(0 · E) = 0`, but `‖f − (v_0 + v_1)‖ ≥ 5`',
+     r'''
+theorem witness_G_q : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_scaling (''' + EMPTY_L + r''' 0 le_rfl zero_le_one)
+'''),
+    ('G-r', G, [(G, '∀ s : ℝ, 0 ≤ s → s ≤ 1 →', '∀ s : ℝ, s ≤ 1 →', 1)],
+     'hypothesis 0 ≤ s dropped', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = −1`: `√(s E) = 0` (root of a negative number), the error is `≥ 5`',
+     r'''
+theorem witness_G_r : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_s_range.1 (''' + EMPTY_L + r''' (-1) (by norm_num))
+'''),
+    ('G-s', G, [(G, '∀ s : ℝ, 0 ≤ s → s ≤ 1 →', '∀ s : ℝ, 0 ≤ s →', 1)],
+     'hypothesis s ≤ 1 dropped', 'not',
+     '`S = ∅`, `candL`, `f = v_0`, `s = 4`: the error is `≥ 20 > √(4 · 226/9) ≈ 10.02`',
+     r'''
+theorem witness_G_s : ¬ P_ResidualGramStatement := fun hP =>
+  bite_gram_s_range.2 (''' + EMPTY_L + r''' 4 (by norm_num))
+'''),
+    ('G-t', G, [(G, ', (∀ j x, x ∉ T → v j x = 0) →\n', ',\n', 1)],
+     'support hypothesis (v_j = 0 outside T) dropped', 'not',
+     '`{e, −e}`, `h = 1`, `T = {0}`, `v_0 = δ_0 − δ_2 − δ_{−2}`, `N = 0`, `t = 1/10`: `H v_0 = 0` on `{−1, 0, 1}`, `E = 0`, mismatch `0`, but `|u(t, e)| ≥ 2/25`',
+     r'''
+theorem witness_G_t : ¬ P_ResidualGramStatement := by
+  intro hP
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  exact (bite_gram_support u hu).2 (hP 1 pmS pmH isHermitian_pm _ u hu (1 / 10) 0 {![0]}
+    (fun _ x => pm0 (x 0) - pm0 (x 0 - 2) - pm0 (x 0 + 2)) 1 zero_le_one le_rfl)
+'''),
+    ('G-u', G, [(G, '(∀ j x, x ∉ T → v j x = 0)', '(∀ j x, j ≤ N → x ∉ T → v j x = 0)', 1)],
+     'support hypothesis only for j ≤ N', 'equiv',
+     'both directions compiled: nothing in the conclusion reads `v_j` for `j > N` (apply the draft to the list cut at `N`)',
+     r'''
+theorem witness_G_u : ResidualGramStatement ↔ P_ResidualGramStatement := by
+  constructor
+  · intro hG d S h hh f u hu t N T v hv s hs0 hs1
+    have hv' : ∀ j x, x ∉ T → (fun j => if j ≤ N then v j else 0) j x = 0 := by
+      intro j x hx
+      by_cases hj : j ≤ N
+      · simp only [hj, ↓reduceIte]
+        exact hv j x hj hx
+      · simp [hj]
+    have h1 := hG d S h hh f u hu t N T (fun j => if j ≤ N then v j else 0) hv' s hs0 hs1
+    have e1 : (fun x => ∑ j ∈ Finset.range (N + 1), (s : ℂ) ^ j * (fun j => if j ≤ N then v j else 0) j x) =
+        fun x => ∑ j ∈ Finset.range (N + 1), (s : ℂ) ^ j * v j x := by
+      funext x
+      refine Finset.sum_congr rfl fun j hj => ?_
+      simp [Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)]
+    have e2 : ∀ j ∈ Finset.range (N + 1), resCoeff d S h t N (fun j => if j ≤ N then v j else 0) j =
+        resCoeff d S h t N v j := by
+      intro j hj
+      have hjN := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+      funext x
+      rw [resCoeff, resCoeff]
+      simp only [hjN, ↓reduceIte]
+      by_cases hlt : j < N
+      · simp [hlt, Nat.succ_le_of_lt hlt]
+      · simp [hlt]
+    have e3 : resEnergy d S h t N T (fun j => if j ≤ N then v j else 0) = resEnergy d S h t N T v := by
+      rw [resEnergy, resEnergy, polyPairing, polyPairing]
+      congr 1
+      refine Finset.sum_congr rfl fun j hj => Finset.sum_congr rfl fun k hk => ?_
+      rw [e2 j hj, e2 k hk]
+    rw [e1, e3] at h1
+    simpa using h1
+  · intro hP d S h hh f u hu t N T v hv s hs0 hs1
+    exact hP d S h hh f u hu t N T v (fun j x _ hx => hv j x hx) s hs0 hs1
+'''),
+    # ---------------------------------------------------------------- RES-B
+    ('B-a', B, [('resBernstein', '((i.choose k : ℂ) / (N.choose k : ℂ))', '((N.choose k : ℂ) / (i.choose k : ℂ))', 1)],
+     'resBernstein: binomials exchanged, C(N,k)/C(i,k)', 'not',
+     '`S = ∅`, `candR` (`N = 2`), `f = v_0`: planted `b_1 = r_0 + 2 r_1 = 0`, bound `(1/2) √(226/9) ≈ 2.51`; the error at the site `2` is `15/4`',
+     r'''
+theorem witness_B_a : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  have h := hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF) (const_solution_empty 1 hermH1 dataF)
+    (-5) 2 twoT candR candR_supp
+  have h0 : ∑ x ∈ resSupport 1 ∅ twoT, ‖P_resBernstein 1 ∅ hermH1 (-5) 2 candR 0 x‖ ^ 2 = 226 / 9 := by
+    simp [resSupport, sum_twoT_real, P_resBernstein, resCoeff, hopApply, candR, twoSite_A,
+      twoSite_B, seq3, Complex.sq_norm, Complex.normSq_apply]
+    norm_num
+  have h1 : ∑ x ∈ resSupport 1 ∅ twoT, ‖P_resBernstein 1 ∅ hermH1 (-5) 2 candR 1 x‖ ^ 2 = 0 := by
+    simp [resSupport, sum_twoT_real, P_resBernstein, resCoeff, hopApply, Finset.sum_range_succ, candR, twoSite_A,
+      twoSite_B, seq3, Complex.sq_norm, Complex.normSq_apply, Complex.div_ofNat_re, Complex.div_ofNat_im]
+    norm_num
+  have h2 : ∑ x ∈ resSupport 1 ∅ twoT, ‖P_resBernstein 1 ∅ hermH1 (-5) 2 candR 2 x‖ ^ 2 = 113 / 18 := by
+    simp [resSupport, sum_twoT_real, P_resBernstein, resCoeff, hopApply, Finset.sum_range_succ, candR, twoSite_A,
+      twoSite_B, seq3, Complex.sq_norm, Complex.normSq_apply, Complex.div_ofNat_re, Complex.div_ofNat_im]
+    norm_num
+  rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one, h0, h1, h2, Real.sqrt_zero] at h
+  have a1 : Real.sqrt (226 / 9) < 6 := sqrt_lt_of_lt_sq (by norm_num) (by norm_num)
+  have a2 : Real.sqrt (113 / 18) < 3 := sqrt_lt_of_lt_sq (by norm_num) (by norm_num)
+  refine bite_bernstein_sharp _ ?_ h
+  push_cast
+  linarith
+'''),
+    ('B-b', B, [(B, '/ ((N : ℝ) + 1)', '/ (N : ℝ)', 1)],
+     'division by N in place of N + 1', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `f = v_0 = δ_0`, `N = 0`: division by `0`, bound `0`, but `|e^{i} − 1| > 1/2`',
+     r'''
+theorem witness_B_b : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  have h := ''' + DIM0 + r''' 1 0 {0}
+    (dimCand (seq3 1 0 0)) (dim0_supp _)
+  rw [Nat.cast_zero, div_zero] at h
+  exact bite_dim0 _ _ (by simp [dimCand, seq3]) (by simp [dimCand, seq3]) 0 (by norm_num) h
+'''),
+    ('B-c', B, [('resBernstein', '∑ k ∈ Finset.range (i + 1),', '∑ k ∈ Finset.range (N + 1),', 1)],
+     'resBernstein: the sum over k ≤ N in place of k ≤ i', 'equiv',
+     'both directions compiled: `C(i, k) = 0` for `k > i`, so the coefficients agree for `i ≤ N`',
+     r'''
+theorem P_resBernstein_eq (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (t : ℝ) (N : ℕ)
+    (v : ℕ → (Fin d → ℤ) → ℂ) (i : ℕ) (hi : i ∈ Finset.range (N + 1)) (x : Fin d → ℤ) :
+    P_resBernstein d S h t N v i x = resBernstein d S h t N v i x := by
+  rw [P_resBernstein, resBernstein]
+  symm
+  refine Finset.sum_subset (Finset.range_mono (Nat.succ_le_of_lt (Finset.mem_range.1 hi))) fun k _ hk => ?_
+  have hik : i < k := by
+    have := Finset.mem_range.not.1 hk
+    omega
+  rw [Nat.choose_eq_zero_of_lt hik]
+  simp
+
+theorem P_sum_eq (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (t : ℝ) (N : ℕ)
+    (T : Finset (Fin d → ℤ)) (v : ℕ → (Fin d → ℤ) → ℂ) :
+    ∑ i ∈ Finset.range (N + 1), Real.sqrt (∑ x ∈ resSupport d S T, ‖P_resBernstein d S h t N v i x‖ ^ 2) =
+      ∑ i ∈ Finset.range (N + 1), Real.sqrt (∑ x ∈ resSupport d S T, ‖resBernstein d S h t N v i x‖ ^ 2) :=
+  Finset.sum_congr rfl fun i hi => by
+    rw [Finset.sum_congr rfl fun x _ => by rw [P_resBernstein_eq d S h t N v i hi x]]
+
+theorem witness_B_c : ResidualBernsteinStatement ↔ P_ResidualBernsteinStatement := by
+  constructor
+  · intro hB d S h hh f u hu t N T v hv
+    rw [P_sum_eq]
+    exact hB d S h hh f u hu t N T v hv
+  · intro hP d S h hh f u hu t N T v hv
+    rw [← P_sum_eq]
+    exact hP d S h hh f u hu t N T v hv
+'''),
+    ('B-d', B, [('resSupport', '(d : ℕ) (S T : Finset (Fin d → ℤ))', '(d : ℕ) (_S T : Finset (Fin d → ℤ))', 1),
+                ('resSupport', 'T ∪ Finset.image₂ (· + ·) T S', 'T', 1)],
+     'resSupport: the interior T only (the exterior T + S dropped)', 'not',
+     '`{e, −e}`, `h = 1`, `f = v_0 = δ_0`, `N = 0`, `t = 1/10`: `b_0 = r_0` vanishes at the origin, bound `0`, but `|u(t, e)| ≥ 2/25`',
+     r'''
+theorem witness_B_d : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  obtain ⟨u, hu⟩ := (OscInt.API.finiteRangeExistsUnique 1 pmS pmH (lp.single 2 0 1)).exists
+  have h := hP 1 pmS pmH isHermitian_pm _ u hu (1 / 10) 0 {0} (fun _ => siteDelta 1 0)
+    (fun _ x hx => siteDelta_of_ne 1 (by simpa using hx))
+  have hS : P_resSupport 1 pmS {0} = {0} := rfl
+  have hb : resBernstein 1 pmS pmH (1 / 10) 0 (fun _ => siteDelta 1 0) 0 0 = 0 := by
+    rw [resBernstein]
+    simp [resCoeff_delta0, show (0 : Fin 1 → ℤ) ∉ pmS by decide]
+  have e : ‖(0 : LatticeL2 1)‖ + Real.sqrt (‖(0 : ℂ)‖ ^ 2) / (((0 : ℕ) : ℝ) + 1) = 0 := by simp
+  rw [hS, Finset.sum_range_one, Finset.sum_singleton, hb,
+    finiteL2_siteDelta 1 {0} 0 (Finset.mem_singleton_self 0), sub_self, e] at h
+  have h1 := pm_err_lower u hu {0} (by decide) (fun x => ∑ j ∈ Finset.range (0 + 1), siteDelta 1 0 x)
+  linarith
+'''),
+    ('B-e', B, [(B, 'Real.sqrt (∑ x ∈ resSupport d S T, ‖resBernstein d S h t N v i x‖ ^ 2)',
+                 '(∑ x ∈ resSupport d S T, ‖resBernstein d S h t N v i x‖ ^ 2)', 1)],
+     'squared norms ‖b_i‖² in place of ‖b_i‖ (root dropped)', 'not',
+     '`S = ∅`, `candS` (`v_1 = c/10`, `N = 1`), `f = v_0`: `Σ|b_i|² = 113/450 ≈ 0.251` for both `i`; the error at the site `2` is `1/2`',
+     r'''
+theorem witness_B_e : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  have h := hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF) (const_solution_empty 1 hermH1 dataF)
+    7 1 twoT candS candS_supp
+  rw [Finset.sum_range_succ, Finset.sum_range_one, bite_bernstein_root.1.1, bite_bernstein_root.1.2] at h
+  exact bite_bernstein_root.2 _ (by norm_num) h
+'''),
+    ('B-f', B, [(B, 'finiteL2 d T (fun x => ∑ j ∈ Finset.range (N + 1), v j x)',
+                 'finiteL2 d T (fun x => ∑ j ∈ Finset.range N, v j x)', 1)],
+     'the candidate end value without v_N', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, `N = 1`, `V = 1 + s i`: `b_0 = 0`, `b_1 = 1`, bound `1/2`, but `|e^{i} − 1| > 1/2`',
+     r'''
+theorem witness_B_f : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  have h := ''' + DIM0 + r''' 1 1 {0}
+    (dimCand (seq3 1 Complex.I 0)) (dim0_supp _)
+  have h0 : ∑ x ∈ resSupport 0 {0} {0}, ‖resBernstein 0 {0} oneH0 1 1 (dimCand (seq3 1 Complex.I 0)) 0 x‖ ^ 2 = 0 := by
+    rw [resSupport_dim0]
+    norm_num [resBernstein, resCoeff, hopApply, dimCand, seq3, oneH0]
+  have h1 : ∑ x ∈ resSupport 0 {0} {0}, ‖resBernstein 0 {0} oneH0 1 1 (dimCand (seq3 1 Complex.I 0)) 1 x‖ ^ 2 = 1 := by
+    rw [resSupport_dim0]
+    norm_num [resBernstein, resCoeff, hopApply, Finset.sum_range_succ, dimCand, seq3, oneH0]
+  rw [Finset.sum_range_succ, Finset.sum_range_one, h0, h1, Real.sqrt_zero, Real.sqrt_one] at h
+  exact bite_dim0 _ _ (by simp [dimCand, seq3]) (by simp [dimCand, seq3]) _ (by norm_num) h
+'''),
+    ('B-g', B, [(B, ', IsHermitianHopping d S h →\n', ',\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `h(0) = −i`, `u = e^{t} δ_0`, `f = v_0 = δ_0`, `N = 0`, `t = 1`: bound `|t| = 1 < e − 1`',
+     r'''
+theorem witness_B_g : ¬ P_ResidualBernsteinStatement := fun hP =>
+  bite_bernstein_hermitian (hP 0 {0} (fun _ => -Complex.I) (lp.single 2 0 1) _ (expSol_solution _ _) 1 0 {0}
+    (dimCand (seq3 1 0 0)) (dim0_supp _))
+'''),
+    ('B-h', B, [(B, '‖f - finiteL2 d T (v 0)‖ +\n            (∑ i', '(∑ i', 1)],
+     'the mismatch term ‖f − v_0‖ dropped', 'not',
+     '`S = ∅`, the zero candidate `T = ∅`, `N = 0`, `f = dataF`: bound `0` and `‖f‖ = √10`',
+     r'''
+theorem witness_B_h : ¬ P_ResidualBernsteinStatement := by
+  intro hP
+  have h := hP 1 ∅ hermH1 (isHermitian_empty 1 hermH1) dataF (fun _ => dataF) (const_solution_empty 1 hermH1 dataF)
+    7 0 ∅ (fun _ _ => 0) (fun _ _ _ => rfl)
+  rw [finiteL2_empty, sub_zero, resSupport_empty_cand] at h
+  simp only [Finset.sum_empty, Real.sqrt_zero, Finset.sum_const_zero, zero_div] at h
+  have h2 := norm_dataF_sq
+  nlinarith [norm_nonneg dataF]
+'''),
+    # ---------------------------------------------------------------- RES-D
+    ('D-a', D, [(D, '(f x - v 0 x)) -\n              polyPairing', '(f x - v 0 x)) +\n              polyPairing', 1)],
+     'the pairing term added in place of subtracted', 'not',
+     '`S = ∅`, `M = 0` (radius `0`), `N = 2`, `candR`, `dualW`, `dataG`: `2 − 4i` against `(33/4 − 13i/2) + (2 + i) + (33/4 − 3i/2)`',
+     r'''
+theorem witness_D_a : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_E + r'''
+  rw [dual_energy_empty.1, Real.sqrt_zero, zero_mul, dual_parts_empty.1, dual_parts_empty.2.1,
+    dual_parts_empty.2.2.1, dual_parts_empty.2.2.2] at h
+  have h2 := congrArg Complex.re (norm_le_zero_iff.1 h)
+  simp at h2
+  norm_num at h2
+'''),
+    ('D-b', D, [(D, '(starRingEnd ℂ) (w 0 x) * (f x - v 0 x)',
+                 '(starRingEnd ℂ) (∑ j ∈ Finset.range (M + 1), w j x) * (f x - v 0 x)', 1)],
+     'the mismatch term paired with g = Σ w_j in place of w_0', 'not',
+     '`d = 0`, `h(0) = 1`, `t = 1`, datum `i δ_0`, zero candidate, `W = 1 + s i` (`M = 1`): defect `|(1 − i) i (e^{i} − 1)| > 1 > √(1/3)`',
+     r'''
+theorem witness_D_b : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_0 + r'''
+  rw [dual_dim0_energy.1, dual_dim0_energy.2, finiteL2_empty, sub_zero, lp.norm_single (by norm_num), Complex.norm_I,
+    zero_div, Real.sqrt_zero, add_zero, mul_one, resSupport_empty_cand, Finset.union_empty] at h
+  simp only [Finset.sum_singleton] at h
+  rw [expSol_single] at h
+  have h' : ‖(1 - Complex.I) * (Complex.exp Complex.I * Complex.I) - (1 - Complex.I) * Complex.I‖ ≤
+      Real.sqrt (1 / 3) := by
+    simpa [polyPairing, resCoeff, hopApply, Finset.sum_range_succ, dimCand, seq3, oneH0, sub_eq_add_neg] using h
+  linarith [dual_dim0_wrong.1, dual_dim0_wrong.2.2]
+'''),
+    ('D-c', D, [(D, '(starRingEnd ℂ) (∑ j ∈ Finset.range (M + 1), w j x) * u t x',
+                 '(∑ j ∈ Finset.range (M + 1), w j x) * (starRingEnd ℂ) (u t x)', 1)],
+     'the conjugate on u in place of g in ⟨g, u(t)⟩', 'not',
+     'the same data: `|(1 + i) conj(e^{i} i) − i| > 1 > √(1/3)`',
+     r'''
+theorem witness_D_c : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_0 + r'''
+  rw [dual_dim0_energy.1, dual_dim0_energy.2, finiteL2_empty, sub_zero, lp.norm_single (by norm_num), Complex.norm_I,
+    zero_div, Real.sqrt_zero, add_zero, mul_one, resSupport_empty_cand, Finset.union_empty] at h
+  simp only [Finset.sum_singleton] at h
+  rw [expSol_single] at h
+  have h' : ‖(1 + Complex.I) * (starRingEnd ℂ) (Complex.exp Complex.I * Complex.I) - Complex.I‖ ≤
+      Real.sqrt (1 / 3) := by
+    simpa [polyPairing, resCoeff, hopApply, Finset.sum_range_succ, dimCand, seq3, oneH0, sub_eq_add_neg] using h
+  linarith [dual_dim0_wrong.2.1, dual_dim0_wrong.2.2]
+'''),
+    ('D-d', D, [('polyPairing', '∑ j ∈ Finset.range (M + 1), ∑ k ∈ Finset.range (N + 1),',
+                 '∑ j ∈ Finset.range (N + 1), ∑ k ∈ Finset.range (M + 1),', 1)],
+     'polyPairing: the ranges of j and k exchanged (j ≤ N, k ≤ M)', 'not',
+     '`S = ∅`, `M = 0`, `N = 2`, `candR`, `dualW`, `dataG`: the planted pairing is `47/4 − i` (it reads `w_1`), the draft one `33/4 − 3i/2`; radius `0`',
+     r'''
+theorem witness_D_d : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_E + r'''
+  have hD0 : P_resEnergy 1 ∅ hermH1 7 0 twoT' dualW = 0 := by
+    simp [P_resEnergy, P_polyPairing, resCoeff, resSupport, hopApply]
+  have hpp : P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR) =
+      47 / 4 - Complex.I := by
+    rw [resSupport_empty]
+    simp [P_polyPairing, resCoeff, hopApply, sum_twoT'_union, Finset.sum_range_succ, dualW, candR, twoSite_A,
+      twoSite_B, twoSite_C, twoSite'_A, twoSite'_B, twoSite'_C, seq3, map_ofNat, Complex.ext_iff]
+    norm_num
+  rw [hD0, Real.sqrt_zero, zero_mul, dual_parts_empty.1, dual_parts_empty.2.1, dual_parts_empty.2.2.1, hpp] at h
+  have h2 := congrArg Complex.re (norm_le_zero_iff.1 h)
+  simp at h2
+  norm_num at h2
+'''),
+    ('D-e', D, [(D, 'Real.sqrt (resEnergy d S h t N T v / 2)', 'Real.sqrt (resEnergy d S h t N T v)', 1)],
+     '√E in place of √(E/2) in the radius', 'weak',
+     'draft → planted compiled: `√(E/2) ≤ √E` (for `E < 0` both roots are `0`)',
+     r'''
+theorem witness_D_e (hD : ResidualDualStatement) : P_ResidualDualStatement := by
+  intro d S h hh f u hu t N T v hv M T' w hw
+  refine (hD d S h hh f u hu t N T v hv M T' w hw).trans
+    (mul_le_mul_of_nonneg_left (add_le_add le_rfl ?_) (Real.sqrt_nonneg _))
+  rcases le_or_gt 0 (resEnergy d S h t N T v) with hE | hE
+  · exact Real.sqrt_le_sqrt (by linarith)
+  · rw [Real.sqrt_eq_zero_of_nonpos (by linarith), Real.sqrt_eq_zero_of_nonpos hE.le]
+'''),
+    ('D-f', D, [(D, "Real.sqrt (resEnergy d S h t M T' w) *", "resEnergy d S h t M T' w *", 1)],
+     'D in place of √D in the radius', 'not',
+     '`S = ∅`, `M = 1`, `N = 0`, `candL`, `dualW`, `dataG`: defect `|i/2| = 1/2`, planted radius `D ‖f − v_0‖ = 13/36`',
+     r'''
+theorem witness_D_f : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_M + r'''
+  rw [dual_energy_empty.2, norm_dataG_sub, resEnergy_empty_values.2.2.2, zero_div, Real.sqrt_zero, add_zero,
+    mul_one, dual_defect_empty, norm_I_div_two] at h
+  norm_num at h
+'''),
+    ('D-g', D, [(D, " +\n              (∑ x ∈ T', (starRingEnd ℂ) (w 0 x) * (f x - v 0 x)) -", ' -', 1)],
+     'the mismatch term ⟨w_0, f − v_0⟩ dropped from the centre', 'not',
+     '`S = ∅`, `M = 0` (radius `0`), `N = 2`, `candR`, `dualW`, `dataG`: the dropped term is `2 + i ≠ 0`',
+     r'''
+theorem witness_D_g : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_E + r'''
+  rw [dual_energy_empty.1, Real.sqrt_zero, zero_mul, dual_parts_empty.1, dual_parts_empty.2.1,
+    dual_parts_empty.2.2.2] at h
+  have h2 := congrArg Complex.re (norm_le_zero_iff.1 h)
+  simp at h2
+'''),
+    ('D-h', D, [(D, ', IsHermitianHopping d S h →\n', ',\n', 1)],
+     'IsHermitianHopping dropped', 'not',
+     '`d = 0`, `h(0) = −i`, `t = 2`, `f = v_0 = w_0 = δ_0`, `N = M = 0`: centre `3`, radius `2√2`, `e² − 3 > 4`',
+     r'''
+theorem witness_D_h : ¬ P_ResidualDualStatement := fun hP =>
+  bite_dual_hermitian (hP 0 {0} (fun _ => -Complex.I) (lp.single 2 0 1) _ (expSol_solution _ _) 2 0 {0}
+    (dimCand (seq3 1 0 0)) (dim0_supp _) 0 {0} (dimCand (seq3 1 0 0)) (dim0_supp _))
+'''),
+    ('D-i', D, [(D, '(‖f - finiteL2 d T (v 0)‖ + Real.sqrt (resEnergy d S h t N T v / 2))',
+                 'Real.sqrt (resEnergy d S h t N T v / 2)', 1)],
+     'the mismatch ‖f − v_0‖ dropped from the radius', 'not',
+     '`S = ∅`, `M = 1`, `N = 0`, `candL`, `dualW`, `dataG`: `E = 0`, planted radius `0`, defect `|i/2| = 1/2`',
+     r'''
+theorem witness_D_i : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_M + r'''
+  rw [dual_energy_empty.2, resEnergy_empty_values.2.2.2, zero_div, Real.sqrt_zero, mul_zero, dual_defect_empty,
+    norm_I_div_two] at h
+  norm_num at h
+'''),
+    ('D-j', D, [(D, "polyPairing d (T' ∪ resSupport d S T) M N w", "polyPairing d T' M N w", 1)],
+     "the pairing summed over T′ only", 'equiv',
+     "both directions compiled: `w_j = 0` outside `T′`, so the sum over `T′ ∪ (T ∪ (T + S))` is the sum over `T′`",
+     r'''
+theorem polyPairing_restrict (d : ℕ) (T' R : Finset (Fin d → ℤ)) (M N : ℕ) (w b : ℕ → (Fin d → ℤ) → ℂ)
+    (hw : ∀ j x, x ∉ T' → w j x = 0) : polyPairing d (T' ∪ R) M N w b = polyPairing d T' M N w b := by
+  rw [polyPairing, polyPairing]
+  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
+  congr 1
+  exact (Finset.sum_subset Finset.subset_union_left fun x _ hx => by rw [hw j x hx, map_zero, zero_mul]).symm
+
+theorem witness_D_j : ResidualDualStatement ↔ P_ResidualDualStatement := by
+  constructor
+  · intro hD d S h hh f u hu t N T v hv M T' w hw
+    rw [← polyPairing_restrict d T' (resSupport d S T) M N w _ hw]
+    exact hD d S h hh f u hu t N T v hv M T' w hw
+  · intro hP d S h hh f u hu t N T v hv M T' w hw
+    rw [polyPairing_restrict d T' (resSupport d S T) M N w _ hw]
+    exact hP d S h hh f u hu t N T v hv M T' w hw
+'''),
+    ('D-k', D, [('polyPairing', '(starRingEnd ℂ) (a j x) * b k x', 'a j x * (starRingEnd ℂ) (b k x)', 1)],
+     'polyPairing: the conjugate on the second factor', 'not',
+     '`S = ∅`, `M = 0`, `N = 2`, `candR`, `dualW`, `dataG`: the planted pairing is `33/4 + 3i/2`, the conjugate of the draft one; radius `0`',
+     r'''
+theorem witness_D_k : ¬ P_ResidualDualStatement := by
+  intro hP
+  have h := ''' + DUAL_E + r'''
+  have hD0 : P_resEnergy 1 ∅ hermH1 7 0 twoT' dualW = 0 := by
+    simp [P_resEnergy, P_polyPairing, resCoeff, resSupport, hopApply]
+  have hpp : P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR) =
+      33 / 4 + 3 / 2 * Complex.I := by
+    rw [resSupport_empty]
+    simp [P_polyPairing, resCoeff, hopApply, sum_twoT'_union, Finset.sum_range_succ, dualW, candR, twoSite_A,
+      twoSite_B, twoSite_C, twoSite'_A, twoSite'_B, twoSite'_C, seq3, map_ofNat, Complex.ext_iff]
+    norm_num
+  rw [hD0, Real.sqrt_zero, zero_mul, dual_parts_empty.1, dual_parts_empty.2.1, dual_parts_empty.2.2.1, hpp] at h
+  have h2 := congrArg Complex.im (norm_le_zero_iff.1 h)
+  simp at h2
+  norm_num at h2
+'''),
+]

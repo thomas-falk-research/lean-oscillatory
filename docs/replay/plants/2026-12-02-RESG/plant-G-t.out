@@ -1,0 +1,103 @@
+plant-G-t.lean:1387:4: error: Application type mismatch: The argument
+  dim0_supp ?m.156
+has type
+  ∀ (j : ℕ), ∀ x ∉ {0}, ?m.156 j x = 0
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp ?m.156)
+plant-G-t.lean:1399:4: error: Application type mismatch: The argument
+  dim0_supp ?m.165
+has type
+  ∀ (j : ℕ), ∀ x ∉ {0}, ?m.165 j x = 0
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp ?m.165)
+plant-G-t.lean:1399:27: error: unsolved goals
+hG : P_ResidualGramStatement
+a : ℂ
+t : ℝ
+⊢ sorry () ≤ 1
+plant-G-t.lean:1410:4: error: Application type mismatch: The argument
+  fun x x_1 hx => siteDelta_of_ne d ?m.107
+has type
+  ∀ (x : ?m.102) (x_1 : ?m.108 x) (hx : ?m.109 x x_1), siteDelta d (?m.110 x x_1 hx) (?m.111 x x_1 hx) = 0
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG d S h hh (lp.single 2 0 1) u hu t 0 {0} (fun x => siteDelta d 0) fun x x_1 hx => siteDelta_of_ne d ?m.107
+plant-G-t.lean:1408:84: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * (t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2))
+plant-G-t.lean:1433:53: error: Application type mismatch: The argument
+  fun x x_1 x_2 => rfl
+has type
+  ∀ (x : ?m.29) (x_1 : ?m.34 x) (x_2 : ?m.35 x x_1), ?m.37 x x_1 x_2 = ?m.37 x x_1 x_2
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG d S h hh f u hu t N ∅ (fun x x_1 => 0) fun x x_1 x_2 => rfl
+plant-G-t.lean:1432:79: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t)‖ ≤ ‖f‖
+plant-G-t.lean:1444:71: error: Application type mismatch: The argument
+  candQ_supp
+has type
+  ∀ (j : ℕ), ∀ x ∉ twoT, candQ j x = 0
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG 1 hermS1 hermH1 isHermitian_herm1 f u hu 0 2 twoT candQ candQ_supp
+plant-G-t.lean:1442:70: error: unsolved goals
+hG : P_ResidualGramStatement
+f : ↥(LatticeL2 1)
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 f u
+⊢ ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-t.lean:1454:66: error: Application type mismatch: The argument
+  pmCand_supp t
+has type
+  ∀ (j : ℕ), ∀ x ∉ pmT, pmCand t j x = 0
+of sort `Prop` but is expected to have type
+  ℝ
+of sort `Type` in the application
+  hG 1 pmS pmH isHermitian_pm (lp.single 2 0 1) u hu t 1 pmT (pmCand t) (pmCand_supp t)
+plant-G-t.lean:1453:37: error: unsolved goals
+hG : P_ResidualGramStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1

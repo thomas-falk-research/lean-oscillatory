@@ -1,0 +1,315 @@
+#!/usr/bin/env python3
+"""Numeric check (stdlib, double precision) of the data used by the batch-RESG plant witnesses: for each plant, both
+sides of the planted inequality and of the draft inequality on the witness datum. It is a cross-check of the compiled
+witnesses, not evidence by itself; the shift example of the prose (item 1) is the one row with no compiled witness. One-dimensional lattice (a dict site -> complex), or one site (d = 0). Run: python3 -I resg_data.py
+"""
+import cmath
+import math
+from math import comb, factorial
+
+I = 1j
+
+
+def hop(S, h, g):
+    out = {}
+    for x0, val in g.items():
+        for z in S:
+            out[x0 + z] = out.get(x0 + z, 0) + h[z] * val
+    return out
+
+
+def add(a, b, cb=1):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = out.get(k, 0) + cb * v
+    return out
+
+
+def scal(c, a):
+    return {k: c * v for k, v in a.items()}
+
+
+def restrict(a, P):
+    return {k: v for k, v in a.items() if k in P}
+
+
+def norm(a):
+    return math.sqrt(sum(abs(v) ** 2 for v in a.values()))
+
+
+def res_support(S, T, mode='draft'):
+    if mode == 'T':
+        return set(T)
+    return set(T) | {x + z for x in T for z in S}
+
+
+def res_coeff(S, h, t, N, v, j, mode='draft'):
+    """v: list of dicts (index beyond the list: zero). Modes are the plants in resCoeff."""
+    vj = v[j] if j < len(v) else {}
+    vj1 = v[j + 1] if j + 1 < len(v) else {}
+    lead = {'draft': (j + 1), 'j': j}.get(mode, j + 1)
+    first = scal(lead, vj if mode == 'vj' else vj1) if (j <= N if mode == 'le' else j < N) else {}
+    Hv = hop(S, h, vj)
+    if mode == 'plus':
+        return add(first, scal(I * t, Hv))
+    if mode == 'noI':
+        return add(first, scal(-t, Hv))
+    return add(first, scal(-I * t, Hv))
+
+
+def pairing(P, M, N, a, b, mode='draft'):
+    tot = 0
+    rj, rk = (range(N + 1), range(M + 1)) if mode == 'swapMN' else (range(M + 1), range(N + 1))
+    for j in rj:
+        for k in rk:
+            aj = a(j)
+            bk = b(k)
+            if mode == 'conj2':
+                sx = sum(aj.get(x, 0) * bk.get(x, 0).conjugate() for x in P)
+            elif mode == 'bilinear':
+                sx = sum(aj.get(x, 0) * bk.get(x, 0) for x in P)
+            else:
+                sx = sum(complex(aj.get(x, 0)).conjugate() * bk.get(x, 0) for x in P)
+            den = {'draft': j + k + 1, 'plus2': j + k + 2, 'plus0': j + k}.get(mode, j + k + 1)
+            tot += sx / den if den else 0
+    return tot
+
+
+def energy(S, h, t, N, T, v, rc='draft', pp='draft', rs='draft', part='re'):
+    r = lambda j: res_coeff(S, h, t, N, v, j, rc)
+    val = pairing(res_support(S, T, rs), N, N, r, r, pp)
+    return complex(val).imag if part == 'im' else complex(val).real
+
+
+def sqrt0(x):
+    return math.sqrt(x) if x > 0 else 0.0
+
+
+def bernstein(S, h, t, N, T, v, mode='draft', rs='draft', root=True):
+    P = res_support(S, T, rs)
+    tot = 0
+    for i in range(N + 1):
+        b = {}
+        for k in range(i + 1):
+            c = comb(N, k) / comb(i, k) if mode == 'swap' else comb(i, k) / comb(N, k)
+            b = add(b, scal(c, res_coeff(S, h, t, N, v, k)))
+        q = sum(abs(b.get(x, 0)) ** 2 for x in P)
+        tot += math.sqrt(q) if root else q
+    return tot
+
+
+def V(v, N, s):
+    out = {}
+    for j in range(N + 1):
+        if j < len(v):
+            out = add(out, scal(s ** j, v[j]))
+    return out
+
+
+def bessel_u(t, X=40):
+    """u(t, x) = i^x J_x(2 t) for S = {1, -1}, h = 1, datum delta_0 (power series of J)."""
+    out = {}
+    for x in range(-X, X + 1):
+        n = abs(x)
+        J = sum((-1) ** m * t ** (2 * m + n) / (factorial(m) * factorial(m + n)) for m in range(60))
+        out[x] = (I ** n) * J
+    return out
+
+
+rows = []
+
+
+def row(pid, what, lhs, rhs_planted, rhs_draft, lhs_draft=None):
+    """lhs, rhs_planted: the two sides of the planted inequality on the datum; lhs_draft (default: lhs), rhs_draft: the
+    two sides of the draft inequality on the same datum (nan: the draft's hypotheses fail there)."""
+    rows.append((pid, what, lhs, rhs_planted, lhs if lhs_draft is None else lhs_draft, rhs_draft))
+
+
+# ---- data
+PM = ({1, -1}, {1: 1, -1: 1})
+EMP = (set(), {})
+ONE = ({0}, {0: 1})          # d = 0, h(0) = 1: u = e^{it} f
+NH = ({0}, {0: -I})          # d = 0, h(0) = -i: u = e^{t} f
+w34 = 3 + 4j
+A, B = 2, -3                 # the two sites of the S = empty data
+f2 = {A: 2 - 1j, B: -1 + 2j}
+
+
+def gram(pid, what, S, h, f, u, t, N, T, v, s, lhs_vec=None, **kw):
+    """LHS ||u(st) - V(s)||, planted RHS, draft RHS."""
+    e0 = norm(add(f, restrict(v[0] if v else {}, T), -1))
+    lhs = norm(add(u, restrict(V(v, N, s), T), -1)) if lhs_vec is None else lhs_vec
+    row(pid, what, lhs, kw.get('rhs', None), e0 + sqrt0(s * energy(S, h, t, N, T, v)))
+    return e0
+
+
+# G-a: j <= N. d = 0, h = 1, f = 1, t = 1, N = 0, v0 = 1, v1 = i.
+v = [{0: 1}, {0: I}]
+u = {0: cmath.exp(I)}
+row('G-a', 'd=0 h=1 t=1 N=0 v0=1 v1=i s=1', abs(u[0] - 1), 0 + sqrt0(energy(*ONE, 1, 0, {0}, v, rc='le')),
+    0 + sqrt0(energy(*ONE, 1, 0, {0}, v)))
+# G-b: (j : C) in place of (j : C) + 1. S = empty, N = 1, f = v0, v1 = (3+4i, i/3), s = 1.
+v = [f2, {A: w34, B: I / 3}]
+lhs = norm(add(f2, V(v, 1, 1), -1))
+row('G-b', 'S=empty N=1 f=v0 v1=(3+4i,i/3) s=1', lhs, sqrt0(energy(*EMP, 7, 1, {A, B}, v, rc='j')),
+    sqrt0(energy(*EMP, 7, 1, {A, B}, v)))
+# G-c: sign. d = 0, h = 1, t = 1, N = 1, v0 = 1, v1 = -i.
+v = [{0: 1}, {0: -I}]
+row('G-c', 'd=0 h=1 t=1 N=1 v0=1 v1=-i s=1', abs(cmath.exp(I) - (1 - I)), sqrt0(energy(*ONE, 1, 1, {0}, v, rc='plus')),
+    sqrt0(energy(*ONE, 1, 1, {0}, v)))
+# G-d: I dropped. d = 0, h = 1, t = 1, N = 1, v0 = 1, v1 = 1.
+v = [{0: 1}, {0: 1}]
+row('G-d', 'd=0 h=1 t=1 N=1 v0=1 v1=1 s=1', abs(cmath.exp(I) - 2), sqrt0(energy(*ONE, 1, 1, {0}, v, rc='noI')),
+    sqrt0(energy(*ONE, 1, 1, {0}, v)))
+# G-e: v (j+1) -> v j. S = empty, N = 1, f = v0, v1 = (3+4i, i/3), s = 1.
+fs = f2
+v = [fs, {A: w34, B: I / 3}]
+row('G-e', 'S=empty N=1 f=v0 v1=(3+4i,i/3) s=1', norm(add(fs, V(v, 1, 1), -1)),
+    sqrt0(energy(*EMP, 7, 1, {A, B}, v, rc='vj')), sqrt0(energy(*EMP, 7, 1, {A, B}, v)))
+# G-f / B-d: interior only. pm, v0 = delta_0, N = 0, t = 1/10.
+t = 0.1
+u = bessel_u(t)
+v = [{0: 1}]
+row('G-f', 'pm N=0 v0=delta0 t=1/10 s=1', norm(add(u, v[0], -1)), sqrt0(energy(*PM, t, 0, {0}, v, rs='T')),
+    sqrt0(energy(*PM, t, 0, {0}, v)))
+row('B-d', 'pm N=0 v0=delta0 t=1/10', norm(add(u, v[0], -1)), bernstein(*PM, t, 0, {0}, v, rs='T'),
+    bernstein(*PM, t, 0, {0}, v))
+# G-g, G-h, G-i, G-j(bilinear): S = empty, N = 1, f = v0, v1 = (3+4i, i/3), s = 1.
+v = [f2, {A: w34, B: I / 3}]
+lhs = norm(add(f2, V(v, 1, 1), -1))
+for pid, kw in (('G-g', dict(pp='plus2')), ('G-h', dict(pp='plus0')), ('G-i', dict(part='im')),
+                ('G-v', dict(pp='bilinear')), ('G-j', dict(pp='conj2'))):
+    row(pid, 'S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 ' + str(kw), lhs, sqrt0(energy(*EMP, 7, 1, {A, B}, v, **kw)),
+        sqrt0(energy(*EMP, 7, 1, {A, B}, v)))
+# G-k: s sqrt(E). S = empty, N = 2, f = v0, v1 = c, v2 = -c/2, s = 1/2.
+c = {A: w34, B: I / 3}
+v = [f2, c, scal(-0.5, c)]
+E = energy(*EMP, 7, 2, {A, B}, v)
+row('G-k', 'S=empty N=2 f=v0 v1=c v2=-c/2 s=1/2', norm(add(f2, V(v, 2, 0.5), -1)), 0.5 * sqrt0(E), sqrt0(0.5 * E))
+row('G-k@A', '  same, the coordinate at site A only', abs(V(v, 2, 0.5)[A] - f2[A]), 0.5 * sqrt0(E), sqrt0(0.5 * E))
+# G-m: mismatch dropped: T = empty, f = delta, N = 0.
+row('G-m', 'S=empty T=empty f=(2-i,-1+2i) N=0 s=1', norm(f2), 0.0, norm(f2))
+# G-n: Hermitian dropped: d = 0, h = -i, t = 1, N = 0, v0 = f = 1.
+v = [{0: 1}]
+row('G-n', 'd=0 h=-i t=1 N=0 v0=f=1 s=1', math.e - 1, sqrt0(energy(*NH, 1, 0, {0}, v)), float('nan'))
+# G-o: u t for u (s t): d = 0, h = 1, t = 1, N = 0, v0 = f = 1, s = 0.
+row('G-o', 'd=0 h=1 t=1 N=0 v0=f=1 s=0: planted LHS |e^i - 1|', abs(cmath.exp(I) - 1), 0.0, 0.0, 0.0)
+# G-p: v 1 for v 0 in the mismatch: S = empty, N = 1, v1 = f, v0 = 5 f, s = 0.
+v = [scal(5, f2), f2]
+row('G-p', 'S=empty N=1 v0=5f v1=f s=0', norm(add(f2, V(v, 1, 0), -1)),
+    norm(add(f2, v[1], -1)) + 0.0, norm(add(f2, v[0], -1)))
+# G-q: s^j dropped: S = empty, N = 1, f = v0, v1 = c, s = 0.
+v = [f2, c]
+row('G-q', 'S=empty N=1 f=v0 v1=c s=0: planted LHS ||v1||', norm(c), 0.0, 0.0, 0.0)
+# G-r, G-s: s = -1, s = 4.
+E = energy(*EMP, 7, 1, {A, B}, v)
+row('G-r', 'S=empty N=1 f=v0 v1=c s=-1', norm(add(f2, V(v, 1, -1), -1)), sqrt0(-E), float('nan'))
+row('G-s', 'S=empty N=1 f=v0 v1=c s=4', norm(add(f2, V(v, 1, 4), -1)), sqrt0(4 * E), float('nan'))
+# G-t: support hypothesis dropped: pm, T = {0}, v0 = delta_0 - delta_2 - delta_{-2}, N = 0, t = 1/10.
+v = [{0: 1, 2: -1, -2: -1}]
+t = 0.1
+u = bessel_u(t)
+row('G-t', 'pm T={0} v0=delta0-delta2-delta_{-2} N=0 t=1/10 s=1', norm(add(u, {0: 1}, -1)),
+    sqrt0(energy(*PM, t, 0, {0}, v)), float('nan'))
+# B-a: choose swapped: S = empty, N = 2, f = v0, v1 = c, v2 = -c/4.
+v = [f2, c, scal(-0.25, c)]
+row('B-a', 'S=empty N=2 f=v0 v1=c v2=-c/4', norm(add(f2, V(v, 2, 1), -1)), bernstein(*EMP, 7, 2, {A, B}, v, mode='swap') / 3,
+    bernstein(*EMP, 7, 2, {A, B}, v) / 3)
+# B-b: / N: d = 0, h = 1, t = 1, N = 0, v0 = f = 1.
+row('B-b', 'd=0 h=1 t=1 N=0 v0=f=1 (division by N = 0)', abs(cmath.exp(I) - 1), 0.0, bernstein(*ONE, 1, 0, {0}, [{0: 1}]))
+# B-e: root dropped: S = empty, N = 1, f = v0, v1 = c/10.
+v = [f2, scal(0.1, c)]
+row('B-e', 'S=empty N=1 f=v0 v1=c/10', norm(add(f2, V(v, 1, 1), -1)), bernstein(*EMP, 7, 1, {A, B}, v, root=False) / 2,
+    bernstein(*EMP, 7, 1, {A, B}, v) / 2)
+# B-f: candidate without v_N: d = 0, h = 1, t = 1, N = 1, v0 = 1, v1 = i.
+v = [{0: 1}, {0: I}]
+row('B-f', 'd=0 h=1 t=1 N=1 v0=1 v1=i: planted LHS |e^i - 1|', abs(cmath.exp(I) - 1), bernstein(*ONE, 1, 1, {0}, v) / 2,
+    bernstein(*ONE, 1, 1, {0}, v) / 2, abs(cmath.exp(I) - 1 - I))
+# B-g: Hermitian dropped: d = 0, h = -i, t = 1, N = 0.
+row('B-g', 'd=0 h=-i t=1 N=0 v0=f=1', math.e - 1, bernstein(*NH, 1, 0, {0}, [{0: 1}]), float('nan'))
+
+
+def dual(S, h, f, ut, t, N, T, v, M, Tp, w, sign=-1, w0mode='w0', conj_u=False, pp='draft', drop_w0=False,
+         Pmode='draft'):
+    g = {}
+    for j in range(M + 1):
+        if j < len(w):
+            g = add(g, w[j])
+    Vend = restrict(V(v, N, 1), T)
+    if conj_u:
+        first = sum(g.get(x, 0) * complex(ut.get(x, 0)).conjugate() for x in Tp)
+    else:
+        first = sum(complex(g.get(x, 0)).conjugate() * ut.get(x, 0) for x in Tp)
+    second = sum(complex(g.get(x, 0)).conjugate() * Vend.get(x, 0) for x in Tp)
+    w0 = g if w0mode == 'sum' else (w[0] if w else {})
+    third = 0 if drop_w0 else sum(complex(w0.get(x, 0)).conjugate() * (f.get(x, 0) - restrict(v[0] if v else {}, T).get(x, 0))
+                                  for x in Tp)
+    P = set(Tp) if Pmode == 'Tp' else set(Tp) | res_support(S, T)
+    pp_val = pairing(P, M, N, lambda j: w[j] if j < len(w) else {}, lambda k: res_coeff(S, h, t, N, v, k), pp)
+    return abs(first - (second + third + sign * pp_val))
+
+
+def dual_radius(S, h, f, t, N, T, v, M, Tp, w, half=2, root=True, mismatch=True):
+    D = energy(S, h, t, M, Tp, w)
+    E = energy(S, h, t, N, T, v)
+    e0 = norm(add(f, restrict(v[0] if v else {}, T), -1)) if mismatch else 0.0
+    return (sqrt0(D) if root else D) * (e0 + sqrt0(E / half))
+
+
+# RES-D data. D1: S = empty, T = {2, -3}, T' = {2, 5}, M = 0, N = 2, w = dualW, f = dataG = v0 + (i, 0), v = candR.
+C5 = 5
+Tp = {A, C5}
+T1 = {A, B}
+w = [{A: 1 + 2j, C5: 3}, {A: 0.5, C5: I / 3}]
+wE = w
+fD = add(f2, {A: I})
+v = [f2, {A: w34, B: I / 3}, scal(-0.25, {A: w34, B: I / 3})]
+base = (set(), {}, fD, fD, 7, 2, T1, v, 0, Tp, w)
+rad = dual_radius(*base[:3], *base[4:])
+row('D-a', 'S=empty M=0 N=2: sign of the pairing', dual(*base, sign=+1), rad, rad, dual(*base))
+row('D-d', 'S=empty M=0 N=2: ranges swapped', dual(*base, pp='swapMN'), rad, rad, dual(*base))
+row('D-g', 'S=empty M=0 N=2: <w0, f - v0> dropped', dual(*base, drop_w0=True), rad, rad, dual(*base))
+row('D-k', 'S=empty M=0 N=2: conjugate on the second factor', dual(*base, pp='conj2'), rad, rad, dual(*base))
+row('D-j', 'S=empty M=0 N=2: pairing over T\' only (equal)', dual(*base, Pmode='Tp'), rad, rad, dual(*base))
+# D2: S = empty, M = 1, N = 0, w1 = (1/2, i/3), f - v0 = (i, 0): the radius' mismatch term and the root of D.
+v = [f2]
+base = (set(), {}, fD, fD, 7, 0, T1, v, 1, Tp, w)
+row('D-i', 'S=empty M=1 N=0: mismatch dropped from the radius', dual(*base), dual_radius(*base[:3], *base[4:], mismatch=False),
+    dual_radius(*base[:3], *base[4:]))
+row('D-f', 'S=empty M=1 N=0: D in place of sqrt D', dual(*base), dual_radius(*base[:3], *base[4:], root=False),
+    dual_radius(*base[:3], *base[4:]))
+# D3: d = 0, h = 1, t = 1, N = 0, T = empty (v = 0), f = i, M = 1, w0 = 1, w1 = i.
+w = [{0: 1}, {0: I}]
+fI = {0: I}
+ut = {0: cmath.exp(I) * I}
+base = ({0}, {0: 1}, fI, ut, 1, 0, set(), [{}], 1, {0}, w)
+rad = dual_radius(*base[:3], *base[4:])
+row('D-b', 'd=0 h=1 t=1 N=0 T=empty f=i M=1 w=(1,i): sum of w in the mismatch term', dual(*base, w0mode='sum'), rad, rad, dual(*base))
+row('D-c', 'd=0 h=1 t=1 N=0 T=empty f=i M=1 w=(1,i): conjugate on u', dual(*base, conj_u=True), rad, rad, dual(*base))
+# D4: Hermitian dropped: d = 0, h = -i, t = 2, N = 0, v0 = f = 1, M = 0, w0 = 1.
+base = ({0}, {0: -I}, {0: 1}, {0: math.exp(2)}, 2, 0, {0}, [{0: 1}], 0, {0}, [{0: 1}])
+row('D-h', 'd=0 h=-i t=2 N=M=0 v0=w0=f=1', dual(*base), dual_radius(*base[:3], *base[4:]), float('nan'))
+# D-e: the factor 1/2: a weakening; the draft radius against the planted one on D2-like data with N = 1.
+v = [f2, {A: w34, B: I / 3}]
+base = (set(), {}, fD, fD, 7, 1, T1, v, 1, Tp, wE)
+row('D-e', 'S=empty M=1 N=1: E in place of E/2 (weakening: planted radius larger)', dual(*base),
+    dual_radius(*base[:3], *base[4:], half=1), dual_radius(*base[:3], *base[4:]))
+
+# The shift (prose item 1): h(1) = 1 only, f = v0 = delta_0, N = 0, t = 4: u(t, x) = (it)^x/x!.
+t = 4
+lhs2 = sum(t ** (2 * x) / factorial(x) ** 2 for x in range(1, 80))
+row('shift', 'h(1)=1 only, t=4: ||u - delta_0|| against sqrt(E) = |t| (not compiled: see README)', math.sqrt(lhs2), 4.0,
+    float('nan'))
+# Form-B values: the Taylor candidate N = 1 on pm, t = 1/10: Gram sqrt(2) t^2, Bernstein sqrt(6)/2 t^2, true error.
+t = 0.1
+u = bessel_u(t)
+v = [{0: 1}, {1: I * t, -1: I * t}]
+T3 = {0, 1, -1}
+row('formB', 'pm Taylor N=1 t=1/10: true error, Bernstein bound, Gram bound', norm(add(u, V(v, 1, 1), -1)),
+    bernstein(*PM, t, 1, T3, v) / 2, sqrt0(energy(*PM, t, 1, T3, v)))
+
+print(f'{"id":7} {"planted LHS":>12} {"planted RHS":>12} {"fails":>6} {"draft LHS":>12} {"draft RHS":>12} {"holds":>6}  datum')
+for pid, what, lhs, rp, ld, rd in rows:
+    pf = 'YES' if lhs > rp + 1e-12 else 'no'
+    dh = 'n/a' if rd != rd else ('yes' if ld <= rd + 1e-12 else 'NO')
+    print(f'{pid:7} {lhs:12.6f} {rp:12.6f} {pf:>6} {ld:12.6f} {rd:12.6f} {dh:>6}  {what}')

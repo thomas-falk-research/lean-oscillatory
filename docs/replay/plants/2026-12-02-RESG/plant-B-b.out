@@ -1,0 +1,37 @@
+plant-B-b.lean:1393:79: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  0 + ?a
+in the target expression
+  ‖u t - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ x ∈ S, ‖h x‖ ^ 2) / 0
+
+hB : P_ResidualBernsteinStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+t : ℝ
+h1 : ‖u t - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ x ∈ S, ‖h x‖ ^ 2) / 0
+e : ∀ x ∈ insert 0 S, x ∉ S → ‖if x ∈ S then h x else 0‖ ^ 2 = 0
+⊢ ‖u t - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2)
+plant-B-b.lean:1403:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (√(226 / 9) + √(113 / 8) + √(113 / 18)) / ↑2
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (√(226 / 9) + √(113 / 8) + √(113 / 18)) / (↑2 + 1)
+plant-B-b.lean:1416:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑1 + 1
+in the target expression
+  ‖u t - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), pmCand t j x‖ ≤ √(6 * t ^ 4) / ↑1
+
+hB : P_ResidualBernsteinStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t : ℝ
+h : ‖u t - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), pmCand t j x‖ ≤ √(6 * t ^ 4) / ↑1
+e : ↑1 + 1 = 2
+⊢ ‖u t - finiteL2 1 pmT fun x => pm0 (x 0) + Complex.I * ↑t * pm1 (x 0)‖ ≤ √(6 * t ^ 4) / 2
+exit code 1

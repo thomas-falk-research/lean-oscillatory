@@ -1,0 +1,21 @@
+plant-B-f.lean:1393:2: error: Type mismatch: The rewritten hypothesis
+  h1
+has type
+  ‖u t - finiteL2 d {0} fun x => ∑ j ∈ Finset.range 0, siteDelta d 0 x‖ ≤ √(t ^ 2 * ∑ x ∈ S, ‖h x‖ ^ 2)
+but is expected to have type
+  ‖u t - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2)
+plant-B-f.lean:1403:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range 2, candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (√(226 / 9) + √(113 / 8) + √(113 / 18)) / (↑2 + 1)
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (√(226 / 9) + √(113 / 8) + √(113 / 18)) / (↑2 + 1)
+plant-B-f.lean:1417:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  ‖u t - finiteL2 1 pmT fun x => pm0 (x 0)‖ ≤ √6 * √(t ^ 4) / 2
+but is expected to have type
+  ‖u t - finiteL2 1 pmT fun x => pm0 (x 0) + Complex.I * ↑t * pm1 (x 0)‖ ≤ √6 * √(t ^ 4) / 2
+exit code 1

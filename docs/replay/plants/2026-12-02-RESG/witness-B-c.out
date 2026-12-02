@@ -1,0 +1,4 @@
+'OscInt.API.GlobalResidualSanity.P_resBernstein_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.GlobalResidualSanity.P_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.GlobalResidualSanity.witness_B_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0

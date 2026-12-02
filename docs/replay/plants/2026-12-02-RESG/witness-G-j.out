@@ -1,0 +1,4 @@
+'OscInt.API.GlobalResidualSanity.P_polyPairing_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.GlobalResidualSanity.P_resEnergy_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.GlobalResidualSanity.witness_G_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0

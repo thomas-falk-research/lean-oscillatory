@@ -1,0 +1,35 @@
+plant-G-q.lean:1401:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  ‖Complex.exp (Complex.I * (2⁻¹ * ↑t)) * a - (a + Complex.I * ↑t * a)‖ ≤ (√2)⁻¹ * (√(t ^ 4) * ‖a‖ / √3)
+but is expected to have type
+  ‖Complex.exp (Complex.I * (2⁻¹ * ↑t)) * a - (a + 2⁻¹ * (Complex.I * ↑t * a))‖ ≤ (√2)⁻¹ * (√(t ^ 4) * ‖a‖ / √3)
+plant-G-q.lean:1411:63: warning: This simp argument is unused:
+  pow_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero_add, Finset.range_one, Finset.sum_singleton, one_mul] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-G-q.lean:1411:73: warning: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [zero_add, Finset.range_one, Finset.sum_singleton, pow_zero] at h1
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+plant-G-q.lean:1445:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-q.lean:1456:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + Complex.I * ↑t * pm1 (x 0)‖ ≤ √(s * (2 * t ^ 4))
+but is expected to have type
+  ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1

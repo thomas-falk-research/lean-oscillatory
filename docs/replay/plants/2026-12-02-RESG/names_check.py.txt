@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Write and compile mathlib-checks.lean: `#check @name` for every global name used by GlobalResidualSanity.lean and
+by the plant witnesses (docs/lessons.md, rule 12). Candidates are the identifiers of the two texts with comments
+removed; a candidate is kept if `#check @name` elaborates under the layer's imports and `open` line (so local
+variables, tactic names and the layer's own declarations drop out), and the kept list is compiled again alone.
+Usage: names_check.py ROOT   (writes ROOT/plants/mathlib-checks.lean.txt and .out)
+"""
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.abspath(sys.argv[1])
+sys.path.insert(0, os.path.join(ROOT, 'gen'))
+from plants_list import PLANTS  # noqa: E402
+
+san = open(os.path.join(ROOT, 'GlobalResidualSanity.lean')).read()
+text = san + '\n' + '\n'.join(p[6] for p in PLANTS)
+text = re.sub(r'/-.*?-/', ' ', text, flags=re.S)
+text = re.sub(r'--[^\n]*', ' ', text)
+cands = sorted(set(re.findall(r"(?<![\w.'])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*", text)))
+own = set(re.findall(r'^(?:noncomputable )?(?:theorem|def) ([^\s:({\[]+)', san, re.M))
+cands = [c for c in cands if c not in own and (len(c) > 2 or '.' in c) and not c.startswith(('P_', 'witness_'))]
+HEAD = '''import OscInt.Statements.GlobalResidual
+import OscInt.Front.FiniteRangePropagationSanity
+import OscInt.Front.FiniteRangePropagationFinal
+import OscInt.Front.FiniteRangeFinal
+
+/-! Every global name used by `GlobalResidualSanity.lean` and the plant witnesses (rule 12), `#check`ed at the pin. The
+names of the RESG statement file and of the sanity layer itself are not listed. Repository names resolve through the
+same `open` line as the layer. -/
+
+open OscInt.Statements OscInt.API.LatticeGroupSanity OscInt.API.FiniteRangeSanity
+  OscInt.API.FiniteRangePropagationSanity
+
+'''
+STMT_OWN = {'finiteL2', 'resSupport', 'resCoeff', 'polyPairing', 'resEnergy', 'resBernstein', 'ResidualGramStatement',
+            'ResidualBernsteinStatement', 'ResidualDualStatement'}
+
+
+def run(names, tag):
+    src = os.path.join(ROOT, 'run', tag + '.lean')
+    open(src, 'w').write(HEAD + '\n'.join(f'#check @{n}' for n in names) + '\n')
+    r = subprocess.run([os.path.join(ROOT, 'gen/lean.sh'), src], capture_output=True, text=True)
+    return r.returncode, (r.stdout + r.stderr).replace(os.path.join(ROOT, 'run') + os.sep, ''), src
+
+
+names = [c for c in cands if c not in STMT_OWN]
+for it in range(6):
+    code, out, src = run(names, 'mathlib-checks')
+    bad = {int(m.group(1)) for m in re.finditer(r':(\d+):\d+: error', out)}
+    if not bad:
+        break
+    lines = open(src).read().split('\n')
+    drop = {lines[b - 1][len('#check @'):] for b in bad if lines[b - 1].startswith('#check @')}
+    names = [n for n in names if n not in drop]
+assert code == 0 and not bad, out[:2000]
+os.makedirs(os.path.join(ROOT, 'plants'), exist_ok=True)
+open(os.path.join(ROOT, 'plants/mathlib-checks.lean.txt'), 'w').write(open(src).read())
+open(os.path.join(ROOT, 'plants/mathlib-checks.out'), 'w').write(out + f'exit code {code}\n')
+print(len(names), 'names, exit', code)

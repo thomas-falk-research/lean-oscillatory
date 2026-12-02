@@ -1,0 +1,150 @@
+plant-G-n.lean:1384:51: error: Application type mismatch: The argument
+  isHermitian_oneH0
+has type
+  IsHermitianHopping 0 {0} oneH0
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 0)
+of sort `Type` in the application
+  hG 0 {0} oneH0 isHermitian_oneH0
+plant-G-n.lean:1385:48: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 0 → ℤ)) 2
+numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
+  Finset (Fin 0 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1385:50: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton ?m.130 (ℕ → (Fin 0 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1396:51: error: Application type mismatch: The argument
+  isHermitian_oneH0
+has type
+  IsHermitianHopping 0 {0} oneH0
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 0)
+of sort `Type` in the application
+  hG 0 {0} oneH0 isHermitian_oneH0
+plant-G-n.lean:1397:48: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 0 → ℤ)) 1
+numerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is
+  Finset (Fin 0 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1397:50: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton ?m.139 (ℕ → (Fin 0 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1399:27: error: unsolved goals
+hG : P_ResidualGramStatement
+a : ℂ
+t : ℝ
+⊢ sorry () ≤ 1
+plant-G-n.lean:1409:22: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hG d S h hh
+plant-G-n.lean:1409:34: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin d → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin d → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1409:36: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton ?m.97 (ℕ → (Fin d → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1408:84: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * (t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2))
+plant-G-n.lean:1433:22: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hG d S h hh
+plant-G-n.lean:1433:36: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  EmptyCollection (ℕ → (Fin d → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1432:79: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t)‖ ≤ ‖f‖
+plant-G-n.lean:1444:31: error: Application type mismatch: The argument
+  isHermitian_herm1
+has type
+  IsHermitianHopping 1 hermS1 hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hG 1 hermS1 hermH1 isHermitian_herm1
+plant-G-n.lean:1444:58: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 2
+numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1442:70: error: unsolved goals
+hG : P_ResidualGramStatement
+f : ↥(LatticeL2 1)
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 f u
+⊢ ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-n.lean:1454:25: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hG 1 pmS pmH isHermitian_pm
+plant-G-n.lean:1454:49: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 1
+numerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-G-n.lean:1453:37: error: unsolved goals
+hG : P_ResidualGramStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1

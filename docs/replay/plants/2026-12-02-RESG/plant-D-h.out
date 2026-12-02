@@ -1,0 +1,159 @@
+plant-D-h.lean:1392:26: error: Application type mismatch: The argument
+  isHermitian_empty 1 hermH1
+has type
+  IsHermitianHopping 1 ∅ hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hD 1 ∅ hermH1 (isHermitian_empty 1 hermH1)
+plant-D-h.lean:1392:106: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 2
+numerals are polymorphic in Lean, but the numeral `2` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1393:21: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1391:53: error: unsolved goals
+hD : P_ResidualDualStatement
+f : ↥(LatticeL2 1)
+⊢ ∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ∑ k ∈ Finset.range (2 + 1), candR k x +
+        ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑f x - candR 0 x) -
+      polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR) =
+    (1 - 2 * Complex.I) * ↑f ![2] + 3 * ↑f ![5]
+plant-D-h.lean:1402:26: error: Application type mismatch: The argument
+  isHermitian_empty 1 hermH1
+has type
+  IsHermitianHopping 1 ∅ hermH1
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hD 1 ∅ hermH1 (isHermitian_empty 1 hermH1)
+plant-D-h.lean:1403:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1403:30: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 1
+numerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1401:100: error: unsolved goals
+hD : P_ResidualDualStatement
+⊢ 1 / 2 ≤ √(13 / 36)
+plant-D-h.lean:1422:27: error: Application type mismatch: The argument
+  isHermitian_oneH0
+has type
+  IsHermitianHopping 0 {0} oneH0
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 0)
+of sort `Type` in the application
+  hD 0 {0} oneH0 isHermitian_oneH0
+plant-D-h.lean:1423:56: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 0 → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin 0 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1423:58: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  EmptyCollection (ℕ → (Fin 0 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1423:94: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 0 → ℤ)) 1
+numerals are polymorphic in Lean, but the numeral `1` cannot be used in a context where the expected type is
+  Finset (Fin 0 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1423:96: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton ?m.82 (ℕ → (Fin 0 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1422:60: error: Application type mismatch: The argument
+  Complex.I
+has type
+  ℂ
+but is expected to have type
+  ↥(LatticeL2 0)
+in the application
+  lp.single 2 0 Complex.I
+plant-D-h.lean:1448:25: error: Application type mismatch: The argument
+  isHermitian_pm
+has type
+  IsHermitianHopping 1 pmS pmH
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 1)
+of sort `Type` in the application
+  hD 1 pmS pmH isHermitian_pm
+plant-D-h.lean:1448:49: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1448:51: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton (Fin (Nat.succ 0) → ?m.213) (ℕ → (Fin 1 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1448:84: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat (Finset (Fin 1 → ℤ)) 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Finset (Fin 1 → ℤ)
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1448:86: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Singleton (Fin (Nat.succ 0) → ?m.228) (ℕ → (Fin 1 → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1437:86: error: unsolved goals
+hD : P_ResidualDualStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t : ℝ
+hv : ∀ (j : ℕ), ∀ x ∉ {![0]}, (fun x x_1 => pm0 (x_1 0)) j x = 0
+hw : ∀ (j : ℕ), ∀ x ∉ {![1]}, (fun x x_1 => pm0 (x_1 0 - 1)) j x = 0
+⊢ ‖↑(u t) ![1] - Complex.I * ↑t‖ ≤ √(2 * t ^ 2) * √(2 * t ^ 2 / 2)
+plant-D-h.lean:1471:22: error: Application type mismatch: The argument
+  hh
+has type
+  IsHermitianHopping d S h
+of sort `Prop` but is expected to have type
+  ↥(LatticeL2 d)
+of sort `Type` in the application
+  hD d S h hh
+plant-D-h.lean:1471:45: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  EmptyCollection (ℕ → (Fin d → ℤ) → ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+plant-D-h.lean:1470:90: error: unsolved goals
+hD : P_ResidualDualStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+T : Finset (Fin d → ℤ)
+v : ℕ → (Fin d → ℤ) → ℂ
+hv : ∀ (j : ℕ), ∀ x ∉ T, v j x = 0
+M : ℕ
+⊢ polyPairing d (∅ ∪ resSupport d S T) M N (fun x x_1 => 0) (resCoeff d S h t N v) = 0
+exit code 1

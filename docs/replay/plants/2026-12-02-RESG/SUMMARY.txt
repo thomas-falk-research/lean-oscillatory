@@ -1,0 +1,206 @@
+ok-G-a: accepted (want accepted) [22.1 s]
+plant-G-a: rejected (want recorded) [20.3 s]
+    first error: plant-G-a.lean:1404:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-a: accepted (want accepted) [19.7 s]
+  G-a [resCoeff: j ≤ N in place of j < N (the entry v_{N+1} is read)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-b: accepted (want accepted) [19.7 s]
+plant-G-b: rejected (want recorded) [19.8 s]
+    first error: plant-G-b.lean:1403:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-b: accepted (want accepted) [21.4 s]
+  G-b [resCoeff: factor j in place of j + 1] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-c: accepted (want accepted) [23.7 s]
+plant-G-c: rejected (want recorded) [20.8 s]
+    first error: plant-G-c.lean:1404:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-c: accepted (want accepted) [19.9 s]
+  G-c [resCoeff: + i t H v_j in place of − i t H v_j] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-d: accepted (want accepted) [18.1 s]
+plant-G-d: rejected (want recorded) [23.3 s]
+    first error: plant-G-d.lean:1404:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-d: accepted (want accepted) [17.8 s]
+  G-d [resCoeff: the factor i dropped (t H v_j in place of i t H v_j)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-e: accepted (want accepted) [26.9 s]
+plant-G-e: rejected (want recorded) [24.5 s]
+    first error: plant-G-e.lean:1404:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-e: accepted (want accepted) [29.5 s]
+  G-e [resCoeff: v_j in place of v_{j+1} in the derivative term] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-f: accepted (want accepted) [28.8 s]
+plant-G-f: rejected (want recorded) [44.1 s]
+    first error: plant-G-f.lean:1398:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-f: accepted (want accepted) [30.0 s]
+  G-f [resSupport: the interior T only (the exterior T + S dropped)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-g: accepted (want accepted) [41.4 s]
+plant-G-g: rejected (want recorded) [27.9 s]
+    first error: plant-G-g.lean:1399:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-g: accepted (want accepted) [25.0 s]
+  G-g [polyPairing: 1/(j + k + 2) in place of 1/(j + k + 1)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-h: accepted (want accepted) [23.1 s]
+plant-G-h: rejected (want recorded) [22.4 s]
+    first error: plant-G-h.lean:1400:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-h: accepted (want accepted) [22.4 s]
+  G-h [polyPairing: 1/(j + k) in place of 1/(j + k + 1) (division by 0 at j = k = 0)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-i: accepted (want accepted) [23.1 s]
+plant-G-i: rejected (want recorded) [22.4 s]
+    first error: plant-G-i.lean:1394:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-i: accepted (want accepted) [21.8 s]
+  G-i [resEnergy: imaginary part in place of real part] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-j: accepted (want accepted) [23.6 s]
+plant-G-j: rejected (want recorded) [23.7 s]
+    first error: plant-G-j.lean:1399:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-j: accepted (want accepted) [22.3 s]
+  G-j [polyPairing: the conjugate on the second factor] (RES-G): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-G-v: accepted (want accepted) [23.0 s]
+plant-G-v: rejected (want recorded) [22.0 s]
+    first error: plant-G-v.lean:1399:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-v: accepted (want accepted) [19.3 s]
+  G-v [polyPairing: bilinear (no conjugate)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-k: accepted (want accepted) [18.8 s]
+plant-G-k: rejected (want recorded) [18.8 s]
+    first error: plant-G-k.lean:1401:2: error: Type mismatch: After simplification, term
+witness-G-k: accepted (want accepted) [18.1 s]
+  G-k [s √E in place of √(s E)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-l: accepted (want accepted) [18.8 s]
+plant-G-l: rejected (want recorded) [19.5 s]
+    first error: plant-G-l.lean:1401:2: error: Type mismatch: After simplification, term
+witness-G-l: accepted (want accepted) [18.0 s]
+  G-l [√E in place of √(s E)] (RES-G): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-G-m: accepted (want accepted) [18.0 s]
+plant-G-m: rejected (want recorded) [18.4 s]
+    first error: plant-G-m.lean:1388:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-G-m: accepted (want accepted) [17.5 s]
+  G-m [the mismatch term ‖f − v_0‖ dropped] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-n: accepted (want accepted) [18.1 s]
+plant-G-n: rejected (want recorded) [18.9 s]
+    first error: plant-G-n.lean:1384:51: error: Application type mismatch: The argument
+witness-G-n: accepted (want accepted) [18.2 s]
+  G-n [IsHermitianHopping dropped] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-o: accepted (want accepted) [20.2 s]
+plant-G-o: rejected (want recorded) [19.7 s]
+    first error: plant-G-o.lean:1401:2: error: Type mismatch: After simplification, term
+witness-G-o: accepted (want accepted) [19.9 s]
+  G-o [u(t) in place of u(s t)] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-p: accepted (want accepted) [19.6 s]
+plant-G-p: rejected (want recorded) [22.7 s]
+    first error: plant-G-p.lean:1389:2: error: Type mismatch: After simplification, term
+witness-G-p: accepted (want accepted) [18.6 s]
+  G-p [mismatch with v_1 in place of v_0] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-q: accepted (want accepted) [19.0 s]
+plant-G-q: rejected (want recorded) [25.9 s]
+    first error: plant-G-q.lean:1401:2: error: Type mismatch: After simplification, term
+witness-G-q: accepted (want accepted) [23.8 s]
+  G-q [the candidate Σ v_j in place of Σ s^j v_j] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-r: accepted (want accepted) [25.5 s]
+plant-G-r: rejected (want recorded) [24.4 s]
+    first error: plant-G-r.lean:1384:36: error: Function expected at
+witness-G-r: accepted (want accepted) [17.6 s]
+  G-r [hypothesis 0 ≤ s dropped] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-s: accepted (want accepted) [19.4 s]
+plant-G-s: rejected (want recorded) [16.2 s]
+    first error: plant-G-s.lean:1384:36: error: Function expected at
+witness-G-s: accepted (want accepted) [16.1 s]
+  G-s [hypothesis s ≤ 1 dropped] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-t: accepted (want accepted) [16.6 s]
+plant-G-t: rejected (want recorded) [18.0 s]
+    first error: plant-G-t.lean:1387:4: error: Application type mismatch: The argument
+witness-G-t: accepted (want accepted) [17.4 s]
+  G-t [support hypothesis (v_j = 0 outside T) dropped] (RES-G): DETECTED (witness compiled: ¬ planted statement)
+ok-G-u: accepted (want accepted) [18.1 s]
+plant-G-u: rejected (want recorded) [18.1 s]
+    first error: plant-G-u.lean:1387:4: error: Application type mismatch: The argument
+witness-G-u: accepted (want accepted) [18.6 s]
+  G-u [support hypothesis only for j ≤ N] (RES-G): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-B-a: accepted (want accepted) [17.6 s]
+plant-B-a: rejected (want recorded) [17.8 s]
+    first error: plant-B-a.lean:1395:95: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-B-a: accepted (want accepted) [19.9 s]
+  B-a [resBernstein: binomials exchanged, C(N,k)/C(i,k)] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-b: accepted (want accepted) [19.7 s]
+plant-B-b: rejected (want recorded) [18.9 s]
+    first error: plant-B-b.lean:1393:79: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-B-b: accepted (want accepted) [17.8 s]
+  B-b [division by N in place of N + 1] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-c: accepted (want accepted) [17.6 s]
+plant-B-c: rejected (want recorded) [18.5 s]
+    first error: plant-B-c.lean:1395:95: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-B-c: accepted (want accepted) [18.9 s]
+  B-c [resBernstein: the sum over k ≤ N in place of k ≤ i] (RES-B): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-B-d: accepted (want accepted) [18.8 s]
+plant-B-d: rejected (want recorded) [18.6 s]
+    first error: plant-B-d.lean:1400:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-B-d: accepted (want accepted) [20.1 s]
+  B-d [resSupport: the interior T only (the exterior T + S dropped)] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-e: accepted (want accepted) [19.1 s]
+plant-B-e: rejected (want recorded) [20.2 s]
+    first error: plant-B-e.lean:1393:2: error: Type mismatch: The rewritten hypothesis
+witness-B-e: accepted (want accepted) [18.6 s]
+  B-e [squared norms ‖b_i‖² in place of ‖b_i‖ (root dropped)] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-f: accepted (want accepted) [19.1 s]
+plant-B-f: rejected (want recorded) [22.2 s]
+    first error: plant-B-f.lean:1393:2: error: Type mismatch: The rewritten hypothesis
+witness-B-f: accepted (want accepted) [19.5 s]
+  B-f [the candidate end value without v_N] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-g: accepted (want accepted) [18.9 s]
+plant-B-g: rejected (want recorded) [23.1 s]
+    first error: plant-B-g.lean:1384:22: error: Application type mismatch: The argument
+witness-B-g: accepted (want accepted) [21.3 s]
+  B-g [IsHermitianHopping dropped] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-B-h: accepted (want accepted) [26.6 s]
+plant-B-h: rejected (want recorded) [23.1 s]
+    first error: plant-B-h.lean:1388:64: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-B-h: accepted (want accepted) [25.8 s]
+  B-h [the mismatch term ‖f − v_0‖ dropped] (RES-B): DETECTED (witness compiled: ¬ planted statement)
+ok-D-a: accepted (want accepted) [31.3 s]
+plant-D-a: rejected (want recorded) [25.7 s]
+    first error: plant-D-a.lean:1396:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-a: accepted (want accepted) [23.5 s]
+  D-a [the pairing term added in place of subtracted] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-b: accepted (want accepted) [27.0 s]
+plant-D-b: rejected (want recorded) [23.1 s]
+    first error: plant-D-b.lean:1396:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-b: accepted (want accepted) [21.4 s]
+  D-b [the mismatch term paired with g = Σ w_j in place of w_0] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-c: accepted (want accepted) [25.3 s]
+plant-D-c: rejected (want recorded) [22.5 s]
+    first error: plant-D-c.lean:1391:53: error: unsolved goals
+witness-D-c: accepted (want accepted) [27.6 s]
+  D-c [the conjugate on u in place of g in ⟨g, u(t)⟩] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-d: accepted (want accepted) [31.4 s]
+plant-D-d: rejected (want recorded) [34.5 s]
+    first error: plant-D-d.lean:1405:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-d: accepted (want accepted) [25.0 s]
+  D-d [polyPairing: the ranges of j and k exchanged (j ≤ N, k ≤ M)] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-e: accepted (want accepted) [24.7 s]
+plant-D-e: rejected (want recorded) [22.3 s]
+    first error: plant-D-e.lean:1404:73: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-e: accepted (want accepted) [22.1 s]
+  D-e [√E in place of √(E/2) in the radius] (RES-D): TRUE WEAKENING (compiled: draft → planted); no datum can refute it
+ok-D-f: accepted (want accepted) [22.2 s]
+plant-D-f: rejected (want recorded) [24.7 s]
+    first error: plant-D-f.lean:1394:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-f: accepted (want accepted) [22.2 s]
+  D-f [D in place of √D in the radius] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-g: accepted (want accepted) [26.8 s]
+plant-D-g: rejected (want recorded) [25.6 s]
+    first error: plant-D-g.lean:1395:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-g: accepted (want accepted) [23.6 s]
+  D-g [the mismatch term ⟨w_0, f − v_0⟩ dropped from the centre] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-h: accepted (want accepted) [22.7 s]
+plant-D-h: rejected (want recorded) [23.8 s]
+    first error: plant-D-h.lean:1392:26: error: Application type mismatch: The argument
+witness-D-h: accepted (want accepted) [26.2 s]
+  D-h [IsHermitianHopping dropped] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-i: accepted (want accepted) [28.0 s]
+plant-D-i: rejected (want recorded) [24.6 s]
+    first error: plant-D-i.lean:1404:27: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-i: accepted (want accepted) [22.1 s]
+  D-i [the mismatch ‖f − v_0‖ dropped from the radius] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+ok-D-j: accepted (want accepted) [24.7 s]
+plant-D-j: rejected (want recorded) [27.4 s]
+    first error: plant-D-j.lean:1396:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-j: accepted (want accepted) [26.1 s]
+  D-j [the pairing summed over T′ only] (RES-D): NOT DETECTABLE: EQUIVALENT under the statement's hypotheses (compiled: draft ↔ planted)
+ok-D-k: accepted (want accepted) [25.9 s]
+plant-D-k: rejected (want recorded) [27.4 s]
+    first error: plant-D-k.lean:1405:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+witness-D-k: accepted (want accepted) [30.7 s]
+  D-k [polyPairing: the conjugate on the second factor] (RES-D): DETECTED (witness compiled: ¬ planted statement)
+generator run 2026-12-02T19:09:31Z to 2026-12-02T19:55:25Z UTC

@@ -1,0 +1,26 @@
+plant-B-e.lean:1393:2: error: Type mismatch: The rewritten hypothesis
+  h1
+has type
+  ‖u t - lp.single 2 0 1‖ ≤ t ^ 2 * ∑ x ∈ S, ‖h x‖ ^ 2
+but is expected to have type
+  ‖u t - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2)
+plant-B-e.lean:1403:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (226 / 9 + 113 / 8 + 113 / 18) / (↑2 + 1)
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), candR j x‖ ≤
+    ‖f - finiteL2 1 twoT (candR 0)‖ + (√(226 / 9) + √(113 / 8) + √(113 / 18)) / (↑2 + 1)
+plant-B-e.lean:1414:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  √0
+in the target expression
+  ‖u t - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), pmCand t j x‖ ≤ (0 + 6 * t ^ 4) / (↑1 + 1)
+
+hB : P_ResidualBernsteinStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t : ℝ
+h : ‖u t - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), pmCand t j x‖ ≤ (0 + 6 * t ^ 4) / (↑1 + 1)
+⊢ ‖u t - finiteL2 1 pmT fun x => pm0 (x 0) + Complex.I * ↑t * pm1 (x 0)‖ ≤ √(6 * t ^ 4) / 2
+exit code 1

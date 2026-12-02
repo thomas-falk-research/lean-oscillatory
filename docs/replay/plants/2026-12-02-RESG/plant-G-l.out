@@ -1,0 +1,47 @@
+plant-G-l.lean:1401:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  ‖Complex.exp (Complex.I * (2⁻¹ * ↑t)) * a - (a + 2⁻¹ * (Complex.I * ↑t * a))‖ ≤ √(t ^ 4) * ‖a‖ / √3
+but is expected to have type
+  ‖Complex.exp (Complex.I * (2⁻¹ * ↑t)) * a - (a + 2⁻¹ * (Complex.I * ↑t * a))‖ ≤ (√2)⁻¹ * (√(t ^ 4) * ‖a‖ / √3)
+plant-G-l.lean:1412:2: error: Type mismatch: The rewritten hypothesis
+  h1
+has type
+  ‖u (s * t) - lp.single 2 0 1‖ ≤ √(t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2)
+but is expected to have type
+  ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * (t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2))
+plant-G-l.lean:1435:21: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a * 0
+in the target expression
+  ‖u (s * t)‖ ≤ ‖f‖ + √0
+
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+h1 : ‖u (s * t)‖ ≤ ‖f‖ + √0
+⊢ ‖u (s * t)‖ ≤ ‖f‖
+plant-G-l.lean:1445:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(226 / 27)
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-l.lean:1456:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √2 * √(t ^ 4)
+but is expected to have type
+  ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1

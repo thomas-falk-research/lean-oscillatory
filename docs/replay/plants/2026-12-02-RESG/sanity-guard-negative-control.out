@@ -1,0 +1,4 @@
+guard: OscInt/Front/GlobalResidualSanity.lean:1414: forbidden token `native_decide`
+guard: OscInt/Front/GlobalResidualSanity.lean:1412: forbidden token `attribute`
+guard: FAIL: 2 violation(s) in 2 file(s)
+exit code 1

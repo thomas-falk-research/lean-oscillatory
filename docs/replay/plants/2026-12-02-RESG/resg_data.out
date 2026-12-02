@@ -1,0 +1,42 @@
+id       planted LHS  planted RHS  fails    draft LHS    draft RHS  holds  datum
+G-a         0.958851     0.000000    YES     0.958851     1.000000    yes  d=0 h=1 t=1 N=0 v0=1 v1=i s=1
+G-b         5.011099     0.000000    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1
+G-c         1.897982     0.577350    YES     1.897982     2.081666    yes  d=0 h=1 t=1 N=1 v0=1 v1=-i s=1
+G-d         1.684871     0.577350    YES     1.684871     1.825742    yes  d=0 h=1 t=1 N=1 v0=1 v1=1 s=1
+G-e         5.011099     3.162278    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1
+G-f         0.141245     0.000000    YES     0.141245     0.141421    yes  pm N=0 v0=delta0 t=1/10 s=1
+B-d         0.141245     0.000000    YES     0.141245     0.141421    yes  pm N=0 v0=delta0 t=1/10
+G-g         5.011099     3.543382    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 {'pp': 'plus2'}
+G-h         5.011099     0.000000    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 {'pp': 'plus0'}
+G-i         5.011099     0.000000    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 {'part': 'im'}
+G-v         5.011099     0.000000    YES     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 {'pp': 'bilinear'}
+G-j         5.011099     5.011099     no     5.011099     5.011099    yes  S=empty N=1 f=v0 v1=(3+4i,i/3) s=1 {'pp': 'conj2'}
+G-k         1.879162     1.446580    YES     1.879162     2.045773    yes  S=empty N=2 f=v0 v1=c v2=-c/2 s=1/2
+G-k@A       1.875000     1.446580    YES     1.875000     2.045773    yes    same, the coordinate at site A only
+G-m         3.162278     0.000000    YES     3.162278     3.162278    yes  S=empty T=empty f=(2-i,-1+2i) N=0 s=1
+G-n         1.718282     1.000000    YES     1.718282          nan    n/a  d=0 h=-i t=1 N=0 v0=f=1 s=1
+G-o         0.958851     0.000000    YES     0.000000     0.000000    yes  d=0 h=1 t=1 N=0 v0=f=1 s=0: planted LHS |e^i - 1|
+G-p        12.649111     0.000000    YES    12.649111    12.649111    yes  S=empty N=1 v0=5f v1=f s=0
+G-q         5.011099     0.000000    YES     0.000000     0.000000    yes  S=empty N=1 f=v0 v1=c s=0: planted LHS ||v1||
+G-r         5.011099     0.000000    YES     5.011099          nan    n/a  S=empty N=1 f=v0 v1=c s=-1
+G-s        20.044395    10.022198    YES    20.044395          nan    n/a  S=empty N=1 f=v0 v1=c s=4
+G-t         0.141245     0.000000    YES     0.141245          nan    n/a  pm T={0} v0=delta0-delta2-delta_{-2} N=0 t=1/10 s=1
+B-a         3.758324     2.505549    YES     3.758324     3.758324    yes  S=empty N=2 f=v0 v1=c v2=-c/4
+B-b         0.958851     0.000000    YES     0.958851     1.000000    yes  d=0 h=1 t=1 N=0 v0=f=1 (division by N = 0)
+B-e         0.501110     0.251111    YES     0.501110     0.501110    yes  S=empty N=1 f=v0 v1=c/10
+B-f         0.958851     0.500000    YES     0.486265     0.500000    yes  d=0 h=1 t=1 N=1 v0=1 v1=i: planted LHS |e^i - 1|
+B-g         1.718282     1.000000    YES     1.718282          nan    n/a  d=0 h=-i t=1 N=0 v0=f=1
+D-a        16.770510     0.000000    YES     0.000000     0.000000    yes  S=empty M=0 N=2: sign of the pairing
+D-d         3.535534     0.000000    YES     0.000000     0.000000    yes  S=empty M=0 N=2: ranges swapped
+D-g         2.236068     0.000000    YES     0.000000     0.000000    yes  S=empty M=0 N=2: <w0, f - v0> dropped
+D-k         3.000000     0.000000    YES     0.000000     0.000000    yes  S=empty M=0 N=2: conjugate on the second factor
+D-j         0.000000     0.000000     no     0.000000     0.000000    yes  S=empty M=0 N=2: pairing over T' only (equal)
+D-i         0.500000     0.000000    YES     0.500000     0.600925    yes  S=empty M=1 N=0: mismatch dropped from the radius
+D-f         0.500000     0.361111    YES     0.500000     0.600925    yes  S=empty M=1 N=0: D in place of sqrt D
+D-b         1.356020     0.577350    YES     0.486265     0.577350    yes  d=0 h=1 t=1 N=0 T=empty f=i M=1 w=(1,i): sum of w in the mismatch term
+D-c         2.400739     0.577350    YES     0.486265     0.577350    yes  d=0 h=1 t=1 N=0 T=empty f=i M=1 w=(1,i): conjugate on u
+D-h         4.389056     2.828427    YES     4.389056          nan    n/a  d=0 h=-i t=2 N=M=0 v0=w0=f=1
+D-e         0.901388     3.612221     no     0.901388     2.730233    yes  S=empty M=1 N=1: E in place of E/2 (weakening: planted radius larger)
+shift      20.653429     4.000000    YES    20.653429          nan    n/a  h(1)=1 only, t=4: ||u - delta_0|| against sqrt(E) = |t| (not compiled: see README)
+formB       0.012236     0.012247     no     0.012236     0.014142    yes  pm Taylor N=1 t=1/10: true error, Bernstein bound, Gram bound
+exit code 0

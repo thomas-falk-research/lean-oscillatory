@@ -1,0 +1,55 @@
+plant-G-u.lean:1387:4: error: Application type mismatch: The argument
+  dim0_supp ?m.156
+has type
+  ∀ (j : ℕ), ∀ x ∉ {0}, ?m.156 j x = 0
+but is expected to have type
+  ∀ (j : ℕ) (x : Fin 0 → ℤ), j ≤ 2 → x ∉ {0} → dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j x = 0
+in the application
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp ?m.156)
+plant-G-u.lean:1399:4: error: Application type mismatch: The argument
+  dim0_supp ?m.165
+has type
+  ∀ (j : ℕ), ∀ x ∉ {0}, ?m.165 j x = 0
+but is expected to have type
+  ∀ (j : ℕ) (x : Fin 0 → ℤ), j ≤ 1 → x ∉ {0} → dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j x = 0
+in the application
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp ?m.165)
+plant-G-u.lean:1410:19: error: Type mismatch
+  siteDelta_of_ne d ?m.107
+has type
+  siteDelta d ?m.105 ?m.106 = 0
+but is expected to have type
+  x ∉ {0} → siteDelta d 0 x = 0
+plant-G-u.lean:1410:41: error: Type mismatch: After simplification, term
+  hx
+ has type
+  x✝ = 0
+but is expected to have type
+  ¬?m.106 = ?m.105
+plant-G-u.lean:1433:67: error: Type mismatch
+  rfl
+has type
+  ?m.33 = ?m.33
+but is expected to have type
+  x✝¹ ∉ ∅ → 0 = 0
+plant-G-u.lean:1444:71: error: Application type mismatch: The argument
+  candQ_supp
+has type
+  ∀ (j : ℕ), ∀ x ∉ twoT, candQ j x = 0
+but is expected to have type
+  ∀ (j : ℕ) (x : Fin 1 → ℤ), j ≤ 2 → x ∉ twoT → candQ j x = 0
+in the application
+  hG 1 hermS1 hermH1 isHermitian_herm1 f u hu 0 2 twoT candQ candQ_supp
+plant-G-u.lean:1454:66: error: Application type mismatch: The argument
+  pmCand_supp t
+has type
+  ∀ (j : ℕ), ∀ x ∉ pmT, pmCand t j x = 0
+but is expected to have type
+  ∀ (j : ℕ) (x : Fin 1 → ℤ), j ≤ 1 → x ∉ pmT → pmCand t j x = 0
+in the application
+  hG 1 pmS pmH isHermitian_pm (lp.single 2 0 1) u hu t 1 pmT (pmCand t) (pmCand_supp t)
+exit code 1

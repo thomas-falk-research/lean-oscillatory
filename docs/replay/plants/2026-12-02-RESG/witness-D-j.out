@@ -1,0 +1,3 @@
+'OscInt.API.GlobalResidualSanity.polyPairing_restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.GlobalResidualSanity.witness_D_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0

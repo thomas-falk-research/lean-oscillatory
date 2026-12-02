@@ -1,0 +1,272 @@
+AddCommMonoid : Type u_1 → Type u_1
+Complex.I : ℂ
+Complex.I_mul_I : Complex.I * Complex.I = -1
+Complex.abs_im_le_norm : ∀ (z : ℂ), |z.im| ≤ ‖z‖
+Complex.abs_re_le_norm : ∀ (z : ℂ), |z.re| ≤ ‖z‖
+@Complex.conj_conj : ∀ {R : Type u_1} [inst : CommSemiring R] [inst_1 : StarRing R] (x : R),
+  (starRingEnd R) ((starRingEnd R) x) = x
+Complex.conj_mul' : ∀ (z : ℂ), (starRingEnd ℂ) z * z = ↑‖z‖ ^ 2
+Complex.conj_re : ∀ (z : ℂ), ((starRingEnd ℂ) z).re = z.re
+Complex.div_ofNat_im : ∀ (z : ℂ) (n : ℕ) [inst : n.AtLeastTwo], (z / OfNat.ofNat n).im = z.im / OfNat.ofNat n
+Complex.div_ofNat_re : ∀ (z : ℂ) (n : ℕ) [inst : n.AtLeastTwo], (z / OfNat.ofNat n).re = z.re / OfNat.ofNat n
+Complex.exp : ℂ → ℂ
+Complex.exp_im : ∀ (x : ℂ), (Complex.exp x).im = Real.exp x.re * Real.sin x.im
+Complex.exp_re : ∀ (x : ℂ), (Complex.exp x).re = Real.exp x.re * Real.cos x.im
+@Complex.ext_iff : ∀ {z w : ℂ}, z = w ↔ z.re = w.re ∧ z.im = w.im
+Complex.im : ℂ → ℝ
+Complex.inv_im : ∀ (z : ℂ), z⁻¹.im = -z.im / Complex.normSq z
+Complex.inv_re : ∀ (z : ℂ), z⁻¹.re = z.re / Complex.normSq z
+Complex.normSq_apply : ∀ (z : ℂ), Complex.normSq z = z.re * z.re + z.im * z.im
+Complex.normSq_ofNat : ∀ (n : ℕ) [inst : n.AtLeastTwo], Complex.normSq (OfNat.ofNat n) = OfNat.ofNat n * OfNat.ofNat n
+Complex.norm_I : ‖Complex.I‖ = 1
+Complex.norm_add_mul_I : ∀ (x y : ℝ), ‖↑x + ↑y * Complex.I‖ = √(x ^ 2 + y ^ 2)
+Complex.norm_ofNat : ∀ (n : ℕ) [inst : n.AtLeastTwo], ‖OfNat.ofNat n‖ = OfNat.ofNat n
+Complex.norm_real : ∀ (r : ℝ), ‖↑r‖ = ‖r‖
+Complex.ofReal_exp : ∀ (x : ℝ), ↑(Real.exp x) = Complex.exp ↑x
+Complex.ofReal_ofNat : ∀ (n : ℕ) [inst : n.AtLeastTwo], ↑(OfNat.ofNat n) = OfNat.ofNat n
+Complex.ofReal_one : ↑1 = 1
+Complex.ofReal_pow : ∀ (r : ℝ) (n : ℕ), ↑(r ^ n) = ↑r ^ n
+Complex.ofReal_re : ∀ (r : ℝ), (↑r).re = r
+Complex.ofReal_sub : ∀ (r s : ℝ), ↑(r - s) = ↑r - ↑s
+Complex.re : ℂ → ℝ
+@Complex.re_sum : ∀ {α : Type u_1} (s : Finset α) (f : α → ℂ), (∑ i ∈ s, f i).re = ∑ i ∈ s, (f i).re
+Complex.sq_norm : ∀ (z : ℂ), ‖z‖ ^ 2 = Complex.normSq z
+Complex.zero_re : Complex.re 0 = 0
+Fin : ℕ → Type
+Finset : Type u_1 → Type u_1
+@Finset.mem_image₂_of_mem : ∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : DecidableEq γ] {f : α → β → γ}
+  {s : Finset α} {t : Finset β} {a : α} {b : β}, a ∈ s → b ∈ t → f a b ∈ Finset.image₂ f s t
+@Finset.mem_insert : ∀ {α : Type u_1} [inst : DecidableEq α] {s : Finset α} {a b : α}, a ∈ insert b s ↔ a = b ∨ a ∈ s
+@Finset.mem_range : ∀ {n m : ℕ}, m ∈ Finset.range n ↔ m < n
+Iff.not Finset.mem_range : ?m.2 ∉ Finset.range ?m.1 ↔ ¬?m.2 < ?m.1
+@Finset.mem_singleton : ∀ {α : Type u_1} {a b : α}, b ∈ {a} ↔ b = a
+@Finset.mem_singleton_self : ∀ {α : Type u_1} (a : α), a ∈ {a}
+@Finset.mem_union_right : ∀ {α : Type u_1} [inst : DecidableEq α] {t : Finset α} {a : α} (s : Finset α),
+  a ∈ t → a ∈ s ∪ t
+@Finset.mul_sum : ∀ {ι : Type u_1} {R : Type u_2} [inst : NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R)
+  (a : R), a * ∑ i ∈ s, f i = ∑ i ∈ s, a * f i
+@Finset.notMem_empty : ∀ {α : Type u_1} (a : α), a ∉ ∅
+Finset.range : ℕ → Finset ℕ
+Finset.range_mono : Monotone Finset.range
+Finset.range_one : Finset.range 1 = {0}
+@Finset.subset_insert : ∀ {α : Type u_1} [inst : DecidableEq α] (a : α) (s : Finset α), s ⊆ insert a s
+@Finset.subset_union_left : ∀ {α : Type u_1} [inst : DecidableEq α] {s₁ s₂ : Finset α}, s₁ ⊆ s₁ ∪ s₂
+@Finset.sum_apply : ∀ {ι : Type u_1} {α : Type u_2} {M : α → Type u_3} [inst : (a : α) → AddCommMonoid (M a)] (a : α)
+  (s : Finset ι) (g : ι → (a : α) → M a), (∑ c ∈ s, g c) a = ∑ c ∈ s, g c a
+@Finset.sum_congr : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f g : ι → M},
+  s₁ = s₂ → (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g
+@Finset.sum_const_zero : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} [inst : AddCommMonoid M], ∑ _x ∈ s, 0 = 0
+@Finset.sum_empty : ∀ {ι : Type u_1} {M : Type u_2} {f : ι → M} [inst : AddCommMonoid M], ∑ x ∈ ∅, f x = 0
+@Finset.sum_insert : ∀ {ι : Type u_1} {M : Type u_2} {s : Finset ι} {a : ι} [inst : AddCommMonoid M] {f : ι → M}
+  [inst_1 : DecidableEq ι], a ∉ s → ∑ x ∈ insert a s, f x = f a + ∑ x ∈ s, f x
+@Finset.sum_ite_eq : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] [inst_1 : DecidableEq ι] (s : Finset ι)
+  (a : ι) (b : ι → M), (∑ x ∈ s, if a = x then b x else 0) = if a ∈ s then b a else 0
+@Finset.sum_nonneg : ∀ {ι : Type u_1} {N : Type u_2} [inst : AddCommMonoid N] [inst_1 : Preorder N] {f : ι → N}
+  {s : Finset ι} [AddLeftMono N], (∀ i ∈ s, 0 ≤ f i) → 0 ≤ ∑ i ∈ s, f i
+@Finset.sum_pair : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] {f : ι → M} [inst_1 : DecidableEq ι]
+  {a b : ι}, a ≠ b → ∑ x ∈ {a, b}, f x = f a + f b
+@Finset.sum_range_one : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M), ∑ k ∈ Finset.range 1, f k = f 0
+@Finset.sum_range_succ : ∀ {M : Type u_1} [inst : AddCommMonoid M] (f : ℕ → M) (n : ℕ),
+  ∑ x ∈ Finset.range (n + 1), f x = ∑ x ∈ Finset.range n, f x + f n
+@Finset.sum_singleton : ∀ {ι : Type u_1} {M : Type u_2} [inst : AddCommMonoid M] (f : ι → M) (a : ι),
+  ∑ x ∈ {a}, f x = f a
+@Finset.sum_subset : ∀ {ι : Type u_1} {M : Type u_2} {s₁ s₂ : Finset ι} [inst : AddCommMonoid M] {f : ι → M},
+  s₁ ⊆ s₂ → (∀ x ∈ s₂, x ∉ s₁ → f x = 0) → ∑ x ∈ s₁, f x = ∑ x ∈ s₂, f x
+@Finset.union_empty : ∀ {α : Type u_1} [inst : DecidableEq α] (s : Finset α), s ∪ ∅ = s
+@Finset.union_self : ∀ {α : Type u_1} [inst : DecidableEq α] (s : Finset α), s ∪ s = s
+@Function.iterate_succ_apply' : ∀ {α : Type u_1} (f : α → α) (n : ℕ) (x : α), f^[n.succ] x = f (f^[n] x)
+IsFiniteRangeSolution : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → ↥(LatticeL2 d) → (ℝ → ↥(LatticeL2 d)) → Prop
+IsHermitianHopping : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → Prop
+LatticeL2 : (d : ℕ) → AddSubgroup (PreLp fun x => ℂ)
+@Nat.cast_add_one_ne_zero : ∀ {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] (n : ℕ), ↑n + 1 ≠ 0
+@Nat.cast_ne_zero : ∀ {R : Type u_1} [inst : AddMonoidWithOne R] [CharZero R] {n : ℕ}, ↑n ≠ 0 ↔ n ≠ 0
+@Nat.cast_one : ∀ {R : Type u_1} [inst : AddMonoidWithOne R], ↑1 = 1
+@Nat.cast_zero : ∀ {R : Type u_1} [inst : AddMonoidWithOne R], ↑0 = 0
+@Nat.choose_eq_zero_of_lt : ∀ {n k : ℕ}, n < k → n.choose k = 0
+Nat.choose_self : ∀ (n : ℕ), n.choose n = 1
+Nat.factorial : ℕ → ℕ
+Nat.factorial_ne_zero : ∀ (n : ℕ), n.factorial ≠ 0
+Nat.factorial_succ : ∀ (n : ℕ), (n + 1).factorial = (n + 1) * n.factorial
+@Nat.lt_succ_iff : ∀ {m n : ℕ}, m < n.succ ↔ m ≤ n
+@Nat.succ_le_of_lt : ∀ {n m : ℕ}, n < m → n.succ ≤ m
+OscInt.API.finiteRangeExistsUnique : FiniteRangeExistsUniqueStatement
+OscInt.API.finiteRangeNorm : FiniteRangeNormStatement
+OscInt.API.finiteRangeTaylor : FiniteRangeTaylorStatement
+@Pi.single_apply : ∀ {ι : Type u_1} [inst : DecidableEq ι] {M : Type u_2} [inst_1 : Zero M] (i : ι) (x : M) (i' : ι),
+  Pi.single i x i' = if i' = i then x else 0
+@Pi.single_eq_same : ∀ {ι : Type u_1} {M : ι → Type u_2} [inst : (i : ι) → Zero (M i)] [inst_1 : DecidableEq ι] (i : ι)
+  (x : M i), Pi.single i x i = x
+@Pi.sub_apply : ∀ {ι : Type u_1} {G : ι → Type u_2} [inst : (i : ι) → Sub (G i)] (f g : (i : ι) → G i) (i : ι),
+  (f - g) i = f i - g i
+Real.cos : ℝ → ℝ
+Real.cos_one_pos : 0 < Real.cos 1
+Real.exp : ℝ → ℝ
+Real.exp_nat_mul : ∀ (x : ℝ) (n : ℕ), Real.exp (↑n * x) = Real.exp x ^ n
+Real.exp_one_gt_d9 : 2.7182818283 < Real.exp 1
+Real.norm_eq_abs : ∀ (r : ℝ), ‖r‖ = |r|
+Real.sin : ℝ → ℝ
+@Real.sq_sqrt : ∀ {x : ℝ}, 0 ≤ x → √x ^ 2 = x
+Real.sqrt : ℝ → ℝ
+Real.sqrt_div' : ∀ (x : ℝ) {y : ℝ}, 0 ≤ y → √(x / y) = √x / √y
+@Real.sqrt_eq_zero_of_nonpos : ∀ {x : ℝ}, x ≤ 0 → √x = 0
+@Real.sqrt_le_sqrt : ∀ {x y : ℝ}, x ≤ y → √x ≤ √y
+@Real.sqrt_lt' : ∀ {x y : ℝ}, 0 < y → (√x < y ↔ x < y ^ 2)
+@Real.sqrt_lt_sqrt : ∀ {x y : ℝ}, 0 ≤ x → x < y → √x < √y
+@Real.sqrt_mul : ∀ {x : ℝ}, 0 ≤ x → ∀ (y : ℝ), √(x * y) = √x * √y
+Real.sqrt_nonneg : ∀ (x : ℝ), 0 ≤ √x
+Real.sqrt_one : √1 = 1
+@Real.sqrt_sq : ∀ {x : ℝ}, 0 ≤ x → √(x ^ 2) = x
+Real.sqrt_sq_eq_abs : ∀ (x : ℝ), √(x ^ 2) = |x|
+Real.sqrt_zero : √0 = 0
+@Subsingleton.elim : ∀ {α : Sort u_1} [h : Subsingleton α] (a b : α), a = b
+Type : Type 1
+@abs_mul_abs_self : ∀ {α : Type u_1} [inst : Ring α] [inst_1 : LinearOrder α] (a : α), |a| * |a| = a * a
+@abs_of_neg : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] {a : α} [AddLeftMono α], a < 0 → |a| = -a
+@abs_of_pos : ∀ {α : Type u_1} [inst : Lattice α] [inst_1 : AddGroup α] {a : α} [AddLeftMono α], 0 < a → |a| = a
+@absurd : {a : Prop} → {b : Sort u_1} → a → ¬a → b
+@add_assoc : ∀ {G : Type u_1} [inst : AddSemigroup G] (a b c : G), a + b + c = a + (b + c)
+@add_le_add : ∀ {α : Type u_1} {a b c d : α} [inst : Add α] [inst_1 : Preorder α] [AddLeftMono α] [AddRightMono α],
+  a ≤ b → c ≤ d → a + c ≤ b + d
+@add_zero : ∀ {M : Type u_1} [inst : AddZeroClass M] (a : M), a + 0 = a
+@by_cases : ∀ {p q : Prop}, (p → q) → (¬p → q) → q
+@congr : ∀ {α : Sort u_1} {β : Sort u_2} {f₁ f₂ : α → β} {a₁ a₂ : α}, f₁ = f₂ → a₁ = a₂ → f₁ a₁ = f₂ a₂
+@congrArg : ∀ {α : Sort u_1} {β : Sort u_2} {a₁ a₂ : α} (f : α → β), a₁ = a₂ → f a₁ = f a₂
+const_solution : ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ),
+  (∀ z ∈ S, h z = 0) → ∀ (f : ↥(LatticeL2 d)), IsFiniteRangeSolution d S h f fun x => f
+cos_one_lt : Real.cos 1 ≤ 5 / 9
+decide : (p : Prop) → [self : Decidable p] → Bool
+@div_one : ∀ {G : Type u_1} [inst : DivInvOneMonoid G] (a : G), a / 1 = a
+@div_pow : ∀ {α : Type u_1} [inst : DivisionCommMonoid α] (a b : α) (n : ℕ), (a / b) ^ n = a ^ n / b ^ n
+@div_zero : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] (a : G₀), a / 0 = 0
+e1_ne_neg : latticeUnit 1 0 ≠ -latticeUnit 1 0
+expSol : ((Fin 0 → ℤ) → ℂ) → ↥(LatticeL2 0) → ℝ → ↥(LatticeL2 0)
+expSol_apply : ∀ (h : (Fin 0 → ℤ) → ℂ) (f : ↥(LatticeL2 0)) (t : ℝ) (x : Fin 0 → ℤ),
+  ↑(expSol h f t) x = Complex.exp (Complex.I * h 0 * ↑t) * ↑f x
+expSol_solution : ∀ (h : (Fin 0 → ℤ) → ℂ) (f : ↥(LatticeL2 0)), IsFiniteRangeSolution 0 {0} h f (expSol h f)
+@fin1_ext : ∀ {x y : Fin 1 → ℤ}, x 0 = y 0 → x = y
+@funext : ∀ {α : Sort u_1} {β : α → Sort u_2} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+hermH1 : (Fin 1 → ℤ) → ℂ
+hermH1_e : hermH1 (latticeUnit 1 0) = (1 + 2 * Complex.I) / 3
+hermH1_neg_e : hermH1 (-latticeUnit 1 0) = (1 - 2 * Complex.I) / 3
+hermH1_zero : hermH1 0 = 1 / 5
+hermS1 : Finset (Fin 1 → ℤ)
+hopApply : (d : ℕ) → Finset (Fin d → ℤ) → ((Fin d → ℤ) → ℂ) → ((Fin d → ℤ) → ℂ) → (Fin d → ℤ) → ℂ
+hopApply_delta0 : ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (x : Fin d → ℤ),
+  hopApply d S h (fun y => ↑(delta0 d) y) x = if x ∈ S then h x else 0
+hopMass_pm : hopMass 1 pmS pmH = 2
+@insert : {α : outParam (Type u_1)} → {γ : Type u_2} → [self : Insert α γ] → α → γ → γ
+isHermitian_dim0 : ∀ (r : ℝ), IsHermitianHopping 0 {0} fun x => ↑r
+isHermitian_empty : ∀ (d : ℕ) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d ∅ h
+isHermitian_herm1 : IsHermitianHopping 1 hermS1 hermH1
+isHermitian_pm : IsHermitianHopping 1 pmS pmH
+isHermitian_rangeTwo : IsHermitianHopping 2 rangeTwoS rangeTwoH
+@ite_eq_left : ∀ {c : Prop} {h : Decidable c}, c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c}, ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e
+latticeUnit : (d : ℕ) → Fin d → Fin d → ℤ
+latticeUnit_ne_zero : latticeUnit 1 0 ≠ 0
+latticeUnit_self : ∀ (d : ℕ) (j : Fin d), latticeUnit d j j = 1
+@le_or_gt : ∀ {α : Type u_1} [inst : LinearOrder α] (a b : α), a ≤ b ∨ b < a
+@le_rfl : ∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a
+@lp.coeFn_sub : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  (f g : ↥(lp E p)), ↑(f - g) = ↑f - ↑g
+@lp.coeFn_sum : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  {ι : Type u_3} (f : ι → ↥(lp E p)) (s : Finset ι), ↑(∑ i ∈ s, f i) = ∑ i ∈ s, ↑(f i)
+@lp.ext : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  {f g : ↥(lp E p)}, ↑f = ↑g → f = g
+@lp.norm_apply_le_norm : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)],
+  p ≠ 0 → ∀ (f : ↥(lp E p)) (i : α), ‖↑f i‖ ≤ ‖f‖
+@lp.norm_single : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α], 0 < p → ∀ (i : α) (x : E i), ‖lp.single p i x‖ = ‖x‖
+@lp.norm_sum_single : ∀ {α : Type u_1} {E : α → Type u_2} {p : ENNReal} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α],
+  0 < p.toReal →
+    ∀ (f : (i : α) → E i) (s : Finset α), ‖∑ i ∈ s, lp.single p i (f i)‖ ^ p.toReal = ∑ i ∈ s, ‖f i‖ ^ p.toReal
+@lp.single : {α : Type u_1} →
+  {E : α → Type u_2} →
+    [inst : (i : α) → NormedAddCommGroup (E i)] → [DecidableEq α] → (p : ENNReal) → (i : α) → E i → ↥(lp E p)
+@lp.single_apply : ∀ {α : Type u_1} {E : α → Type u_2} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α] (p : ENNReal) (i : α) (a : E i) (j : α), ↑(lp.single p i a) j = Pi.single i a j
+@lp.single_sub : ∀ {α : Type u_1} {E : α → Type u_2} [inst : (i : α) → NormedAddCommGroup (E i)]
+  [inst_1 : DecidableEq α] (p : ENNReal) (i : α) (a b : E i), lp.single p i (a - b) = lp.single p i a - lp.single p i b
+@lt_irrefl : ∀ {α : Type u_1} [inst : Preorder α] (a : α), ¬a < a
+@map_div₀ : ∀ {G₀ : Type u_1} {G₀' : Type u_2} {F : Type u_3} [inst : GroupWithZero G₀] [inst_1 : GroupWithZero G₀']
+  [inst_2 : FunLike F G₀ G₀'] [MonoidWithZeroHomClass F G₀ G₀'] (f : F) (a b : G₀), f (a / b) = f a / f b
+@map_mul : ∀ {M : Type u_1} {N : Type u_2} {F : Type u_3} [inst : Mul M] [inst_1 : Mul N] [inst_2 : FunLike F M N]
+  [MulHomClass F M N] (f : F) (x y : M), f (x * y) = f x * f y
+@map_natCast : ∀ {R : Type u_1} {S : Type u_2} {F : Type u_3} [inst : NonAssocSemiring R] [inst_1 : NonAssocSemiring S]
+  [inst_2 : FunLike F R S] [RingHomClass F R S] (f : F) (n : ℕ), f ↑n = ↑n
+@map_ofNat : ∀ {R : Type u_1} {S : Type u_2} {F : Type u_3} [inst : NonAssocSemiring R] [inst_1 : NonAssocSemiring S]
+  [inst_2 : FunLike F R S] [RingHomClass F R S] (f : F) (n : ℕ) [inst_4 : n.AtLeastTwo],
+  f (OfNat.ofNat n) = OfNat.ofNat n
+@map_sum : ∀ {ι : Type u_1} {M : Type u_2} {N : Type u_3} [inst : AddCommMonoid M] [inst_1 : AddCommMonoid N]
+  {G : Type u_4} [inst_2 : FunLike G M N] [AddMonoidHomClass G M N] (g : G) (f : ι → M) (s : Finset ι),
+  g (∑ x ∈ s, f x) = ∑ x ∈ s, g (f x)
+@map_zero : ∀ {M : Type u_1} {N : Type u_2} {F : Type u_3} [inst : Zero M] [inst_1 : Zero N] [inst_2 : FunLike F M N]
+  [ZeroHomClass F M N] (f : F), f 0 = 0
+@mul_assoc : ∀ {G : Type u_1} [inst : Semigroup G] (a b c : G), a * b * c = a * (b * c)
+@mul_div_assoc : ∀ {G : Type u_1} [inst : DivInvMonoid G] (a b c : G), a * b / c = a * (b / c)
+@mul_le_mul_of_nonneg_left : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : Zero α] [inst_2 : Preorder α] {a b c : α}
+  [PosMulMono α], b ≤ c → 0 ≤ a → a * b ≤ a * c
+@mul_left_comm : ∀ {G : Type u_1} [inst : CommSemigroup G] (a b c : G), a * (b * c) = b * (a * c)
+@mul_neg : ∀ {α : Type u_1} [inst : Mul α] [inst_1 : HasDistribNeg α] (a b : α), a * -b = -(a * b)
+@mul_nonneg : ∀ {α : Type u_1} [inst : MulZeroClass α] {a b : α} [inst_1 : Preorder α] [PosMulMono α],
+  0 ≤ a → 0 ≤ b → 0 ≤ a * b
+@mul_one : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), a * 1 = a
+@mul_pow : ∀ {M : Type u_1} [inst : CommMonoid M] (a b : M) (n : ℕ), (a * b) ^ n = a ^ n * b ^ n
+@mul_right_comm : ∀ {G : Type u_1} [inst : CommSemigroup G] (a b c : G), a * b * c = a * c * b
+@mul_zero : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), a * 0 = 0
+norm_delta0 : ∀ (d : ℕ), ‖delta0 d‖ = 1
+@norm_div : ∀ {α : Type u_1} [inst : NormedDivisionRing α] (a b : α), ‖a / b‖ = ‖a‖ / ‖b‖
+fun c => LT.lt.trans_le norm_exp_I_sub_one : ∀ (c : ℝ), ‖Complex.exp Complex.I - 1‖ ≤ c → 1 / 2 < c
+norm_hermH1_e : ‖(1 + 2 * Complex.I) / 3‖ = √5 / 3
+norm_hermH1_neg_e : ‖(1 - 2 * Complex.I) / 3‖ = √5 / 3
+@norm_le_zero_iff : ∀ {E : Type u_1} [inst : NormedAddGroup E] {a : E}, ‖a‖ ≤ 0 ↔ a = 0
+@norm_mul : ∀ {α : Type u_1} [inst : Norm α] [inst_1 : Mul α] [NormMulClass α] (a b : α), ‖a * b‖ = ‖a‖ * ‖b‖
+@norm_neg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), ‖-a‖ = ‖a‖
+@norm_nonneg : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a : E), 0 ≤ ‖a‖
+norm_num : Lean.ParserDescr
+@norm_sub_norm_le : ∀ {E : Type u_1} [inst : SeminormedAddCommGroup E] (a b : E), ‖a‖ - ‖b‖ ≤ ‖a - b‖
+@norm_sub_rev : ∀ {E : Type u_1} [inst : SeminormedAddGroup E] (a b : E), ‖a - b‖ = ‖b - a‖
+@norm_zero : ∀ {E : Type u_1} [inst : SeminormedAddGroup E], ‖0‖ = 0
+not_hermitian_onsite : ¬IsHermitianHopping 0 {0} fun x => -Complex.I
+@not_le : ∀ {α : Type u_1} [inst : LinearOrder α] {a b : α}, ¬a ≤ b ↔ b < a
+@not_or : ∀ {p q : Prop}, ¬(p ∨ q) ↔ ¬p ∧ ¬q
+@one_mul : ∀ {M : Type u_1} [inst : MulOneClass M] (a : M), 1 * a = a
+@one_pos : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : One α] [inst_2 : PartialOrder α] [ZeroLEOneClass α] [NeZero 1],
+  0 < 1
+pm0 : ℤ → ℂ
+pm1 : ℤ → ℂ
+pmH : (Fin 1 → ℤ) → ℂ
+pmS : Finset (Fin 1 → ℤ)
+positivity : Lean.ParserDescr
+@pow_zero : ∀ {M : Type u_1} [inst : Monoid M] (a : M), a ^ 0 = 1
+rangeTwoH : (Fin 2 → ℤ) → ℂ
+rangeTwoS : Finset (Fin 2 → ℤ)
+reduceIte : Lean.Meta.Simp.Simproc
+@rfl : ∀ {α : Sort u_1} {a : α}, a = a
+sin_one_gt : 5 / 6 < Real.sin 1
+single_apply_ne : ∀ (d : ℕ) {y x : Fin d → ℤ}, x ≠ y → ↑(lp.single 2 y 1) x = 0
+siteDelta : (d : ℕ) → (Fin d → ℤ) → (Fin d → ℤ) → ℂ
+siteDelta_of_ne : ∀ (d : ℕ) {y x : Fin d → ℤ}, x ≠ y → siteDelta d y x = 0
+siteDelta_one_zero : ∀ (y : Fin 1 → ℤ), siteDelta 1 0 y = pm0 (y 0)
+siteDelta_zero_eq : ∀ (d : ℕ), siteDelta d 0 = fun x => ↑(delta0 d) x
+@sq_abs : ∀ {α : Type u_1} [inst : Ring α] [inst_1 : LinearOrder α] (a : α), |a| ^ 2 = a ^ 2
+@sq_nonneg : ∀ {R : Type u_1} [inst : Semiring R] [inst_1 : LinearOrder R] [ExistsAddOfLE R] [PosMulMono R]
+  [AddLeftMono R] (a : R), 0 ≤ a ^ 2
+starRingEnd : (R : Type u_1) → [inst : CommSemiring R] → [StarRing R] → R →+* R
+@sub_add_cancel_left : ∀ {G : Type u_1} [inst : AddCommGroup G] (a b : G), a - (a + b) = -b
+@sub_eq_add_neg : ∀ {G : Type u_1} [inst : SubNegMonoid G] (a b : G), a - b = a + -b
+@sub_eq_zero : ∀ {G : Type u_1} [inst : AddGroup G] {a b : G}, a - b = 0 ↔ a = b
+@sub_self : ∀ {G : Type u_1} [inst : AddGroup G] (a : G), a - a = 0
+@sub_sub_cancel : ∀ {G : Type u_1} [inst : AddCommGroup G] (a b : G), a - (a - b) = b
+@sub_zero : ∀ {G : Type u_1} [inst : SubNegZeroMonoid G] (a : G), a - 0 = a
+@symm : ∀ {α : Sort u_1} {r : α → α → Prop} {a b : α} [Std.Symm r], r a b → r b a
+taylorSum_one : ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (t : ℝ) (x : Fin d → ℤ),
+  ∑ k ∈ Finset.range (1 + 1), (Complex.I * ↑t) ^ k / ↑k.factorial * (hopApply d S h)^[k] (fun y => ↑(delta0 d) y) x =
+    (if x = 0 then 1 else 0) + Complex.I * ↑t * if x ∈ S then h x else 0
+@zero_add : ∀ {M : Type u_1} [inst : AddZeroClass M] (a : M), 0 + a = a
+@zero_div : ∀ {G₀ : Type u_1} [inst : GroupWithZero G₀] (a : G₀), 0 / a = 0
+@zero_le_one : ∀ {α : Type u_1} [inst : Zero α] [inst_1 : One α] [inst_2 : LE α] [ZeroLEOneClass α], 0 ≤ 1
+@zero_mul : ∀ {M₀ : Type u_1} [self : MulZeroClass M₀] (a : M₀), 0 * a = 0
+@zero_sub : ∀ {G : Type u_1} [inst : SubNegMonoid G] (a : G), 0 - a = -a
+exit code 0

@@ -1,0 +1,105 @@
+plant-D-d.lean:1405:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  resEnergy 1 ∅ hermH1 7 0 twoT' dualW
+in the target expression
+  ‖∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ↑f x -
+        (∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ∑ k ∈ Finset.range (2 + 1), candR k x +
+            ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑f x - candR 0 x) -
+          P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR))‖ ≤
+    √(P_resEnergy 1 ∅ hermH1 7 0 twoT' dualW) *
+      (‖f - finiteL2 1 twoT (candR 0)‖ + √(P_resEnergy 1 ∅ hermH1 7 2 twoT candR / 2))
+
+hD : P_ResidualDualStatement
+f : ↥(LatticeL2 1)
+h :
+  ‖∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ↑f x -
+        (∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ∑ k ∈ Finset.range (2 + 1), candR k x +
+            ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑f x - candR 0 x) -
+          P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR))‖ ≤
+    √(P_resEnergy 1 ∅ hermH1 7 0 twoT' dualW) *
+      (‖f - finiteL2 1 twoT (candR 0)‖ + √(P_resEnergy 1 ∅ hermH1 7 2 twoT candR / 2))
+⊢ ∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), dualW j x) * ∑ k ∈ Finset.range (2 + 1), candR k x +
+        ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑f x - candR 0 x) -
+      polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 0 2 dualW (resCoeff 1 ∅ hermH1 7 2 candR) =
+    (1 - 2 * Complex.I) * ↑f ![2] + 3 * ↑f ![5]
+plant-D-d.lean:1415:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  resEnergy 1 ∅ hermH1 7 1 twoT' dualW
+in the target expression
+  ‖∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dualW j x) * ↑dataG x -
+        (∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dualW j x) * ∑ k ∈ Finset.range (0 + 1), candL k x +
+            ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑dataG x - candL 0 x) -
+          P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 1 0 dualW (resCoeff 1 ∅ hermH1 7 0 candL))‖ ≤
+    √(P_resEnergy 1 ∅ hermH1 7 1 twoT' dualW) *
+      (‖dataG - finiteL2 1 twoT (candL 0)‖ + √(P_resEnergy 1 ∅ hermH1 7 0 twoT candL / 2))
+
+hD : P_ResidualDualStatement
+h :
+  ‖∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dualW j x) * ↑dataG x -
+        (∑ x ∈ twoT', (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dualW j x) * ∑ k ∈ Finset.range (0 + 1), candL k x +
+            ∑ x ∈ twoT', (starRingEnd ℂ) (dualW 0 x) * (↑dataG x - candL 0 x) -
+          P_polyPairing 1 (twoT' ∪ resSupport 1 ∅ twoT) 1 0 dualW (resCoeff 1 ∅ hermH1 7 0 candL))‖ ≤
+    √(P_resEnergy 1 ∅ hermH1 7 1 twoT' dualW) *
+      (‖dataG - finiteL2 1 twoT (candL 0)‖ + √(P_resEnergy 1 ∅ hermH1 7 0 twoT candL / 2))
+⊢ 1 / 2 ≤ √(13 / 36)
+plant-D-d.lean:1436:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  resEnergy 0 {0} oneH0 1 1 {0} (dimCand (seq3 1 Complex.I 0))
+in the target expression
+  ‖∑ x ∈ {0},
+          (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dimCand (seq3 1 Complex.I 0) j x) *
+            ↑(expSol oneH0 (lp.single 2 0 Complex.I) 1) x -
+        (∑ x ∈ {0},
+              (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dimCand (seq3 1 Complex.I 0) j x) *
+                ∑ k ∈ Finset.range (0 + 1), 0 +
+            ∑ x ∈ {0}, (starRingEnd ℂ) (dimCand (seq3 1 Complex.I 0) 0 x) * (↑(lp.single 2 0 Complex.I) x - 0) -
+          P_polyPairing 0 ({0} ∪ resSupport 0 {0} ∅) 1 0 (dimCand (seq3 1 Complex.I 0))
+            (resCoeff 0 {0} oneH0 1 0 fun x x_1 => 0))‖ ≤
+    √(P_resEnergy 0 {0} oneH0 1 1 {0} (dimCand (seq3 1 Complex.I 0))) *
+      (‖lp.single 2 0 Complex.I - finiteL2 0 ∅ fun x => 0‖ + √((P_resEnergy 0 {0} oneH0 1 0 ∅ fun x x_1 => 0) / 2))
+
+hD : P_ResidualDualStatement
+h :
+  ‖∑ x ∈ {0},
+          (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dimCand (seq3 1 Complex.I 0) j x) *
+            ↑(expSol oneH0 (lp.single 2 0 Complex.I) 1) x -
+        (∑ x ∈ {0},
+              (starRingEnd ℂ) (∑ j ∈ Finset.range (1 + 1), dimCand (seq3 1 Complex.I 0) j x) *
+                ∑ k ∈ Finset.range (0 + 1), 0 +
+            ∑ x ∈ {0}, (starRingEnd ℂ) (dimCand (seq3 1 Complex.I 0) 0 x) * (↑(lp.single 2 0 Complex.I) x - 0) -
+          P_polyPairing 0 ({0} ∪ resSupport 0 {0} ∅) 1 0 (dimCand (seq3 1 Complex.I 0))
+            (resCoeff 0 {0} oneH0 1 0 fun x x_1 => 0))‖ ≤
+    √(P_resEnergy 0 {0} oneH0 1 1 {0} (dimCand (seq3 1 Complex.I 0))) *
+      (‖lp.single 2 0 Complex.I - finiteL2 0 ∅ fun x => 0‖ + √((P_resEnergy 0 {0} oneH0 1 0 ∅ fun x x_1 => 0) / 2))
+⊢ ‖(1 - Complex.I) * (Complex.exp Complex.I * Complex.I) - Complex.I‖ ≤ √(1 / 3)
+plant-D-d.lean:1471:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  resEnergy 1 pmS pmH t 0 {![0]} fun x x_1 => pm0 (x_1 0)
+in the target expression
+  ‖∑ x ∈ {![1]}, (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), pm0 (x 0 - 1)) * ↑(u t) x -
+        (∑ x ∈ {![1]},
+              (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), pm0 (x 0 - 1)) * ∑ k ∈ Finset.range (0 + 1), pm0 (x 0) +
+            ∑ x ∈ {![1]}, (starRingEnd ℂ) (pm0 (x 0 - 1)) * (↑(lp.single 2 0 1) x - pm0 (x 0)) -
+          P_polyPairing 1 ({![1]} ∪ resSupport 1 pmS {![0]}) 0 0 (fun x x_1 => pm0 (x_1 0 - 1))
+            (resCoeff 1 pmS pmH t 0 fun x x_1 => pm0 (x_1 0)))‖ ≤
+    √(P_resEnergy 1 pmS pmH t 0 {![1]} fun x x_1 => pm0 (x_1 0 - 1)) *
+      (‖lp.single 2 0 1 - finiteL2 1 {![0]} fun x => pm0 (x 0)‖ +
+        √((P_resEnergy 1 pmS pmH t 0 {![0]} fun x x_1 => pm0 (x_1 0)) / 2))
+
+hD : P_ResidualDualStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t : ℝ
+hv : ∀ (j : ℕ), ∀ x ∉ {![0]}, (fun x x_1 => pm0 (x_1 0)) j x = 0
+hw : ∀ (j : ℕ), ∀ x ∉ {![1]}, (fun x x_1 => pm0 (x_1 0 - 1)) j x = 0
+h :
+  ‖∑ x ∈ {![1]}, (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), pm0 (x 0 - 1)) * ↑(u t) x -
+        (∑ x ∈ {![1]},
+              (starRingEnd ℂ) (∑ j ∈ Finset.range (0 + 1), pm0 (x 0 - 1)) * ∑ k ∈ Finset.range (0 + 1), pm0 (x 0) +
+            ∑ x ∈ {![1]}, (starRingEnd ℂ) (pm0 (x 0 - 1)) * (↑(lp.single 2 0 1) x - pm0 (x 0)) -
+          P_polyPairing 1 ({![1]} ∪ resSupport 1 pmS {![0]}) 0 0 (fun x x_1 => pm0 (x_1 0 - 1))
+            (resCoeff 1 pmS pmH t 0 fun x x_1 => pm0 (x_1 0)))‖ ≤
+    √(P_resEnergy 1 pmS pmH t 0 {![1]} fun x x_1 => pm0 (x_1 0 - 1)) *
+      (‖lp.single 2 0 1 - finiteL2 1 {![0]} fun x => pm0 (x 0)‖ +
+        √((P_resEnergy 1 pmS pmH t 0 {![0]} fun x x_1 => pm0 (x_1 0)) / 2))
+hE : (resEnergy 1 pmS pmH t 0 {![0]} fun x x_1 => pm0 (x_1 0)) = 2 * t ^ 2
+hD' : (resEnergy 1 pmS pmH t 0 {![1]} fun x x_1 => pm0 (x_1 0 - 1)) = 2 * t ^ 2
+⊢ ‖↑(u t) ![1] - Complex.I * ↑t‖ ≤ √(2 * t ^ 2) * √(2 * t ^ 2 / 2)
+plant-D-d.lean:1483:6: error: Failed to rewrite using equation theorems for `resEnergy`
+exit code 1

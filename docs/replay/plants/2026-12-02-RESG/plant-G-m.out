@@ -1,0 +1,91 @@
+plant-G-m.lean:1388:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ‖lp.single 2 0 ?a - finiteL2 0 {0} ?c‖
+in the target expression
+  ‖↑(expSol oneH0 (lp.single 2 0 a) (1 * t)) 0 -
+        ∑ j ∈ Finset.range (2 + 1), ↑1 ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j 0‖ ≤
+    √(1 * resEnergy 0 {0} oneH0 t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+
+hG : P_ResidualGramStatement
+a : ℂ
+t : ℝ
+h :
+  ‖↑(expSol oneH0 (lp.single 2 0 a) (1 * t)) 0 -
+        ∑ j ∈ Finset.range (2 + 1), ↑1 ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j 0‖ ≤
+    √(1 * resEnergy 0 {0} oneH0 t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+⊢ ‖Complex.exp (Complex.I * ↑t) * a - (a + Complex.I * ↑t * a + ↑(-t ^ 2 / 2) * a)‖ ≤ √(t ^ 6 * ‖a‖ ^ 2 / 20)
+plant-G-m.lean:1400:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ‖lp.single 2 0 ?a - finiteL2 0 {0} ?c‖
+in the target expression
+  ‖↑(expSol oneH0 (lp.single 2 0 a) (1 / 2 * t)) 0 -
+        ∑ j ∈ Finset.range (1 + 1), ↑(1 / 2) ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j 0‖ ≤
+    √(1 / 2 * resEnergy 0 {0} oneH0 t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+
+hG : P_ResidualGramStatement
+a : ℂ
+t : ℝ
+h :
+  ‖↑(expSol oneH0 (lp.single 2 0 a) (1 / 2 * t)) 0 -
+        ∑ j ∈ Finset.range (1 + 1), ↑(1 / 2) ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j 0‖ ≤
+    √(1 / 2 * resEnergy 0 {0} oneH0 t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+⊢ ‖Complex.exp (Complex.I * ↑(1 / 2 * t)) * a - (a + 1 / 2 * (Complex.I * ↑t * a))‖ ≤ √(1 / 2 * (t ^ 4 * ‖a‖ ^ 2 / 3))
+plant-G-m.lean:1412:65: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?a - ?a
+in the target expression
+  ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * resEnergy d S h t 0 {0} fun x => siteDelta d 0)
+
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+h1 : ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * resEnergy d S h t 0 {0} fun x => siteDelta d 0)
+⊢ ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * (t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2))
+plant-G-m.lean:1434:23: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  finiteL2 ?d ∅ ?c
+in the target expression
+  ‖u (s * t) - 0‖ ≤ √(s * resEnergy d S h t N ∅ fun x x_1 => 0)
+
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+h1 : ‖u (s * t) - 0‖ ≤ √(s * resEnergy d S h t N ∅ fun x x_1 => 0)
+⊢ ‖u (s * t)‖ ≤ ‖f‖
+plant-G-m.lean:1445:2: error: Type mismatch: The rewritten hypothesis
+  h
+has type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤ √(s * (226 / 27))
+but is expected to have type
+  ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-m.lean:1455:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  pmCand ?t 0
+in the target expression
+  ‖u (s * t) - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), ↑s ^ j * pmCand t j x‖ ≤
+    √(s * resEnergy 1 pmS pmH t 1 pmT (pmCand t))
+
+hG : P_ResidualGramStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+h :
+  ‖u (s * t) - finiteL2 1 pmT fun x => ∑ j ∈ Finset.range (1 + 1), ↑s ^ j * pmCand t j x‖ ≤
+    √(s * resEnergy 1 pmS pmH t 1 pmT (pmCand t))
+⊢ ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1

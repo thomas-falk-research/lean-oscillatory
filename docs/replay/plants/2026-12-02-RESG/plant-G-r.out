@@ -1,0 +1,119 @@
+plant-G-r.lean:1384:36: error: Function expected at
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))) 1 ?m.164
+but this term has type
+  ‖expSol oneH0 (lp.single 2 0 a) (1 * t) -
+        finiteL2 0 {0} fun x =>
+          ∑ j ∈ Finset.range (2 + 1), ↑1 ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j x‖ ≤
+    ‖lp.single 2 0 a - finiteL2 0 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) 0)‖ +
+      √(1 * resEnergy 0 {0} oneH0 t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+
+Note: Expected a function because this term is being applied to the argument
+  le_rfl
+plant-G-r.lean:1387:20: error: Application type mismatch: The argument
+  zero_le_one
+has type
+  0 ≤ 1
+but is expected to have type
+  1 ≤ 1
+in the application
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 2 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))) 1 zero_le_one
+plant-G-r.lean:1396:36: error: Function expected at
+  hG 0 {0} oneH0 isHermitian_oneH0 (lp.single 2 0 a) (expSol oneH0 (lp.single 2 0 a))
+    (expSol_solution oneH0 (lp.single 2 0 a)) t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))
+    (dim0_supp (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)))) (1 / 2) ?m.174
+but this term has type
+  ‖expSol oneH0 (lp.single 2 0 a) (1 / 2 * t) -
+        finiteL2 0 {0} fun x =>
+          ∑ j ∈ Finset.range (1 + 1), ↑(1 / 2) ^ j * dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) j x‖ ≤
+    ‖lp.single 2 0 a - finiteL2 0 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a)) 0)‖ +
+      √(1 / 2 * resEnergy 0 {0} oneH0 t 1 {0} (dimCand (seq3 a (Complex.I * ↑t * a) (↑(-t ^ 2 / 2) * a))))
+
+Note: Expected a function because this term is being applied to the argument
+  (by norm_num)
+plant-G-r.lean:1395:51: error: unsolved goals
+hG : P_ResidualGramStatement
+a : ℂ
+t : ℝ
+⊢ ‖Complex.exp (Complex.I * ↑(1 / 2 * t)) * a - (a + 1 / 2 * (Complex.I * ↑t * a))‖ ≤ √(1 / 2 * (t ^ 4 * ‖a‖ ^ 2 / 3))
+plant-G-r.lean:1410:60: error: Application type mismatch: The argument
+  hs0
+has type
+  0 ≤ s
+but is expected to have type
+  s ≤ 1
+in the application
+  hG d S h hh (lp.single 2 0 1) u hu t 0 {0} (fun x => siteDelta d 0) (fun x x_1 hx => siteDelta_of_ne d ?m.107) s hs0
+plant-G-r.lean:1408:84: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - lp.single 2 0 1‖ ≤ √(s * (t ^ 2 * ∑ z ∈ S, ‖h z‖ ^ 2))
+plant-G-r.lean:1433:74: error: Application type mismatch: The argument
+  hs0
+has type
+  0 ≤ s
+but is expected to have type
+  s ≤ 1
+in the application
+  hG d S h hh f u hu t N ∅ (fun x x_1 => 0) (fun x x_1 x_2 => rfl) s hs0
+plant-G-r.lean:1432:79: error: unsolved goals
+hG : P_ResidualGramStatement
+d : ℕ
+S : Finset (Fin d → ℤ)
+h : (Fin d → ℤ) → ℂ
+hh : IsHermitianHopping d S h
+f : ↥(LatticeL2 d)
+u : ℝ → ↥(LatticeL2 d)
+hu : IsFiniteRangeSolution d S h f u
+t : ℝ
+N : ℕ
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t)‖ ≤ ‖f‖
+plant-G-r.lean:1444:84: error: Application type mismatch: The argument
+  hs0
+has type
+  0 ≤ s
+but is expected to have type
+  s ≤ 1
+in the application
+  hG 1 hermS1 hermH1 isHermitian_herm1 f u hu 0 2 twoT candQ candQ_supp s hs0
+plant-G-r.lean:1442:70: error: unsolved goals
+hG : P_ResidualGramStatement
+f : ↥(LatticeL2 1)
+s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 hermS1 hermH1 f u
+⊢ ‖f - finiteL2 1 twoT fun x => ∑ j ∈ Finset.range (2 + 1), ↑s ^ j * candQ j x‖ ≤
+    ‖f - finiteL2 1 twoT (candQ 0)‖ + √(s * (226 / 27))
+plant-G-r.lean:1454:84: error: Application type mismatch: The argument
+  hs0
+has type
+  0 ≤ s
+but is expected to have type
+  s ≤ 1
+in the application
+  hG 1 pmS pmH isHermitian_pm (lp.single 2 0 1) u hu t 1 pmT (pmCand t) (pmCand_supp t) s hs0
+plant-G-r.lean:1453:37: error: unsolved goals
+hG : P_ResidualGramStatement
+u : ℝ → ↥(LatticeL2 1)
+hu : IsFiniteRangeSolution 1 pmS pmH (lp.single 2 0 1) u
+t s : ℝ
+hs0 : 0 ≤ s
+hs1 : s ≤ 1
+⊢ ‖u (s * t) - finiteL2 1 pmT fun x => pm0 (x 0) + ↑s * (Complex.I * ↑t * pm1 (x 0))‖ ≤ √(s * (2 * t ^ 4))
+exit code 1
