@@ -16,8 +16,9 @@ below it, and every rule is binding.
   session-20 records after ba6df4c (log rows, ledger rows REL-080, PINS-080 and PINS-TXN, this hand-off, and
   `tools/check_comparator_jobs.py`) are on branch `claude/nice-johnson-1vq2nh`, which has `main` merged in (9265300);
   no pull request is open for it. They reach `main` through a pull request the owner merges; until then session 21
-  starts from that branch, not from `main` alone. The post-merge CI of b7d1db1 (runs 46911257834 and 46911258579) is
-  in the session log.
+  starts from that branch, not from `main` alone. The post-merge CI of b7d1db1 (`ci` run 46911257834, `verify` run
+  46911258579) was still running when session 20 ended: read its result from GitHub and record it in the session-21
+  log first.
 - **v0.8.0 is published and unchanged:** annotated tag `v0.8.0` (81fb6570) on ba6df4c; release 465848230, its body
   and its three assets checked byte for byte again after the merge (session log, 2026-12-02 15:12–15:13).
 - **Inputs only the owner holds** (private; never in the repository or its history: rule 19, lessons 46, owner
