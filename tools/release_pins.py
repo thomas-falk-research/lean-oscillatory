@@ -31,91 +31,153 @@ Main's pins name the latest recorded release: the pins job of a release older th
 backport, which this repository has not had) stops at the check instead of moving the pins backwards.
 
 Transaction. `record-release` and `rewrite` change several files, and `record-release` the index too, as one
-transaction: all of it happens or none of it.
-  Decision phase (writes nothing). Every refusal is decided here: the tag, the hash, the record rule, the managed
-    lines, the check of the tree as it would be, the scope of the staged change as it would be (bytes, modes and
-    entry types against HEAD), a path that is a symbolic link or no regular file (or lies below one), a managed
-    file whose index entry has the assume-unchanged or skip-worktree bit or that lies outside a sparse-checkout
-    definition, a record path that a gitignore rule covers, an index.lock, another transaction. (With such a bit
-    or a sparse checkout the tool before the transaction exited 0 and silently left that file unstaged; now it
-    refuses. What only the real `git add -A` shows, such as a record path outside a sparse definition, is caught
-    by the tree comparison of step 5 and rolled back.) `record-release` works on a private copy of the index
-    with a private object directory (GIT_INDEX_FILE, GIT_OBJECT_DIRECTORY with the repository's own named in its
-    info/alternates, GIT_OPTIONAL_LOCKS=0), both in a temporary directory outside the repository: there it runs
-    `git add -A`, puts the bytes it would write on top, and judges the result with check_tree and staged_scope.
-    A refusal leaves the working tree, .git/index (byte for byte) and the object database as they were.
+transaction: all of it happens or none of it. No git command of a run writes the index of the repository: the
+new index is prepared privately, and installed and (if need be) put back by git's own lock protocol.
+  Decision phase. Every refusal is decided here, before anything of the repository is written: the tag, the
+    hash, the record rule, the managed lines, the check of the tree as it would be, the scope of the staged
+    change as it would be (bytes, modes and entry types against HEAD), a path that is a symbolic link or no
+    regular file (or lies below one), what `git add -A` would not stage (see "Changed" below), an index.lock,
+    another command. `record-release` builds the candidate index in a private directory inside the git directory
+    (<git-dir>/release-pins-probe: GIT_INDEX_FILE, GIT_OBJECT_DIRECTORY with the repository's own named in its
+    info/alternates, GIT_OPTIONAL_LOCKS=0): there it runs `git add -A`, puts the bytes it would write on top, and
+    judges the result with check_tree and staged_scope. A command holds the lock <git-dir>/release-pins-txn.lock
+    (flock) from its first write to its last; the lock file and the private directory are removed at the end, and
+    what a killed command left of them is removed by the next record-release, rewrite or recover. A refusal
+    leaves the working tree, .git/index (byte for byte) and the object database as they were. Nothing is ever
+    written to TMPDIR.
   Commit phase, in this order:
-    1. take the lock <git-dir>/release-pins-txn.lock (flock; the file is removed at the end) and create the
-       journal <git-dir>/release-pins-txn/ (mkdir: a second transaction is refused);
-    2. write journal.json (the command; HEAD; for the index its SHA-256, modification time and the validated
-       tree; for each file to replace its path, mode, modification time and the SHA-256 of its old and its new
-       bytes; the record to create and the SHA-256 of its bytes), then backup/index and backup/<k> (the old bytes)
-       and new/<k>, new/record (the new bytes), then, last, ARMED (the SHA-256 of journal.json). journal.json and
-       ARMED are written under another name, flushed (fsync) and renamed, so each is there whole or not at all. A
-       journal without ARMED means nothing was changed yet. A file or an index that no longer holds the bytes the
-       decision was made on stops the run here;
-    3. replace each file: new bytes into <dir>/.<name>.release-pins-txn.new (exclusive create, the mode of the
+    1. create the journal <git-dir>/release-pins-txn/ (mkdir: a second transaction is refused);
+    2. write journal.json (the command, its tag and commit; HEAD; for the index its SHA-256 and modification
+       time, the validated tree, the SHA-256 of the candidate index; for each file to replace its path, mode,
+       modification time and the SHA-256 of its old and its new bytes; the record to create and the SHA-256 of
+       its bytes), then backup/index and backup/<k> (the old bytes) and new/index, new/<k>, new/record (the
+       candidate index and the new bytes), then, last, ARMED (the SHA-256 of journal.json). journal.json and
+       ARMED are written under another name, flushed (fsync) and renamed, so each is there whole or not at all.
+       NOTHING OUTSIDE THE JOURNAL DIRECTORY IS WRITTEN BEFORE ARMED EXISTS. A file or an index that no longer
+       holds the bytes the decision was made on stops the run here;
+    3. `record-release`: write the objects of the candidate index that HEAD does not have into the object
+       database (`git hash-object -w`, checked with `git cat-file -e`). They are unreachable, and harmless, if
+       the transaction is undone;
+    4. replace each file: new bytes into <dir>/.<name>.release-pins-txn.new (exclusive create, the mode of the
        original, fsync), then one rename over the original;
-    4. create docs/release-notes/TAG.commit the same way (hard link from the temporary file: an existing path
+    5. create docs/release-notes/TAG.commit the same way (hard link from the temporary file: an existing path
        fails);
-    5. `record-release` only: `git add -A` on the real index. The git process is recorded in the journal (child:
-       pid and start time) before it runs git, and where the kernel can (Linux) it gets SIGTERM when this process
-       dies. The tree of the index must then be the tree of the candidate index validated in the decision phase;
-    6. write the marker FINISHED and rename the journal to release-pins-txn.done (the commit point), then remove
-       it.
-  Rollback. An exception, a failed git command, a tree other than the validated one, or SIGINT, SIGTERM, SIGHUP
-    or SIGQUIT in steps 2 to 5 undoes the transaction before the process exits with 1. `recover` does the same
-    from the journal a killed run left. A rollback first checks, and changes nothing unless all of this holds:
-      - the journal is in every key and type one this tool writes, and every path in it is a managed file of
-        this definition or a release commit record; ARMED names journal.json; every backup and every copy of new
-        bytes has its recorded SHA-256; no path is, or lies below, a symbolic link;
+    6. `record-release`: complete the candidate index privately. A copy in the journal (index.next) is refreshed
+       against the files as they now are (`git update-index --refresh` with GIT_INDEX_FILE on the copy: it fails
+       if a file does not hold the bytes of its entry), and its tree must be the validated tree. So the index
+       that is installed knows the files' sizes and times, as the one `git add -A` wrote did: `git status` and
+       `git diff-files` find nothing to refresh. (Installing the candidate as built in the decision phase would
+       leave the replaced files stat-dirty until git's next refresh; harmless, but not what the tool left
+       before.) Then INSTALL is written: the SHA-256 of that index;
+    7. install it by git's lock protocol: <index>.lock is created exclusively (a hard link to the complete
+       index.next: the lock never holds a part; if a lock exists the run stops and rolls back), then renamed
+       onto the index. What is installed is then read back through a private copy: its bytes are INSTALL's and
+       its tree the validated one;
+    8. write the marker FINISHED and rename the journal to release-pins-txn.done (the commit point), then
+       remove it.
+    `rewrite` does steps 1, 2, 4 and 8.
+  Rollback. An exception, a failed or timed-out git command, a tree other than the validated one, or SIGINT,
+    SIGTERM, SIGHUP or SIGQUIT in steps 2 to 7 undoes the transaction before the process exits with 1. `recover`
+    does the same from the journal a killed run left. A rollback first checks, and changes nothing unless all of
+    this holds:
+      - the journal is in every key and type one this tool writes; every path in it is a managed file of this
+        definition, or the commit record of the journal's own tag holding the journal's own commit, a path HEAD
+        does not have; ARMED names journal.json; every backup and every copy of new bytes has its recorded
+        SHA-256, and the new bytes of a file are its old bytes with the managed lines set to the tag; no path
+        is, or lies below, a symbolic link;
       - every file to restore holds exactly its old or its new bytes, and the record its new bytes (or is not
         there): a file changed since is never overwritten or removed, the message names it;
-      - HEAD is the commit it was; the index is the one of before, or one whose tree is the validated tree;
-      - the recorded git process has ended, and no index.lock of another process exists (try again later).
-    Then, holding <index>.lock as git does (created exclusively), it removes the temporary files, puts every
-    replaced file back (a temporary file and one rename, with mode and modification time), removes the created
-    record, and replaces the index the way git does: the old bytes, whole, become index.lock, and index.lock is
-    renamed to the index (with the index's modification time, which git compares with the files' times). Then
-    FINISHED, the rename to release-pins-txn.done, the removal. Every state on the way is one the checks accept
-    again, so a rollback that is killed or fails (disk full) is finished by the next `recover`. HEAD, the index
-    (byte for byte) and the bytes, modes and modification times of every file of the working tree are then as
-    before. A journal without ARMED is removed only if nothing it lists was changed.
+      - HEAD is the commit it was, on the branch it was on;
+      - the managed files are old and new in an order the protocol leaves (replaced in the journal's order, the
+        record after them, INSTALL after the record; an undo, marked by UNDO in the journal, restores in the same
+        order), so a single file or the record put back or removed by hand is seen;
+      - every other tracked file holds the bytes of its entry in the candidate index, as it did when the run
+        began (an unrelated file edited or removed since is reported; untracked files are not looked at);
+      - the index is, byte for byte, the one of before or the one INSTALL names; or (git rewrites the index when
+        it refreshes its cached file times, as `git status` does) every entry of it, with its bits, is an entry
+        of the index of before, or of the candidate index. Any other index was changed by someone: refused;
+      - no index.lock of another process exists (try again when it is gone). A lock that holds, whole, the
+        index of before or the index to install is this transaction's own, left by a kill.
+    Then it takes <index>.lock as git does (exclusively, a hard link to the whole index of before), removes the
+    temporary files, puts every replaced file back (a temporary file and one rename, with mode and modification
+    time; a file that already holds its old bytes only gets its time back), removes the created record, and
+    renames the lock onto the index if the index is not the one of before (with its modification time, which git
+    compares with the files' times). Then FINISHED, the rename to release-pins-txn.done, the removal. Every
+    state on the way is one the checks accept again, so a rollback that is killed or fails (disk full) is
+    finished by the next `recover`. HEAD, the index (byte for byte) and the bytes, modes and modification times
+    of every file the transaction touched are then as before.
+  Not armed. A journal directory without ARMED is the trace of a run that had written nothing outside it. Without
+    journal.json it is simply removed, whatever of its own parts it holds. With journal.json it is removed if
+    every listed file still holds its old bytes and the record does not exist (someone may have removed ARMED);
+    the index is not looked at, since git rewrites it on its own and this tool does not touch it before ARMED.
   Interruption (SIGKILL, power loss). The journal stays. While it exists (or release-pins-txn.done does), `check`,
     `rewrite` and `record-release` refuse and name `recover`. A file is at every moment the old or the new one,
-    never truncated or partial. A refusal of `recover` (exit 1) changes nothing and keeps the journal. What
-    `recover` refuses is left to a person: a journal that is damaged, a file edited since, a moved HEAD.
-    release-pins-txn.done is removed by `recover` only if it holds the marker FINISHED.
-  Index. A refusal only reads the real index. Success leaves in it what `git add -A` leaves after the writes
-    (the record, the managed lines, and nothing else, or it would have been refused). A run that finds the index
-    already holding exactly that writes nothing at all.
+    never truncated or partial; so is the index. A refusal of `recover` (exit 1) changes nothing and keeps the
+    journal as evidence; it names what it found and how to take it back by hand (a moved HEAD: `git reset --soft
+    <the commit named>`; an edited file: `git checkout -- <path>` or look at it), after which `recover` restores.
+    `recover` exits 0 only if no journal and no remains are left.
+  Abandoning. `recover --abandon` is for a journal `recover` refuses for good. It is neither a rollback nor a
+    completion, and no way around the check: it refuses (exit 1) if there is no journal or if `recover` can deal
+    with it; otherwise it deletes nothing and restores nothing. It moves the journal, whole (with
+    release-pins-txn.done, and an index.lock that is provably the transaction's), into a new directory
+    <git-dir>/release-pins-txn.abandoned-<UTC time>-<n> (never an existing one), writes there ABANDONED.json (for
+    each file, the record and the index: as before, as written, or neither, with the SHA-256s; overall pre, post,
+    mixed or unknown; what recover said), prints that the checkout is NOT VERIFIED and exits 3. While such a
+    directory exists, `check` fails and `rewrite` and `record-release` refuse, naming it. Only `recover
+    --clear-abandoned NAME` removes it, and only if no journal is open, the check passes, and the managed files
+    and commit records of the working tree are what the index holds: the checkout has to be put right by hand
+    first. No state is left that `recover`, or `recover --abandon` and a repair by hand, does not end.
+  What is tested and what is claimed. Recovery from a crash of the process is tested: SIGKILL and an injected
+    I/O error at every mutating call of a run and of a recovery (tools/test_release_pins.py enumerates them),
+    the four signals, a full disk. Durability after a power loss is not tested and not claimed beyond this: every
+    file is flushed (fsync) before the rename that publishes it, and the directories after it; what a file
+    system does with that is its own.
+  Signals and time limits. SIGINT, SIGTERM, SIGHUP and SIGQUIT are handled from the start of `record-release` and
+    `rewrite`: before the journal exists they end the run with nothing written, in the commit phase they start
+    the rollback. During a rollback, a `recover` and after the commit point they are only noted: nothing but
+    SIGKILL interrupts a rollback, and that leaves the journal for `recover`. The handlers are Python functions,
+    so a git child starts with the default action for these signals (it does not inherit "ignore"). Every git
+    child is killed after RELEASE_PINS_GIT_TIMEOUT seconds (default 120); in the decision phase that ends the run
+    (exit 1, nothing written), in the commit phase it starts the rollback, in a rollback it keeps the journal.
   Output and exit code. The exit code is 0 iff the transaction committed (or there was nothing to do). The
     result line goes to stdout, or to stderr if stdout cannot be written; a closed stdout does not change the
-    exit code. A signal after the commit point is ignored: the run reports and exits 0.
+    exit code. If the journal's remains could not be removed after the commit point, the run still exits 0 and
+    says so; `check` then refuses until `recover` has removed them.
+  Changed against the tool before the transaction (it wrote in place, ran `git add -A`, then checked). The index
+    a successful run leaves has the same entries (tested on the real tree). These states are now refusals, with
+    nothing written:
+      - a managed file whose index entry has the assume-unchanged or skip-worktree bit, or that lies outside a
+        sparse-checkout definition; a record path outside it, or covered by a gitignore rule. (`git add -A`
+        silently did not stage such a path: the old tool exited 0 and left it unstaged, or, for an ignored
+        record, failed after it had written.)
+      - a mode change of any file, an embedded repository (staged as a gitlink), a staged symbolic link: the
+        old scope rule compared bytes only and let them through;
+      - a missing docs/release-notes directory, a symbolic link on the way to a managed file or the record, an
+        existing index.lock: the old tool failed half-way, or wrote through the link.
   Not guaranteed:
     - isolation from other writers. Another process (an editor, a git command) changing the checkout or the index
-      during a run can make the run fail and roll back. Two runs of this tool exclude each other (lock and
-      journal), but only where flock exists; without flock, run `recover` only when no run is in progress, and a
-      lock a killed rollback left on the index is not told from a live one's;
-    - the git child without Linux: elsewhere a killed run can leave its `git add -A` running. `recover` then
-      refuses while that process or its index.lock exists, and accepts the index it wrote afterwards. Where
-      neither /proc nor `ps` gives a start time, a process that reuses the recorded pid blocks `recover` until
-      it ends. A clean filter that git started is not signalled, only git is;
-    - atomicity on a file system without atomic rename over an existing file, or durability where fsync does not
-      reach the disk (the transaction is then still atomic against a killed process, not against power loss);
-    - the inode: a replaced or restored file is a new file. Owner, ACLs, extended attributes and hard links of
-      the original are not carried over; the permission bits are. After a rollback git therefore sees the
-      restored files as stat-dirty (inode, ctime) until the index is refreshed (`git status`); their bytes are
-      the old ones, and the index is left byte for byte rather than refreshed;
-    - the object database after a rollback: blobs that step 5 wrote stay as unreachable objects (git gc removes
-      them); nothing refers to them;
-    - a failing rollback (disk full, an index.lock of another process): the journal is then kept, the working
-      tree may hold new files, and `recover` finishes the job.
+      during a run can make the run fail and roll back, or make a rollback refuse (an index.lock: try again; a
+      file or an index changed: the way out above). Two commands of this tool exclude each other, but only where
+      flock exists; without flock, run `recover` only when no run is in progress;
+    - the index.lock of a killed rollback in a repository that had no index file at all: it is empty, and is
+      not told from another git's fresh lock;
+    - atomicity on a file system without atomic rename over an existing file or without hard links, or
+      durability where fsync does not reach the disk (the transaction is then still atomic against a killed
+      process, not against power loss);
+    - the inode: a replaced or restored file is a new file, and so is the installed or restored index. Owner,
+      ACLs, extended attributes and hard links of the original are not carried over; the permission bits are.
+      After a rollback git sees the restored files as stat-dirty (inode, ctime) until the index is refreshed
+      (`git status`); their bytes and times are the old ones, and the index is left byte for byte;
+    - the object database after a rollback: the objects of step 3, and the trees step 6 wrote, stay as
+      unreachable objects (git gc removes them); nothing refers to them;
+    - files of other names: a file another process creates during the run is not looked at;
+    - a git child that hangs longer than the time limit is killed with SIGKILL; a clean filter it started is
+      not.
   FAULT_ENV names an environment variable that is a test hook (see _fault); it does nothing unless set.
 
 Usage:
   tools/release_pins.py check [REPO]       exit 0 iff every managed line names the latest recorded release and
-                                           every pin of a tracked file is classified
+                                           every pin of a tracked file is classified; writes nothing
   tools/release_pins.py rewrite TAG [REPO] set every managed line to TAG, as one transaction without the index;
                                            writes nothing if TAG is not vX.Y.Z or a managed line is missing,
                                            duplicated or malformed; idempotent
@@ -125,12 +187,18 @@ Usage:
                                            record is never rewritten; the tree as it would be must pass the check;
                                            the staged change against HEAD must be that record plus managed lines
                                            set to TAG and nothing else), then write the record and the managed
-                                           lines and stage everything; a refusal writes nothing
+                                           lines and install the index that stages them; a refusal writes nothing
   tools/release_pins.py recover [REPO]     roll back the transaction of a leftover journal, after checking that
                                            the journal and the repository are what an interrupted run leaves;
                                            without a journal, nothing
+  tools/release_pins.py recover --abandon [REPO]
+                                           move a journal `recover` refuses into a quarantine directory, restore
+                                           nothing; exit 3; the checkout then counts as not verified
+  tools/release_pins.py recover --clear-abandoned NAME [REPO]
+                                           remove that quarantine directory, if the checkout is in order
   tools/release_pins.py files              the files that hold managed lines, one per line, sorted
-Exit: 0 pass; 1 a check failed, a command refused, or a transaction failed and was rolled back; 2 usage error.
+Exit: 0 pass; 1 a check failed, a command refused, or a transaction failed and was rolled back; 2 usage error;
+3 `recover --abandon` moved a journal aside (the checkout is not verified).
 """
 import fnmatch
 import hashlib
@@ -142,7 +210,6 @@ import signal
 import stat
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 
@@ -380,49 +447,25 @@ def staged_scope(before, after, tag, sha, managed=MANAGED):
     return bad
 
 
-def _git(repo, *args, ok=(0,), env=None, data=None, error=SystemExit):
-    r = subprocess.run(["git", "-C", repo, *args], capture_output=True, env=env, input=data)
-    if r.returncode not in ok:
-        raise error(f"release-pins: git {' '.join(args)} failed: {r.stderr.decode(errors='replace').strip()}")
-    return r.stdout
-
-
-def _read_bytes(repo, path):
-    p = os.path.join(repo, path)
-    if not os.path.isfile(p):
-        return None
-    with open(p, "rb") as fh:
-        return fh.read()
-
-
-def _text(data):
-    if data is None:
-        return None
-    try:
-        return data.decode("utf-8")
-    except UnicodeDecodeError:
-        return None
-
-
-def repo_state(repo, managed=MANAGED, env=None):
-    """(texts of the managed files, tracked paths, bytes of every tracked file) of the working tree."""
-    tracked = set(os.fsdecode(p) for p in _git(repo, "ls-files", "-z", env=env).split(b"\0")) - {""}
-    scan = {p: _read_bytes(repo, p) for p in sorted(tracked)}
-    texts = {f: (_text(scan.get(f)) if f in tracked else None) for f in managed_files(managed)}
-    return texts, tracked, scan
-
-
-# ---------------------------------------------------------------------------------------------------------------
-# The transaction (module docstring, "Transaction"). Decision phase: _Probe. Commit phase: _commit. Undo: _rollback.
-
 JOURNAL = "release-pins-txn"                 # a directory of the git directory, while a transaction is open
 DONE = JOURNAL + ".done"                     # the journal of a finished transaction, for the moment of its removal
-LOCK = JOURNAL + ".lock"                     # the flock file of a running transaction or recovery
+LOCK = JOURNAL + ".lock"                     # the flock file of a running record-release, rewrite or recover
+PROBE = "release-pins-probe"                 # the private directory of a running command, in the git directory
 NEW_SUFFIX = ".release-pins-txn.new"         # the temporary file of a replacement: <dir>/.<name><suffix>
 OLD_SUFFIX = ".release-pins-txn.old"         # the temporary file of a restore
 FAULT_ENV = "RELEASE_PINS_TEST_FAULT"        # test only, see _fault
+TIMEOUT_ENV = "RELEASE_PINS_GIT_TIMEOUT"     # seconds a git child may run (default 120)
 RECORD = re.compile(r"docs/release-notes/" + TAG + r"\.commit")
 FINISHED = ("committed", "rolled back", "never armed")     # the contents of the marker FINISHED
+ABANDONED = JOURNAL + ".abandoned-"          # + <UTC time>-<n>: a journal moved aside by `recover --abandon`
+JOURNAL_NAMES = {"journal.json": "file", "journal.json.tmp": "file", "ARMED": "file", "ARMED.tmp": "file",
+                 "backup": "dir", "new": "dir", "INSTALL": "file", "INSTALL.tmp": "file", "index.next": "file",
+                 "index.next.lock": "file", "index.restore": "file", "UNDO": "file", "UNDO.tmp": "file",
+                 "FINISHED": "file", "FINISHED.tmp": "file"}
+ABANDON = ("By hand: put the repository in the state you want and run `recover` again; if it still refuses, "
+           "`tools/release_pins.py recover --abandon` moves the journal aside as evidence (the checkout then counts "
+           "as not verified until `recover --clear-abandoned`).")
+EXIT_ABANDONED = 3                           # `recover --abandon` did what it says: neither a pass nor a refusal
 _SIGNALS = tuple(getattr(signal, n) for n in ("SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT") if hasattr(signal, n))
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _OID = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
@@ -455,22 +498,74 @@ def _fault(point):
     """TEST ONLY. Inert unless the environment variable RELEASE_PINS_TEST_FAULT is set, to `<point>:<action>`
     (several, separated by commas): at that step boundary of the commit phase or of a rollback the process raises
     an exception (`raise`), kills itself with SIGKILL (`kill`) or sends itself a signal (`term`, `int`, `hup`,
-    `quit`). The point `pdeathsig` with the action `off` leaves out the parent-death signal of the git child.
-    tools/test_release_pins.py uses it to test rollback and recovery; nothing else may set the variable."""
+    `quit`). tools/test_release_pins.py uses it to test rollback and recovery; nothing else may set the
+    variable."""
     action = _faults().get(point) if os.environ.get(FAULT_ENV) else None
     if not action:
         return
     if action == "kill":
         os.kill(os.getpid(), signal.SIGKILL)
     if action in ("term", "int", "hup", "quit"):
-        signum = getattr(signal, "SIG" + action.upper())
-        os.kill(os.getpid(), signum)
-        if signal.getsignal(signum) == signal.SIG_IGN:
-            return                            # after the commit point: the signal is ignored, and so is the hook
+        os.kill(os.getpid(), getattr(signal, "SIG" + action.upper()))
+        if _sig["defer"]:
+            return                            # in a rollback or after the commit point a signal is only noted
         for _ in range(500):
             time.sleep(0.01)
     raise RuntimeError(f"injected fault at {point}")
 
+
+def _timeout():
+    try:
+        return max(1.0, float(os.environ.get(TIMEOUT_ENV, "120")))
+    except ValueError:
+        return 120.0
+
+
+def _run_git(repo, args, env=None, data=None, error=SystemExit):
+    """(exit code, stdout, stderr) of a git command. One that does not end within the timeout is killed, and is
+    an error."""
+    try:
+        r = subprocess.run(["git", "-C", repo, *args], capture_output=True, env=env, input=data, timeout=_timeout())
+    except subprocess.TimeoutExpired:
+        raise error(f"release-pins: git {' '.join(args)} did not end within {_timeout():g} s ({TIMEOUT_ENV}); it "
+                    "was killed") from None
+    return r.returncode, r.stdout, r.stderr
+
+
+def _git(repo, *args, ok=(0,), env=None, data=None, error=SystemExit):
+    rc, out, err = _run_git(repo, args, env, data, error)
+    if rc not in ok:
+        raise error(f"release-pins: git {' '.join(args)} failed: {err.decode(errors='replace').strip()}")
+    return out
+
+
+def _read_bytes(repo, path):
+    p = os.path.join(repo, path)
+    if not os.path.isfile(p):
+        return None
+    with open(p, "rb") as fh:
+        return fh.read()
+
+
+def _text(data):
+    if data is None:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def repo_state(repo, managed=MANAGED, env=None):
+    """(texts of the managed files, tracked paths, bytes of every tracked file) of the working tree."""
+    tracked = set(os.fsdecode(p) for p in _git(repo, "ls-files", "-z", env=env).split(b"\0")) - {""}
+    scan = {p: _read_bytes(repo, p) for p in sorted(tracked)}
+    texts = {f: (_text(scan.get(f)) if f in tracked else None) for f in managed_files(managed)}
+    return texts, tracked, scan
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The transaction (module docstring, "Transaction"). Decision: _decide. Commit: _commit. Undo: _rollback.
 
 def _sha256(data):
     return hashlib.sha256(data).hexdigest()
@@ -512,9 +607,9 @@ def _fsync_dir(path):
         os.close(fd)
 
 
-def _write_new(path, data, mode=None):
+def _write_new(path, data, mode=None, mtime_ns=None):
     """A new file holding data, flushed to disk: exclusive create (an existing path is an error), then exactly
-    `mode` (default: 0666 under the umask, as open() gives a new file)."""
+    `mode` (default: 0666 under the umask, as open() gives a new file) and, if given, that modification time."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
                  0o600 if mode is not None else 0o666)
     try:
@@ -526,6 +621,8 @@ def _write_new(path, data, mode=None):
         os.fsync(fd)
     finally:
         os.close(fd)
+    if mtime_ns is not None:
+        os.utime(path, ns=(mtime_ns, mtime_ns))
 
 
 def _write_atomic(path, data):
@@ -542,13 +639,28 @@ def _put(path, data, mode, temp, point=None, mtime_ns=None):
     or the new one, never a part. A file already at temp must have been checked to be this tool's."""
     if _lstat(temp) is not None:
         os.unlink(temp)
-    _write_new(temp, data, mode)
-    if mtime_ns is not None:
-        os.utime(temp, ns=(mtime_ns, mtime_ns))
+    _write_new(temp, data, mode, mtime_ns)
     if point:
         _fault(point)
     os.replace(temp, path)
     _fsync_dir(os.path.dirname(path))
+
+
+def _remove_tree(path):
+    """Remove a file, a symbolic link (not what it points to) or a directory tree; nothing if there is none."""
+    st = _lstat(path)
+    if st is None:
+        return
+    if not stat.S_ISDIR(st.st_mode):
+        os.unlink(path)
+        return
+    for base, dirs, files in os.walk(path, topdown=False):
+        for name in files:
+            os.unlink(os.path.join(base, name))
+        for name in dirs:
+            full = os.path.join(base, name)
+            os.unlink(full) if os.path.islink(full) else os.rmdir(full)
+    os.rmdir(path)
 
 
 def _temp(path, suffix):
@@ -567,8 +679,11 @@ def _git_path(repo, name, error=SystemExit):
 
 def journal_problem(repo):
     """None, or why nothing may run: the journal of an unfinished transaction, or the remains of a finished one,
-    are in the git directory."""
-    gitdir = _git_dir(repo)
+    are in the git directory. Read-only."""
+    return _journal_at(_git_dir(repo))
+
+
+def _journal_at(gitdir):
     jdir, done = os.path.join(gitdir, JOURNAL), os.path.join(gitdir, DONE)
     if _lstat(jdir) is not None:
         return (f"a transaction journal exists ({jdir}): a record-release or rewrite was interrupted, or is "
@@ -576,7 +691,15 @@ def journal_problem(repo):
     if _lstat(done) is not None:
         return (f"{done} exists: the remains of a finished transaction, or something else of that name; run "
                 "`tools/release_pins.py recover` first")
+    for name in _quarantines(gitdir):
+        return (f"{os.path.join(gitdir, name)} exists: a transaction that was abandoned, not undone and not "
+                "finished. The checkout is not verified. Put it right by hand (the file ABANDONED.json there says "
+                f"what state it was left in), then `tools/release_pins.py recover --clear-abandoned {name}`")
     return None
+
+
+def _quarantines(gitdir):
+    return sorted(n for n in os.listdir(gitdir) if n.startswith(ABANDONED))
 
 
 def unsafe_paths(repo, paths, temps=True):
@@ -605,75 +728,22 @@ def unsafe_paths(repo, paths, temps=True):
     return bad
 
 
-class _Probe:
-    """A private copy of the index and a private object directory (the repository's own as an alternate, named
-    in the private directory's info/alternates): what git commands run with .env read and write there, and
-    neither the index nor the object database of the repository changes. The copy keeps the modification time of
-    the index: git trusts the cached size and time of an entry only if the entry is older than the index file, so
-    a copy with a new time would hide a file that was changed, without a change of size, in the second the index
-    was written (with core.checkStat=minimal nothing else tells them apart). error: what a failing git raises."""
-
-    def __init__(self, repo, error=SystemExit):
-        self.repo, self.error = repo, error
-        with _masked():                       # a signal neither between making the directory and knowing of it
-            self.dir = tempfile.mkdtemp(prefix="release-pins-probe-")
-        try:
-            real = _git_path(repo, "index", error)
-            index = os.path.join(self.dir, "index")
-            self.index_sha256 = None
-            if _lstat(real) is not None:
-                with open(real, "rb") as fh:
-                    st = os.fstat(fh.fileno())
-                    data = fh.read()
-                self.index_sha256 = _sha256(data)
-                with open(index, "wb") as fh:
-                    fh.write(data)
-                os.utime(index, ns=(st.st_atime_ns, st.st_mtime_ns))
-            objects = os.path.join(self.dir, "objects")
-            os.makedirs(os.path.join(objects, "info"))
-            alternate = _git_path(repo, "objects", error)
-            if "\n" in alternate:               # one path a line; an absolute path needs no quoting there
-                raise error("release-pins: a line break in the path of the object directory")
-            with open(os.path.join(objects, "info", "alternates"), "w", encoding="utf-8",
-                      errors="surrogateescape") as fh:
-                fh.write(alternate + "\n")
-            self.env = dict(os.environ, GIT_INDEX_FILE=index, GIT_OBJECT_DIRECTORY=objects, GIT_OPTIONAL_LOCKS="0")
-        except BaseException:
-            self.close()
-            raise
-
-    def git(self, *args, ok=(0,), data=None):
-        return _git(self.repo, *args, ok=ok, env=self.env, data=data, error=self.error)
-
-    def tree(self):
-        """The tree of the private index, or None if it cannot be written as one (unmerged entries)."""
-        r = subprocess.run(["git", "-C", self.repo, "write-tree"], capture_output=True, env=self.env)
-        return r.stdout.decode().strip() if r.returncode == 0 else None
-
-    def close(self):
-        with _masked():                       # ... nor in the middle of its removal
-            shutil.rmtree(self.dir, ignore_errors=True)
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        self.close()
-
-
 # --- signals -------------------------------------------------------------------------------------------------
-_sig = {"depth": 0, "old": {}}
+_sig = {"depth": 0, "old": {}, "defer": False, "seen": []}
 
 
 def _on_signal(signum, _frame):
-    _ignore_signals()                         # one interruption starts the rollback; a second one does not stop it
+    if _sig["defer"]:                         # in a rollback, or after the commit point: noted, nothing else
+        _sig["seen"].append(signum)
+        return
+    _sig["defer"] = True                      # one interruption starts the rollback; a second one does not stop it
     raise Interrupted(signal.Signals(signum).name)
 
 
-def _ignore_signals():
-    if _sig["depth"] and threading.current_thread() is threading.main_thread():
-        for s in _SIGNALS:
-            signal.signal(s, signal.SIG_IGN)
+def _defer_signals():
+    """From here on a signal is only noted. The handlers stay Python functions: a child process starts with the
+    default action for these signals, not with 'ignore'."""
+    _sig["defer"] = True
 
 
 class _signals:
@@ -687,6 +757,7 @@ class _signals:
     def __enter__(self):
         _sig["depth"] += 1
         if _sig["depth"] == 1 and threading.current_thread() is threading.main_thread():
+            _sig["defer"] = False
             for s in _SIGNALS:
                 _sig["old"][s] = signal.signal(s, _on_signal)
         return self
@@ -701,7 +772,8 @@ class _signals:
 
 
 class _masked:
-    """Signals are held back while open (where the platform can), and delivered at the end."""
+    """Signals are held back while open (where the platform can), and delivered at the end. Only around steps
+    that start no process."""
 
     def __enter__(self):
         self.old = None
@@ -713,116 +785,133 @@ class _masked:
             signal.pthread_sigmask(signal.SIG_SETMASK, self.old)
 
 
-# --- the lock, and the git child of the commit phase -----------------------------------------------------------
-def _lock(gitdir):
-    """A file descriptor holding the transaction lock of the git directory (released when the process ends,
-    however it ends), None if another process holds it, or -1 where there is no flock. Raises _Abort if the lock
-    cannot be taken for another reason."""
-    if fcntl is None:
-        return -1
-    path = os.path.join(gitdir, LOCK)
-    _lock.found = _lstat(path) is not None    # a killed run's lock file: a refusal leaves it as it found it
-    while True:
-        try:
-            fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
-        except OSError as e:
-            raise _Abort(f"cannot open the transaction lock {path}: {e}") from None
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            os.close(fd)
-            return None
-        except OSError as e:
-            os.close(fd)
-            raise _Abort(f"cannot take the transaction lock {path} (flock: {e})") from None
-        try:
+# --- the lock of a command, and its private directory -----------------------------------------------------------
+class _Session:
+    """One record-release, rewrite or recover: it holds the lock <git-dir>/release-pins-txn.lock (flock: released
+    when the process ends, however it ends; where there is no flock, nothing is held) from before its first write
+    to after its last, and it owns the private directory <git-dir>/release-pins-probe. Both are removed at the
+    end; what a killed command left of them is removed at the start of the next. Raises ValueError if another
+    command holds the lock, or the lock cannot be taken."""
+
+    def __init__(self, repo):
+        self.repo, self.gitdir, self.fd = repo, _git_dir(repo), None
+        self.jdir, self.done = os.path.join(self.gitdir, JOURNAL), os.path.join(self.gitdir, DONE)
+        self.probe = os.path.join(self.gitdir, PROBE)
+
+    def __enter__(self):
+        path = os.path.join(self.gitdir, LOCK)
+        while fcntl is not None:
+            try:
+                fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+            except OSError as e:
+                raise ValueError(f"cannot open the lock {path}: {e}") from None
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                os.close(fd)
+                raise ValueError("another release-pins command is running in this repository") from None
+            except OSError as e:
+                os.close(fd)
+                raise ValueError(f"cannot take the lock {path} (flock: {e})") from None
             st = _lstat(path)
-        except OSError:
-            st = None
-        if st is not None and st.st_ino == os.fstat(fd).st_ino:
-            return fd
-        os.close(fd)                          # the holder before us removed the file: lock the new one
-
-
-def _unlock(gitdir, fd, keep=False):
-    """Release the lock and remove its file (the lock is held until the descriptor is closed). keep: leave the
-    file if it was there before this process took the lock."""
-    if fd is None or fd < 0:
-        return
-    if not (keep and _lock.found):
+            if st is not None and st.st_ino == os.fstat(fd).st_ino:
+                self.fd = fd
+                break
+            os.close(fd)                      # the holder before us removed the file: lock the new one
         try:
-            os.unlink(os.path.join(gitdir, LOCK))
-        except OSError:
-            pass
-    os.close(fd)
+            _remove_tree(self.probe)          # of a killed command
+        except BaseException:
+            self.__exit__()
+            raise
+        return self
+
+    def __exit__(self, *exc):
+        with _masked():
+            try:
+                _remove_tree(self.probe)
+            except OSError:
+                pass
+            if self.fd is not None:
+                try:
+                    os.unlink(os.path.join(self.gitdir, LOCK))
+                except OSError:
+                    pass
+                os.close(self.fd)
+                self.fd = None
 
 
-def _proc_start(pid):
-    """What identifies the process pid besides its number: its start time (/proc, else `ps`), or None if there is
-    no such process, or "?" if it exists and nothing tells its start."""
-    try:
-        with open(f"/proc/{pid}/stat", "rb") as fh:
-            fields = fh.read().rsplit(b")", 1)[1].split()
-        return None if fields[0] == b"Z" else "proc:" + fields[19].decode("ascii")
-    except (FileNotFoundError, ProcessLookupError, IndexError):
-        if os.path.isdir("/proc/self"):
-            return None
-    try:
-        r = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True)
-        if r.stdout.strip():
-            return "ps:" + r.stdout.decode(errors="replace").strip()
-        if r.returncode in (0, 1):
-            return None
-    except OSError:
-        pass
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return None
-    except OSError:
-        pass
-    return "?"
+class _Probe:
+    """A private index and a private object directory (the repository's own as an alternate, named in the private
+    directory's info/alternates), in the session's private directory inside the git directory: what git commands
+    run with .env read and write there, and neither the index nor the object database of the repository changes.
+    index: the bytes of the private index (default: the repository's index now). The private index keeps the
+    modification time of the index it copies: git trusts the cached size and time of an entry only if the entry
+    is older than the index file, so a copy with a new time would hide a file that was changed, without a change
+    of size, in the second the index was written. error: what a failing git raises."""
 
+    def __init__(self, session, error=SystemExit, index=None, mtime_ns=None):
+        self.repo, self.error, self.dir = session.repo, error, session.probe
+        try:
+            _remove_tree(self.dir)
+            os.mkdir(self.dir)
+            self.index = os.path.join(self.dir, "index")
+            self.index_sha256, self.index_mtime_ns = None, mtime_ns
+            if index is None:
+                real = _git_path(self.repo, "index", error)
+                if _lstat(real) is not None:
+                    with open(real, "rb") as fh:
+                        st = os.fstat(fh.fileno())
+                        index = fh.read()
+                    self.index_mtime_ns = st.st_mtime_ns
+            if index is not None:
+                self.index_sha256 = _sha256(index)
+                _write_new(self.index, index, None, self.index_mtime_ns)
+            objects = os.path.join(self.dir, "objects")
+            os.makedirs(os.path.join(objects, "info"))
+            alternate = _git_path(self.repo, "objects", error)
+            if "\n" in alternate:               # one path a line; an absolute path needs no quoting there
+                raise error("release-pins: a line break in the path of the object directory")
+            with open(os.path.join(objects, "info", "alternates"), "w", encoding="utf-8",
+                      errors="surrogateescape") as fh:
+                fh.write(alternate + "\n")
+            self.env = dict(os.environ, GIT_INDEX_FILE=self.index, GIT_OBJECT_DIRECTORY=objects,
+                            GIT_OPTIONAL_LOCKS="0")
+        except BaseException:
+            self.close()
+            raise
 
-# The git child of the commit phase starts through this: where the kernel can (Linux, prctl PR_SET_PDEATHSIG) it
-# gets SIGTERM when this process dies, and it runs git only after this process has recorded it in the journal.
-_GATE = """import os, signal, sys
-if sys.argv[2] == "1" and sys.platform.startswith("linux"):
-    try:
-        import ctypes
-        ctypes.CDLL(None).prctl(1, int(signal.SIGTERM), 0, 0, 0)
-    except Exception:
-        pass
-if os.getppid() != int(sys.argv[1]) or sys.stdin.buffer.read(1) != b"g":
-    os._exit(125)
-os.execvp(sys.argv[3], sys.argv[3:])
-"""
+    def git(self, *args, ok=(0,), data=None):
+        return _git(self.repo, *args, ok=ok, env=self.env, data=data, error=self.error)
 
+    def tree(self):
+        """The tree of the private index, or None if it cannot be written as one (unmerged entries)."""
+        rc, out, _ = _run_git(self.repo, ["write-tree"], self.env, error=self.error)
+        return out.decode().strip() if rc == 0 else None
 
-def _git_txn(repo, jdir, *args):
-    """A git command of the commit phase on the real index. Its process is recorded in the journal (child: pid
-    and start time) before git runs. If the phase is interrupted while it runs, it gets SIGTERM (git then removes
-    its index.lock) and is waited for."""
-    pdeathsig = "0" if _faults().get("pdeathsig") == "off" else "1"
-    p = subprocess.Popen([sys.executable, "-I", "-c", _GATE, str(os.getpid()), pdeathsig, "git", "-C", repo, *args],
-                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        child = {"pid": p.pid, "start": _proc_start(p.pid)}
-        _write_atomic(os.path.join(jdir, "child"), (json.dumps(child, sort_keys=True) + "\n").encode("utf-8"))
-        out, err = p.communicate(b"g")
-    except BaseException:
-        p.terminate()
-        p.wait()
-        raise
-    if p.returncode != 0:
-        raise _Abort(f"git {' '.join(args)} failed: {err.decode(errors='replace').strip()}")
-    return out
+    def entries(self):
+        """Every entry of the private index: tag (with the assume-unchanged and skip-worktree bits), mode, object,
+        stage, path."""
+        return self.git("ls-files", "-s", "-v", "-z")
+
+    def close(self):
+        with _masked():
+            try:
+                _remove_tree(self.dir)
+            except OSError:
+                pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
 
 
 # --- the journal ----------------------------------------------------------------------------------------------
 def _valid_journal(text, managed=MANAGED):
     """The journal of journal.json's bytes if it is, in every key and type, one this tool writes for this
-    definition; raises _Abort otherwise. Every path in it is a managed file or a release commit record."""
+    definition; raises _Abort otherwise. Every path in it is a managed file, or the commit record of the
+    journal's own tag holding the journal's own commit."""
     def keys(d, *names):
         return type(d) is dict and sorted(d) == sorted(names)
 
@@ -836,12 +925,16 @@ def _valid_journal(text, managed=MANAGED):
         j = json.loads(text.decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError):
         raise _Abort("journal.json is not JSON") from None
-    ok = keys(j, "version", "command", "head", "index", "replace", "create") and j["version"] == 2 \
-        and type(j["version"]) is int and j["command"] in ("record-release", "rewrite") \
+    ok = keys(j, "version", "command", "tag", "sha", "head", "ref", "index", "replace", "create") \
+        and (j["ref"] is None or (type(j["ref"]) is str and j["ref"].startswith("refs/"))) \
+        and type(j["version"]) is int and j["version"] == 3 and j["command"] in ("record-release", "rewrite") \
+        and type(j["tag"]) is str and re.fullmatch(TAG, j["tag"]) is not None \
         and (j["head"] is None or hexa(j["head"], _OID)) and type(j["replace"]) is list and type(j["create"]) is list
     if ok and j["index"] is not None:
         i = j["index"]
-        ok = keys(i, "existed", "sha256", "mtime_ns", "tree") and type(i["existed"]) is bool and hexa(i["tree"], _OID) \
+        ok = keys(i, "existed", "sha256", "mtime_ns", "tree", "candidate_sha256", "candidate_mtime_ns") \
+            and type(i["existed"]) is bool and hexa(i["tree"], _OID) and hexa(i["candidate_sha256"], _HEX64) \
+            and number(i["candidate_mtime_ns"], 2 ** 63) \
             and ((hexa(i["sha256"], _HEX64) and number(i["mtime_ns"], 2 ** 63)) if i["existed"]
                  else (i["sha256"] is None and i["mtime_ns"] is None))
     if ok:
@@ -850,56 +943,70 @@ def _valid_journal(text, managed=MANAGED):
                  and hexa(e["new_sha256"], _HEX64) and number(e["mode"], 0o7777) and number(e["mtime_ns"], 2 ** 63)
                  for e in j["replace"]) \
             and len({e["path"] for e in j["replace"]}) == len(j["replace"]) and len(j["create"]) <= 1 \
-            and all(keys(e, "path", "new_sha256") and type(e["path"]) is str and RECORD.fullmatch(e["path"])
-                    and hexa(e["new_sha256"], _HEX64) for e in j["create"])
-    if ok:
-        ok = (j["index"] is None and not j["create"]) if j["command"] == "rewrite" \
-            else (j["index"] is not None and j["head"] is not None)
+            and all(keys(e, "path", "new_sha256") and type(e["path"]) is str and hexa(e["new_sha256"], _HEX64)
+                    for e in j["create"])
+    if ok and j["command"] == "rewrite":
+        ok = j["index"] is None and not j["create"] and j["sha"] is None
+    elif ok:
+        ok = j["index"] is not None and j["head"] is not None and type(j["sha"]) is str \
+            and re.fullmatch(r"[0-9a-f]{40}", j["sha"]) is not None \
+            and all(e["path"] == f"docs/release-notes/{j['tag']}.commit"
+                    and e["new_sha256"] == _sha256((j["sha"] + "\n").encode("ascii")) for e in j["create"])
     if not ok:
         raise _Abort("journal.json is not a journal this tool writes (keys, types, or a path that is neither a "
-                     "managed file nor a release commit record)")
+                     "managed file nor the commit record of the journal's own release)")
     return j
 
 
-def _write_journal(repo, jdir, command, replace, create, index, head, managed):
-    """The journal of a transaction, in the directory jdir (which exists and is empty), flushed to disk:
-    journal.json, then backup/ and new/, the marker ARMED last; journal.json and ARMED appear by rename, whole.
-    replace: path -> (new bytes, the old bytes the decision was made on); create: path -> new bytes; index: None,
-    or (the SHA-256 the decision saw, or None for no index file; the validated tree)."""
-    journal = {"version": 2, "command": command, "head": head, "index": None, "replace": [], "create": []}
+def _write_journal(session, command, tag, sha, plan, managed):
+    """The journal of a transaction, in the journal directory (which exists and is empty), flushed to disk:
+    journal.json, then backup/ (the old bytes of the index and of each file) and new/ (the new bytes of each file
+    and of the record, and the candidate index), the marker ARMED last; journal.json and ARMED appear by rename,
+    whole. Nothing outside the journal directory is written here."""
+    repo, jdir = session.repo, session.jdir
+    journal = {"version": 3, "command": command, "tag": tag, "sha": sha, "head": plan["head"],
+               "ref": plan["ref"], "index": None, "replace": [], "create": []}
     index_data = None
-    if index is not None:
+    if plan["index"] is not None:
         path = _git_path(repo, "index", _Abort)
         st, index_data = _regular_bytes(path)
         if st is not None and index_data is None:
             raise _Abort("the index is not a regular file")
-        if (None if index_data is None else _sha256(index_data)) != index[0]:
+        if (None if index_data is None else _sha256(index_data)) != plan["index"]["sha256"]:
             raise _Abort("the index changed while the release pins were being decided")
         if _lstat(path + ".lock") is not None:
             raise _Abort(f"{path}.lock appeared: a git command is running on this index")
-        journal["index"] = {"existed": index_data is not None, "sha256": index[0], "tree": index[1],
-                            "mtime_ns": st.st_mtime_ns if index_data is not None else None}
-    for f, (new, old) in sorted(replace.items()):
+        journal["index"] = {"existed": index_data is not None, "sha256": plan["index"]["sha256"],
+                            "mtime_ns": st.st_mtime_ns if index_data is not None else None,
+                            "tree": plan["index"]["tree"], "candidate_sha256": _sha256(plan["index"]["candidate"]),
+                            "candidate_mtime_ns": plan["index"]["candidate_mtime_ns"]}
+    for f, (new, old) in sorted(plan["replace"].items()):
         st, data = _regular_bytes(os.path.join(repo, f))
         if data is None or data != old:
             raise _Abort(f"{f} changed while the release pins were being decided")
         journal["replace"].append({"path": f, "sha256": _sha256(old), "mode": stat.S_IMODE(st.st_mode),
                                    "mtime_ns": st.st_mtime_ns, "new_sha256": _sha256(new)})
-    for f, new in sorted(create.items()):
+    for f, new in sorted(plan["create"].items()):
         if _lstat(os.path.join(repo, f)) is not None:
             raise _Abort(f"{f} appeared while the release pins were being decided")
         journal["create"].append({"path": f, "new_sha256": _sha256(new)})
     text = (json.dumps(journal, indent=1, sort_keys=True) + "\n").encode("utf-8")
     _valid_journal(text, managed)             # what is written is what recover accepts
-    _write_atomic(os.path.join(jdir, "journal.json"), text)
+    _write_new(os.path.join(jdir, "journal.json.tmp"), text)
+    _fault("journal-tmp")
+    os.replace(os.path.join(jdir, "journal.json.tmp"), os.path.join(jdir, "journal.json"))
+    _fsync_dir(jdir)
+    _fault("journal-written")
     for sub in ("backup", "new"):
         os.mkdir(os.path.join(jdir, sub))
     if index_data is not None:
         _write_new(os.path.join(jdir, "backup", "index"), index_data)
-    for k, (f, (new, old)) in enumerate(sorted(replace.items())):
+    if plan["index"] is not None:
+        _write_new(os.path.join(jdir, "new", "index"), plan["index"]["candidate"])
+    for k, (f, (new, old)) in enumerate(sorted(plan["replace"].items())):
         _write_new(os.path.join(jdir, "backup", str(k)), old)
         _write_new(os.path.join(jdir, "new", str(k)), new)
-    for f, new in sorted(create.items()):
+    for f, new in sorted(plan["create"].items()):
         _write_new(os.path.join(jdir, "new", "record"), new)
     _fsync_dir(os.path.join(jdir, "backup"))
     _fsync_dir(os.path.join(jdir, "new"))
@@ -912,47 +1019,9 @@ def _write_journal(repo, jdir, command, replace, create, index, head, managed):
     _fsync_dir(os.path.dirname(jdir))
 
 
-def _clear_done(done):
-    """Remove the remains of a finished transaction, the marker FINISHED last; raises _Abort, removing nothing,
-    if `done` is not a directory holding that marker."""
-    st = _lstat(done)
-    if st is None:
-        return
-    mst, marker = _regular_bytes(os.path.join(done, "FINISHED")) if stat.S_ISDIR(st.st_mode) else (None, None)
-    if marker is None or marker.decode("ascii", "replace").strip() not in FINISHED:
-        raise _Abort(f"{done} is not the remains of a finished transaction of this tool (no marker FINISHED); "
-                     "nothing removed. Look at it, and remove it by hand if it is nothing you need")
-    for base, dirs, files in os.walk(done, topdown=False):
-        for name in files:
-            if base != done or name != "FINISHED":
-                os.unlink(os.path.join(base, name))
-        for name in dirs:
-            full = os.path.join(base, name)
-            os.unlink(full) if os.path.islink(full) else os.rmdir(full)
-    os.unlink(os.path.join(done, "FINISHED"))
-    os.rmdir(done)
-
-
-def _finish(jdir, how):
-    """The end of a transaction: the marker FINISHED, then one rename of the journal (for a commit, that rename is
-    the commit point), then the removal of the renamed directory. An error before the rename is raised; after it,
-    nothing is (what is left is `recover`'s to remove)."""
-    done = os.path.join(os.path.dirname(jdir), DONE)
-    if _lstat(done) is not None:
-        raise _Abort(f"{done} exists")
-    _write_atomic(os.path.join(jdir, "FINISHED"), (how + "\n").encode("ascii"))
-    os.rename(jdir, done)
-    try:
-        _fault("committed" if how == "committed" else "undone")
-        _fsync_dir(os.path.dirname(jdir))
-        _clear_done(done)
-    except Exception:
-        pass
-
-
-def _journal_names(jdir, sub, allowed):
-    """Problems unless the directory jdir/sub is a real directory holding only regular files named in allowed."""
-    d = os.path.join(jdir, sub) if sub else jdir
+def _journal_names(d, allowed):
+    """Problems unless d is a real directory holding only the names of allowed, each a regular file or (value
+    "dir") a real directory."""
     st = _lstat(d)
     if st is None or not stat.S_ISDIR(st.st_mode):
         return [f"{d} is not a directory"]
@@ -965,6 +1034,62 @@ def _journal_names(jdir, sub, allowed):
     return bad
 
 
+def _journal_tree_problems(jdir, count=64):
+    """Problems unless jdir holds only what a journal of this tool can hold (whatever its state)."""
+    names = {str(k): "file" for k in range(count)}
+    bad = _journal_names(jdir, JOURNAL_NAMES)
+    for sub, more in (("backup", {"index": "file"}), ("new", {"index": "file", "record": "file"})):
+        st = _lstat(os.path.join(jdir, sub))
+        if not bad and st is not None:
+            bad += _journal_names(os.path.join(jdir, sub), dict(names, **more))
+    return bad
+
+
+def _clear_done(done):
+    """Remove the remains of a finished transaction, the marker FINISHED last; raises _Abort, removing nothing,
+    unless `done` is an empty directory or a journal directory holding that marker."""
+    if _lstat(done) is None:
+        return
+    _done_problem(done)
+    for sub in ("backup", "new"):
+        _remove_tree(os.path.join(done, sub))
+    for name in sorted(os.listdir(done)):
+        if name != "FINISHED":
+            os.unlink(os.path.join(done, name))
+    if _lstat(os.path.join(done, "FINISHED")) is not None:
+        os.unlink(os.path.join(done, "FINISHED"))
+    os.rmdir(done)
+
+
+def _done_problem(done):
+    """Raises _Abort unless `done` is an empty directory or a journal directory holding the marker FINISHED."""
+    st = _lstat(done)
+    ours = st is not None and stat.S_ISDIR(st.st_mode) and not _journal_tree_problems(done)
+    if ours and os.listdir(done):
+        _, marker = _regular_bytes(os.path.join(done, "FINISHED"))
+        ours = marker is not None and marker.decode("ascii", "replace").strip() in FINISHED
+    if not ours:
+        raise _Abort(f"{done} is not the remains of a finished transaction of this tool (not empty, and no marker "
+                     "FINISHED); nothing removed. Look at it. " + ABANDON)
+
+
+def _finish(session, how):
+    """The end of a transaction: the marker FINISHED, then one rename of the journal (for a commit, that rename is
+    the commit point), then the removal of the renamed directory. An error before the rename is raised. After it
+    nothing is raised: the result is whether the remains are gone (if not, `recover` removes them)."""
+    if _lstat(session.done) is not None:
+        raise _Abort(f"{session.done} exists")
+    _write_atomic(os.path.join(session.jdir, "FINISHED"), (how + "\n").encode("ascii"))
+    os.rename(session.jdir, session.done)
+    try:
+        _fault("committed" if how == "committed" else "undone")
+        _fsync_dir(session.gitdir)
+        _clear_done(session.done)
+        return True
+    except Exception:
+        return False
+
+
 def _prefix_of(path, data):
     """Problems unless nothing has the name path, or it is a regular file holding a beginning of data (a
     temporary file of this tool, perhaps not written to its end)."""
@@ -974,48 +1099,57 @@ def _prefix_of(path, data):
     return [f"{path} is not a temporary file of this transaction; it is not removed"]
 
 
-def _rollback(repo, jdir, trusted_index=None, managed=MANAGED):
-    """Undo the transaction of the journal jdir and remove the journal; returns what was done. It first checks
+def _expected_new(path, old, tag, managed):
+    """The bytes this tool writes for a managed file that held `old` when its lines are set to tag; None if `old`
+    is not a file this tool rewrites."""
+    try:
+        new, _ = rewrite_texts({path: old.decode("utf-8")}, tag, tuple(m for m in managed if m[0] == path))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return new.get(path, old.decode("utf-8")).encode("utf-8")
+
+
+def _rollback(session, managed=MANAGED, dry=False):
+    """Undo the transaction of the journal and remove the journal; returns what was done. It first checks
     everything and raises _Abort, having changed nothing, unless the journal is one this tool wrote for this
-    repository and every file, the index and HEAD are in a state the interrupted transaction can have left
-    (trusted_index: the SHA-256 of an index this process itself left). Then it restores; it can be killed at any
-    point and run again."""
+    repository and every file, the index and HEAD are in a state the interrupted transaction can have left. Then
+    (unless dry) it restores; it can be killed at any point and run again."""
+    repo, jdir = session.repo, session.jdir
     st = _lstat(jdir)
     if st is None:
         raise _Abort(f"{jdir} does not exist")
     if not stat.S_ISDIR(st.st_mode):
-        raise _Abort(f"{jdir} is not a directory (a symbolic link or a file): not a journal of this tool; look at "
-                     "it, and remove it by hand if it is nothing you need")
-    bad = _journal_names(jdir, "", {"journal.json": "file", "journal.json.tmp": "file", "ARMED": "file",
-                                    "ARMED.tmp": "file", "backup": "dir", "new": "dir", "child": "file",
-                                    "child.tmp": "file", "index.lock.token": "file", "index.lock.token.tmp": "file",
-                                    "index.restore": "file", "FINISHED": "file", "FINISHED.tmp": "file"})
+        raise _Abort(f"{jdir} is not a directory (a symbolic link or a file): not a journal of this tool. Look at "
+                     "it. " + ABANDON)
+    bad = _journal_tree_problems(jdir)
     if bad:
-        raise _Abort("; ".join(bad))
+        raise _Abort("; ".join(bad) + ". " + ABANDON)
     armed_st, armed = _regular_bytes(os.path.join(jdir, "ARMED"))
-    jst, text = _regular_bytes(os.path.join(jdir, "journal.json"))
+    _, text = _regular_bytes(os.path.join(jdir, "journal.json"))
     if text is None:
-        if armed_st is not None or sorted(os.listdir(jdir)) not in ([], ["journal.json.tmp"]):
-            raise _Abort(f"the journal {jdir} has no journal.json but other parts: it is damaged")
-        _finish(jdir, "never armed")
+        if armed_st is not None:
+            raise _Abort(f"the journal {jdir} has ARMED but no journal.json: it is damaged. " + ABANDON)
+        # No journal.json and no ARMED: the run ended before it wrote anything outside the journal directory
+        # (nothing outside it is written before ARMED exists), whatever of its own parts the directory holds.
+        if dry:
+            return "would remove a journal that was never armed"
+        _finish(session, "never armed")
         return "the journal was not armed, so nothing had been changed; journal removed"
     if armed_st is not None and (armed is None or armed.decode("ascii", "replace").strip() != _sha256(text)):
-        raise _Abort(f"the armed journal {jdir} is damaged (ARMED does not name journal.json)")
-    j = _valid_journal(text, managed)
-    names = {str(k): "file" for k in range(len(j["replace"]))}
-    bad = _journal_names(jdir, "backup", dict(names, index="file")) if _lstat(os.path.join(jdir, "backup")) else []
-    bad += _journal_names(jdir, "new", dict(names, record="file")) if _lstat(os.path.join(jdir, "new")) else []
+        raise _Abort(f"the armed journal {jdir} is damaged (ARMED does not name journal.json). " + ABANDON)
+    try:
+        j = _valid_journal(text, managed)
+    except _Abort as e:
+        raise _Abort(f"{e}. " + ABANDON) from None
     paths = [e["path"] for e in j["replace"] + j["create"]]
-    bad += unsafe_paths(repo, paths, temps=False)
+    bad = unsafe_paths(repo, paths, temps=False)
     if bad:
-        raise _Abort("; ".join(bad))
-    index_path = _git_path(repo, "index", _Abort) if j["index"] else None
-    index_st, index_now = _regular_bytes(index_path) if j["index"] else (None, None)
-    if index_st is not None and index_now is None:
-        raise _Abort("the index is not a regular file")
+        raise _Abort("; ".join(bad) + ". " + ABANDON)
 
     if armed_st is None:
-        # Not armed: the transaction had changed nothing. Believe that only if it is so.
+        # journal.json but no ARMED: by the order of the protocol nothing was changed. Someone may have removed
+        # ARMED, though: believe it only if no listed file was changed (the index is not looked at: git itself
+        # rewrites it, and this tool does not touch it before ARMED).
         for e in j["replace"]:
             _, data = _regular_bytes(os.path.join(repo, e["path"]))
             if data is None or _sha256(data) != e["sha256"]:
@@ -1023,44 +1157,48 @@ def _rollback(repo, jdir, trusted_index=None, managed=MANAGED):
         for e in j["create"]:
             if _lstat(os.path.join(repo, e["path"])) is not None:
                 bad.append(f"{e['path']} exists")
-        if j["index"] and (None if index_now is None else _sha256(index_now)) != j["index"]["sha256"]:
-            bad.append("the index is not the one of before the transaction")
-        if _lstat(os.path.join(jdir, "child")) is not None:
-            bad.append("a git command of the transaction was started")
         if bad:
-            raise _Abort(f"the journal {jdir} is not armed (no ARMED), but the transaction has left traces: "
-                         + "; ".join(bad) + ". The journal is damaged")
-        _finish(jdir, "never armed")
+            raise _Abort(f"the journal {jdir} is not armed (no ARMED), but: " + "; ".join(bad) + ". Either ARMED "
+                         "was removed, or these files were changed since: look at them. " + ABANDON)
+        if dry:
+            return "would remove a journal that was never armed"
+        _finish(session, "never armed")
         return "the journal was not armed, so nothing had been changed; journal removed"
 
     # Armed. Check everything first.
-    backups, news, todo = {}, {}, []
+    backups, news, todo, times = {}, {}, [], []
     for k, e in enumerate(j["replace"]):
         for which, store, want in (("backup", backups, e["sha256"]), ("new", news, e["new_sha256"])):
             _, data = _regular_bytes(os.path.join(jdir, which, str(k)))
             if data is None or _sha256(data) != want:
                 bad.append(f"{os.path.join(jdir, which, str(k))} is missing or does not have its recorded SHA-256")
             store[e["path"]] = data
+        if not bad and _expected_new(e["path"], backups[e["path"]], j["tag"], managed) != news[e["path"]]:
+            bad.append(f"the journal's new bytes of {e['path']} are not its old bytes with the managed lines set "
+                       f"to {j['tag']}")
     for e in j["create"]:
         _, data = _regular_bytes(os.path.join(jdir, "new", "record"))
         if data is None or _sha256(data) != e["new_sha256"]:
             bad.append(f"{os.path.join(jdir, 'new', 'record')} is missing or does not have its recorded SHA-256")
         news[e["path"]] = data
-    if j["index"] and j["index"]["existed"]:
-        _, backups["index"] = _regular_bytes(os.path.join(jdir, "backup", "index"))
-        if backups["index"] is None or _sha256(backups["index"]) != j["index"]["sha256"]:
-            bad.append(f"{os.path.join(jdir, 'backup', 'index')} is missing or does not have its recorded SHA-256")
+    if j["index"]:
+        for name, want in (("backup/index", j["index"]["sha256"]), ("new/index", j["index"]["candidate_sha256"])):
+            _, backups[name] = _regular_bytes(os.path.join(jdir, name))
+            if want is not None and (backups[name] is None or _sha256(backups[name]) != want):
+                bad.append(f"{os.path.join(jdir, name)} is missing or does not have its recorded SHA-256")
     if bad:
-        raise _Abort("; ".join(bad))
+        raise _Abort("; ".join(bad) + ". " + ABANDON)
     for e in j["replace"]:
         full = os.path.join(repo, e["path"])
-        _, data = _regular_bytes(full)
+        st, data = _regular_bytes(full)
         have = None if data is None else _sha256(data)
         if have == e["new_sha256"] and have != e["sha256"]:
             todo.append(e)
         elif have != e["sha256"]:
             bad.append(f"{e['path']} holds neither the bytes of before the transaction nor the bytes the "
                        "transaction wrote (changed since, or missing); it is not overwritten")
+        elif st.st_mtime_ns != e["mtime_ns"]:
+            times.append(e)                   # the old bytes, written again by someone (git checkout)
         bad += _prefix_of(_temp(full, NEW_SUFFIX), news[e["path"]]) + _prefix_of(_temp(full, OLD_SUFFIX),
                                                                                   backups[e["path"]])
     for e in j["create"]:
@@ -1070,67 +1208,117 @@ def _rollback(repo, jdir, trusted_index=None, managed=MANAGED):
             bad.append(f"{e['path']} does not hold the bytes the transaction wrote (changed since); it is not "
                        "removed")
         bad += _prefix_of(_temp(full, NEW_SUFFIX), news[e["path"]])
+    # the order of the protocol: files are replaced in the journal's order, then the record is created, then
+    # INSTALL is written; an undo (marked by UNDO) restores the files in that order, then removes the record
+    undo = _lstat(os.path.join(jdir, "UNDO")) is not None
+    flags = [e in todo for e in j["replace"]]
+    record_there = any(_lstat(os.path.join(repo, e["path"])) is not None for e in j["create"])
+    installing = _lstat(os.path.join(jdir, "INSTALL")) is not None
+    bits = "".join("n" if f else "o" for f in flags)
+    if not bad:
+        if (undo and "o" in bits.strip("o")) or (not undo and "on" in bits):
+            bad.append("the managed files are not in an order of old and new that an interrupted run leaves: one "
+                       "of them was put back or rewritten since")
+        elif not undo and (record_there or installing) and not all(flags):
+            bad.append("the record exists (or the index was being installed) although not every managed file "
+                       "holds its new bytes: a file was put back since")
+        elif not undo and installing and j["create"] and not record_there:
+            bad.append(f"{j['create'][0]['path']} is not there although the index was being installed: it was "
+                       "removed since")
     if j["head"] is not None:
-        r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", "HEAD^{commit}"], capture_output=True)
-        head = r.stdout.decode(errors="replace").strip()
-        if r.returncode != 0 or head != j["head"]:
+        rc, out, _ = _run_git(repo, ["symbolic-ref", "-q", "HEAD"], error=_Abort)
+        ref = out.decode(errors="replace").strip() or None
+        if rc not in (0, 1) or ref != j["ref"]:
+            bad.append(f"HEAD is on {ref or 'no branch'}, and was on {j['ref'] or 'no branch'} when the "
+                       "transaction began (to go back first: git checkout "
+                       f"{(j['ref'] or j['head']).replace('refs/heads/', '')}, with the files left as they are)")
+        rc, out, _ = _run_git(repo, ["rev-parse", "--verify", "-q", "HEAD^{commit}"], error=_Abort)
+        head = out.decode(errors="replace").strip()
+        if rc != 0 or head != j["head"]:
             bad.append(f"HEAD is {head or 'unreadable'}, and was {j['head']} when the transaction began: the "
-                       "repository has moved on, and the state before the transaction is not restored over it")
-    lock_ours = False
+                       "repository has moved on, and the state before the transaction is not restored over it "
+                       f"(to go back first: git reset --soft {j['head']})")
+        else:
+            for e in j["create"]:
+                if _git(repo, "ls-tree", "-z", "HEAD", "--", e["path"], error=_Abort):
+                    bad.append(f"{e['path']} is a file of HEAD: this run cannot have created it")
+    index_path = index_st = index_now = None
+    lock_ours = restore_index = False
     if j["index"]:
-        cst, child = _regular_bytes(os.path.join(jdir, "child"))
-        if cst is not None:
-            try:
-                c = json.loads(child.decode("utf-8"))
-                assert type(c) is dict and sorted(c) == ["pid", "start"] and type(c["pid"]) is int and c["pid"] > 1 \
-                    and (c["start"] is None or type(c["start"]) is str)
-            except (AttributeError, AssertionError, UnicodeDecodeError, ValueError):
-                raise _Abort(f"{os.path.join(jdir, 'child')} is damaged") from None
-            now = _proc_start(c["pid"])
-            if now is not None and (now == c["start"] or "?" in (now, c["start"]) or c["start"] is None):
-                bad.append(f"the git command of the interrupted run (process {c['pid']}) is still running; try "
-                           "again when it has ended")
+        index_path = _git_path(repo, "index", _Abort)
+        index_st, index_now = _regular_bytes(index_path)
+        if index_st is not None and index_now is None:
+            raise _Abort("the index is not a regular file")
+        have = None if index_now is None else _sha256(index_now)
+        _, install = _regular_bytes(os.path.join(jdir, "INSTALL"))
+        install = install.decode("ascii", "replace").strip() if install is not None else None
+        pre = backups["backup/index"] if j["index"]["existed"] else b""
         lst, lock = _regular_bytes(index_path + ".lock")
-        _, token = _regular_bytes(os.path.join(jdir, "index.lock.token"))
         if lst is not None:
-            lock_ours = lock is not None and ((token is not None and lock == token) or (
-                j["index"]["existed"] and _sha256(lock) == j["index"]["sha256"]))
+            # index.lock is this transaction's if it holds, whole, the index of before or the index to install
+            lock_ours = lock is not None and _sha256(lock) in (_sha256(pre), install)
             if not lock_ours:
                 bad.append(f"{index_path}.lock exists: a git command is running on this index (or one died and "
                            "left its lock; git itself says how to deal with that); try again when it is gone")
-        have = None if index_now is None else _sha256(index_now)
-        if have != j["index"]["sha256"] and not (have is not None and have == trusted_index):
-            with _Probe(repo, _Abort) as probe:
-                tree = probe.tree() if index_now is not None else None
-            if tree != j["index"]["tree"]:
-                bad.append("the index is neither the one of before the transaction nor the one the transaction "
-                           f"staged (its tree is {tree}, not {j['index']['tree']}): changed since; it is not "
-                           "overwritten")
+        if have != j["index"]["sha256"]:
+            restore_index = True
+            if have is None or have != install:
+                # neither the index of before nor the installed one, byte for byte: git may have refreshed its
+                # cached file times. Accept it if every entry is an entry of one of the two.
+                with _Probe(session, _Abort, index=index_now if index_now is not None else b"") as probe:
+                    now = probe.entries() if index_now is not None else b""
+                with _Probe(session, _Abort, index=pre) as probe:
+                    before = probe.entries() if j["index"]["existed"] else b""
+                with _Probe(session, _Abort, index=backups["new/index"]) as probe:
+                    after = probe.entries()
+                if now not in (before, after):
+                    bad.append("the index is neither the one of before the transaction nor the one the transaction "
+                               "installed (its entries differ from both): it was changed since, and is not "
+                               "overwritten (git status and git diff --cached show what it holds; git reset "
+                               "<path> takes an entry back)")
+        # every other tracked file held, when the run began, the bytes of its entry in the candidate index
+        with _Probe(session, _Abort, index=backups["new/index"], mtime_ns=j["index"]["candidate_mtime_ns"]) as probe:
+            for rec in probe.git("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=no").split(b"\0"):
+                if rec and rec[1:2] != b" " and os.fsdecode(rec[3:]) not in paths:
+                    bad.append(f"{os.fsdecode(rec[3:])} (no file of this transaction) was changed or removed in the "
+                               "working tree since the run began (git diff shows how; git checkout -- <path> or "
+                               "git stash takes the change away)")
     if bad:
-        raise _Abort("; ".join(bad))
+        raise _Abort("; ".join(bad) + ". " + ABANDON)
+
+    if dry:
+        return "would restore the state of before the transaction"
 
     # Restore. From here on every state is one the checks above accept again.
+    _write_atomic(os.path.join(jdir, "UNDO"), b"the undo has begun\n")
     if j["index"]:
-        if not lock_ours:
-            if _lstat(os.path.join(jdir, "index.lock.token")) is None:
-                _write_atomic(os.path.join(jdir, "index.lock.token"),
-                              f"release-pins-txn rollback {os.urandom(16).hex()}\n".encode("ascii"))
+        tmp = os.path.join(jdir, "index.restore")
+        if _lstat(tmp) is not None:
+            os.unlink(tmp)
+        mode = stat.S_IMODE(index_st.st_mode) if index_st is not None else None
+        _write_new(tmp, pre, mode, j["index"]["mtime_ns"])
+        if lock_ours:
+            os.replace(tmp, index_path + ".lock")              # our own lock, now holding the index of before
+        else:
             try:
-                os.link(os.path.join(jdir, "index.lock.token"), index_path + ".lock")    # git's lock, exclusive
+                os.link(tmp, index_path + ".lock")             # git's lock: created exclusively, and whole
             except FileExistsError:
                 raise _Abort(f"{index_path}.lock appeared: a git command is running on this index; try again "
                              "when it is gone") from None
-        _fault("index-locked")
+            os.unlink(tmp)
+        _fault("restore-locked")
     restored = removed = 0
     for e in j["replace"] + j["create"]:
         for suffix in (NEW_SUFFIX, OLD_SUFFIX):
             if _lstat(_temp(os.path.join(repo, e["path"]), suffix)) is not None:
                 os.unlink(_temp(os.path.join(repo, e["path"]), suffix))
     for k, e in enumerate(j["replace"], 1):
+        full = os.path.join(repo, e["path"])
         if e in todo:
-            full = os.path.join(repo, e["path"])
             _put(full, backups[e["path"]], e["mode"], _temp(full, OLD_SUFFIX), mtime_ns=e["mtime_ns"])
             restored += 1
+        elif e in times:
+            os.utime(full, ns=(e["mtime_ns"], e["mtime_ns"]))
         _fault(f"restored-{k}")
     for e in j["create"]:
         full = os.path.join(repo, e["path"])
@@ -1140,128 +1328,257 @@ def _rollback(repo, jdir, trusted_index=None, managed=MANAGED):
             removed += 1
     index = ""
     if j["index"]:
-        have = None if index_now is None else _sha256(index_now)
-        if have == j["index"]["sha256"]:
+        if not restore_index:
             os.unlink(index_path + ".lock")
         elif not j["index"]["existed"]:
             os.unlink(index_path)
             os.unlink(index_path + ".lock")
             index = "; index removed (there was none)"
         else:
-            # git's protocol: the whole new index becomes index.lock (by rename, over our own lock), then the index
-            tmp = os.path.join(jdir, "index.restore")
-            if _lstat(tmp) is not None:
-                os.unlink(tmp)
-            _write_new(tmp, backups["index"], stat.S_IMODE(index_st.st_mode))
-            os.utime(tmp, ns=(j["index"]["mtime_ns"], j["index"]["mtime_ns"]))
-            os.replace(tmp, index_path + ".lock")
-            _fault("index-lock-full")
-            os.replace(index_path + ".lock", index_path)
+            os.replace(index_path + ".lock", index_path)       # git's protocol: the lock becomes the index
             _fsync_dir(os.path.dirname(index_path))
             index = "; index restored"
         _fault("index-restored")
-    _finish(jdir, "rolled back")
+    _finish(session, "rolled back")
     return f"{restored} file(s) restored, {removed} created file(s) removed{index}; journal removed"
 
 
-def _commit(repo, command, replace, create, index=None, head=None, managed=MANAGED):
-    """The commit phase: journal, replacements, creations and, with index (see _write_journal), `git add -A` on
-    the real index, whose tree must then be the validated one. Raises ValueError before anything is written if
-    another transaction is open or the lock cannot be taken; raises TransactionError after a failure, an
-    exception or a signal: rolled back, or (rolled_back False) with the journal kept."""
-    gitdir = _git_dir(repo)
-    jdir = os.path.join(gitdir, JOURNAL)
-    try:
-        lock = _lock(gitdir)
-    except _Abort as e:
-        raise ValueError(str(e)) from None
-    if lock is None:
-        raise ValueError("another release-pins transaction is running in this repository")
-    state = {"owned": False, "trusted": None}
-    try:
-        with _signals():
-            try:
-                with _masked():               # no signal between the creation of the journal and knowing of it
-                    problem = journal_problem(repo)
-                    if problem is None:
-                        os.mkdir(jdir)
-                        state["owned"] = True
-                if problem:
-                    raise ValueError(problem)
-                _write_journal(repo, jdir, command, replace, create, index, head, managed)
-                _fault("journal-armed")
-                for k, (f, (new, _old)) in enumerate(sorted(replace.items()), 1):
-                    full = os.path.join(repo, f)
-                    _put(full, new, stat.S_IMODE(os.lstat(full).st_mode), _temp(full, NEW_SUFFIX), f"writing-{k}")
-                    _fault(f"replaced-{k}")
-                for f, new in sorted(create.items()):
-                    full = os.path.join(repo, f)
-                    _write_new(_temp(full, NEW_SUFFIX), new)
-                    os.link(_temp(full, NEW_SUFFIX), full)     # atomic and exclusive: an existing file is an error
-                    os.unlink(_temp(full, NEW_SUFFIX))
-                    _fsync_dir(os.path.dirname(full))
-                    _fault("created")
-                if index is not None:
-                    _fault("git-add")
-                    _git_txn(repo, jdir, "add", "-A")
-                    _, staged = _regular_bytes(_git_path(repo, "index", _Abort))
-                    state["trusted"] = None if staged is None else _sha256(staged)
-                    _fault("added")
-                    with _Probe(repo, _Abort) as probe:        # the tree of the index as it is now, read-only
-                        tree = probe.tree()
-                    if tree != index[1]:
-                        raise _Abort(f"the index tree after `git add -A` is {tree}, not the validated {index[1]}")
-                _fault("verified")
-                _ignore_signals()
-                _finish(jdir, "committed")                     # the commit point: the rename inside
-            except BaseException as e:
-                if not state["owned"]:
-                    raise
-                _ignore_signals()
-                cause = f"{type(e).__name__.lstrip('_')}: {e}"
+def _commit(session, command, tag, sha, plan, managed=MANAGED):
+    """The commit phase (module docstring). Raises ValueError before anything is written if a journal exists;
+    raises TransactionError after a failure, an exception or a signal: rolled back, or (rolled_back False) with
+    the journal kept. Returns a note for the result line ("" normally)."""
+    repo, jdir = session.repo, session.jdir
+    state = {"owned": False}
+    with _signals():
+        try:
+            with _masked():                   # no signal between the creation of the journal and knowing of it
+                problem = _journal_at(session.gitdir)
+                if problem is None:
+                    os.mkdir(jdir)
+                    state["owned"] = True
+            if problem:
+                raise ValueError(problem)
+            _write_journal(session, command, tag, sha, plan, managed)
+            _fault("journal-armed")
+            # the new blobs, into the object database: unreachable and harmless if the transaction is undone
+            for want, data in sorted(plan["objects"].items()):
+                oid = _git(repo, "hash-object", "-w", "--no-filters", "--stdin", data=data, error=_Abort)
+                if oid.decode().strip() != want:
+                    raise _Abort(f"an object of the candidate index is {oid.decode().strip()} here, not {want}")
+                _git(repo, "cat-file", "-e", want, error=_Abort)
+            _fault("blobs")
+            for k, (f, (new, _old)) in enumerate(sorted(plan["replace"].items()), 1):
+                full = os.path.join(repo, f)
+                _put(full, new, stat.S_IMODE(os.lstat(full).st_mode), _temp(full, NEW_SUFFIX), f"writing-{k}")
+                _fault(f"replaced-{k}")
+            for f, new in sorted(plan["create"].items()):
+                full = os.path.join(repo, f)
+                _write_new(_temp(full, NEW_SUFFIX), new)
+                os.link(_temp(full, NEW_SUFFIX), full)         # atomic and exclusive: an existing file is an error
+                os.unlink(_temp(full, NEW_SUFFIX))
+                _fsync_dir(os.path.dirname(full))
+                _fault("created")
+            if plan["index"] is not None:
+                # the candidate index, completed privately: the cached times of the files as they are now
+                index_path = _git_path(repo, "index", _Abort)
+                nxt = os.path.join(jdir, "index.next")
+                st = _lstat(index_path)
+                _write_new(nxt, plan["index"]["candidate"], stat.S_IMODE(st.st_mode) if st is not None else None,
+                           plan["index"]["candidate_mtime_ns"])
+                env = dict(os.environ, GIT_INDEX_FILE=nxt)
+                rc, out, err = _run_git(repo, ["update-index", "--refresh"], env, error=_Abort)
+                if rc != 0:
+                    raise _Abort("the working tree is not what the candidate index holds: "
+                                 + (out + err).decode(errors="replace").strip())
+                tree = _git(repo, "write-tree", env=env, error=_Abort).decode().strip()
+                if tree != plan["index"]["tree"]:
+                    raise _Abort(f"the tree of the completed index is {tree}, not the validated "
+                                 f"{plan['index']['tree']}")
+                _fault("added")
+                install = _file_bytes(nxt)
+                _write_atomic(os.path.join(jdir, "INSTALL"), (_sha256(install) + "\n").encode("ascii"))
                 try:
-                    done = _rollback(repo, jdir, state["trusted"], managed)
-                except BaseException as e2:
-                    raise TransactionError(f"{cause}; THE ROLLBACK DID NOT FINISH ({type(e2).__name__.lstrip('_')}: "
-                                           f"{e2}); the journal {jdir} is kept: run `tools/release_pins.py "
-                                           "recover`", False) from None
-                raise TransactionError(f"{cause}; rolled back ({done})", True) from None
-    finally:
-        _unlock(gitdir, lock)
+                    os.link(nxt, index_path + ".lock")         # git's lock: created exclusively, and whole
+                except FileExistsError:
+                    raise _Abort(f"{index_path}.lock exists: a git command is running on this index") from None
+                _fault("index-locked")
+                os.replace(index_path + ".lock", index_path)   # git's protocol: the lock becomes the index
+                _fsync_dir(os.path.dirname(index_path))
+                _fault("installed")
+                with _Probe(session, _Abort) as probe:         # what is installed, read through a private copy
+                    if probe.index_sha256 != _sha256(install) or probe.tree() != plan["index"]["tree"]:
+                        raise _Abort("the installed index is not the validated candidate")
+            _fault("verified")
+            _defer_signals()
+            cleared = _finish(session, "committed")            # the commit point: the rename inside
+            return "" if cleared else (f" (its journal is still at {session.done}: `tools/release_pins.py "
+                                       "recover` removes it)")
+        except BaseException as e:
+            if not state["owned"]:
+                raise
+            _defer_signals()
+            cause = f"{type(e).__name__.lstrip('_')}: {e}"
+            try:
+                done = _rollback(session, managed)
+            except BaseException as e2:
+                raise TransactionError(f"{cause}; THE ROLLBACK DID NOT FINISH ({type(e2).__name__.lstrip('_')}: "
+                                       f"{e2}); the journal {jdir} is kept: run `tools/release_pins.py recover`",
+                                       False) from None
+            raise TransactionError(f"{cause}; rolled back ({done})", True) from None
 
 
-def recover(repo, managed=MANAGED):
-    """Roll back the transaction of a leftover journal, or remove the remains of a finished one; returns (exit
-    code, message). A refusal changes nothing."""
+def _state(session, managed):
+    """What state the checkout is in against the journal, for the marker of an abandoned transaction: a dict."""
+    repo, jdir = session.repo, session.jdir
+    out = {"journal": "unreadable", "overall": "unknown", "files": [], "record": None, "index": None}
+    try:
+        _, text = _regular_bytes(os.path.join(jdir, "journal.json")) \
+            if stat.S_ISDIR(os.lstat(jdir).st_mode) else (None, None)
+        j = _valid_journal(text, managed) if text is not None else None
+    except (_Abort, OSError):
+        j = None
+    if j is None:
+        return out
+    out.update(journal="valid", command=j["command"], tag=j["tag"], sha=j["sha"], head_then=j["head"])
+    kinds = []
+    for e in j["replace"]:
+        _, data = _regular_bytes(os.path.join(repo, e["path"]))
+        have = None if data is None else _sha256(data)
+        kinds.append("pre" if have == e["sha256"] else "post" if have == e["new_sha256"] else "other")
+        out["files"].append({"path": e["path"], "state": kinds[-1], "sha256_now": have, "sha256_pre": e["sha256"],
+                             "sha256_post": e["new_sha256"]})
+    for e in j["create"]:
+        _, data = _regular_bytes(os.path.join(repo, e["path"]))
+        have = None if data is None else _sha256(data)
+        there = _lstat(os.path.join(repo, e["path"])) is not None
+        kinds.append("pre" if not there else "post" if have == e["new_sha256"] else "other")
+        out["record"] = {"path": e["path"], "state": kinds[-1], "sha256_now": have, "sha256_post": e["new_sha256"]}
+    if j["index"]:
+        _, data = _regular_bytes(_git_path(repo, "index", _Abort))
+        have = None if data is None else _sha256(data)
+        _, install = _regular_bytes(os.path.join(jdir, "INSTALL"))
+        install = install.decode("ascii", "replace").strip() if install is not None else None
+        kinds.append("pre" if have == j["index"]["sha256"] else "post" if have == install else "other")
+        out["index"] = {"state": kinds[-1], "sha256_now": have, "sha256_pre": j["index"]["sha256"],
+                        "sha256_installed": install}
+    out["overall"] = kinds[0] if kinds and len(set(kinds)) == 1 and kinds[0] != "other" else "mixed"
+    return out
+
+
+def _abandon(session, managed):
+    """`recover --abandon`: (exit code, message). The journal is never deleted: it is moved, whole, into a new
+    directory <git-dir>/release-pins-txn.abandoned-<UTC time>-<n>, with a file ABANDONED.json saying what state
+    the checkout was left in. Refused if there is no journal, or if `recover` itself can deal with it."""
+    gitdir, jdir, done = session.gitdir, session.jdir, session.done
+    if _lstat(jdir) is None and _lstat(done) is None:
+        return 1, "no journal: nothing to abandon"
+    try:
+        if _lstat(done) is not None:
+            _done_problem(done)
+        if _lstat(jdir) is not None:
+            _rollback(session, managed, dry=True)
+        return 1, "refused: `recover` can deal with this journal itself; run `tools/release_pins.py recover`"
+    except _Abort as e:
+        reason = str(e)
+    state = _state(session, managed) if _lstat(jdir) is not None else {"journal": "none", "overall": "unknown"}
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    for n in range(1, 1000):
+        quarantine = os.path.join(gitdir, f"{ABANDONED}{stamp}-{n}")
+        try:
+            os.mkdir(quarantine)              # never an earlier one
+            break
+        except FileExistsError:
+            continue
+    else:
+        return 1, "refused: no free name for the quarantine directory"
+    state.update(abandoned_at=stamp, recover_said=reason)
+    _write_new(os.path.join(quarantine, "ABANDONED.json"),
+               (json.dumps(state, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    moved = []
+    if state.get("index"):                    # an index.lock that is provably this transaction's goes with it
+        lock = _git_path(session.repo, "index", _Abort) + ".lock"
+        _, data = _regular_bytes(lock)
+        ours = (state["index"]["sha256_pre"] or _sha256(b""), state["index"]["sha256_installed"])
+        if data is not None and _sha256(data) in ours:
+            os.rename(lock, os.path.join(quarantine, "index.lock"))
+            moved.append("its own index.lock")
+    for path, name in ((jdir, "journal"), (done, "done")):
+        if _lstat(path) is not None:
+            os.rename(path, os.path.join(quarantine, name))
+            moved.append(path)
+    _fsync_dir(quarantine)
+    _fsync_dir(gitdir)
+    files = ", ".join(f"{f['path']}: {f['state']}" for f in state.get("files", [])
+                      + ([state["record"]] if state.get("record") else []))
+    return EXIT_ABANDONED, (
+        f"ABANDONED, not recovered: {' and '.join(moved)} moved to {quarantine} (nothing deleted, nothing restored). "
+        f"The checkout was left {state['overall']}" + (f" ({files}; index: {state['index']['state']})"
+                                                       if state.get("index") else f" ({files})" if files else "")
+        + ". THE CHECKOUT IS NOT VERIFIED: check, rewrite and record-release refuse until it has been put right "
+        f"by hand and `tools/release_pins.py recover --clear-abandoned {os.path.basename(quarantine)}` has "
+        "accepted it")
+
+
+def _clear_abandoned(session, name, managed):
+    """`recover --clear-abandoned NAME`: (exit code, message). Removes that quarantine directory, but only if no
+    journal is open and the checkout is in order: the check passes, and the managed files and the commit records
+    in the working tree are what the index holds."""
+    gitdir, base = session.gitdir, os.path.basename(name.rstrip("/"))
+    if not re.fullmatch(re.escape(ABANDONED) + r"[0-9]{8}T[0-9]{6}Z-[0-9]+", base) \
+            or os.path.dirname(name.rstrip("/")) not in ("", gitdir) or base not in _quarantines(gitdir):
+        return 1, (f"refused: {name} is not an abandoned journal of this repository ("
+                   + (", ".join(_quarantines(gitdir)) or "there is none") + ")")
+    if _lstat(session.jdir) is not None or _lstat(session.done) is not None:
+        return 1, "refused: a journal is open; run `tools/release_pins.py recover` first"
+    texts, tracked, scan = repo_state(session.repo, managed)
+    bad = check_tree(texts, tracked, managed, scan)
+    with _Probe(session, _Abort) as probe:
+        out = probe.git("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all", "--",
+                        *managed_files(managed), "docs/release-notes")
+    for rec in out.split(b"\0"):
+        path = os.fsdecode(rec[3:])
+        if rec and rec[1:2] != b" " and (path in managed_files(managed) or RECORD.fullmatch(path)):
+            bad.append(f"{path}: the working tree does not hold what the index holds (git status)")
+    if bad:
+        return 1, ("refused: the checkout is not in order; nothing removed: " + "; ".join(bad))
+    _remove_tree(os.path.join(gitdir, base))
+    left = _quarantines(gitdir)
+    return 0, (f"{base} removed: the check passes and the managed files and records are what the index holds"
+               + (f"; still there: {', '.join(left)}" if left else ""))
+
+
+def recover(repo, mode=None, name=None, managed=MANAGED):
+    """Roll back the transaction of a leftover journal, or remove the remains of a finished one. mode "abandon":
+    move the journal aside instead (see _abandon); mode "clear": remove an abandoned journal (see
+    _clear_abandoned). Returns (exit code, message). A refusal changes nothing."""
     try:
         gitdir = _git_dir(repo)
         jdir, done = os.path.join(gitdir, JOURNAL), os.path.join(gitdir, DONE)
-        if _lstat(jdir) is None and _lstat(done) is None:
-            return 0, "no journal: nothing to recover"      # and nothing written, not even the lock file
-        lock = _lock(gitdir)
-    except (_Abort, OSError) as e:
-        return 1, f"recovery not started: {e}"
-    if lock is None:
-        return 1, "a release-pins transaction is running in this repository; nothing recovered"
-    refused = True
-    try:
-        with _signals():
+        leftovers = [p for p in (os.path.join(gitdir, LOCK), os.path.join(gitdir, PROBE)) if _lstat(p) is not None]
+        if mode is None and _lstat(jdir) is None and _lstat(done) is None and not leftovers:
+            return 0, "no journal: nothing to recover"      # and nothing written
+        with _signals(), _Session(repo) as session:    # the session removes a killed command's lock file and directory
+            _defer_signals()                  # nothing but SIGKILL interrupts a recovery
+            if mode == "abandon":
+                return _abandon(session, managed)
+            if mode == "clear":
+                return _clear_abandoned(session, name, managed)
             message = ""
             if _lstat(done) is not None:
                 _clear_done(done)
                 message = "the remains of a finished transaction removed"
             if _lstat(jdir) is not None:
-                message = _rollback(repo, jdir, None, managed)
-            refused = False
-            return 0, message or "no journal: nothing to recover"
+                message = _rollback(session, managed)
+                _clear_done(done)             # if the rollback could not remove them itself: an error here
+            return 0, message or "no journal: nothing to recover (what a killed command left was removed)"
     except Interrupted as e:
-        return 1, f"recovery interrupted by {e}; run it again"
+        return 1, f"recovery interrupted by {e} before it changed anything; run it again"
+    except ValueError as e:
+        return 1, f"recovery not started: {e}"
     except (_Abort, SystemExit) as e:
         return 1, f"recovery refused, nothing changed, the journal is kept: {e}"
     except Exception as e:      # an I/O error in the middle: every state on the way is one recover accepts again
         return 1, f"recovery did not finish ({type(e).__name__}: {e}); the journal is kept, run it again"
-    finally:
-        _unlock(gitdir, lock, keep=refused)
 
 
 def check(repo, managed=MANAGED):
@@ -1273,9 +1590,9 @@ def check(repo, managed=MANAGED):
 
 
 def rewrite(repo, tag, managed=MANAGED):
-    """Set the managed lines to tag, as one transaction (no index). Raises ValueError, having written nothing, if
-    it refuses; Interrupted if a signal came before anything was written; TransactionError if the writing failed
-    (rolled back, or the journal kept)."""
+    """Set the managed lines to tag, as one transaction (no index). Returns (changes, note). Raises ValueError,
+    having written nothing, if it refuses; Interrupted if a signal came before anything was written;
+    TransactionError if the writing failed (rolled back, or the journal kept)."""
     with _signals():
         problem = journal_problem(repo)
         if problem:
@@ -1285,16 +1602,20 @@ def rewrite(repo, tag, managed=MANAGED):
         bad = unsafe_paths(repo, managed_files(managed))
         if bad:
             raise ValueError("\n".join(bad))
+        note = ""
         if new:
-            _commit(repo, "rewrite", {f: (text.encode("utf-8"), scan[f]) for f, text in new.items()}, {},
-                    managed=managed)
-        return changes
+            plan = {"replace": {f: (text.encode("utf-8"), scan[f]) for f, text in new.items()}, "create": {},
+                    "objects": {}, "index": None, "head": None, "ref": None}
+            with _Session(repo) as session:
+                note = _commit(session, "rewrite", tag, None, plan, managed)
+        return changes, note
 
 
 def _index_scope(probe):
-    """(problems, before, after) of the candidate index against HEAD: for every path whose mode or object differs,
-    its bytes in HEAD and in the index (None: not there, or not a regular file), for staged_scope; and the
-    problems that are not about bytes: an entry that is not a regular file (a symbolic link, an embedded
+    """(problems, before, after, objects) of the candidate index against HEAD: for every path whose mode or object
+    differs, its bytes in HEAD and in the index (None: not there, or not a regular file), for staged_scope; the
+    objects of the index that HEAD does not have (object id -> bytes); and the problems that are not about
+    bytes: an entry that is not a regular file (a symbolic link, an embedded
     repository staged as a gitlink), a changed mode, an unmerged entry. A git command that fails is an error,
     never 'not there'."""
     head, cand, bad = {}, {}, []
@@ -1310,7 +1631,7 @@ def _index_scope(probe):
             if stage != "0":
                 bad.append(f"{os.fsdecode(path)}: unmerged in the index")
             cand[os.fsdecode(path)] = (mode, oid)
-    before, after = {}, {}
+    before, after, objects = {}, {}, {}
     for p in sorted(set(head) | set(cand)):
         h, c = head.get(p), cand.get(p)
         if h == c:
@@ -1323,89 +1644,122 @@ def _index_scope(probe):
             bad.append(f"{p}: its mode changed ({h[0]} -> {c[0]})")
         before[p] = probe.git("cat-file", "blob", h[1]) if h and h[0] in ("100644", "100755") else None
         after[p] = probe.git("cat-file", "blob", c[1]) if c and c[0] in ("100644", "100755") else None
-    return bad, before, after
+        if after[p] is not None:
+            objects[c[1]] = after[p]
+    return bad, before, after, objects
+
+
+def _not_staged(err, paths):
+    """Problems from the stderr of a `git add -n` that failed: the paths git would not stage, and why."""
+    text = err.decode(errors="replace")
+    why = ("outside the sparse-checkout definition" if "sparse-checkout" in text
+           else "ignored by a gitignore rule" if "ignored" in text else None)
+    named = [p for p in paths if p in text.split("\n")]
+    if why and named:
+        return [f"{p}: {why}, so `git add -A` would not stage it" for p in named]
+    return ["`git add` would not stage " + ", ".join(paths) + ": " + " ".join(text.split())]
+
+
+def _decide(session, tag, sha, record, old, managed):
+    """The decision phase of record-release, with nothing written outside the session's private directory:
+    (problems, plan). plan is None if there are problems, or if the index already holds exactly the change."""
+    repo = session.repo
+    with _Probe(session) as probe:
+        texts, _, scan = repo_state(repo, managed, probe.env)
+        try:
+            new, _ = rewrite_texts(texts, tag, managed)
+        except ValueError as e:
+            return str(e).split("\n"), None
+        bad = unsafe_paths(repo, managed_files(managed) + [record])
+        if bad:
+            return bad, None
+        # what `git add -A` would silently not stage (the earlier tool exited 0 and left such a file unstaged)
+        for rec in probe.git("ls-files", "-v", "-z", "--", *managed_files(managed)).split(b"\0"):
+            if rec and (rec[:1].islower() or rec[:1] in (b"S", b"s")):
+                bad.append(f"{os.fsdecode(rec[2:])}: its index entry has the assume-unchanged or skip-worktree bit, "
+                           "so `git add -A` would not stage it (git update-index --no-assume-unchanged "
+                           "--no-skip-worktree)")
+        there = managed_files(managed) + ([record] if old is not None else [])
+        rc, _, err = _run_git(repo, ["add", "-n", "--", *there], probe.env)
+        if rc != 0:                           # a dry run: git names the paths it would not stage
+            bad += _not_staged(err, there)
+        if old is None:                       # the record to create: the same dry run, in a private work tree
+            tree = os.path.join(probe.dir, "worktree")
+            os.makedirs(os.path.dirname(os.path.join(tree, record)))
+            _write_new(os.path.join(tree, record), (sha + "\n").encode("ascii"))
+            rc, _, err = _run_git(tree, ["add", "-n", "--", record],
+                                  dict(probe.env, GIT_DIR=session.gitdir, GIT_WORK_TREE=tree))
+            if rc != 0:
+                bad += _not_staged(err, [record])
+        rc, _, err = _run_git(repo, ["check-ignore", "-q", "--", record], probe.env)
+        if rc == 0:
+            if not any(b.startswith(record + ": ignored") for b in bad):
+                bad.append(f"{record}: ignored by a gitignore rule, so `git add -A` would not stage it")
+        elif rc != 1:
+            raise SystemExit(f"release-pins: git check-ignore failed: {err.decode(errors='replace').strip()}")
+        index_path = _git_path(repo, "index")
+        if _lstat(index_path + ".lock") is not None:
+            bad.append(f"{index_path}.lock exists: a git command is running on this index (or one died and left "
+                       "its lock); nothing is written while it is there")
+        if bad:
+            return bad, None
+        head = probe.git("rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+        ref = probe.git("symbolic-ref", "-q", "HEAD", ok=(0, 1)).decode().strip() or None
+        replace = {f: (text.encode("utf-8"), scan[f]) for f, text in new.items()}
+        create = {} if old is not None else {record: (sha + "\n").encode("ascii")}
+        blobs = {f: new_old[0] for f, new_old in replace.items()}
+        blobs.update(create)
+        tree_now = probe.tree()               # the tree of the index as it is (None: e.g. unmerged entries)
+        # the candidate index: what `git add -A` stages now, then the bytes the commit phase would write
+        probe.git("add", "-A")
+        for f, data in sorted(blobs.items()):
+            oid = probe.git("hash-object", "-w", "--path", f, "--stdin", data=data).decode().strip()
+            entry = probe.git("ls-files", "-s", "-z", "--", f)
+            mode = entry.split(b" ", 1)[0].decode() if entry else "100644"
+            probe.git("update-index", "--add", "--cacheinfo", f"{mode},{oid},{f}")
+        tracked = set(os.fsdecode(p) for p in probe.git("ls-files", "-z").split(b"\0")) - {""}
+        after = {p: blobs[p] if p in blobs else scan[p] if p in scan else _read_bytes(repo, p)
+                 for p in sorted(tracked)}
+        texts = {f: (_text(after.get(f)) if f in tracked else None) for f in managed_files(managed)}
+        bad = check_tree(texts, tracked, managed, after)
+        scope, before, staged, objects = _index_scope(probe)
+        bad += scope + staged_scope(before, staged, tag, sha, managed)
+        if bad:
+            return bad, None
+        want = probe.git("write-tree").decode().strip()
+        if not blobs and tree_now == want:
+            return [], None      # the index already holds exactly this: nothing to write
+        st, candidate = _regular_bytes(probe.index)
+        return [], {"replace": replace, "create": create, "objects": objects, "head": head, "ref": ref,
+                    "index": {"sha256": probe.index_sha256, "tree": want, "candidate": candidate,
+                              "candidate_mtime_ns": st.st_mtime_ns}}
 
 
 def record_release(repo, tag, sha, managed=MANAGED):
-    """The post-release pins job; returns problems (empty: the index holds exactly the intended change). With
-    problems nothing was written: not the working tree, not the index, not the object database. Raises
-    Interrupted if a signal came before anything was written, TransactionError if the commit phase failed (rolled
-    back, or the journal kept)."""
+    """The post-release pins job; returns (problems, note) (no problems: the index holds exactly the intended
+    change). With problems nothing was written: not the working tree, not the index, not the object database.
+    Raises Interrupted if a signal came before anything was written, TransactionError if the commit phase failed
+    (rolled back, or the journal kept)."""
     with _signals():
         problem = journal_problem(repo)
         if problem:
-            return [problem]
+            return [problem], ""
         if not re.fullmatch(TAG, tag or ""):
-            return [f"{tag!r} is not a release tag vX.Y.Z"]
+            return [f"{tag!r} is not a release tag vX.Y.Z"], ""
         if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
-            return [f"{sha!r} is not a full lower-case commit hash"]
+            return [f"{sha!r} is not a full lower-case commit hash"], ""
         record = f"docs/release-notes/{tag}.commit"
         old = _read_bytes(repo, record)
         if old is not None and old.decode("utf-8", "replace").strip() != sha:
-            return [f"{record} exists and holds another commit; a record is never rewritten"]
-        with _Probe(repo) as probe:
-            texts, _, scan = repo_state(repo, managed, probe.env)
-            try:
-                new, _ = rewrite_texts(texts, tag, managed)
-            except ValueError as e:
-                return str(e).split("\n")
-            bad = unsafe_paths(repo, managed_files(managed) + [record])
-            # what `git add -A` would silently not stage (the earlier tool exited 0 and left such a file unstaged)
-            for rec in probe.git("ls-files", "-v", "-z", "--", *managed_files(managed)).split(b"\0"):
-                if rec and (rec[:1].islower() or rec[:1] in (b"S", b"s")):
-                    bad.append(f"{os.fsdecode(rec[2:])}: its index entry has the assume-unchanged or skip-worktree "
-                               "bit, so `git add -A` would not stage it (git update-index --no-assume-unchanged "
-                               "--no-skip-worktree)")
-            r = subprocess.run(["git", "-C", repo, "add", "-n", "--", *managed_files(managed)], capture_output=True,
-                               env=probe.env)
-            if r.returncode != 0:             # a dry run: git names the paths outside a sparse-checkout definition
-                lines = r.stderr.decode(errors="replace").split("\n")
-                outside = [f for f in managed_files(managed) if f in lines]
-                bad += [f"{f}: outside the sparse-checkout definition, so `git add -A` would not stage it"
-                        for f in outside] or [f"`git add` would not stage the managed files: {' '.join(lines)}"]
-            r = subprocess.run(["git", "-C", repo, "check-ignore", "-q", "--", record], capture_output=True,
-                               env=probe.env)
-            if r.returncode == 0:
-                bad.append(f"{record}: ignored by a gitignore rule, so `git add -A` would not stage it")
-            elif r.returncode != 1:
-                raise SystemExit(f"release-pins: git check-ignore failed: {r.stderr.decode(errors='replace').strip()}")
-            if _lstat(_git_path(repo, "index") + ".lock") is not None:
-                bad.append(f"{_git_path(repo, 'index')}.lock exists: a git command is running on this index (or "
-                           "one died and left its lock); nothing is written while it is there")
-            if bad:
-                return bad
-            head = probe.git("rev-parse", "--verify", "HEAD^{commit}").decode().strip()
-            replace = {f: (text.encode("utf-8"), scan[f]) for f, text in new.items()}
-            create = {} if old is not None else {record: (sha + "\n").encode("ascii")}
-            candidate = {f: new_old[0] for f, new_old in replace.items()}
-            candidate.update(create)
-            tree_now = probe.tree()           # the tree of the index as it is (None: e.g. unmerged entries)
-            # the candidate index: what `git add -A` stages now, then the bytes the commit phase would write
-            probe.git("add", "-A")
-            for f, data in sorted(candidate.items()):
-                blob = probe.git("hash-object", "-w", "--path", f, "--stdin", data=data).decode().strip()
-                entry = probe.git("ls-files", "-s", "-z", "--", f)
-                mode = entry.split(b" ", 1)[0].decode() if entry else "100644"
-                probe.git("update-index", "--add", "--cacheinfo", f"{mode},{blob},{f}")
-            tracked = set(os.fsdecode(p) for p in probe.git("ls-files", "-z").split(b"\0")) - {""}
-            after = {p: candidate[p] if p in candidate else scan[p] if p in scan else _read_bytes(repo, p)
-                     for p in sorted(tracked)}
-            texts = {f: (_text(after.get(f)) if f in tracked else None) for f in managed_files(managed)}
-            bad = check_tree(texts, tracked, managed, after)
-            scope, before, staged = _index_scope(probe)
-            bad += scope + staged_scope(before, staged, tag, sha, managed)
-            if bad:
-                return bad
-            want = probe.git("write-tree").decode().strip()
-            if not candidate and tree_now == want:
-                return []        # the index already holds exactly this: nothing to write
-            index = (probe.index_sha256, want)
-        # the probe is gone before the commit phase: a killed run leaves the journal and no temporary directory
+            return [f"{record} exists and holds another commit; a record is never rewritten"], ""
         try:
-            _commit(repo, "record-release", replace, create, index, head, managed)
+            with _Session(repo) as session:
+                bad, plan = _decide(session, tag, sha, record, old, managed)
+                if bad or plan is None:
+                    return bad, ""
+                return [], _commit(session, "record-release", tag, sha, plan, managed)
         except ValueError as e:
-            return str(e).split("\n")
-        return []
+            return str(e).split("\n"), ""
 
 
 def _say(text):
@@ -1443,7 +1797,7 @@ def main(argv):
         repo = argv[2] if len(argv) == 3 else "."
         with _signals(keep=True):
             try:
-                changes = rewrite(repo, argv[1])
+                changes, note = rewrite(repo, argv[1])
             except ValueError as e:
                 for line in str(e).split("\n"):
                     _say(f"release-pins: rewrite refused: {line}")
@@ -1454,34 +1808,41 @@ def main(argv):
             except TransactionError as e:
                 _say(f"release-pins: rewrite failed while writing: {e}")
                 return 1
-            _ignore_signals()
+            _defer_signals()
             for f, n, old, new in changes:
                 _say(f"release-pins: {f}:{n}: {old!r} -> {new!r}")
             _say(f"release-pins: rewrite to {argv[1]}: {len(changes)} line(s) changed"
-                 + ("" if changes else " (nothing to change)"))
+                 + ("" if changes else " (nothing to change)") + note)
             return 0
     if argv[:1] == ["record-release"] and len(argv) in (3, 4):
         repo = argv[3] if len(argv) == 4 else "."
         with _signals(keep=True):
             try:
-                bad = record_release(repo, argv[1], argv[2])
+                bad, note = record_release(repo, argv[1], argv[2])
             except Interrupted as e:
                 _say(f"release-pins: record-release interrupted by {e} before anything was written")
                 return 1
             except TransactionError as e:
                 _say(f"release-pins: record-release failed while writing: {e}")
                 return 1
-            _ignore_signals()
+            _defer_signals()
             for b in bad:
                 _say(f"release-pins: record-release refused: {b}")
             if not bad:
                 _say(f"release-pins: record-release {argv[1]}: staged docs/release-notes/{argv[1]}.commit and the "
-                     "managed lines, nothing else")
+                     "managed lines, nothing else" + note)
             return 0 if not bad else 1
-    if argv[:1] == ["recover"] and len(argv) <= 2:
-        rc, message = recover(argv[1] if len(argv) == 2 else ".")
-        _say(f"release-pins: recover: {message}")
-        return rc
+    if argv[:1] == ["recover"]:
+        mode, name, rest = None, None, argv[1:]
+        if rest[:1] == ["--abandon"]:
+            mode, rest = "abandon", rest[1:]
+        elif rest[:1] == ["--clear-abandoned"] and len(rest) >= 2:
+            mode, name, rest = "clear", rest[1], rest[2:]
+        if len(rest) <= 1 and not any(a.startswith("--") for a in rest):
+            with _signals(keep=True):
+                rc, message = recover(rest[0] if rest else ".", mode, name)
+            _say(f"release-pins: recover: {message}")
+            return rc
     print(__doc__.split("Usage:")[1].split("Exit:")[0].rstrip(), file=sys.stderr)
     return 2
 
