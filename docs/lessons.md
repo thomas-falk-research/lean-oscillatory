@@ -102,6 +102,22 @@ able to fail.
     each wait end by itself before the harness limit (110 minutes) and start the next one at once. A scheduled
     message does not keep the session alive. (50, 57)
 
+**Added 2026-12-02 (owner decision, `docs/decisions/2026-12-02-session21-owner-decisions-2.md`, point 6).**
+23. Removing, renaming or moving a module reconciles its build products under `.lake/build/` in the same operation;
+    `make inventory` (run by `verify_all` before its first step) checks this read-only and prints the exact files; it
+    never deletes. (69)
+24. A repository-wide rewrite never touches records: managed lines are rewritten inside their slots only, and an
+    occurrence of no class fails. (70)
+25. An agent gets its own temporary directory and never deletes by pattern in a shared one; a brief says so. (71)
+26. "Run every CI command locally" does not cover another tool version on the runner: read the first CI run of every
+    new test and workflow line before building on it. (72)
+27. A time in a record is read from a command, a commit or a tool's record at the moment of writing, never
+    estimated; an estimate found later is corrected by an appended row. (73)
+28. A check's verdict is its own exit status, read directly: never the status of a pipeline that ends in a pager,
+    `tail`, `grep` or `tee`. Log first to a file, then read the status, then act. (74)
+29. An evidence check is relative to its subject: what satisfies it must be reachable from the commit under check,
+    not from another local branch, worktree or scratch reference. (75)
+
 **Lean and Mathlib facts at this pin** (not cautions, just facts):
 - `ContDiff ℝ ⊤` means analytic; write `∞` with `open scoped ContDiff`, or a numeral. (12)
 - After moving a module, delete its old build outputs, or the stale-build check fails. (30)
@@ -650,3 +666,41 @@ unseen just the same. Rule (lessons 9 again): read the CI result of each push be
     provers and outside the lock. Rule: every brief names the one allowed way to run Lean, also for agents that
     are asked only to read. (d) A referee that proves parts of what it reviews is useful and changes its role:
     record it where the parts are described, and let a fresh agent rewrite what the referee wrote.
+
+69. **Two removed modules' build products cost a four-hour run (2026-12-01, session 20; rule entered 2026-12-02).**
+    On 4495da7 the sources of two draft modules had been removed and their 16 build products left under
+    `.lake/build/`; `make verify-all` failed closed only in the replay's stale-build step, after the expensive build
+    (`docs/replay/2026-12-01-session20-4495da7-verify-all-fail-closed.txt`). The check did what it is for; it came too
+    late. Since session 21 a read-only inventory with three modes (`tools/src/inventory.rs`) runs before the first step
+    and names the files and the commands to move them; it never deletes (owner decision 7 of 2026-12-01).
+
+70. **A line-wide pin rewrite changed a session log (2026-12-02, session 20).** The post-release job rewrote every
+    line that matched a pin pattern and so changed one row of a past log. The correction made one definition of the
+    managed pins (`tools/release_pins.py`), rewritten inside their tag slots only, with every other occurrence
+    classified or failing (`docs/decisions/2026-12-02-release-pins-correction.md`).
+
+71. **An agent's clean-up deleted a running gate's directory (2026-12-02, session 21).** An agent cleared its own
+    leftovers with a pattern in the shared temporary directory and removed the directory a push gate's test was
+    writing; the gate failed with an error that pointed nowhere near the cause, and was found only because the agent
+    reported it. From then on every brief names a private `TMPDIR` and forbids deletion by pattern outside it.
+
+72. **A test passed locally and failed on the runner's cargo (2026-12-02, session 21).** A new Rust test located a
+    built example two directories above the test binary. That holds for the session's cargo and not for the runner's
+    newer layout; the same command line had been run locally, as rule 18 asks, and proved nothing about the other
+    version. The first fix still failed with a separate build directory, which the lead then reproduced locally.
+
+73. **Four times in a session log were estimates (2026-12-02, session 21).** The lead wrote "17:02" for a commit
+    made at 16:58:48Z, and three ranges from memory. Appended rows give the times from git and from tool records; the
+    estimated rows stay. Rule 15 already said it for referees' provenance; it holds for every time in a record.
+
+74. **A pipe hid a failed check, twice in one family (2026-12-02, session 21).** The lead wrote
+    `make docs-check | tail -1 && git push`: the pipeline's status was `tail`'s, and a commit with a failing path
+    citation was pushed. Lesson 2 (a checker's verdict is its acceptance line) and this are one rule from two sides:
+    the producer's status must survive the logging. The gate is run alone, its output to a file, its status read,
+    and only then anything else.
+
+75. **A path check was satisfied by an unmerged local branch (2026-12-02, session 21).** `tools/check_docs.py` accepted
+    a cited path that exists "in history", searched with `--all`; the lead's local worktree branch had the files, the
+    runner's clone did not, and `quick` failed on two intermediate commits whose record cited files that entered one
+    commit later (also a breach of rule 14 by the lead). The check is made relative to the commit under check, with
+    a regression for a path that exists only on an unrelated local branch (owner decision of 2026-12-02).
