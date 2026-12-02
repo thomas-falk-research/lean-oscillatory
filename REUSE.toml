@@ -72,6 +72,13 @@ path = ["docs/api.json", "docs/replay/plants/**"]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
 
+# The frozen fixture matrix of the development residual evaluator (docs/dev/residual-evaluator-spec.md): test data of
+# the software, read by both implementations' test suites; JSON and byte-exact inputs cannot carry a header.
+[[annotations]]
+path = "docs/dev/residual-fixtures-v0/**"
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Third-party files redistributed unmodified for verification (owner decision 2026-11-08).
 [[annotations]]
 path = "stamps/roots/digicert-trusted-root-g4.pem"

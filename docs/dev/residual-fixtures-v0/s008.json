@@ -1,0 +1,1 @@
+{"format": "oscint-residual-input/0", "d": 1, "hops": [{"z": [1], "re": "1", "im": "0"}, {"z": [-1], "re": "1", "im": "0"}], "t": ".5", "datum": [{"x": [0], "re": "1", "im": "0"}], "candidate": [[{"x": [0], "re": "1", "im": "0"}]], "digits": 6}
