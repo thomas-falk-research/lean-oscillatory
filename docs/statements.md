@@ -2621,6 +2621,11 @@ these statements are not frozen. The files are in the history at commit 01d8042,
 after the release, before the freeze. Until then this section, the registration of the numeric test and its result,
 and the plant record are documentation; nothing here is a claim of the repository.
 
+**Returned to the tree on 2026-12-02 (session 21), before the freeze.** The four files were restored from commit
+01d8042 byte for byte (`git diff 01d8042` on them is empty), with the two imports in `OscInt/API.lean` and the one in
+`Challenge.lean` that the removal had taken out. The statements are those drafted and tested in session 20; nothing
+in them was changed, and no proof of them exists. The paragraph above stays as the record of release 0.8.0.
+
 Order. As batches CHEB and SPLIT: the statements in `OscInt/Statements/FiniteRangeCone.lean`, sanity theorems with
 planted controls, a challenge file (`Challenge/FiniteRangeCone.lean`) and a comparator (`comparator-CONE.json`), a
 registered numeric test (`docs/prereg/2026-11-30-CONE.md`) before the freeze. What differs from "statement first",
