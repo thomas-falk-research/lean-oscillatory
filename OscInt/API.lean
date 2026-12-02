@@ -55,6 +55,8 @@ import OscInt.Front.ChebPropagationAssembly
 import OscInt.Front.ChebPropagationFinal
 import OscInt.Front.SplitTaylorSanity
 import OscInt.Front.FiniteRangeConeSanity
+import OscInt.Front.FiniteRangeConeAssembly
+import OscInt.Front.FiniteRangeConeFinal
 import OscInt.Front.SplitTaylorAssembly
 import OscInt.Front.SplitTaylorFinal
 import OscInt.Front.FiniteRangePropagationAssembly
