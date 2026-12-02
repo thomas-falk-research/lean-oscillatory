@@ -15,7 +15,9 @@ or `proved_by` name. Every release lists its statement changes, even when there 
 ### Statement changes
 
 Batch CONE (`OscInt/Statements/FiniteRangeCone.lean`, stamp `stamps/20261202T165633Z-21affbe4ee5e`): five new entries, CONE-W, CONE-T, CONE-A,
-CONE-X and CONE-E, stated and frozen on 2026-12-02; blind review pending, not proved. No existing entry changes.
+CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped
+`stamps/20261202T180034Z-4ba28023dd56`; proved in Lean on 2026-12-02 (route `docs/proof-CONE.md`); replay and post-proof
+reviews pending. No existing entry changes.
 
 ## v0.8.0 — 2026-12-02
 

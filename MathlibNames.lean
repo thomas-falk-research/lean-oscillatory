@@ -543,3 +543,9 @@ import Mathlib
 #check @tsum_mul_left
 #check @Complex.norm_I
 #check @norm_mul
+-- Batch CONE, names used by the compiled parts beyond the route's list (docs/proof-CONE.md, section 8)
+#check @HasDerivAt.congr_of_eventuallyEq
+#check @HasDerivAt.congr_deriv
+#check @div_le_div_of_nonneg_left
+#check @div_mul_div_comm
+#check @mul_nonpos_of_nonpos_of_nonneg
