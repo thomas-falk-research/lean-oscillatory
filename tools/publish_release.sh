@@ -11,12 +11,14 @@
 #   tools/publish_release.sh --body vX.Y.Z <commit> <run id> <owner/repo>   # the release body (release-candidate.yml)
 #   tools/publish_release.sh --self-test     # the offline checks against planted defects (no network, no gh login)
 #   tools/publish_release.sh --requirements  # check the tools below and print what is missing (no network)
-# Requirements, checked before anything else is done (macOS as shipped is enough, plus git and gh): bash 3.2 or
-# newer; git; gh (GitHub CLI, logged in) with `gh attestation` (2.49 or newer); one SHA-256 tool out of sha256sum,
-# shasum and openssl (the first that hashes two known inputs correctly is used); and the standard tools awk, cmp,
-# find, grep, ls, mktemp, rm, sed, sort, tr and wc (--self-test also uses basename, cat, chmod, cp, cut, dirname, ln,
-# mkdir, mkfifo, mv and uname, and does not need gh: without gh it says so and still runs every check). Only POSIX
-# options are used, so GNU coreutils and findutils should not be needed on macOS. That is not established yet: the
+# Requirements, checked before anything else is done: bash 3.2 or newer; git; gh (GitHub CLI), logged in
+# (`gh auth token` answers) and with a `gh attestation verify` that has the flags --signer-workflow, --source-ref
+# and --source-digest; one SHA-256 tool out of sha256sum, shasum and openssl (the first that hashes two known inputs
+# correctly is used, and where a second one does, every digest is computed by both and they must agree); and the
+# standard tools awk, cmp, find, grep, ls, mktemp, rm, sed, sort, tr and wc (--self-test also uses basename, cat,
+# chmod, cp, cut, dirname, ln, mkdir, mkfifo, mv and uname, and does not need gh or a login: it reports them apart
+# and still runs every check). Only POSIX options are used, so GNU coreutils and findutils should not be needed on
+# macOS. That is not established yet: the
 # self-test runs under simulated BSD tools (scripts that refuse GNU-only options), which is not macOS. Until the
 # self-test has passed on a Mac, run there, from the repository root,
 #   bash tools/publish_release.sh --self-test > publish-self-test.txt 2>&1; echo "exit status $?"
@@ -24,9 +26,9 @@
 # tool chosen, the counts) and the line `publish-release self-test: PASS` or `publish-release self-test: FAIL`.
 # The release-candidate run summary prints the exact commands. Before anything is created it checks that:
 # - the run is a successful release-candidate dispatch on main for exactly <commit>, and <commit> is on origin/main;
-# - the run's artifact has exactly the three assets, each a regular file (no symbolic link, no second hard link, no
-#   other entry), SHA256SUMS lists exactly the other two once each, they match it, and they equal the files of
-#   <commit>;
+# - the run's artifact holds exactly dist/ with the three assets and body/ with notes.md, each file a regular file
+#   (no symbolic link, no second hard link, no other entry anywhere), SHA256SUMS lists exactly the other two assets
+#   once each, they match it, and they equal the files of <commit>;
 # - the release body is byte for byte the body that --body builds from <commit>'s release notes;
 # - each asset's attestation was signed by release-candidate.yml, from refs/heads/main, for <commit>;
 # - no release vX.Y.Z exists (not even a draft), and a tag vX.Y.Z, local or on origin, is annotated and points at
@@ -51,16 +53,20 @@ die() { echo "publish: STOP: $*" >&2; exit 1; }
 
 # ---- portable pieces (POSIX options only; the self-test compares each with the GNU form it replaced) ----
 
+# one_line TEXT: is TEXT a single line (no newline in it)? A tool that prints two digests has not given one.
+one_line() { case $1 in *"$NL"*) return 1 ;; esac; return 0; }
+
 # sha256_with TOOL FILE: FILE's SHA-256 in lowercase hex by TOOL (sha256sum, shasum or openssl), or status 1. The file
 # goes in on standard input, so no tool ever parses or escapes its name.
 sha256_with() {
   local out
   case $1 in
-    sha256sum) out=$({ sha256sum < "$2"; } 2>/dev/null) || return 1; out=${out%% *} ;;
-    shasum) out=$({ shasum -a 256 < "$2"; } 2>/dev/null) || return 1; out=${out%% *} ;;
-    openssl) out=$({ openssl dgst -sha256 < "$2"; } 2>/dev/null) || return 1; out=${out##* } ;;
+    sha256sum) out=$({ sha256sum < "$2"; } 2>/dev/null) || return 1; one_line "$out" || return 1; out=${out%% *} ;;
+    shasum) out=$({ shasum -a 256 < "$2"; } 2>/dev/null) || return 1; one_line "$out" || return 1; out=${out%% *} ;;
+    openssl) out=$({ openssl dgst -sha256 < "$2"; } 2>/dev/null) || return 1; one_line "$out" || return 1; out=${out##* } ;;
     *) return 1 ;;
   esac
+  # the tool's answer is not trusted for its exit status alone: exactly 64 lowercase hex digits, from one line
   case $out in ''|*[!0-9a-f]*) return 1 ;; esac
   [ "${#out}" -eq 64 ] || return 1
   printf '%s\n' "$out"
@@ -73,20 +79,37 @@ sha256_known() {
     && [ "$(sha256_with "$1" "$2/kat-abc")" = ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad ]
 }
 
-# pick_sha256: set SHA256_TOOL to the first of sha256sum, shasum, openssl that passes the known-answer test
+# pick_sha256: set SHA256_TOOL to the first of sha256sum, shasum, openssl that passes the known-answer test, and
+# SHA256_TOOL2 to the second one that does (empty if there is none)
 SHA256_TOOL=
+SHA256_TOOL2=
 pick_sha256() {
   local d tool
-  SHA256_TOOL=
+  SHA256_TOOL=; SHA256_TOOL2=
   d=$(mktemp -d "${TMPDIR:-/tmp}/publish-kat.XXXXXX" 2>/dev/null) || return 1
   for tool in sha256sum shasum openssl; do
-    if sha256_known "$tool" "$d"; then SHA256_TOOL=$tool; break; fi
+    sha256_known "$tool" "$d" || continue
+    if [ -z "$SHA256_TOOL" ]; then SHA256_TOOL=$tool; else SHA256_TOOL2=$tool; break; fi
   done
   rm -rf "$d"
   [ -n "$SHA256_TOOL" ]
 }
 
-sha256_file() { sha256_with "$SHA256_TOOL" "$1"; }
+# sha256_file FILE: FILE's SHA-256 by SHA256_TOOL; where there is a SHA256_TOOL2 it must give the same digest (a
+# tool can pass the known-answer test and still be wrong elsewhere: then the two are named and nothing is returned)
+sha256_file() {
+  local h h2
+  h=$(sha256_with "$SHA256_TOOL" "$1") || return 1
+  if [ -n "$SHA256_TOOL2" ]; then
+    if ! h2=$(sha256_with "$SHA256_TOOL2" "$1"); then
+      echo "publish: $SHA256_TOOL2 cannot hash $(show "$1"), which $SHA256_TOOL hashed" >&2; return 1
+    fi
+    if [ "$h" != "$h2" ]; then
+      echo "publish: $SHA256_TOOL and $SHA256_TOOL2 disagree on the SHA-256 of $(show "$1") ($h and $h2)" >&2; return 1
+    fi
+  fi
+  printf '%s\n' "$h"
+}
 
 # write_sums FILE...: checksum lines as `sha256sum FILE...` writes them for plain names (digest, two spaces, name)
 write_sums() {
@@ -97,12 +120,33 @@ write_sums() {
   done
 }
 
-# safe_name NAME: is NAME a plain file name: not empty, not `.`, no path separator, no `..`, no leading dash, no control
-# character (so no newline, tab or carriage return)? Decided on the text alone; nothing on disk is touched.
+# safe_name NAME: is NAME a plain file name: not empty, not `.`, no path separator, no `..` anywhere in it (so `..`
+# and `a..b` alike: no asset has such a name), no leading dash, and only printable ASCII (so no newline, tab,
+# carriage return or other control character, and no byte above 126)? Decided on the text alone; nothing on disk is
+# touched.
 safe_name() {
-  case $1 in ''|.|-*|*/*|*..*|*[[:cntrl:]]*) return 1 ;; esac
+  case $1 in ''|.|-*|*/*|*..*|*[!\ -~]*) return 1 ;; esac
   return 0
 }
+
+# safe_path PATH: is PATH a relative path whose every component is a safe_name?
+safe_path() {
+  local rest=$1
+  case $1 in ''|/*|*/|*//*) return 1 ;; esac
+  while :; do
+    safe_name "${rest%%/*}" || return 1
+    case $rest in */*) rest=${rest#*/} ;; *) return 0 ;; esac
+  done
+}
+
+# bracketed LIST: the lines of LIST, each as [line], for messages (so a name with a space reads as one name)
+bracketed() {
+  local line
+  while IFS= read -r line; do printf '[%s] ' "$(show "$line")"; done <<<"$1"
+}
+
+# no_nul FILE: does FILE have no NUL byte? ($(()) because BSD wc pads its count)
+no_nul() { [ $(($(tr -d '\000' < "$1" | wc -c))) -eq $(($(wc -c < "$1"))) ]; }
 
 # show TEXT: TEXT with every byte that is not printable ASCII replaced by `?`, for messages
 show() { printf '%s' "$1" | tr -c '[:print:]' '?'; }
@@ -137,9 +181,7 @@ verify_sums() {
   shift
   for name do expected=$expected$name$NL; done
   if ! plain_file "$sums"; then echo "publish: $sums: not a usable checksum list" >&2; return 1; fi
-  if [ $(($(tr -d '\000' < "$sums" | wc -c))) -ne $(($(wc -c < "$sums"))) ]; then  # $(()): BSD wc pads its count
-    echo "publish: $sums: contains a NUL byte" >&2; return 1
-  fi
+  if ! no_nul "$sums"; then echo "publish: $sums: contains a NUL byte" >&2; return 1; fi
 
   # pass 1: the text of the list
   while IFS= read -r line || [ -n "$line" ]; do
@@ -197,12 +239,12 @@ list_tree() {
   (cd "$1" && find . ! -name . -print) | sed 's|^\./||' | LC_ALL=C sort
 }
 
-# check_requirements MODE: set MISSING to one line per tool that MODE needs and that is absent or does not work
-# (empty if there is none), and SHA256_TOOL. MODE is publish, self-test or body (the release body needs git, awk and
+# check_requirements MODE: set MISSING to one line per requirement of MODE that is not met (empty if there is none),
+# and SHA256_TOOL, SHA256_TOOL2. MODE is publish, self-test or body (the release body needs git, awk and
 # grep only: release-candidate.yml builds it). Nothing is written but a scratch directory for the known-answer test.
 MISSING=
 check_requirements() {
-  local mode=$1 t tools
+  local mode=$1 t tools help flag
   MISSING=
   case $mode in
     body) tools="git awk grep" ;;
@@ -213,7 +255,7 @@ check_requirements() {
     command -v "$t" >/dev/null 2>&1 && continue
     case $t in
       git) MISSING="$MISSING  - git: not found (macOS: xcode-select --install, or brew install git)$NL" ;;
-      gh) MISSING="$MISSING  - gh: not found (GitHub CLI 2.49 or newer; macOS: brew install gh; then gh auth login)$NL" ;;
+      gh) MISSING="$MISSING  - gh: not found (GitHub CLI; macOS: brew install gh; then gh auth login)$NL" ;;
       *) MISSING="$MISSING  - $t: not found (a standard tool; part of macOS and of every Linux base system)$NL" ;;
     esac
   done
@@ -229,8 +271,20 @@ check_requirements() {
     fi
   fi
   if [ "$mode" = publish ] && command -v gh >/dev/null 2>&1; then
-    if ! GH_NO_UPDATE_NOTIFIER=1 gh attestation verify --help >/dev/null 2>&1; then   # the help text: no network
-      MISSING="$MISSING  - gh: has no 'gh attestation verify' (GitHub CLI 2.49 or newer is needed; macOS: brew upgrade gh)$NL"
+    # both questions are answered on this machine, without the network: the help text, and the stored login
+    help=$(GH_NO_UPDATE_NOTIFIER=1 gh attestation verify --help 2>/dev/null) || help=
+    if [ -z "$help" ]; then
+      MISSING="$MISSING  - gh: has no 'gh attestation verify' (a newer GitHub CLI is needed; macOS: brew upgrade gh)$NL"
+    else
+      for flag in --signer-workflow --source-ref --source-digest; do
+        case $help in
+          *"$flag"*) ;;
+          *) MISSING="$MISSING  - gh: 'gh attestation verify' has no $flag flag (a newer GitHub CLI is needed; macOS: brew upgrade gh)$NL" ;;
+        esac
+      done
+    fi
+    if ! GH_NO_UPDATE_NOTIFIER=1 gh auth token >/dev/null 2>&1; then
+      MISSING="$MISSING  - gh: not logged in ('gh auth token' gives no token; run: gh auth login)$NL"
     fi
   fi
 }
@@ -262,24 +316,27 @@ body() {
   printf '%s\n' "$part"
 }
 
-# check_assets DIR TAG COMMIT RUN REPO: DIR is the downloaded artifact (dist/ and body/); COMMIT is in this clone
+# check_assets DIR TAG COMMIT RUN REPO: DIR is the downloaded artifact; COMMIT is in this clone. The artifact that
+# release-candidate.yml uploads (paths `dist` and `body`) holds dist/ with the three assets and body/notes.md, and
+# nothing else: exactly that is accepted.
 check_assets() {
   local dir=$1 tag=$2 sha=$3 run=$4 repo=$5 got want expect name
   if [ ! -d "$dir/dist" ] || [ ! -f "$dir/body/notes.md" ]; then die "$dir has no dist/ or body/notes.md"; fi
-  if [ -L "$dir/dist" ] || [ -L "$dir/body" ]; then die "dist/ or body/ in $dir is a symbolic link"; fi
-  plain_file "$dir/body/notes.md" || die "body/notes.md in $dir is not a plain file"
-  # the entries of dist/, at any depth, without following links: every name must be safe, and the names must be
-  # exactly the assets (compared as lists of lines, so a name with a space cannot stand for two names)
-  got=$(list_tree "$dir/dist") || die "cannot list the assets in $dir/dist"
+  if [ -L "$dir/dist" ]; then die "dist/ in $dir is a symbolic link"; fi
+  if [ -L "$dir/body" ]; then die "body/ in $dir is a symbolic link"; fi
+  # every entry of the artifact, at any depth, without following links: every name must be safe, and the entries
+  # must be exactly the expected ones (compared as lists of lines, so a name with a space cannot stand for two)
+  got=$(list_tree "$dir") || die "cannot list the artifact in $dir"
   while IFS= read -r name; do
-    [ -z "$name" ] || safe_name "$name" || die "dist/ has an entry with an unsafe name: [$(show "$name")]"
+    [ -z "$name" ] || safe_path "$name" || die "the artifact has an entry with an unsafe name: [$(show "$name")]"
   done <<<"$got"
-  want=$(printf '%s\n' "${ASSETS[@]}" | LC_ALL=C sort)
-  [ "$got" = "$want" ] \
-    || die "the assets are [$(show "$(printf '%s\n' "$got" | tr '\n' ' ')")], not exactly [$(printf '%s\n' "$want" | tr '\n' ' ')]"
+  want=$({ printf 'body\nbody/notes.md\ndist\n'; printf 'dist/%s\n' "${ASSETS[@]}"; } | LC_ALL=C sort)
+  [ "$got" = "$want" ] || die "the artifact holds $(bracketed "$got"), not exactly $(bracketed "$want")"
+  plain_file "$dir/body/notes.md" || die "body/notes.md in $dir is not a plain file (a regular file, no link)"
   for name in "${ASSETS[@]}"; do
     plain_file "$dir/dist/$name" || die "the asset $name is not a plain file (a regular file, no link)"
   done
+  no_nul "$dir/dist/SHA256SUMS" || die "SHA256SUMS contains a NUL byte"
   [ "$(awk '{print $2}' "$dir/dist/SHA256SUMS" | LC_ALL=C sort | tr '\n' ' ')" = "oscint_check.py statements.json " ] \
     || die "SHA256SUMS does not list exactly oscint_check.py and statements.json"
   (cd "$dir/dist" && verify_sums SHA256SUMS oscint_check.py statements.json) || die "an asset does not match SHA256SUMS"
@@ -364,6 +421,18 @@ publish() {
 # ---- self-test ----
 
 ST_DIR=
+ST_DONE=1   # empty while a self-test runs
+# st_exit: the EXIT trap of a self-test. Whatever stopped the run early (a failing command under `set -e`, a missing
+# tool, a signal), the output still ends with the FAIL line and the status is not 0.
+st_exit() {
+  local rc=$?
+  [ -z "$ST_DIR" ] || rm -rf "$ST_DIR"
+  if [ -z "$ST_DONE" ]; then
+    echo "publish-release self-test: stopped before its end (exit status $rc)"
+    echo "publish-release self-test: FAIL"
+    [ "$rc" -ne 0 ] || exit 1
+  fi
+}
 st_fail() { echo "publish-release self-test: FAIL: $*"; ST_RC=1; }
 
 # gnu_forms: are the GNU forms this script used until v0.8.0 available here (GNU find and GNU sha256sum)?
@@ -377,7 +446,7 @@ gnu_forms() {
 # st_portable GNU: the portable pieces. GNU is 1 if the GNU forms are available: then each piece is also compared with
 # the GNU form it replaced. Counts its checks in ST_EQ (comparisons with GNU) and ST_NEG (refusals).
 st_portable() {
-  local gnu=$1 d=$ST_DIR/p tool h ref name rc_new rc_gnu err case_name expect agree
+  local gnu=$1 d=$ST_DIR/p tool h ref name rc_new rc_gnu err case_name expect agree real field out
   rm -rf "$d"; mkdir -p "$d/tree/sub" "$d/tree/emptyd" "$d/empty" "$d/sums"
 
   # 1. digests: every tool that passes the known-answer test agrees with the chosen one, on any content and name
@@ -470,6 +539,10 @@ st_portable() {
   sed "s/\$/$CR/" "$d/good" > "$d/S"; vcase "CRLF line endings" 1 stricter 'carriage return'
   : > "$d/S"; vcase "empty list" 1 same 'no checksum lines'
   { cat "$d/good"; printf '%s  ../outside\n' "$ref"; } > "$d/S"; vcase "path with .." 1 stricter "'..'"
+  printf '%s  ..\n' "$h" > "$d/S"; vcase "the name .." 1 any "'..'"
+  cp "$d/sums/a.txt" "$d/sums/a..b"; printf '%s  a..b\n' "$h" > "$d/S"; vcase "the name a..b (an existing file, right digest)" 1 stricter "'..'"
+  printf '%s  a\303\251.txt\n' "$h" > "$d/S"; vcase "name with a non-ASCII byte" 1 any 'improperly formatted'
+  printf '%s\303\251  a.txt\n' "$(printf '%s' "$h" | cut -c1-62)" > "$d/S"; vcase "digest field of 64 bytes with a non-ASCII character" 1 any 'improperly formatted (digest)'
   { cat "$d/good"; printf '%s  ./a.txt\n' "$h"; } > "$d/S"; vcase "path with a directory part" 1 stricter 'directory part'
   { cat "$d/good"; printf '%s  a.txt\n' "$h"; } > "$d/S"; vcase "duplicate entry" 1 stricter 'listed twice'
   tr 'a-f' 'A-F' < "$d/good" | sed 's/A\.txt/a.txt/; s/B_2/b_2/' > "$d/S"; vcase "uppercase digest" 1 stricter 'improperly formatted'
@@ -505,9 +578,73 @@ st_portable() {
 
   # 5. names
   for name in a.txt SHA256SUMS "a b" "a.b-c_d"; do safe_name "$name" || st_fail "safe_name refuses '$name'"; done
-  for name in '' . .. -x a/b /a a..b ../a "a${NL}b" "a$(printf '\t')b" "a${CR}" "$(printf 'a\177')" "$(printf '\001')"; do
+  for name in '' . .. -x a/b /a a..b ..a a.. ../a "a${NL}b" "a$(printf '\t')b" "a${CR}" "$(printf 'a\177')" "$(printf '\001')" \
+      "$(printf 'a\303\251')" "$(printf 'a\302\205b')" "$(printf '\377')"; do
     if safe_name "$name"; then st_fail "safe_name accepts '$(show "$name")'"; else ST_NEG=$((ST_NEG + 1)); fi
   done
+  for name in a dist/a.txt "a b/c" a/b/c; do safe_path "$name" || st_fail "safe_path refuses '$name'"; done
+  for name in '' / /a a/ a//b ../a a/../b a/..b/c a/-b a/. "a/b${NL}c"; do
+    if safe_path "$name"; then st_fail "safe_path accepts '$(show "$name")'"; else ST_NEG=$((ST_NEG + 1)); fi
+  done
+  [ "$(bracketed "a b${NL}c")" = '[a b] [c] ' ] || st_fail "bracketed does not show each line in brackets"
+
+  # 6. the locale: patterns, ranges and lengths are byte-wise (LC_ALL=C), whatever the caller's locale is. In a
+  #    UTF-8 locale the two bytes of U+00E9 count as one character, and old bashes match uppercase letters with [a-f].
+  name=$(printf '\303\251')
+  [ "$LC_ALL" = C ] || st_fail "LC_ALL is '$LC_ALL', not C"
+  [ "${#name}" -eq 2 ] || st_fail "the length of a two-byte character is ${#name}, not 2: patterns are not byte-wise"
+  case B in [a-f]) st_fail "the range [a-f] matches an uppercase letter" ;; esac
+
+  # 7. a hashing tool is not believed for its exit status: the same tool name, exiting 0, with other output
+  fake() {  # the output a fake sha256sum prints (with printf); then: does sha256_with accept it?
+    mkdir -p "$d/fake"; printf '#!/bin/sh\nprintf %s\n' "'$1'" > "$d/fake/sha256sum"; chmod +x "$d/fake/sha256sum"
+    (PATH="$d/fake:$PATH"; sha256_with sha256sum "$d/empty-file") 2>/dev/null
+  }
+  : > "$d/empty-file"; h=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  [ "$(fake "$h  -\\n")" = "$h" ] || st_fail "sha256_with refuses a fake tool that prints one well-formed line"
+  for out in "not a digest  -\\n" "$(printf '%s' "$h" | tr 'a-f' 'A-F')  -\\n" "$h  -\\n$h  -\\n" \
+      "$h\\n$h\\n" "$(printf '%s' "$h" | cut -c1-63)  -\\n" "${h}0  -\\n" "" "\\n$h  -\\n"; do
+    if fake "$out" >/dev/null; then st_fail "sha256_with accepts a tool that exits 0 and prints '$out'"
+    else ST_NEG=$((ST_NEG + 1)); fi
+  done
+  #    a tool that passes the known-answer test and is wrong elsewhere comes first: it is contradicted by the second
+  #    tool, and the two are named (alone it would have been believed: its digest of a.txt is the one listed)
+  case $SHA256_TOOL in
+    sha256sum) real=$(command -v sha256sum); field='$1' ;;
+    shasum) real="$(command -v shasum) -a 256"; field='$1' ;;
+    *) real="$(command -v openssl) dgst -sha256"; field='$NF' ;;
+  esac
+  printf '#!/bin/sh\nd=$(%s | awk %s)\ncase $d in e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855|ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad) echo "$d  -" ;; *) echo "%s  -" ;; esac\n' \
+    "$real" "'{ print $field }'" "$(printf '%064d' 0)" > "$d/fake/sha256sum"
+  printf '%s  a.txt\n' "$(printf '%064d' 0)" > "$d/S"
+  rc_new=0; err=$( (PATH="$d/fake:$PATH"; pick_sha256 && echo "tools: $SHA256_TOOL, $SHA256_TOOL2" && cd "$d/sums" && verify_sums ../S) 2>&1) || rc_new=1
+  case $err in
+    "tools: sha256sum, "?*) case $rc_new$err in 1*"disagree on the SHA-256"*) ST_NEG=$((ST_NEG + 1)) ;; *) st_fail "a lying first hashing tool is not contradicted by the second: exit $rc_new, '$err'" ;; esac ;;
+    "tools: sha256sum, ") echo "publish-release self-test: note: only one working SHA-256 tool here; the cross-check of two tools was not tested" ;;
+    *) st_fail "the fake sha256sum that passes the known-answer test was not chosen first: '$err'" ;;
+  esac
+  rm -rf "$d/fake"
+
+  # 8. the requirements for publishing, with stand-ins for gh: each answers `attestation verify --help` and
+  #    `auth token` in its own way, and nothing else
+  ghcase() {  # name, help text ('' = no such subcommand), status of `auth token`, text MISSING must contain ('' = no gh line)
+    mkdir -p "$d/gh"
+    printf '#!/bin/sh\ncase "$1 $2" in\n"attestation verify") %s ;;\n"auth token") exit %s ;;\nesac\nexit 1\n' \
+      "$(if [ -n "$2" ]; then printf "echo '%s'; exit 0" "$2"; else printf 'echo "unknown command" >&2; exit 1'; fi)" "$3" > "$d/gh/gh"
+    chmod +x "$d/gh/gh"
+    out=$( (PATH="$d/gh:$PATH"; check_requirements publish; printf '%s' "$MISSING") 2>&1) || true
+    if [ -n "$4" ]; then
+      ST_NEG=$((ST_NEG + 1)); case $out in *"  - gh: "*"$4"*) ;; *) st_fail "requirements, $1: '$out' does not say '$4'" ;; esac
+    else case $out in *"  - gh: "*) st_fail "requirements, $1: a complete gh is refused: '$out'" ;; esac
+    fi
+  }
+  ghcase "a complete gh" 'FLAGS --signer-workflow string --source-ref string --source-digest string' 0 ''
+  ghcase "gh without attestation verify" '' 0 "has no 'gh attestation verify'"
+  ghcase "gh without --signer-workflow" 'FLAGS --source-ref string --source-digest string' 0 'no --signer-workflow flag'
+  ghcase "gh without --source-ref" 'FLAGS --signer-workflow string --source-digest string' 0 'no --source-ref flag'
+  ghcase "gh without --source-digest" 'FLAGS --signer-workflow string --source-ref string' 0 'no --source-digest flag'
+  ghcase "gh not logged in" 'FLAGS --signer-workflow string --source-ref string --source-digest string' 1 'not logged in'
+  rm -rf "$d/gh"; pick_sha256 || st_fail "no SHA-256 tool after the requirements cases"
 }
 
 # st_shims DIR MODE: a PATH directory of scripts that refuse GNU-only options as the BSD tools of macOS do. MODE says
@@ -562,21 +699,30 @@ st_simulated() {
     rc=0; out=$(PATH="$d/bin-$mode:$PATH" PUBLISH_SELF_TEST_INNER=1 "$BASH" "$self" --self-test 2>&1) || rc=$?
     if [ "$rc" -ne 0 ]; then st_fail "simulated userland $mode: the self-test exits $rc: $out"; continue; fi
     case $out in
-      *"  SHA-256 tool: $want "*"publish-release self-test: PASS") ST_SIM=$((ST_SIM + 1)) ;;
+      *"  SHA-256 tool: $want;"*"publish-release self-test: PASS") ST_SIM=$((ST_SIM + 1)) ;;
       *) st_fail "simulated userland $mode: expected a PASS with the SHA-256 tool $want, got: $out" ;;
     esac
   done
 }
 
 self_test() {
-  local t sha tag=v9.9.9 run=123 repo=o/r self self_tool gnu=0 out defects=0
+  local t sha tag=v9.9.9 run=123 repo=o/r self self_tool gnu=0 out defects=0 hostile_rc
   # GNU sha256sum of the two files this test commits: '{"statements": []}\n' and 'print("check")\n'
   local fx_statements=c00b8f182414251ee9e45e3e95db53b3088a6c59b821a0de167057c75852dc6e
   local fx_check=0a0960d71e091d19f946cd0a14a923f520768166146384ab4279a28e001860eb
   self=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
   ST_RC=0; ST_EQ=0; ST_NEG=0; ST_SIM=0
   t=$(mktemp -d "${TMPDIR:-/tmp}/publish-self-test.XXXXXX"); ST_DIR=$t
-  trap 'rm -rf "$ST_DIR"' EXIT
+  # git as this test needs it, whatever the user's and the system's configuration say (signing, hooks, identity,
+  # templates): none of it is read, and what would break the test's commit is switched off by name as well, for a
+  # git that does not know GIT_CONFIG_GLOBAL (before 2.32)
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_NAMESPACE GIT_CONFIG GIT_CONFIG_COUNT \
+    GIT_CONFIG_PARAMETERS GIT_TEMPLATE_DIR
+  GIT_CONFIG_GLOBAL=/dev/null; GIT_CONFIG_SYSTEM=/dev/null; GIT_CONFIG_NOSYSTEM=1; GIT_TERMINAL_PROMPT=0
+  GIT_AUTHOR_NAME=self-test; GIT_AUTHOR_EMAIL=self-test@example.invalid
+  GIT_COMMITTER_NAME=self-test; GIT_COMMITTER_EMAIL=self-test@example.invalid
+  export GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM GIT_CONFIG_NOSYSTEM GIT_TERMINAL_PROMPT
+  export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
   git -C "$t" init -q repo
   mkdir -p "$t/repo/stamps" "$t/repo/tools" "$t/repo/docs/release-notes"
   echo '{"statements": []}' > "$t/repo/stamps/statements.json"; echo 'print("check")' > "$t/repo/tools/oscint_check.py"
@@ -585,10 +731,10 @@ self_test() {
   printf '# notes\n\nA minor release. Text.\n\n## Statement changes\n\nNone.\n' > "$t/repo/docs/release-notes/v9.9.8.md"
   printf '# notes\n\nA minor release. Text.\n\n## Evidence\n\n## Publishing\n' > "$t/repo/docs/release-notes/v9.9.7.md"
   git -C "$t/repo" add -A
-  git -C "$t/repo" -c user.name=t -c user.email=t@t commit -q -m t
+  git -C "$t/repo" -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m t
   sha=$(git -C "$t/repo" rev-parse HEAD)
   mk() {
-    rm -rf "$t/a"; mkdir -p "$t/a/dist" "$t/a/body"
+    rm -rf "$t/a" "$t/aux"; mkdir -p "$t/a/dist" "$t/a/body" "$t/aux"   # aux: for what a test puts outside the artifact
     cp "$t/repo/stamps/statements.json" "$t/repo/tools/oscint_check.py" "$t/a/dist/"
     (cd "$t/a/dist" && write_sums statements.json oscint_check.py > SHA256SUMS)
     (cd "$t/repo" && body "$tag" "$sha" "$run" "$repo") > "$t/a/body/notes.md"
@@ -627,35 +773,45 @@ self_test() {
   fi
   mk; echo x >> "$t/a/dist/statements.json"; want "asset differs from SHA256SUMS" 1
   mk; echo x >> "$t/a/dist/statements.json"; (cd "$t/a/dist" && write_sums statements.json oscint_check.py > SHA256SUMS)
-  want "asset differs from the commit" 1
-  # the set of assets
+  want "statements.json differs from the commit, SHA256SUMS agrees with it" 1 'statements.json is not stamps/statements.json of'
+  mk; echo x >> "$t/a/dist/oscint_check.py"; (cd "$t/a/dist" && write_sums statements.json oscint_check.py > SHA256SUMS)
+  want "oscint_check.py differs from the commit, SHA256SUMS agrees with it" 1 'oscint_check.py is not tools/oscint_check.py of'
+  # the entries of the artifact
+  mk; : > "$t/a/extra"; want "extra file at the top of the artifact" 1 'not exactly'
+  mk; mkdir "$t/a/extra"; want "extra directory at the top of the artifact" 1 'not exactly'
+  mk; : > "$t/a/.hidden"; want "hidden file at the top of the artifact" 1 'not exactly'
+  mk; ln -s dist "$t/a/dist2"; want "extra symbolic link at the top of the artifact" 1 'not exactly'
+  mk; : > "$t/a/body/other.md"; want "extra file in body/" 1 'not exactly'
+  mk; mkdir "$t/a/body/sub"; want "extra directory in body/" 1 'not exactly'
+  mk; : > "$t/a/body/-x"; want "unsafe name in body/" 1 'unsafe name'
   mk; : > "$t/a/dist/extra.txt"; want "extra asset" 1 'not exactly'
   mk; : > "$t/a/dist/.hidden"; want "extra hidden asset" 1 'not exactly'
   mk; mkdir "$t/a/dist/sub"; want "extra directory" 1 'not exactly'
   mk; rm "$t/a/dist/oscint_check.py"; want "missing asset" 1 'not exactly'
   mk; mv "$t/a/dist/oscint_check.py" "$t/a/dist/SHA256SUMS oscint_check.py"; rm "$t/a/dist/SHA256SUMS"
-  want "two asset names joined by a space in one file name" 1 'not exactly'
+  want "two asset names joined by a space in one file name" 1 '[dist/SHA256SUMS oscint_check.py] [dist/statements.json] , not exactly'
   # unsafe names
   mk; : > "$t/a/dist/x${NL}y"; want "entry name with a newline" 1 'newline'
   mk; : > "$t/a/dist/a..b"; want "entry name with .." 1 'unsafe name'
   mk; : > "$t/a/dist/-x"; want "entry name with a leading dash" 1 'unsafe name'
   mk; : > "$t/a/dist/a$(printf '\t')b"; want "entry name with a control character" 1 'unsafe name'
-  mk; mkdir "$t/a/dist/sub"; : > "$t/a/dist/sub/statements.json"; want "entry in a subdirectory" 1 'unsafe name'
+  mk; mkdir "$t/a/dist/sub"; : > "$t/a/dist/sub/statements.json"; want "entry in a subdirectory" 1 'not exactly'
   # file types
-  mk; mv "$t/a/dist/statements.json" "$t/a/elsewhere.json"; ln -s ../elsewhere.json "$t/a/dist/statements.json"
+  mk; mv "$t/a/dist/statements.json" "$t/aux/elsewhere.json"; ln -s ../../aux/elsewhere.json "$t/a/dist/statements.json"
   want "asset is a symbolic link to a file with the right content" 1 'the asset statements.json is not a plain file'
-  mk; mv "$t/a/dist/SHA256SUMS" "$t/a/sums"; ln -s ../sums "$t/a/dist/SHA256SUMS"
+  mk; mv "$t/a/dist/SHA256SUMS" "$t/aux/sums"; ln -s ../../aux/sums "$t/a/dist/SHA256SUMS"
   want "SHA256SUMS is a symbolic link" 1 'the asset SHA256SUMS is not a plain file'
-  mk; mv "$t/a/dist" "$t/a/realdist"; ln -s realdist "$t/a/dist"; want "dist/ is a symbolic link" 1 'dist/ or body/ in'
-  mk; mv "$t/a/body/notes.md" "$t/a/notes"; ln -s ../notes "$t/a/body/notes.md"; want "the body is a symbolic link" 1 'body/notes.md in'
+  mk; mv "$t/a/dist" "$t/a/realdist"; ln -s realdist "$t/a/dist"; want "dist/ is a symbolic link" 1 'dist/ in'
+  mk; mv "$t/a/body" "$t/a/realbody"; ln -s realbody "$t/a/body"; want "body/ is a symbolic link" 1 'body/ in'
+  mk; mv "$t/a/body/notes.md" "$t/aux/notes"; ln -s ../../aux/notes "$t/a/body/notes.md"; want "the body is a symbolic link" 1 'body/notes.md in'
   mk; rm "$t/a/dist/oscint_check.py"; mkdir "$t/a/dist/oscint_check.py"; want "asset replaced by a directory" 1 'the asset oscint_check.py is not a plain file'
   mk; rm "$t/a/dist/oscint_check.py"; mkfifo "$t/a/dist/oscint_check.py"; want "asset replaced by a FIFO" 1 'the asset oscint_check.py is not a plain file'
-  mk; ln "$t/a/dist/statements.json" "$t/a/second-link"; want "asset with a second hard link" 1 'the asset statements.json is not a plain file'
+  mk; ln "$t/a/dist/statements.json" "$t/aux/second-link"; want "asset with a second hard link" 1 'the asset statements.json is not a plain file'
   # SHA256SUMS
   mk; edit "$t/a/dist/SHA256SUMS" '/oscint_check.py/d'; want "SHA256SUMS lists one file" 1 'does not list exactly'
   mk; sed -n 1p "$t/a/dist/SHA256SUMS" >> "$t/a/dist/SHA256SUMS"; want "SHA256SUMS with a duplicate line" 1 'does not list exactly'
   mk; printf '%s  SHA256SUMS\n' "$fx_check" >> "$t/a/dist/SHA256SUMS"; want "SHA256SUMS with a line for a third name" 1 'does not list exactly'
-  mk; printf '%s  ../elsewhere\n' "$fx_check" >> "$t/a/dist/SHA256SUMS"; : > "$t/a/elsewhere"
+  mk; printf '%s  ../../aux/elsewhere\n' "$fx_check" >> "$t/a/dist/SHA256SUMS"; cp "$t/a/dist/oscint_check.py" "$t/aux/elsewhere"
   want "SHA256SUMS with a line for a name with .." 1 'does not list exactly'
   mk; edit "$t/a/dist/SHA256SUMS" 's|  statements|  ./statements|'; want "SHA256SUMS with a name with a directory part" 1 'does not list exactly'
   mk; edit "$t/a/dist/SHA256SUMS" '1s/$/ x/'; want "SHA256SUMS with text after a name" 1 'improperly formatted'
@@ -663,9 +819,11 @@ self_test() {
   mk; echo >> "$t/a/dist/SHA256SUMS"; want "SHA256SUMS with a blank line" 1 'does not list exactly'
   mk; edit "$t/a/dist/SHA256SUMS" 's/  / /'; want "SHA256SUMS with one space" 1 'improperly formatted'
   mk; edit "$t/a/dist/SHA256SUMS" 's/  / */'; want "SHA256SUMS with the binary marker" 1 'does not list exactly'
+  mk; printf '\000' >> "$t/a/dist/SHA256SUMS"; want "SHA256SUMS with a NUL byte" 1 'NUL'
   mk; edit "$t/a/body/notes.md" 's/None\./Nothing./'; want "body edited" 1
   mk; edit "$t/a/body/notes.md" "s/run $run/run 124/"; want "body names another run" 1
-  mk; rm "$t/a/body/notes.md"; want "no body" 1
+  mk; rm "$t/a/body/notes.md"; want "no body" 1 'has no dist/ or body/notes.md'
+  mk; rm "$t/a/body/notes.md"; mkdir "$t/a/body/notes.md"; want "the body is a directory" 1 'has no dist/ or body/notes.md'
   wantbody "notes without '## Publishing'" v9.9.8 1
   wantbody "notes without statement changes" v9.9.7 1
   wantbody "no notes for the tag" v9.9.6 1
@@ -686,14 +844,41 @@ self_test() {
   pick_sha256 || st_fail "no SHA-256 tool after the requirements test"
 
   st_portable "$gnu"
-  if [ -z "${PUBLISH_SELF_TEST_INNER-}" ]; then st_simulated "$self"; fi
+  if [ -z "${PUBLISH_SELF_TEST_INNER-}" ]; then
+    st_simulated "$self"
+    # a user's git configuration that breaks every plain commit (signing with a program that does not exist, a
+    # failing pre-commit hook), as global configuration and as ~/.gitconfig: the self-test passes all the same
+    mkdir -p "$t/hostile/hooks" "$t/hostile/scratch"
+    printf '#!/bin/sh\nexit 1\n' > "$t/hostile/hooks/pre-commit"; chmod +x "$t/hostile/hooks/pre-commit"
+    printf '[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = %s\n[core]\n\thooksPath = %s\n' \
+      "$t/hostile/no-such-gpg" "$t/hostile/hooks" > "$t/hostile/.gitconfig"
+    git -C "$t/hostile" init -q scratch
+    if (GIT_CONFIG_GLOBAL=$t/hostile/.gitconfig; HOME=$t/hostile; export HOME
+        git -C "$t/hostile/scratch" commit -q --allow-empty -m x) >/dev/null 2>&1; then
+      st_fail "the hostile git configuration does not break a plain commit, so its test proves nothing"
+    fi
+    hostile_rc=0
+    out=$(GIT_CONFIG_GLOBAL=$t/hostile/.gitconfig HOME=$t/hostile XDG_CONFIG_HOME=$t/hostile/.config \
+          PUBLISH_SELF_TEST_INNER=1 "$BASH" "$self" --self-test 2>&1) || hostile_rc=$?
+    case $hostile_rc${out##*"$NL"} in
+      "0publish-release self-test: PASS") defects=$((defects + 1)) ;;
+      *) st_fail "under a hostile git configuration the self-test exits $hostile_rc: $out" ;;
+    esac
+    # a run that cannot even start (no tool on PATH) still ends with the FAIL line
+    hostile_rc=0; out=$(PATH=$t/nopath "$BASH" "$self" --self-test 2>&1) || hostile_rc=$?
+    case $hostile_rc${out##*"$NL"} in
+      0*) st_fail "a self-test without any tool exits 0" ;;
+      *"publish-release self-test: FAIL") defects=$((defects + 1)) ;;
+      *) st_fail "a self-test without any tool does not end with the FAIL line: $out" ;;
+    esac
+  fi
 
   # the summary: the same lines on every machine, to be compared
   echo "publish-release self-test: summary"
   echo "  system: $(uname -sr 2>/dev/null || echo unknown)$(command -v sw_vers >/dev/null 2>&1 && printf ', macOS %s' "$(sw_vers -productVersion 2>/dev/null)")"
   echo "  bash: $BASH_VERSION"
   for self_tool in git find sed awk sort grep; do echo "  $self_tool: $(tool_version "$self_tool")"; done
-  echo "  SHA-256 tool: $SHA256_TOOL (passing the known-answer test:$(passing_sha256))"
+  echo "  SHA-256 tool: $SHA256_TOOL; cross-checked with: ${SHA256_TOOL2:-none} (passing the known-answer test:$(passing_sha256))"
   echo "  planted defects detected: $defects; clean artifacts accepted; status line excluded"
   echo "  refusals of the portable pieces: $ST_NEG"
   if [ "$gnu" -eq 1 ]; then echo "  comparisons with the GNU forms: $ST_EQ agree"
@@ -705,6 +890,7 @@ self_test() {
   if [ -z "$MISSING" ]; then echo "  requirements for publishing: met (gh: $(tool_version gh))"
   else printf '  requirements for publishing: NOT MET (the checks above do not need them):\n%s' "$MISSING" | sed 's/^  - /    - /'; fi
   pick_sha256 || st_fail "no SHA-256 tool at the end"
+  ST_DONE=1
   if [ "$ST_RC" -ne 0 ]; then echo "publish-release self-test: FAIL"; return 1; fi
   echo "publish-release self-test: PASS"
 }
@@ -728,12 +914,21 @@ passing_sha256() {
 usage() { awk 'NR == 1 { next } /^#/ || /^$/ { print; next } { exit }' "$0"; }
 
 case "${1:-}" in
-  --self-test) require self-test; self_test ;;
-  --requirements) require publish
-                  echo "publish: requirements met: bash $BASH_VERSION, git, gh with 'gh attestation verify', SHA-256 by $SHA256_TOOL, and the POSIX tools" ;;
+  --self-test) [ $# -eq 1 ] || die "usage: tools/publish_release.sh --self-test"
+               ST_DONE=; trap st_exit EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
+               require self-test; self_test ;;
+  --requirements) [ $# -eq 1 ] || die "usage: tools/publish_release.sh --requirements"
+                  require publish
+                  echo "publish: requirements met: bash $BASH_VERSION; git; gh, logged in, with 'gh attestation verify' and its flags --signer-workflow, --source-ref and --source-digest; SHA-256 by $SHA256_TOOL${SHA256_TOOL2:+, cross-checked with $SHA256_TOOL2}; the standard tools" ;;
   --body) shift; [ $# -eq 4 ] || die "usage: tools/publish_release.sh --body vX.Y.Z <commit> <run id> <owner/repo>"
           require body; body "$@" ;;
   ""|-h|--help) usage; exit 2 ;;
   *) if [ $# -lt 3 ] || [ $# -gt 4 ]; then die "usage: tools/publish_release.sh vX.Y.Z <commit> <run id> [--dry-run]"; fi
+     # the arguments first (the same four checks as at the top of publish), so that a malformed one is reported as
+     # such and not as a missing tool
+     echo "$1" | grep -qxE 'v[0-9]+\.[0-9]+\.[0-9]+' || die "'$1' is not vX.Y.Z"
+     echo "$2" | grep -qxE '[0-9a-f]{40}' || die "'$2' is not a full commit hash"
+     echo "$3" | grep -qxE '[0-9]+' || die "'$3' is not a run id"
+     [ -z "${4:-}" ] || [ "$4" = --dry-run ] || die "unknown option '$4'"
      require publish; publish "$@" ;;
 esac

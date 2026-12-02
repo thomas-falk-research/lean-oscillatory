@@ -24,15 +24,21 @@ reviews pending. No existing entry changes.
 - `tools/publish_release.sh` no longer uses GNU-only options: the dry runs of v0.7.0 and v0.8.0 stopped on macOS at
   `find -printf` and `sha256sum --strict --quiet`, and worked only with GNU findutils and coreutils first on `PATH`.
   The asset listing uses POSIX `find`, and `SHA256SUMS` is checked by a verifier in the script that hashes with the
-  first of `sha256sum`, `shasum` and `openssl` that passes a known-answer test. Every run first checks its tools and
-  stops with the list of what is missing (`--requirements` does only that). Not yet run on a Mac: the self-test
-  passes under three simulated BSD userlands (scripts that refuse GNU-only options; no `sha256sum`; `openssl` only),
-  which is not macOS; it now ends with a summary to compare (`CONTRIBUTING.md` has the command for the owner's Mac).
-  `tools/release_preflight.sh` still needs GNU coreutils and sed.
-- The asset checks of `tools/publish_release.sh` are stricter, none is weaker: the artifact's `dist/` must hold
-  exactly the three assets, each a regular file with one hard link (no symbolic link, directory, FIFO or other
-  entry; no name with a path separator, `..`, a leading dash, a control character or a newline; names compared as
-  lines); `SHA256SUMS` must list exactly `statements.json` and `oscint_check.py`, once each, in the lines GNU
+  first of `sha256sum`, `shasum` and `openssl` that passes a known-answer test; where a second one passes, both
+  hash every file and must agree, and a tool's output counts only if it is one line with 64 lowercase hex digits.
+  Every run first checks its requirements and stops with the list of what is missing (`--requirements` does only
+  that): the tools, a `gh attestation verify` with the flags `--signer-workflow`, `--source-ref` and
+  `--source-digest`, and a `gh` login (`gh auth token`). Not yet run on a Mac: the self-test passes under three
+  simulated BSD userlands (scripts that refuse GNU-only options; no `sha256sum`; `openssl` only), which is not
+  macOS; it ends with a summary to compare (`CONTRIBUTING.md` has the command for the owner's Mac). The self-test
+  reads no user or system git configuration, and its output always ends with `publish-release self-test: PASS` or
+  `publish-release self-test: FAIL`, also when it is stopped early; its lines now start with
+  `publish-release self-test:` (before: `publish_release self-test:`). `tools/release_preflight.sh` still needs GNU
+  coreutils and sed.
+- The asset checks of `tools/publish_release.sh` are stricter, none is weaker: the artifact must hold exactly
+  `dist/` with the three assets and `body/notes.md`, as `release-candidate.yml` uploads it, each file a regular file
+  with one hard link (no symbolic link, directory, FIFO or other entry anywhere; no name with `..`, a leading dash
+  or a byte that is not printable ASCII; entries compared as lines); `SHA256SUMS` must list exactly `statements.json` and `oscint_check.py`, once each, in the lines GNU
   `sha256sum` writes (64 lowercase hex digits, two spaces, the name), and every line is judged as text before any
   listed file is opened. What `sha256sum --strict` accepts and the verifier refuses: blank lines, CRLF, comment
   lines, uppercase digests, the binary marker, BSD-style lines, a name with a directory part or `..`, a name listed

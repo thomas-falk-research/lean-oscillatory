@@ -109,18 +109,23 @@ in a pull request: bump `lakefile.toml`, `CITATION.cff`, `.zenodo.json` and `cod
 `tools/oscint_check.py`, a `## Statement changes` section that names every changed entry's label (also under
 `### Statement changes` in the CHANGELOG section), and the same date in `CITATION.cff`, `codemeta.json` and the
 CHANGELOG heading (`tools/release_preflight.sh X.Y.Z` checks all of this locally, against the previous release tag,
-and prints the exact rows). The notes' `## Publishing` section names, in the step that runs
-`tools/publish_release.sh`, what the owner's machine needs: bash 3.2 or newer, `git`, `gh` 2.49 or newer (for
-`gh attestation`) logged in, one of `shasum`, `sha256sum` and `openssl`, and the standard tools the script's header
-lists. `tools/publish_release.sh --requirements` checks this without the network, and every run checks it before
-doing anything else. The script uses only POSIX options, so macOS as shipped plus `git` and `gh` should be enough,
+and prints the exact rows). From the next release on, the notes'
+`## Publishing` section names, in the step that runs `tools/publish_release.sh`, what the owner's machine needs
+(the notes up to v0.8.0 do not, and no tool checks that the section does): bash 3.2 or newer, `git`, `gh` logged
+in and with a `gh attestation verify` that has the flags `--signer-workflow`, `--source-ref` and `--source-digest`,
+one of `shasum`, `sha256sum` and `openssl`, and the standard tools the script's header lists.
+`tools/publish_release.sh --requirements` checks this without the network, and every run checks it before doing
+anything else. The script uses only POSIX options, so macOS as shipped plus `git` and `gh` should be enough,
 without GNU coreutils and findutils (the dry runs of v0.7.0 and v0.8.0 stopped on macOS at `find -printf` and
 `sha256sum --strict --quiet`, which it no longer uses). That is not established yet: its self-test runs under
 simulated BSD tools (scripts that refuse GNU-only options), which is not macOS. Until the self-test has passed on a
 Mac, the owner runs there, from the repository root (no network, no `gh` login; without `gh` it says so and still
 runs every check), `bash tools/publish_release.sh --self-test > publish-self-test.txt 2>&1; echo "exit status $?"`
 and sends the file and the exit status line; the file ends with a summary of the tools found and the line
-`publish-release self-test: PASS` or `FAIL`. `tools/release_preflight.sh` still needs GNU coreutils and sed. After it merges, the owner dispatches `release-candidate` on `main` with the version
+`publish-release self-test: PASS` or `publish-release self-test: FAIL`, whatever stopped the run.
+`tools/release_preflight.sh` still needs GNU coreutils and sed.
+
+After it merges, the owner dispatches `release-candidate` on `main` with the version
 (Actions → release-candidate → Run workflow): it re-runs preflight, the full replay and `ci.yml` on that commit,
 builds the assets with `SHA256SUMS` and a Sigstore build-provenance attestation, and prints the command
 `tools/publish_release.sh vX.Y.Z <commit> <run id>`, to run from a checkout of the release commit, first with
