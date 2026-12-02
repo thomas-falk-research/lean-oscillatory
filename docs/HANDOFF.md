@@ -9,7 +9,66 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 21, prepared 2026-12-02; read first)
+## Resume here (session 21 in progress, 2026-12-02, branch `claude/magical-mendel-lxb8rz`, draft pull request 32; read first)
+
+Kept current at each checkpoint; the block below it was written before the session and is historical from here on.
+
+- **Where things stand.** `main` is b7d1db1; its post-merge CI is recorded as green with the comparator check (ledger
+  row G0-CI, DONE). The working branch holds the session-20 records, the session-21 intake
+  (`review/2026-12-02-session21-packet-answers.md`; the revised research packet is private and outside the tree), the
+  log `docs/progress/2026-12-02-session21-log.md` and the ledger `docs/progress/2026-12-02-session21-ledger.tsv`
+  (read the ledger before starting anything). Owner decision of 2026-12-02 on the release-transition gate:
+  `docs/decisions/2026-12-02-session21-g0-development-authorisation.md` (development is not acceptance; nine
+  constraints).
+- **Batch CONE is frozen and reviewed, not proved.** Stamp `stamps/20261202T165633Z-21affbe4ee5e` (statements), stamp
+  `stamps/20261202T180034Z-4ba28023dd56` (pre-proof answers, `review/2026-12-02-CONE-preproof-answers.md`: five
+  FAITHFUL, no counterexample, no BLOCKER, no MAJOR). 134 pinned statements, 129 proved. Next for CONE: the route
+  `docs/proof-CONE.md`, the blueprint and the assembly (an agent was writing them in a worktree when this block was
+  written; nothing of it is in the tree until the lead integrates it), a route referee, the proofs of the parts,
+  `make verify-all` (isolated), post-proof review. Route in one line: conjugate the hopping by the weight
+  (`h_w(z) = h(z) w_q(z)`, a finite-range hopping, no unbounded operator), identify `w·u` with the FRG-E solution for
+  `h_w`, and bound `d/dt ‖v‖²` by `2 B_q ‖v‖²` through the anti-Hermitian part. Anchors for both stamps are due by
+  2026-12-03 (rule 21; `make anchors` needs the pinned environment of `tools/requirements-ots.txt`).
+- **Done this session, in the tree:** REP-C item 7 (`tools/src/inventory.rs`, `tools/src/bin/inventory.rs`,
+  `make inventory`, the preflight of `verify_all`; two review passes; on this session's real build tree PASS in all
+  three modes); limits and retries around `apt-get` in `.github/actions/setup-lean` (`apt-install.sh`); the residual
+  evaluator as a development backend without kind or verdict (`docs/dev/residual-evaluator-spec.md`, 146 fixtures,
+  `python/oscint_cert/residual.py`, `rust/oscint-cert/src/residual.rs`; each 146 of 146; a 3000-input differential
+  with no disagreement); the clean-install check and the refreshed consumer guide; the fix of the Python package's
+  import on Python 3.11.
+- **Not in the tree:**
+  - PINS-TXN, on branch `claude/magical-mendel-lxb8rz-pins-txn` (local to the session until pushed): implemented as a
+    journaled transaction; its independent review found 2 BLOCKER and 2 MAJOR in rollback and recovery (session log,
+    row 17:29–17:49); a fix round was running. It needs a fresh review with no BLOCKER and no MAJOR before any push,
+    and then its own pull request.
+  - Batch RESG (global residual bounds RES-G, RES-B, RES-D for polynomial candidates): draft statements and prose by
+    the lead in the session scratch, checked on 300 random models in scratch; a sanity agent and a test author were
+    at work. Order still owed: sanity layer and plants, registration of the numeric test before its first run, the
+    run, the freeze, blind review. No proof exists and none may be written before the answers are stamped.
+- **Proposed lessons, for the owner (rule-file procedure; `docs/lessons.md` is unchanged):**
+  1. Removing, renaming or moving a module reconciles its build products under `.lake/build/` in the same operation;
+     `make inventory` (and `verify_all` before its first step) checks this read-only and prints the exact files; it
+     never deletes (owner decision 7 of 2026-12-01; the 4495da7 run).
+  2. A repository-wide rewrite never touches records: managed lines are rewritten inside their slots only, and an
+     unclassified occurrence fails (the v0.8.0 pins incident).
+  3. An agent gets its own temporary directory and never deletes by pattern in a shared one (this session: an agent's
+     clean-up removed a running push gate's test directory).
+  4. "Run every CI command locally" does not cover a different tool version on the runner: read the first CI run of
+     every new test (this session: a Rust test helper that depended on cargo's directory layout).
+  5. A time in a log row is read from a command, never estimated (this session: four estimated times, corrected by
+     appended rows).
+- **Open for the owner:** FRG finding C-1; HOP-E activation; the R14 original archive and the release evidence
+  archive (neither was attached to this session, so R14-DERIV, ACCEPT-R14 and the fixtures of REP-C item 10 are
+  blocked); the dependency pull requests 30, 20 and 7; whether the fixture directory of the residual evaluator stays
+  Apache-2.0 (as test data) or follows `docs/**` (CC-BY-4.0); packaging items found by the clean-install check
+  (licence files in the wheel, sdist and crate; a `kinds` subcommand for the Rust command line).
+- **Next, in the owner's order:** REP-C item 5 (one consumer verification: the coverage relation of the two
+  invocations in `ci.yml`'s consumer job first), then items 6, 10, 8, 9; alongside, CONE's proofs and replay, RESG's
+  freeze, and the remaining rows of the ledger (SWEEP, ROBUST, LCOMP, ADOPT-M2, SPEC, the analytic lane).
+- **Environment.** As the block below says; in addition this session keeps Lean worktrees with their own copies of
+  `.lake/build` and hard-linked `.lake/packages` (2.4 GB each), which Lake accepts without rebuilding.
+
+## Resume here (session 21, prepared 2026-12-02; historical once the session started)
 
 - **Baseline.** `main` is b7d1db1 (2026-12-02T15:09:59Z): the merge of pull request 31 into ba6df4c, the commit of
   v0.8.0; its tree bba22a7f is the one verify run 46890243040 checked and the comparator check passed (34 of 34). The
