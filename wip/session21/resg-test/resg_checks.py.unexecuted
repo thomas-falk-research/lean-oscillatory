@@ -1,0 +1,1720 @@
+#!/usr/bin/env python3
+
+
+
+"""Pre-registered numeric test of the draft statements RES-G, RES-B, RES-D (batch RESG).
+
+Statements under test: `ResidualGramStatement`, `ResidualBernsteinStatement`, `ResidualDualStatement` of the draft
+`OscInt/Statements/GlobalResidual.lean` (third draft: RES-G with the energy of `[0, s]`, RES-D with two bounds),
+literally as typed, with the frozen definitions `hopApply`, `IsHermitianHopping`, `IsFiniteRangeSolution`,
+`LatticeL2` of batch FRG.  What was known at registration is recorded by the registrar in the registration, not
+here.  Standard library only.  Run as
+`python3 -I resg_checks.py`; deterministic text on stdout; last line `OVERALL PASS` or `OVERALL FAIL`; exit status 0
+only on `OVERALL PASS`.  The program writes no file, opens no network connection, starts no process and reads nothing
+but its own bytes (for the SHA-256 of the header).  It contains no `assert` (same behaviour under `-O`).  Nothing in
+it depends on line numbers (lines 2 to 4 are left empty for a licence header).
+
+ARITHMETIC
+  All numbers are exact: `fractions.Fraction`, Gaussian rationals as pairs `(re, im)`, Gaussian integers as pairs of
+  `int`.  The only inexact operation is the square root, bounded outward at the fixed scale `SCALE = 10^40`:
+    sqrt_lo(q) = isqrt(floor(q SCALE^2))/SCALE <= sqrt(q),     sqrt_up(q) = (isqrt(ceil(q SCALE^2) - 1) + 1)/SCALE
+  (`sqrt_up(0) = 0`), so `sqrt_lo(q) <= sqrt(q) <= sqrt_up(q)` and both are exact when `sqrt(q)` is a multiple of
+  `1/SCALE`.  LEFT sides use lower bounds only, RIGHT sides upper bounds only.  `Real.sqrt` of the right sides follows
+  Lean: `lean_sqrt_up(q) = 0` for `q <= 0`.  `s^0 = 1` also at `s = 0`.  Natural-number casts are exact integers.
+
+OBJECTS (as in the Lean text)
+  model: dimension `d >= 0`, a list `S` of distinct offsets (tuples of `d` ints), `h(z)` Gaussian rational on `S`;
+  `(H g)(x) = sum_{z in S} h(z) g(x - z)` (`hopApply`).  Hermitian: `-z in S` and `h(-z) = conj h(z)` for `z in S`.
+  datum `f`: finitely supported, Gaussian rational (the element `finiteL2` of `l2(Z^d)` with these coordinates).
+  candidate: `N`, a list `T` of distinct sites, `v_0..v_N` with all keys in `T` (so `v_j = 0` outside `T`).
+  r_j(x) = (if j < N then (j+1) v_{j+1}(x) else 0) - i t (H v_j)(x)                              (`resCoeff`)
+  P = T u (T + S)                                                                               (`resSupport`)
+  pairing(P, M, N, a, b) = sum_{j<=M} sum_{k<=N} (sum_{x in P} conj(a_j(x)) b_k(x)) / (j+k+1)   (`polyPairing`)
+  E = Re pairing(P, N, N, r, r)                                                                 (`resEnergy`)
+  g_jk = Re sum_{x in P} conj(r_j(x)) r_k(x)   (the Gram matrix; the sums below are over j, k <= N)
+  E(s) = sum g_jk s^{j+k+1}/(j+k+1)                                                             (`resEnergyUpTo`)
+  F = sum g_jk/((j+k+1)(j+k+3))                                                                 (`resEnergyWeighted`)
+  b_i(x) = sum_{k<=i} C(i,k)/C(N,k) r_k(x), i <= N                                              (`resBernstein`)
+  dual candidate: `M`, `T'`, `w_0..w_M` with keys in `T'`; residual coefficients `rho_a` and Gram matrix `gd_ab`
+  on `P' = T' u (T' + S)`; `D = resEnergy` of `w` (same `t`, same `h`, `M`, `T'`); `G = sum_{j<=M} w_j`;
+  J = sum_{j,k<=N} sum_{a,b<=M} g_jk gd_ab/((j+k+1)(j+k+a+b+2))                                 (`resCrossEnergy`)
+  J_rev = the same with the roles of (g, N) and (gd, M) exchanged (not in the Lean text; used by Z and NC-rev).
+
+THE TRUE SOLUTION AND WHAT ITS ENCLOSURE RESTS ON
+  For time `tau = a/b` the Taylor polynomial `p_K(tau)(x) = sum_{k<=K} (i tau)^k/k! (H^k f)(x)` (`hopTaylor`, the
+  sum of FRG-T) is evaluated exactly with integers: `h = c/Dh`, `f = fn/Df`, `W_0 = fn`,
+  `W_k(x) = sum_z c(z) W_{k-1}(x - z)`, and `p_K(tau)(x) = [sum_k (i a)^k (b Dh)^{K-k} (K!/k!) W_k(x)] /
+  ((b Dh)^K K! Df)`.  This is the finite sum itself (the recurrence of PROP-R, extended to a finitely supported datum
+  by linearity of finite sums); no theorem is needed for it.
+  Facts used for the decisions:
+   (E1) FRG-E (machine-checked): the datum has a solution `u`, and only one, so the hypotheses of the drafts are met
+        by exactly one `u` and "u(tau)" is determined.
+   (E2) FRG-T (machine-checked), for Hermitian `h`, at every site `x`:
+        |u(tau, x) - p_K(tau)(x)| <= (|tau| M)^{K+1}/(K+1)! * ||f||, M = hopMass.
+        The program uses the larger radius
+          rho(tau) = roundup_{10^-60}[ (|tau| M')^{K+1}/(K+1)! / (1 - |tau| M'/(K+2)) * sqrt_up(||f||^2) ],
+        with the rational `M' = sum_z (|Re h(z)| + |Im h(z)|) >= M` (as `gaussMass` in HOP-E) and the precondition
+        `|tau| M' < K + 2` (guard).  The factor `1/(1 - |tau| M'/(K+2)) >= 1` makes `rho` also an upper bound of the
+        whole series tail `sum_{k>K} (|tau| M')^k/k! ||f||`; (E2) does not need it.
+   (E3) assumed (standard; Mathlib's definition of the `lp` norm for `p = 2`, not one of the machine-checked
+        statements): for `a` in `l2(Z^d)` and a finite set `X` of sites, `||a|| >= (sum_{x in X} |a(x)|^2)^{1/2}`;
+        the coordinates of `finiteL2 d T c` are `c` on `T` and `0` elsewhere; coordinates of a difference are the
+        differences of the coordinates.
+   (E4) the triangle inequality in the finite-dimensional Euclidean space `C^X`.
+  Lower bound of `||u(tau) - V||` for a finitely supported `V`: with `X = supp p_K(tau) u keys(V)` (finite),
+        ||u(tau) - V|| >= ||(u(tau) - V)|_X|| >= ||p_K(tau) - V|| - ||(u(tau) - p_K(tau))|_X||
+                       >= sqrt_lo(||p_K(tau) - V||^2) - ceil(sqrt|X|) * rho(tau)          (clipped below at 0),
+  where `||p_K(tau) - V||^2` is an exact rational.  So the decisions rest on FRG-E, FRG-T, (E3) and (E4) only.
+  NOT used: the l2 form `||u(tau) - p_K(tau)|| <= sum_{k>K} (|tau| M)^k/k! ||f||`.  It is true, but it is not one of
+  the machine-checked statements ("assumed (standard): norm-convergent exponential series of the bounded operator
+  `H`, `||H|| <= M` by the triangle inequality over translations"; or from FRG-N, `e_K' = i H e_{K-1}` and the
+  mean-value inequality).  The per-site form with the factor `ceil(sqrt|X|)` replaces it.
+  For RES-D the left side in the Lean text is a finite sum over `T'`, so (E2) alone gives
+        |sum_{x in T'} conj(G(x)) u(t,x) - Cc| >= sqrt_lo(|sum_{x in T'} conj(G(x)) p_K(t)(x) - Cc|^2)
+                                                  - (sum_{x in T'} (|Re G(x)| + |Im G(x)|)) * rho(t)   (clipped at 0).
+  `K` is chosen per case: the smallest `K >= N + 2` with `|t| M' < K + 2` and
+  `tail(|t| M', K) * sqrt_up(||f||^2) <= 10^-30 (1 + sqrt_up(||f||^2))`; the same `K` serves all `s` (|s t| <= |t|).
+
+LINES (each decided as: certified lower bound of the left side <= certified upper bound of the right side; the
+margin is upper(right) - lower(left); a line PASSes iff every margin is >= 0; the worst (smallest) margin is printed
+as an exact fraction and as a float)
+  G  RES-G, for each case and each `s` in {0, 1/7, 1/2, 1}:
+       lower ||u(s t) - sum_j s^j v_j||  <=  sqrt_up(||f - v_0||^2) + lean_sqrt_up(s E(s)).
+  B  RES-B, each case (s = 1):
+       lower ||u(t) - sum_j v_j||  <=  sqrt_up(||f - v_0||^2) + (sum_{i<=N} sqrt_up(sum_{x in P} |b_i(x)|^2))/(N+1).
+  D-F and D-J  RES-D, each case and each of its dual candidates, with the gap
+       gap = |<G,u(t)> - Cc|,
+       Cc = sum_{x in T'} conj(G(x)) (sum_k v_k(x)) + sum_{x in T'} conj(w_0(x)) (f(x) - v_0(x))
+            - pairing(T' u P, M, N, w, r):
+     D-F  lower gap  <=  lean_sqrt_up(D) * (sqrt_up(||f - v_0||^2) + lean_sqrt_up(F)),
+     D-J  lower gap  <=  lean_sqrt_up(D) * sqrt_up(||f - v_0||^2) + lean_sqrt_up(J/2).
+     Both are lines of their own; both must PASS.
+  Z  exact identities of the definitions (equalities of rationals, no rounding); for every case, on the Taylor
+     candidate `v_j = (i t)^j H^j f/j!`, `j <= N`, `T` = union of the supports (built with Fractions by `hop_apply`,
+     compared with the integer walk `W_{N+1}`):
+       Z1 r_j = 0 for j < N;   Z2 r_N = -(i t)^{N+1} H^{N+1} f/N!;
+       Z3 E = |t|^{2N+2} ||H^{N+1} f||^2/(N!^2 (2N+1));
+       Z4 b_i = 0 for i < N, sum_x |b_N|^2 = sum_x |r_N|^2, and the squared RES-B radius
+          (sum_x |b_N|^2)/(N+1)^2 = |t|^{2N+2} ||H^{N+1} f||^2/((N+1)!)^2;
+     and on every candidate of every case (the case's own, the Taylor one, every dual):
+       Z5 E >= 0 (resp. D >= 0) and Im pairing(P, N, N, r, r) = 0;
+       Z6 reconstruction: r_k = C(N,k) sum_{i<=k} (-1)^{k-i} C(k,i) b_i (primal candidates; also guard G4).
+     On the case's own candidate, with p_i = sum_{j+k=i} g_jk (i <= 2N; the p_i may be negative):
+       Z7 E(s) = sum_i p_i s^{i+1}/(i+1) for the four s; E(1) = E; 0 <= E(s) <= E; E(s) nondecreasing along
+          s = 0, 1/7, 1/2, 1;
+       Z8 F = sum_i p_i/((i+1)(i+3)) and 0 <= F <= E/2.
+     On every dual of every case, with q_m = sum_{a+b=m} gd_ab:
+       Z9 D = sum_m q_m/(m+1); J = integral over [0,1] of Q(sigma) * PP(sigma), Q = sum q_m sigma^m,
+          PP = sum_i p_i sigma^{i+1}/(i+1), by multiplying the two coefficient lists and integrating term by term;
+          0 <= J <= E D; J + J_rev = E D exactly.
+     Line Z PASSes iff no identity is violated (Z6 raises instead, being a guard).
+  T  tightness report, not pass/fail: for G, B, D-F, D-J the largest ratio lower(left)/upper(right) over the
+     evaluations with upper(right) > 0; and how often the upper bound of D-F is smaller than, equal to, larger than
+     that of D-J.
+
+CASES
+  Fixed cases F01..F22 (`fixed_cases`), each = (model, f, t, N, T, v):
+   F01 d=0, S empty, f=1, t=1, N=1, v=(1,1)                      F02 d=0, S empty, t=-3, N=2, v=(1,1,-1/4)
+   F03 d=0, S empty, t=2, N=2, v=(1,1,-1)                        F04 d=0, S empty, f=2-i, t=5, N=0, T empty (zero)
+   F05 d=0, onsite 3/2, f=1+2i, t=1/2, N=5, Taylor               F06 d=1, onsite -2/3 only, t=-2, N=2, Taylor
+   F07 d=1, h(+-1)=1, f=delta_0, t=1, N=0, v_0=delta_0               perturbed (also outside the support)
+   F08 d=1, h(+-1)=1, f=delta_0, t=1/4, N=1, v_1=-i t H f        F09 d=1, h(+-1)=1, t=3 (|t|M=6), N=9, Taylor
+   F10 d=1, h(+-1)=1/2, t=0, N=2, arbitrary v_1, v_2             F11 d=1, h(+-1)=(3+-4i)/10, h(+-2)=+-i/3, t=-3/2,
+   F12 d=1, h(+-2)=1/3, h(+-5)=-+i/4 (non-contiguous), t=2,          N=5, Taylor perturbed (also outside)
+       N=2, Taylor with v_0 != f                                 F13 d=1, h(+-1)=3/4, t=-4 (|t|M=6), N=5, Taylor,
+   F14 d=2, h(+-e_j)=1/2, t=1, N=2, Taylor perturbed                 T with extra sites listed as explicit zeros
+   F15 d=2, h(+-(1,0))=(3+-4i)/10, h(+-(1,1))=+-i/3,             F16 d=3, h(+-e_j)=1/4, t=1/2, N=2, Taylor
+       h(0)=-1/2, t=-1/2, N=1, zero candidate (T empty)          F17 d=3, S empty, t=7, N=5, polynomial, v_0=f
+   F18 d=1, h(+-1)=1, 4-site complex f, t=3/2, N=0, v_0=f        F19 d=1, h(+-1)=-1, t=2, N=2, zero candidate
+   F20 d=1, model of F11, t=1, N=1, Taylor with v_0 != f
+   F21 d=0, S empty, f=1, t=1, N=2, v=(1,1,-1/2): residual r(q) = 1 - q            (designed case (b))
+   F22 d=1, S empty, f=delta_0, t=1, N=1, v=(delta_0, delta_0): residual delta_0   (designed case (c))
+  In the cases with S empty (F01-F04, F17, F21, F22) the generator is zero, u = f, and the engine returns
+  p_K = f with radius 0 (guard G5), so their left sides are exact rationals (up to the outward square root), not
+  enclosures.
+  All data except those of F01-F05 (d = 0, one site), F07 and F08 (unit datum) have three or more sites with
+  complex values.  The exact numbers are in the code.
+  Random cases R01..R40 from `random.Random(20261202)`, `randrange` only (`random_case`): d in {0,1,2}; Hermitian
+  stencil from a pool of offsets ({1,2,3,5} or {(1,0),(0,1),(1,1),(1,-1)}) with optional real onsite term; t halved
+  until |t| M' <= 3 (d <= 1) or 2 (d = 2); N in {0,1,2,3,5}; f on 1 to 4 sites; candidate kind in {Taylor, Taylor
+  perturbed at random sites (possibly outside), random polynomial on a random T, zero candidate, Taylor with v_0
+  perturbed}.
+  Dual candidates of a case: designed ones for F01 (W = 1 + s^2/2, dual residual rho = sigma; and W = 1 + s, rho = 1:
+  designed case (a)), F04 (W = 1), F21 (W = 1 + s^2/2: designed case (b)) and F22 (W = (1 + s) delta_1: designed
+  case (c)), then for every case
+  (`generic_duals`, same random stream, drawn after all random cases, cases in order): `const-g` (M = 0, W = f);
+  `zero` (M = 1, explicit zeros); `rand-M1`, `rand-M2`, `rand-M4` (random coefficients on at most 6 sites near
+  supp f); `adjoint` (w_0 = sum_{k<=L} (-i t)^k H^k g0/k!, w_j = (i t)^j H^j w_0/j!, j <= M = L, L = 3 for d <= 1
+  and 2 for d >= 2, g0 random on supp f: the Taylor polynomial of the adjoint problem run backwards, D small).
+
+CONTROLS (each is a planted wrong variant, evaluated with the same certified bounds on every case of its line; it
+"fails on a case" iff lower(left) > upper(planted right), i.e. the planted statement is certainly false there; each
+MUST fail on at least one evaluation, otherwise the run is OVERALL FAIL)
+  line G: NC-ext   E summed over T only instead of T u (T + S)             (designed to fail on F07)
+          NC-conj  E with the bilinear pairing sum_x r_j(x) r_k(x)          (F07: E becomes -2)
+          NC-jk    E with 1/(j+k+2) instead of 1/(j+k+1)                    (F01)
+          NC-sign  r_j with + i t H v_j                                     (F08)
+          NC-e0    the term ||f - v_0|| dropped                             (F04)
+          NC-Es    sqrt(s E(s)) replaced by sqrt(s^2 E(s)) = s sqrt(E(s))   (F01 at s = 1/2: 1/2 > (1/2)^{3/2})
+          NC-herm  the non-Hermitian shift d=1, S={1}, h(1)=1, f=v_0=delta_0, N=0, t=4, s=1: right side as typed
+                   (E = 16 by the program's own `res_energy`, guard), left side from the closed form
+                   u(t,x) = (i t)^x/x!, x >= 0 ("assumed (standard)": that this is the solution; it is used for
+                   this control only): ||u(4) - delta_0||^2 >= sum_{x=1..12} 16^x/(x!)^2 > 16.
+  line B: NC-bern  C(N,k) replaced by C(N,i) in b_i                         (F02: 3/4 > 5/12)
+          NC-div   radius divided by N+2                                    (F01, F02)
+  line D-F: NC-F2  F replaced by F/2                                        (F01 with W = 1 + s^2/2: 1/3 > 1/sqrt 18)
+  line D-J: NC-Jq  J/2 replaced by J/4                                      (F01 with W = 1 + s: 1/2 > 1/sqrt 8)
+            NC-rev J replaced by J_rev                                      (F21: 5/24 > 1/sqrt 360)
+  lines D:  NC-pair the sign of the pairing term in the centre flipped      (F01 with W = 1 + s^2/2)
+            NC-w0   the term <w_0, f - v_0> omitted from the centre         (F04 with W = 1)
+  For the centre plants NC-pair and NC-w0 the lower bound is taken for the planted gap, and the planted statement
+  (a conjunction) fails on an evaluation iff that lower bound exceeds the smaller of the two upper bounds.
+  The controls NC-s and NC-half of the first draft of this program do not match the present text and are replaced
+  by NC-Es, NC-F2, NC-Jq, NC-rev.
+
+GUARDS (a violation raises `GuardError`: a defect of the program, printed as `GUARD VIOLATION`, OVERALL FAIL; any
+other exception is printed as `CRASH`, OVERALL FAIL)
+  G1 input validity: types, dimensions, distinct offsets and sites, keys of v_j inside T (of w_j inside T'), number
+     of coefficients, s in [0,1]; the Hermitian condition for every model except the shift of NC-herm; at least 16
+     fixed and exactly 40 random cases.
+  G2 the Taylor enclosure: |tau| M' < K + 2, K <= 400, tail below 10^-30 (1 + ||f||).
+  G3 exact divisions (common denominators, K!/k!) and the bracketing sqrt_lo(q)^2 <= q <= sqrt_up(q)^2.
+  G4 the reconstruction identity Z6, and r_j = 0 outside T u (T + S).
+  G5 engine self-consistency: for every case and k <= 3, the integer walk `W_k/(Dh^k Df)` equals `H^k f` computed
+     with Fractions by `hop_apply`, and supp W_k lies in supp f + S + ... + S (k-fold sumset); for S empty and for
+     the onsite model with c0 = 0 the engine returns p_K(tau) = f exactly (u = f); for the shift the engine returns
+     (i tau)^x/x! for 0 <= x <= K and nothing else (tau = 4 and tau = -1/3).
+  G6 NC-herm: E = t^2 = 16 exactly, as the prose of the statements says.
+  G7 the designed zero-generator cases have the exact values stated by the lead (a disagreement is reported as a
+     guard violation, never adjusted):
+     (a) F01 with W = 1 + s: D = 1, F = 1/3, J = 1/2, gap^2 = 1/4 = J/2 (equality in D-J: the lower bound of the
+         gap and the upper bound of sqrt(J/2) are both exactly 1/2);
+         F01 with W = 1 + s^2/2: D = 1/3, F = 1/3, gap^2 = 1/9 = D F (equality in D-F);
+     (b) F21 with W = 1 + s^2/2: E = D = 1/3, F = 3/20, J = 19/180 (J/2 = 19/360), J_rev = 1/180, gap^2 = 25/576;
+     (c) F22 with W = (1 + s) delta_1: gap = 0 exactly, E = 1, D = 1.
+
+RESOLUTION
+  A FAIL of a line means lower(left) > upper(right), hence left > right for the draft as typed (given (E1)-(E4)):
+  never an artefact of rounding or truncation, which only move the two bounds apart.  Conversely the bounds are
+  close to the true values: upper(right) exceeds the right side by at most a few 10^-40 (relative to the scale of its
+  terms), and lower(left) is below the X-restricted left side by at most 10^-40 + 2 ceil(sqrt|X|) rho <= about
+  10^-27 (1 + ||f||); with the standard l2 tail bound (not used for decisions) the same holds for the full left
+  side.  So a violation larger than about 10^-26 on a tested instance is detected, and equalities (zero candidate,
+  F01, F02, the designed duals) pass with margin of that size or exactly 0.  The controls are designed with gaps
+  of order 10^-1 (NC-rev, NC-Jq, NC-F2: at least 0.09).  In the controls of line G the plants act on the Gram
+  matrix of E(s) (NC-ext, NC-conj, NC-sign) or on its denominators (NC-jk).
+
+OUTPUT
+  Header (SHA-256 of this file's bytes, Python version, seed, counts), one line per failing (line, evaluation),
+  one summary per line, the controls, the result.  No times, no paths.
+"""
+
+import sys
+import math
+import hashlib
+import random
+from fractions import Fraction
+
+SEED = 20261202
+SCALE = 10 ** 40
+RHO_SCALE = 10 ** 60
+TOL = Fraction(1, 10 ** 30)
+K_MAX = 400
+N_RANDOM = 40
+F0 = Fraction(0)
+F1 = Fraction(1)
+GZERO = (F0, F0)
+S_VALUES = (Fraction(0), Fraction(1, 7), Fraction(1, 2), Fraction(1))
+
+
+class GuardError(Exception):
+    """A defect of the program or of its inputs (never a property of the statements under test)."""
+
+
+def guard(cond, msg):
+    if not cond:
+        raise GuardError(msg)
+
+
+def out(line):
+    sys.stdout.write(line + '\n')
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Gaussian rationals, sites, square roots
+# ---------------------------------------------------------------------------------------------------------------
+
+def gq(a, b=0, den=1):
+    """The Gaussian rational (a + b i)/den, for integers a, b, den."""
+    return (Fraction(a, den), Fraction(b, den))
+
+
+def g_add(a, b):
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def g_sub(a, b):
+    return (a[0] - b[0], a[1] - b[1])
+
+
+def g_mul(a, b):
+    return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+
+def g_conj(a):
+    return (a[0], -a[1])
+
+
+def g_scale(q, a):
+    return (q * a[0], q * a[1])
+
+
+def g_abs2(a):
+    return a[0] * a[0] + a[1] * a[1]
+
+
+def site_add(x, z):
+    return tuple(p + q for p, q in zip(x, z))
+
+
+def site_neg(z):
+    return tuple(-p for p in z)
+
+
+def nonzero(vec):
+    """The entries of a vector (dict site -> Gaussian rational) that are not zero."""
+    res = {}
+    for x, val in vec.items():
+        if val[0] != 0 or val[1] != 0:
+            res[x] = val
+    return res
+
+
+def sqrt_lo(q):
+    """A rational lower bound of sqrt(q), q >= 0 rational."""
+    guard(type(q) is Fraction and q >= 0, 'sqrt_lo: argument not a nonnegative Fraction')
+    n = (q.numerator * SCALE * SCALE) // q.denominator
+    res = Fraction(math.isqrt(n), SCALE)
+    guard(res >= 0 and res * res <= q, 'sqrt_lo: bracketing violated')
+    return res
+
+
+def sqrt_up(q):
+    """A rational upper bound of sqrt(q), q >= 0 rational; 0 at q = 0."""
+    guard(type(q) is Fraction and q >= 0, 'sqrt_up: argument not a nonnegative Fraction')
+    n = -((-q.numerator * SCALE * SCALE) // q.denominator)
+    if n == 0:
+        res = F0
+    else:
+        res = Fraction(math.isqrt(n - 1) + 1, SCALE)
+    guard(res >= 0 and res * res >= q, 'sqrt_up: bracketing violated')
+    return res
+
+
+def lean_sqrt_up(q):
+    """An upper bound of Lean's Real.sqrt q (which is 0 for q <= 0)."""
+    if q <= 0:
+        return F0
+    return sqrt_up(q)
+
+
+def int_sqrt_up(n):
+    """The least integer m >= 0 with m*m >= n, for an integer n >= 0."""
+    if n <= 0:
+        return 0
+    return math.isqrt(n - 1) + 1
+
+
+def round_up(q, den):
+    """The least multiple of 1/den that is >= q."""
+    return Fraction(-((-q.numerator * den) // q.denominator), den)
+
+
+def lcm_int(a, b):
+    return a // math.gcd(a, b) * b
+
+
+def fmt(q):
+    return '%s (~ %.6e)' % (q, float(q))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Guard G1: input validity
+# ---------------------------------------------------------------------------------------------------------------
+
+def check_site(x, d, what):
+    guard(isinstance(x, tuple) and len(x) == d, what + ': site is not a tuple of length d')
+    for c in x:
+        guard(type(c) is int, what + ': site coordinate is not an int')
+
+
+def check_gq(a, what):
+    guard(isinstance(a, tuple) and len(a) == 2 and type(a[0]) is Fraction and type(a[1]) is Fraction,
+          what + ': value is not a pair of Fractions')
+
+
+def check_vec(vec, d, what):
+    guard(isinstance(vec, dict), what + ': vector is not a dict')
+    for x, val in vec.items():
+        check_site(x, d, what)
+        check_gq(val, what)
+
+
+def check_model(model, require_hermitian, what):
+    d = model['d']
+    S = model['S']
+    h = model['h']
+    guard(type(d) is int and d >= 0, what + ': bad dimension')
+    guard(isinstance(S, list) and len(set(S)) == len(S), what + ': offsets not distinct')
+    guard(isinstance(h, dict) and set(h.keys()) == set(S), what + ': h is not defined exactly on S')
+    for z in S:
+        check_site(z, d, what)
+        check_gq(h[z], what)
+    if require_hermitian:
+        for z in S:
+            nz = site_neg(z)
+            guard(nz in h, what + ': S is not symmetric')
+            guard(h[nz] == g_conj(h[z]), what + ': h(-z) != conj h(z)')
+
+
+def check_candidate(d, N, T, v, what):
+    guard(type(N) is int and N >= 0, what + ': bad degree')
+    guard(isinstance(T, list) and len(set(T)) == len(T), what + ': sites of T not distinct')
+    for x in T:
+        check_site(x, d, what)
+    guard(isinstance(v, list) and len(v) == N + 1, what + ': number of coefficients is not N + 1')
+    tset = set(T)
+    for vj in v:
+        check_vec(vj, d, what)
+        for x in vj:
+            guard(x in tset, what + ': a coefficient has a key outside T')
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The definitions of the Lean text (Fractions)
+# ---------------------------------------------------------------------------------------------------------------
+
+def hop_apply(model, g):
+    """(H g)(x) = sum_{z in S} h(z) g(x - z), as a dict over the sites y + z, y a key of g."""
+    S = model['S']
+    h = model['h']
+    res = {}
+    for y, val in g.items():
+        for z in S:
+            x = site_add(y, z)
+            p = g_mul(h[z], val)
+            e = res.get(x)
+            if e is None:
+                res[x] = p
+            else:
+                res[x] = g_add(e, p)
+    return res
+
+
+def res_coeff(model, t, N, v, j, plus):
+    """r_j = (if j < N then (j+1) v_{j+1} else 0) - i t H v_j; with plus=True the plant r_j = ... + i t H v_j."""
+    res = {}
+    if j < N:
+        mult = Fraction(j + 1)
+        for x, val in v[j + 1].items():
+            res[x] = g_scale(mult, val)
+    hv = hop_apply(model, v[j])
+    for x, val in hv.items():
+        itv = (-t * val[1], t * val[0])
+        e = res.get(x, GZERO)
+        if plus:
+            res[x] = g_add(e, itv)
+        else:
+            res[x] = g_sub(e, itv)
+    return res
+
+
+def res_list(model, t, N, v, plus):
+    return [res_coeff(model, t, N, v, j, plus) for j in range(N + 1)]
+
+
+def res_support(model, T):
+    """T u (T + S) as a set."""
+    P = set(T)
+    for x in T:
+        for z in model['S']:
+            P.add(site_add(x, z))
+    return P
+
+
+def poly_pairing(P, M, N, a, b, conj, shift):
+    """sum_{j<=M} sum_{k<=N} (sum_{x in P} conj(a_j(x)) b_k(x))/(j+k+shift); shift = 1 is `polyPairing`.
+
+    Plants: conj=False (no conjugation), shift=2.  Sites of P where a_j or b_k has no key contribute 0."""
+    tr = F0
+    ti = F0
+    for j in range(M + 1):
+        aj = a[j]
+        for k in range(N + 1):
+            bk = b[k]
+            sr = F0
+            si = F0
+            for x, av in aj.items():
+                if x in P:
+                    bv = bk.get(x)
+                    if bv is not None:
+                        if conj:
+                            sr += av[0] * bv[0] + av[1] * bv[1]
+                            si += av[0] * bv[1] - av[1] * bv[0]
+                        else:
+                            sr += av[0] * bv[0] - av[1] * bv[1]
+                            si += av[0] * bv[1] + av[1] * bv[0]
+            tr += sr / (j + k + shift)
+            ti += si / (j + k + shift)
+    return (tr, ti)
+
+
+def gram(P, N, r, conj):
+    """g[j][k] = Re sum_{x in P} conj(r_j(x)) r_k(x), j, k <= N; conj=False is the bilinear plant."""
+    g = []
+    for j in range(N + 1):
+        row = []
+        rj = r[j]
+        for k in range(N + 1):
+            rk = r[k]
+            acc = F0
+            for x, av in rj.items():
+                if x in P:
+                    bv = rk.get(x)
+                    if bv is not None:
+                        if conj:
+                            acc += av[0] * bv[0] + av[1] * bv[1]
+                        else:
+                            acc += av[0] * bv[0] - av[1] * bv[1]
+            row.append(acc)
+        g.append(row)
+    return g
+
+
+def energy_upto(g, N, s, shift):
+    """sum_{j,k<=N} g[j][k] s^{j+k+1}/(j+k+shift); shift = 1 is `resEnergyUpTo` (shift = 2: the plant NC-jk)."""
+    tot = F0
+    for j in range(N + 1):
+        for k in range(N + 1):
+            tot += g[j][k] * s ** (j + k + 1) / (j + k + shift)
+    return tot
+
+
+def energy_weighted(g, N):
+    """sum_{j,k<=N} g[j][k]/((j+k+1)(j+k+3)): `resEnergyWeighted`."""
+    tot = F0
+    for j in range(N + 1):
+        for k in range(N + 1):
+            tot += g[j][k] / ((j + k + 1) * (j + k + 3))
+    return tot
+
+
+def cross_energy(g, N, gd, M):
+    """sum_{j,k<=N} sum_{a,b<=M} g[j][k] gd[a][b]/((j+k+1)(j+k+a+b+2)): `resCrossEnergy`."""
+    tot = F0
+    for j in range(N + 1):
+        for k in range(N + 1):
+            gjk = g[j][k]
+            if gjk == 0:
+                continue
+            for a in range(M + 1):
+                for b in range(M + 1):
+                    tot += gjk * gd[a][b] / ((j + k + 1) * (j + k + a + b + 2))
+    return tot
+
+
+def conv_coeffs(g, N):
+    """p[i] = sum_{j+k=i} g[j][k], i = 0..2N: the coefficients of sigma -> ||sum_j sigma^j r_j||^2."""
+    p = [F0 for _ in range(2 * N + 1)]
+    for j in range(N + 1):
+        for k in range(N + 1):
+            p[j + k] += g[j][k]
+    return p
+
+
+def cross_by_polynomials(p, q):
+    """The integral over [0,1] of Q(sigma) PP(sigma), Q = sum q[m] sigma^m, PP = sum_i p[i] sigma^{i+1}/(i+1)."""
+    prim = [F0]
+    for i in range(len(p)):
+        prim.append(p[i] / (i + 1))
+    prod = [F0 for _ in range(len(q) + len(prim) - 1)]
+    for m in range(len(q)):
+        for n in range(len(prim)):
+            prod[m + n] += q[m] * prim[n]
+    tot = F0
+    for e in range(len(prod)):
+        tot += prod[e] / (e + 1)
+    return tot
+
+
+def bernstein(N, r, i, plant):
+    """b_i = sum_{k<=i} C(i,k)/C(N,k) r_k; with plant=True the denominator is C(N,i)."""
+    res = {}
+    for k in range(i + 1):
+        den = math.comb(N, i) if plant else math.comb(N, k)
+        guard(den > 0, 'bernstein: zero binomial')
+        coef = Fraction(math.comb(i, k), den)
+        for x, val in r[k].items():
+            res[x] = g_add(res.get(x, GZERO), g_scale(coef, val))
+    return res
+
+
+def norm2_on(vec, P):
+    tot = F0
+    for x, val in vec.items():
+        if x in P:
+            tot += g_abs2(val)
+    return tot
+
+
+def dist2(a, b):
+    """||a - b||^2 for two finitely supported vectors."""
+    tot = F0
+    for x, av in a.items():
+        tot += g_abs2(g_sub(av, b.get(x, GZERO)))
+    for x, bv in b.items():
+        if x not in a:
+            tot += g_abs2(bv)
+    return tot
+
+
+def taylor_candidate(model, f, t, N):
+    """v_j = (i t)^j H^j f / j!, j = 0..N, by v_j = (i t/j) H v_{j-1}."""
+    v = [dict(f)]
+    for j in range(1, N + 1):
+        hv = hop_apply(model, v[j - 1])
+        c = t / j
+        nxt = {}
+        for x, val in hv.items():
+            nxt[x] = (-c * val[1], c * val[0])
+        v.append(nxt)
+    return v
+
+
+def union_keys(vecs):
+    keys = set()
+    for vec in vecs:
+        keys.update(vec.keys())
+    return sorted(keys)
+
+
+def poly_value(N, T, v, s):
+    """sum_{j<=N} s^j v_j(x) for x in T (s^0 = 1 also at s = 0)."""
+    pw = [s ** j for j in range(N + 1)]
+    res = {}
+    for x in T:
+        acc = GZERO
+        for j in range(N + 1):
+            val = v[j].get(x)
+            if val is not None:
+                acc = g_add(acc, g_scale(pw[j], val))
+        res[x] = acc
+    return res
+
+
+def check_reconstruction(N, r, b, what):
+    """Guard G4 / identity Z6: r_k = C(N,k) sum_{i<=k} (-1)^{k-i} C(k,i) b_i."""
+    for k in range(N + 1):
+        rec = {}
+        for i in range(k + 1):
+            sign = 1 if (k - i) % 2 == 0 else -1
+            coef = Fraction(sign * math.comb(N, k) * math.comb(k, i))
+            for x, val in b[i].items():
+                rec[x] = g_add(rec.get(x, GZERO), g_scale(coef, val))
+        guard(nonzero(rec) == nonzero(r[k]), what + ': Bernstein reconstruction of r_%d failed' % k)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The integer engine for the Taylor polynomial p_K(tau) and its radius
+# ---------------------------------------------------------------------------------------------------------------
+
+def mass_upper(model):
+    tot = F0
+    for z in model['S']:
+        hz = model['h'][z]
+        tot += abs(hz[0]) + abs(hz[1])
+    return tot
+
+
+def int_model(model):
+    """(Dh, c): h(z) = c(z)/Dh with Gaussian integers c(z)."""
+    Dh = 1
+    for z in model['S']:
+        hz = model['h'][z]
+        Dh = lcm_int(Dh, hz[0].denominator)
+        Dh = lcm_int(Dh, hz[1].denominator)
+    c = {}
+    for z in model['S']:
+        hz = model['h'][z]
+        re = hz[0] * Dh
+        im = hz[1] * Dh
+        guard(re.denominator == 1 and im.denominator == 1, 'int_model: inexact division')
+        c[z] = (re.numerator, im.numerator)
+    return Dh, c
+
+
+def int_vec(f):
+    """(Df, fn): f(x) = fn(x)/Df with Gaussian integers fn(x); zero entries dropped."""
+    Df = 1
+    for val in f.values():
+        Df = lcm_int(Df, val[0].denominator)
+        Df = lcm_int(Df, val[1].denominator)
+    fn = {}
+    for x, val in f.items():
+        re = val[0] * Df
+        im = val[1] * Df
+        guard(re.denominator == 1 and im.denominator == 1, 'int_vec: inexact division')
+        if re.numerator != 0 or im.numerator != 0:
+            fn[x] = (re.numerator, im.numerator)
+    return Df, fn
+
+
+def walk_step(S, c, W):
+    """W'(x) = sum_{z in S} c(z) W(x - z) in the Gaussian integers; zero entries dropped."""
+    acc = {}
+    for y, wv in W.items():
+        a = wv[0]
+        b = wv[1]
+        for z in S:
+            cz = c[z]
+            x = site_add(y, z)
+            pr = cz[0] * a - cz[1] * b
+            pi = cz[0] * b + cz[1] * a
+            e = acc.get(x)
+            if e is None:
+                acc[x] = [pr, pi]
+            else:
+                e[0] += pr
+                e[1] += pi
+    res = {}
+    for x, e in acc.items():
+        if e[0] != 0 or e[1] != 0:
+            res[x] = (e[0], e[1])
+    return res
+
+
+def walks_upto(S, c, fn, K):
+    walks = [dict(fn)]
+    for _ in range(K):
+        walks.append(walk_step(S, c, walks[-1]))
+    return walks
+
+
+def mul_i_pow(m, a, b):
+    """(a + b i) * i^m for integers a, b and m >= 0."""
+    m4 = m % 4
+    if m4 == 0:
+        return a, b
+    if m4 == 1:
+        return -b, a
+    if m4 == 2:
+        return -a, -b
+    return b, -a
+
+
+def taylor_eval(walks, K, Dh, Df, tau):
+    """(num, den): p_K(tau)(x) = (num[x][0] + i num[x][1])/den, and p_K(tau)(x) = 0 where num has no key."""
+    a = tau.numerator
+    b = tau.denominator
+    guard(b > 0 and Dh > 0 and Df > 0, 'taylor_eval: nonpositive denominator')
+    q = b * Dh
+    fk = math.factorial(K)
+    num = {}
+    for k in range(K + 1):
+        fj = math.factorial(k)
+        guard(fk % fj == 0, 'taylor_eval: inexact division of factorials')
+        mag = (a ** k) * (q ** (K - k)) * (fk // fj)
+        if mag == 0:
+            continue
+        for x, wv in walks[k].items():
+            pr, pi = mul_i_pow(k, wv[0], wv[1])
+            e = num.get(x)
+            if e is None:
+                num[x] = [mag * pr, mag * pi]
+            else:
+                e[0] += mag * pr
+                e[1] += mag * pi
+    den = (q ** K) * fk * Df
+    return num, den
+
+
+def tail_factor(a, K):
+    """a^{K+1}/(K+1)! / (1 - a/(K+2)) for a rational 0 <= a < K + 2 (guard G2)."""
+    guard(type(a) is Fraction and a >= 0 and a < K + 2, 'tail_factor: precondition |tau| M < K + 2 violated')
+    return a ** (K + 1) / math.factorial(K + 1) / (1 - a / (K + 2))
+
+
+def choose_K(a, nf_up, kmin):
+    K = kmin
+    while True:
+        guard(K <= K_MAX, 'choose_K: K exceeds K_MAX')
+        if a < K + 2 and tail_factor(a, K) * nf_up <= TOL * (1 + nf_up):
+            return K
+        K += 1
+
+
+class Truth:
+    """The Taylor enclosure of the solution u for one (model, f); times tau with |tau| <= |t|."""
+
+    def __init__(self, model, f, t, kmin):
+        self.t_abs = abs(t)
+        self.m_up = mass_upper(model)
+        nf2 = F0
+        for val in f.values():
+            nf2 += g_abs2(val)
+        self.nf_up = sqrt_up(nf2)
+        self.Dh, self.c = int_model(model)
+        self.Df, self.fn = int_vec(f)
+        self.K = choose_K(self.t_abs * self.m_up, self.nf_up, kmin)
+        self.walks = walks_upto(model['S'], self.c, self.fn, self.K)
+        self.cache = {}
+
+    def rho(self, tau):
+        guard(abs(tau) <= self.t_abs, 'Truth.rho: |tau| > |t|')
+        raw = tail_factor(abs(tau) * self.m_up, self.K) * self.nf_up
+        guard(raw <= TOL * (1 + self.nf_up), 'Truth.rho: tail above tolerance')
+        return round_up(raw, RHO_SCALE)
+
+    def poly(self, tau):
+        res = self.cache.get(tau)
+        if res is None:
+            res = taylor_eval(self.walks, self.K, self.Dh, self.Df, tau)
+            self.cache[tau] = res
+        return res
+
+    def value(self, tau, x):
+        num, den = self.poly(tau)
+        e = num.get(x)
+        if e is None:
+            return GZERO
+        return (Fraction(e[0], den), Fraction(e[1], den))
+
+
+def lower_dist(truth, tau, V):
+    """A lower bound of ||u(tau) - V|| in l2(Z^d), V a finitely supported vector (dict)."""
+    num, den = truth.poly(tau)
+    acc_int = 0
+    acc = F0
+    for x, e in num.items():
+        vx = V.get(x)
+        if vx is None:
+            acc_int += e[0] * e[0] + e[1] * e[1]
+        else:
+            dr = Fraction(e[0], den) - vx[0]
+            di = Fraction(e[1], den) - vx[1]
+            acc += dr * dr + di * di
+    n_sites = len(num)
+    for x, vx in V.items():
+        if x not in num:
+            acc += g_abs2(vx)
+            n_sites += 1
+    d2 = acc + Fraction(acc_int, den * den)
+    lo = sqrt_lo(d2) - int_sqrt_up(n_sites) * truth.rho(tau)
+    if lo < 0:
+        lo = F0
+    return lo
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Models, cases, dual candidates
+# ---------------------------------------------------------------------------------------------------------------
+
+def empty_model(d):
+    return {'d': d, 'S': [], 'h': {}}
+
+
+def model_from(d, pairs, onsite):
+    """Hermitian model: h(z) = val and h(-z) = conj(val) for (z, val) in pairs; optional real onsite term."""
+    S = []
+    h = {}
+    if onsite is not None:
+        z0 = tuple(0 for _ in range(d))
+        S.append(z0)
+        h[z0] = (onsite, F0)
+    for z, val in pairs:
+        nz = site_neg(z)
+        guard(z != nz and z not in h and nz not in h, 'model_from: repeated or zero offset')
+        S.append(z)
+        h[z] = val
+        S.append(nz)
+        h[nz] = g_conj(val)
+    return {'d': d, 'S': S, 'h': h}
+
+
+def nn_model(d, c):
+    """Nearest-neighbour model h(+-e_j) = c (c a real Fraction)."""
+    pairs = []
+    for j in range(d):
+        z = tuple(1 if i == j else 0 for i in range(d))
+        pairs.append((z, (c, F0)))
+    return model_from(d, pairs, None)
+
+
+def mk_dual(name, M, Tp, w):
+    return {'name': name, 'M': M, 'Tp': list(Tp), 'w': w}
+
+
+def mk_case(name, model, f, t, N, T, v, extra_duals):
+    return {'name': name, 'model': model, 'f': f, 't': t, 'N': N, 'T': list(T), 'v': v,
+            'duals': list(extra_duals)}
+
+
+def taylor_case(name, model, f, t, N, changes, zero_sites):
+    """The Taylor candidate, then `changes` = [(j, site, delta)] added (sites appended to T if new), then
+    `zero_sites` appended to T with explicit zero coefficients in every v_j."""
+    v = taylor_candidate(model, f, t, N)
+    T = union_keys(v)
+    for j, x, delta in changes:
+        if x not in T:
+            T.append(x)
+        v[j][x] = g_add(v[j].get(x, GZERO), delta)
+    for x in zero_sites:
+        if x not in T:
+            T.append(x)
+            for vj in v:
+                vj[x] = GZERO
+    return mk_case(name, model, f, t, N, T, v, [])
+
+
+def complex_model_1d():
+    return model_from(1, [((1,), gq(3, 4, 10)), ((2,), gq(0, 1, 3))], None)
+
+
+def fixed_cases():
+    cases = []
+    o = ()
+    f3a = {(-1,): gq(1, 1), (0,): gq(2, -1, 3), (2,): gq(0, 1)}
+
+    # F01: d = 0, H = 0, linear candidate; equality in RES-G and RES-B at s = 1.
+    cases.append(mk_case('F01-d0-empty-linear', empty_model(0), {o: gq(1)}, Fraction(1), 1, [o],
+                         [{o: gq(1)}, {o: gq(1)}],
+                         [mk_dual('designed-1+s^2/2', 2, [o], [{o: gq(1)}, {}, {o: gq(1, 0, 2)}]),
+                          mk_dual('designed-1+s', 1, [o], [{o: gq(1)}, {o: gq(1)}])]))
+    # F02: d = 0, H = 0, t < 0; equality in RES-B.
+    cases.append(mk_case('F02-d0-empty-quadratic', empty_model(0), {o: gq(1)}, Fraction(-3), 2, [o],
+                         [{o: gq(1)}, {o: gq(1)}, {o: gq(-1, 0, 4)}], []))
+    # F03: d = 0, H = 0, V(s) = 1 + s - s^2.
+    cases.append(mk_case('F03-d0-empty-bump', empty_model(0), {o: gq(1)}, Fraction(2), 2, [o],
+                         [{o: gq(1)}, {o: gq(1)}, {o: gq(-1)}], []))
+    # F04: d = 0, H = 0, the zero candidate (T empty).
+    cases.append(mk_case('F04-d0-empty-zero-candidate', empty_model(0), {o: gq(2, -1)}, Fraction(5), 0, [],
+                         [{}], [mk_dual('designed-1', 0, [o], [{o: gq(1)}])]))
+    # F05: d = 0, onsite term only.
+    m = {'d': 0, 'S': [o], 'h': {o: (Fraction(3, 2), F0)}}
+    cases.append(taylor_case('F05-d0-onsite-taylor', m, {o: gq(1, 2)}, Fraction(1, 2), 5, [], []))
+    # F06: d = 1, onsite term only, t < 0, perturbed Taylor (one perturbation outside the support).
+    m = model_from(1, [], Fraction(-2, 3))
+    cases.append(taylor_case('F06-d1-onsite-perturbed', m, dict(f3a), Fraction(-2), 2,
+                             [(1, (0,), gq(1, 0, 10)), (2, (5,), gq(0, 1, 7))], []))
+    # F07: the constant candidate of the prose, item 2.
+    cases.append(mk_case('F07-d1-nn-constant', nn_model(1, F1), {(0,): gq(1)}, Fraction(1), 0, [(0,)],
+                         [{(0,): gq(1)}], []))
+    # F08: Taylor of degree 1 with the wrong sign of v_1.
+    m = nn_model(1, F1)
+    tc = taylor_candidate(m, {(0,): gq(1)}, Fraction(1, 4), 1)
+    v1 = {}
+    for x, val in tc[1].items():
+        v1[x] = (-val[0], -val[1])
+    cases.append(mk_case('F08-d1-nn-wrong-sign', m, {(0,): gq(1)}, Fraction(1, 4), 1, union_keys(tc),
+                         [tc[0], v1], []))
+    # F09: |t| M = 6, N = 9, exact Taylor.
+    f = {(-1,): gq(1), (0,): gq(1, -2, 2), (1,): gq(0, 1, 3)}
+    cases.append(taylor_case('F09-d1-nn-taylor-N9', nn_model(1, F1), f, Fraction(3), 9, [], []))
+    # F10: t = 0.
+    f = {(0,): gq(1, 1, 2), (1,): gq(-1, 0), (3,): gq(0, -2, 3)}
+    v = [dict(f),
+         {(0,): gq(1, 0, 3), (1,): gq(0, 1, 2), (2,): gq(-1, 1, 4)},
+         {(1,): gq(2, 0, 5), (3,): gq(0, -1, 3)}]
+    cases.append(mk_case('F10-d1-nn-t0', nn_model(1, Fraction(1, 2)), f, Fraction(0), 2,
+                         [(0,), (1,), (2,), (3,)], v, []))
+    # F11: complex Hermitian, range 2, t < 0, perturbed Taylor (two perturbations outside the support).
+    f = {(-2,): gq(1), (0,): gq(0, 1, 2), (1,): gq(-1, 1, 3), (3,): gq(2, -1, 5)}
+    cases.append(taylor_case('F11-d1-complex-perturbed', complex_model_1d(), f, Fraction(-3, 2), 5,
+                             [(2, (1,), gq(1, -1, 20)), (5, (0,), gq(0, 1, 50)), (3, (40,), gq(1, 0, 30)),
+                              (1, (-25,), gq(0, -1, 40))], []))
+    # F12: non-contiguous stencil, v_0 != f.
+    m = model_from(1, [((2,), gq(1, 0, 3)), ((5,), gq(0, -1, 4))], None)
+    f = {(0,): gq(1), (1,): gq(0, 1), (7,): gq(-1, 2, 4)}
+    cases.append(taylor_case('F12-d1-noncontiguous-v0', m, f, Fraction(2), 2,
+                             [(0, (0,), gq(1, 1, 10)), (0, (3,), gq(0, 1, 8))], []))
+    # F13: |t| M = 6, t < 0, Taylor, T with explicit zeros.
+    f = {(-1,): gq(0, 1), (0,): gq(1), (1,): gq(1, 1, 2)}
+    cases.append(taylor_case('F13-d1-nn-neg-t-zeros', nn_model(1, Fraction(3, 4)), f, Fraction(-4), 5, [],
+                             [(40,), (-17,)]))
+    # F14: d = 2, perturbed Taylor.
+    f = {(0, 0): gq(1), (1, 0): gq(0, 1, 2), (0, -1): gq(-1, 1, 3)}
+    cases.append(taylor_case('F14-d2-nn-perturbed', nn_model(2, Fraction(1, 2)), f, Fraction(1), 2,
+                             [(1, (0, 0), gq(1, 2, 25)), (2, (5, 5), gq(0, 1, 9)), (1, (-3, 1), gq(1, 0, 12))],
+                             []))
+    # F15: d = 2, complex, onsite, zero candidate with N = 1.
+    m = model_from(2, [((1, 0), gq(3, 4, 10)), ((1, 1), gq(0, 1, 3))], Fraction(-1, 2))
+    f = {(0, 0): gq(1, 1), (2, 1): gq(0, -1, 2), (-1, 0): gq(3, 0, 4)}
+    cases.append(mk_case('F15-d2-complex-zero-candidate', m, f, Fraction(-1, 2), 1, [], [{}, {}], []))
+    # F16: d = 3, exact Taylor.
+    f = {(0, 0, 0): gq(1), (1, 0, 0): gq(0, 1, 2), (0, -1, 1): gq(-1, 1, 3)}
+    cases.append(taylor_case('F16-d3-nn-taylor', nn_model(3, Fraction(1, 4)), f, Fraction(1, 2), 2, [], []))
+    # F17: d = 3, S empty, polynomial candidate of degree 5 with v_0 = f.
+    f = {(0, 0, 0): gq(1, 2), (1, 1, 1): gq(0, -1, 2), (-2, 0, 3): gq(1, 0, 3)}
+    T = [(0, 0, 0), (1, 1, 1), (-2, 0, 3), (5, 5, 5)]
+    v = [dict(f)]
+    for j in range(1, 6):
+        vj = {}
+        for idx in range(len(T)):
+            vj[T[idx]] = gq(idx + 1 - j, j - 2 * idx, j + 2)
+        v.append(vj)
+    cases.append(mk_case('F17-d3-empty-polynomial', empty_model(3), f, Fraction(7), 5, T, v, []))
+    # F18: N = 0 with a four-site complex datum.
+    f = {(-3,): gq(1, -1, 2), (0,): gq(2, 1, 3), (1,): gq(0, 1), (4,): gq(-1, 0, 2)}
+    cases.append(taylor_case('F18-d1-nn-N0', nn_model(1, F1), f, Fraction(3, 2), 0, [], []))
+    # F19: the zero candidate with N = 2 (equality by FRG-N).
+    cases.append(mk_case('F19-d1-nn-zero-candidate', nn_model(1, Fraction(-1)), dict(f3a), Fraction(2), 2, [],
+                         [{}, {}, {}], []))
+    # F20: complex model, v_0 != f.
+    cases.append(taylor_case('F20-d1-complex-v0', complex_model_1d(), dict(f3a), Fraction(1), 1,
+                             [(0, (0,), gq(-1, 1, 6))], []))
+    # F21: designed case (b): zero generator, residual r(q) = 1 - q, dual residual rho(sigma) = sigma.
+    cases.append(mk_case('F21-d0-empty-designed-b', empty_model(0), {o: gq(1)}, Fraction(1), 2, [o],
+                         [{o: gq(1)}, {o: gq(1)}, {o: gq(-1, 0, 2)}],
+                         [mk_dual('designed-1+s^2/2', 2, [o], [{o: gq(1)}, {}, {o: gq(1, 0, 2)}])]))
+    # F22: designed case (c): zero generator, residuals on two different sites.
+    cases.append(mk_case('F22-d1-empty-designed-c', empty_model(1), {(0,): gq(1)}, Fraction(1), 1, [(0,)],
+                         [{(0,): gq(1)}, {(0,): gq(1)}],
+                         [mk_dual('designed-(1+s)delta_1', 1, [(1,)], [{(1,): gq(1)}, {(1,): gq(1)}])]))
+    return cases
+
+
+def rand_frac(rng, nmax, dmax):
+    num = rng.randrange(-nmax, nmax + 1)
+    den = rng.randrange(1, dmax + 1)
+    return Fraction(num, den)
+
+
+def rand_gauss(rng, nmax, dmax):
+    re = rand_frac(rng, nmax, dmax)
+    im = rand_frac(rng, nmax, dmax)
+    return (re, im)
+
+
+def rand_site(rng, d, radius):
+    coords = []
+    for _ in range(d):
+        coords.append(rng.randrange(-radius, radius + 1))
+    return tuple(coords)
+
+
+def random_case(rng, index):
+    d = rng.randrange(3)
+    if d == 0:
+        if rng.randrange(2) == 0:
+            model = empty_model(0)
+        else:
+            model = {'d': 0, 'S': [()], 'h': {(): (rand_frac(rng, 3, 2), F0)}}
+    else:
+        if d == 1:
+            pool = [(1,), (2,), (3,), (5,)]
+        else:
+            pool = [(1, 0), (0, 1), (1, 1), (1, -1)]
+        pairs = []
+        for z in pool:
+            if rng.randrange(2) == 1:
+                pairs.append((z, rand_gauss(rng, 3, 4)))
+        onsite = None
+        if rng.randrange(2) == 1:
+            onsite = rand_frac(rng, 3, 2)
+        model = model_from(d, pairs, onsite)
+    m_up = mass_upper(model)
+    t = Fraction(rng.randrange(-12, 13), rng.randrange(1, 5))
+    limit = 3 if d <= 1 else 2
+    while abs(t) * m_up > limit:
+        t = t / 2
+    N = (0, 1, 2, 3, 5)[rng.randrange(5)]
+    nsites = 1 + rng.randrange(4)
+    f = {}
+    for _ in range(nsites):
+        x = rand_site(rng, d, 2)
+        f[x] = rand_gauss(rng, 4, 3)
+    if len(nonzero(f)) == 0:
+        f[sorted(f.keys())[0]] = gq(1)
+    kind = rng.randrange(5)
+    name = 'R%02d-d%d-N%d-kind%d' % (index, d, N, kind)
+    if kind == 0:
+        return taylor_case(name, model, f, t, N, [], [])
+    if kind == 1:
+        changes = []
+        for _ in range(1 + rng.randrange(3)):
+            j = rng.randrange(N + 1)
+            x = rand_site(rng, d, 4)
+            changes.append((j, x, rand_gauss(rng, 2, 5)))
+        return taylor_case(name, model, f, t, N, changes, [])
+    if kind == 2:
+        T = []
+        for _ in range(1 + rng.randrange(4)):
+            x = rand_site(rng, d, 2)
+            if x not in T:
+                T.append(x)
+        v = []
+        for _ in range(N + 1):
+            vj = {}
+            for x in T:
+                vj[x] = rand_gauss(rng, 2, 3)
+            v.append(vj)
+        return mk_case(name, model, f, t, N, T, v, [])
+    if kind == 3:
+        return mk_case(name, model, f, t, N, [], [{} for _ in range(N + 1)], [])
+    x0 = sorted(f.keys())[0]
+    return taylor_case(name, model, f, t, N, [(0, x0, rand_gauss(rng, 2, 5))], [])
+
+
+def generic_duals(case, rng):
+    model = case['model']
+    f = case['f']
+    t = case['t']
+    d = model['d']
+    fsites = sorted(f.keys())
+    duals = []
+    duals.append(mk_dual('const-g', 0, fsites, [dict(f)]))
+    zeros = {}
+    for x in fsites:
+        zeros[x] = GZERO
+    duals.append(mk_dual('zero', 1, fsites, [zeros, {}]))
+    base = list(fsites)
+    for x in fsites:
+        for z in model['S']:
+            y = site_add(x, z)
+            if y not in base and len(base) < 5:
+                base.append(y)
+    far = tuple(3 for _ in range(d))
+    if far not in base:
+        base.append(far)
+    for M in (1, 2, 4):
+        w = []
+        for _ in range(M + 1):
+            wj = {}
+            for x in base:
+                wj[x] = rand_gauss(rng, 3, 2)
+            w.append(wj)
+        duals.append(mk_dual('rand-M%d' % M, M, base, w))
+    L = 3 if d <= 1 else 2
+    g0 = {}
+    for x in fsites:
+        g0[x] = rand_gauss(rng, 3, 2)
+    back = taylor_candidate(model, g0, -t, L)
+    w0 = {}
+    for term in back:
+        for x, val in term.items():
+            w0[x] = g_add(w0.get(x, GZERO), val)
+    w = taylor_candidate(model, w0, t, L)
+    duals.append(mk_dual('adjoint', L, union_keys(w), w))
+    return duals
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Per-case context, right sides, the dual functional
+# ---------------------------------------------------------------------------------------------------------------
+
+def planted_gram(case, plant):
+    """The Gram matrix with one of the plants 'ext', 'conj', 'sign'."""
+    model = case['model']
+    N = case['N']
+    r = res_list(model, case['t'], N, case['v'], plant == 'sign')
+    if plant == 'ext':
+        P = set(case['T'])
+    else:
+        P = res_support(model, case['T'])
+    return gram(P, N, r, plant != 'conj')
+
+
+def build_ctx(case):
+    name = case['name']
+    model = case['model']
+    f = case['f']
+    t = case['t']
+    N = case['N']
+    T = case['T']
+    v = case['v']
+    d = model['d']
+    check_model(model, True, name)
+    check_vec(f, d, name)
+    guard(type(t) is Fraction, name + ': t is not a Fraction')
+    check_candidate(d, N, T, v, name)
+    truth = Truth(model, f, t, N + 2)
+    # Guard G5: integer walk against hop_apply, and the k-fold sumset.
+    cur = dict(f)
+    reach = set(nonzero(f).keys())
+    for k in range(min(3, truth.K) + 1):
+        den = (truth.Dh ** k) * truth.Df
+        nzc = nonzero(cur)
+        wk = truth.walks[k]
+        guard(set(nzc.keys()) == set(wk.keys()), name + ': walk and hop_apply differ in support, k=%d' % k)
+        for x, wv in wk.items():
+            guard(nzc[x] == (Fraction(wv[0], den), Fraction(wv[1], den)),
+                  name + ': walk and hop_apply differ, k=%d' % k)
+        guard(set(wk.keys()) <= reach, name + ': support outside the k-fold sumset, k=%d' % k)
+        cur = hop_apply(model, cur)
+        nxt = set()
+        for x in reach:
+            for z in model['S']:
+                nxt.add(site_add(x, z))
+        reach = nxt
+    if len(model['S']) == 0:
+        for s in S_VALUES:
+            num, den = truth.poly(s * t)
+            guard(set(num.keys()) == set(nonzero(f).keys()), name + ': H = 0 but p_K != f (support)')
+            for x in num:
+                guard(truth.value(s * t, x) == f[x], name + ': H = 0 but p_K != f')
+    r = res_list(model, t, N, v, False)
+    P = res_support(model, T)
+    for rj in r:
+        for x in nonzero(rj):
+            guard(x in P, name + ': residual coefficient nonzero outside T u (T + S)')
+    epair = poly_pairing(P, N, N, r, r, True, 1)
+    b = [bernstein(N, r, i, False) for i in range(N + 1)]
+    check_reconstruction(N, r, b, name)
+    lows = {}
+    for s in S_VALUES:
+        guard(0 <= s <= 1, name + ': s outside [0, 1]')
+        lows[s] = lower_dist(truth, s * t, poly_value(N, T, v, s))
+    g = gram(P, N, r, True)
+    es = {}
+    for s in S_VALUES:
+        es[s] = energy_upto(g, N, s, 1)
+    return {'case': case, 'truth': truth, 'r': r, 'P': P, 'epair': epair, 'E': epair[0], 'b': b,
+            'e0_up': sqrt_up(dist2(f, v[0])), 'lows': lows, 'V1': poly_value(N, T, v, F1),
+            'gram': g, 'Es': es, 'F': energy_weighted(g, N)}
+
+
+def rhs_G(e0_up, E, s, plant):
+    """E is the value E(s) (possibly planted); plant 'Es' replaces sqrt(s E(s)) by s sqrt(E(s))."""
+    if plant == 'Es':
+        root = s * lean_sqrt_up(E)
+    else:
+        root = lean_sqrt_up(s * E)
+    if plant == 'e0':
+        return root
+    return e0_up + root
+
+
+def rhs_B(e0_up, N, b, P, divisor):
+    tot = F0
+    for i in range(N + 1):
+        tot += sqrt_up(norm2_on(b[i], P))
+    return e0_up + tot / divisor
+
+
+def dual_parts(ctx, dual):
+    case = ctx['case']
+    name = case['name'] + ' dual=' + dual['name']
+    model = case['model']
+    f = case['f']
+    t = case['t']
+    N = case['N']
+    M = dual['M']
+    Tp = dual['Tp']
+    w = dual['w']
+    check_candidate(model['d'], M, Tp, w, name)
+    truth = ctx['truth']
+    G = poly_value(M, Tp, w, F1)
+    v0 = case['v'][0]
+    V1 = ctx['V1']
+    gp = GZERO
+    t1 = GZERO
+    t2 = GZERO
+    l1 = F0
+    for x in Tp:
+        gc = g_conj(G[x])
+        gp = g_add(gp, g_mul(gc, truth.value(t, x)))
+        t1 = g_add(t1, g_mul(gc, V1.get(x, GZERO)))
+        w0x = w[0].get(x, GZERO)
+        t2 = g_add(t2, g_mul(g_conj(w0x), g_sub(f.get(x, GZERO), v0.get(x, GZERO))))
+        l1 += abs(G[x][0]) + abs(G[x][1])
+    PP = set(Tp) | ctx['P']
+    t3 = poly_pairing(PP, M, N, w, ctx['r'], True, 1)
+    rho_w = res_list(model, t, M, w, False)
+    Pw = res_support(model, Tp)
+    for rj in rho_w:
+        for x in nonzero(rj):
+            guard(x in Pw, name + ': dual residual coefficient nonzero outside T\' u (T\' + S)')
+    dpair = poly_pairing(Pw, M, M, rho_w, rho_w, True, 1)
+    gd = gram(Pw, M, rho_w, True)
+    return {'gp': gp, 't1': t1, 't2': t2, 't3': t3, 'slack': l1 * truth.rho(t), 'D': dpair[0], 'Dim': dpair[1],
+            'gd': gd, 'J': cross_energy(ctx['gram'], N, gd, M), 'Jrev': cross_energy(gd, M, ctx['gram'], N)}
+
+
+def combine_D(ctx, parts, plant):
+    centre = parts['t1']
+    if plant != 'w0':
+        centre = g_add(centre, parts['t2'])
+    if plant == 'pair':
+        centre = g_add(centre, parts['t3'])
+    else:
+        centre = g_sub(centre, parts['t3'])
+    z = g_sub(parts['gp'], centre)
+    lo = sqrt_lo(g_abs2(z)) - parts['slack']
+    if lo < 0:
+        lo = F0
+    fw = ctx['F'] / 2 if plant == 'F2' else ctx['F']
+    if plant == 'rev':
+        jh = parts['Jrev'] / 2
+    elif plant == 'Jq':
+        jh = parts['J'] / 4
+    else:
+        jh = parts['J'] / 2
+    root_d = lean_sqrt_up(parts['D'])
+    up_f = root_d * (ctx['e0_up'] + lean_sqrt_up(fw))
+    up_j = root_d * ctx['e0_up'] + lean_sqrt_up(jh)
+    return lo, up_f, up_j, g_abs2(z)
+
+
+def designed_guards(ctx, dual, parts, gap2):
+    """Guard G7: the exact values of the designed zero-generator cases."""
+    key = (ctx['case']['name'], dual['name'])
+    E = ctx['E']
+    F = ctx['F']
+    D = parts['D']
+    J = parts['J']
+    if key == ('F01-d0-empty-linear', 'designed-1+s'):
+        guard(parts['slack'] == 0, 'G7 (a): radius not 0')
+        guard(D == 1 and F == Fraction(1, 3) and D * F == Fraction(1, 3), 'G7 (a): D F != 1/3')
+        guard(J == Fraction(1, 2), 'G7 (a): J/2 != 1/4')
+        guard(gap2 == Fraction(1, 4) and gap2 == J / 2, 'G7 (a): gap^2 != J/2 = 1/4')
+        guard(sqrt_lo(gap2) == Fraction(1, 2) and sqrt_up(J / 2) == Fraction(1, 2), 'G7 (a): not tight')
+        return 1
+    if key == ('F01-d0-empty-linear', 'designed-1+s^2/2'):
+        guard(parts['slack'] == 0, 'G7 (a2): radius not 0')
+        guard(D == Fraction(1, 3) and F == Fraction(1, 3), 'G7 (a2): D, F != 1/3, 1/3')
+        guard(gap2 == Fraction(1, 9) and gap2 == D * F, 'G7 (a2): gap^2 != D F = 1/9')
+        return 1
+    if key == ('F21-d0-empty-designed-b', 'designed-1+s^2/2'):
+        guard(parts['slack'] == 0, 'G7 (b): radius not 0')
+        guard(E == Fraction(1, 3) and D == Fraction(1, 3), 'G7 (b): E, D != 1/3, 1/3')
+        guard(F == Fraction(3, 20) and D * F == Fraction(1, 20), 'G7 (b): F != 3/20')
+        guard(J / 2 == Fraction(19, 360), 'G7 (b): J/2 != 19/360')
+        guard(parts['Jrev'] / 2 == Fraction(1, 360), 'G7 (b): J_rev/2 != 1/360')
+        guard(gap2 == Fraction(25, 576), 'G7 (b): gap^2 != 25/576')
+        return 1
+    if key == ('F22-d1-empty-designed-c', 'designed-(1+s)delta_1'):
+        guard(parts['slack'] == 0, 'G7 (c): radius not 0')
+        guard(gap2 == 0, 'G7 (c): gap != 0')
+        guard(E == 1 and D == 1, 'G7 (c): E, D != 1, 1')
+        return 1
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Statistics
+# ---------------------------------------------------------------------------------------------------------------
+
+class LineStat:
+    def __init__(self, name):
+        self.name = name
+        self.n = 0
+        self.fails = []
+        self.worst = None
+        self.worst_label = ''
+        self.ratio = None
+        self.ratio_label = ''
+
+    def add(self, label, lo, up):
+        self.n += 1
+        margin = up - lo
+        if self.worst is None or margin < self.worst:
+            self.worst = margin
+            self.worst_label = label
+        if lo > up:
+            self.fails.append((label, lo, up))
+        if up > 0:
+            ratio = lo / up
+            if self.ratio is None or ratio > self.ratio:
+                self.ratio = ratio
+                self.ratio_label = label
+
+
+class ControlStat:
+    def __init__(self, name, line):
+        self.name = name
+        self.line = line
+        self.n = 0
+        self.nfail = 0
+        self.first = ''
+        self.gap = None
+
+    def add(self, label, lo, up):
+        self.n += 1
+        if lo > up:
+            self.nfail += 1
+            if self.first == '':
+                self.first = label
+            if self.gap is None or lo - up > self.gap:
+                self.gap = lo - up
+
+
+class IdentityStat:
+    def __init__(self):
+        self.n = 0
+        self.violations = []
+
+    def check(self, cond, label):
+        self.n += 1
+        if not cond:
+            self.violations.append(label)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Line Z
+# ---------------------------------------------------------------------------------------------------------------
+
+def z_checks(ctx, zst):
+    case = ctx['case']
+    name = case['name']
+    model = case['model']
+    f = case['f']
+    t = case['t']
+    N = case['N']
+    truth = ctx['truth']
+    # Z5 on the case's own candidate (Z6 was checked as guard G4 in build_ctx).
+    zst.check(ctx['E'] >= 0, name + ': Z5 E < 0')
+    zst.check(ctx['epair'][1] == 0, name + ': Z5 Im pairing != 0')
+    zst.n += 1
+    # The Taylor candidate.
+    v = taylor_candidate(model, f, t, N)
+    T = union_keys(v)
+    check_candidate(model['d'], N, T, v, name + ' (Taylor)')
+    r = res_list(model, t, N, v, False)
+    P = res_support(model, T)
+    for j in range(N):
+        zst.check(len(nonzero(r[j])) == 0, name + ': Z1 r_%d != 0 on the Taylor candidate' % j)
+    guard(truth.K >= N + 1, name + ': K < N + 1')
+    wn = truth.walks[N + 1]
+    den = (truth.Dh ** (N + 1)) * truth.Df
+    scale = -(t ** (N + 1)) / (den * math.factorial(N))
+    expected = {}
+    h2_int = 0
+    for x, wv in wn.items():
+        pr, pi = mul_i_pow(N + 1, wv[0], wv[1])
+        expected[x] = (scale * pr, scale * pi)
+        h2_int += wv[0] * wv[0] + wv[1] * wv[1]
+    zst.check(nonzero(r[N]) == nonzero(expected), name + ': Z2 r_N != -(it)^{N+1} H^{N+1} f / N!')
+    h2 = Fraction(h2_int, den * den)
+    epair = poly_pairing(P, N, N, r, r, True, 1)
+    e_formula = abs(t) ** (2 * N + 2) * h2 / (math.factorial(N) ** 2 * (2 * N + 1))
+    zst.check(epair[0] == e_formula, name + ': Z3 E != |t|^{2N+2} ||H^{N+1} f||^2 / (N!^2 (2N+1))')
+    zst.check(epair[0] >= 0, name + ': Z5 E < 0 (Taylor)')
+    zst.check(epair[1] == 0, name + ': Z5 Im pairing != 0 (Taylor)')
+    b = [bernstein(N, r, i, False) for i in range(N + 1)]
+    for i in range(N):
+        zst.check(len(nonzero(b[i])) == 0, name + ': Z4 b_%d != 0 on the Taylor candidate' % i)
+    bn2 = norm2_on(b[N], P)
+    zst.check(bn2 == norm2_on(r[N], P), name + ': Z4 ||b_N|| != ||r_N||')
+    rad2 = abs(t) ** (2 * N + 2) * h2 / (math.factorial(N + 1) ** 2)
+    zst.check(bn2 / ((N + 1) ** 2) == rad2, name + ': Z4 RES-B radius != |t|^{N+1} ||H^{N+1} f|| / (N+1)!')
+    check_reconstruction(N, r, b, name + ' (Taylor)')
+    zst.n += 1
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Guard G5 (dedicated self-checks) and the control NC-herm
+# ---------------------------------------------------------------------------------------------------------------
+
+def shift_model():
+    return {'d': 1, 'S': [(1,)], 'h': {(1,): (F1, F0)}}
+
+
+def shift_exact(t, x):
+    """(i t)^x / x! for an integer x >= 0."""
+    mag = t ** x / math.factorial(x)
+    m4 = x % 4
+    if m4 == 0:
+        return (mag, F0)
+    if m4 == 1:
+        return (F0, mag)
+    if m4 == 2:
+        return (-mag, F0)
+    return (F0, -mag)
+
+
+def self_checks():
+    count = 0
+    # The shift: the engine against the closed form (i tau)^x / x!.
+    model = shift_model()
+    check_model(model, False, 'shift')
+    Dh, c = int_model(model)
+    Df, fn = int_vec({(0,): gq(1)})
+    K = 12
+    walks = walks_upto(model['S'], c, fn, K)
+    for tau in (Fraction(4), Fraction(-1, 3)):
+        num, den = taylor_eval(walks, K, Dh, Df, tau)
+        guard(set(num.keys()) == set((x,) for x in range(K + 1)), 'shift: wrong support of p_K')
+        for x in range(K + 1):
+            e = num[(x,)]
+            guard((Fraction(e[0], den), Fraction(e[1], den)) == shift_exact(tau, x),
+                  'shift: p_K differs from (i tau)^x / x!')
+            count += 1
+    # Onsite model with c0 = 0, and S empty in d = 2: u = f, and the engine must return p_K = f exactly.
+    f = {(0,): gq(1, -1, 2), (3,): gq(0, 2, 5)}
+    f2 = {(0, 1): gq(1, 1), (-2, 0): gq(0, 1, 3)}
+    for model, dat in (({'d': 1, 'S': [(0,)], 'h': {(0,): GZERO}}, f), (empty_model(2), f2)):
+        check_model(model, True, 'zero model')
+        truth = Truth(model, dat, Fraction(5, 3), 2)
+        for tau in (Fraction(0), Fraction(5, 3), Fraction(-5, 3)):
+            num, den = truth.poly(tau)
+            guard(set(num.keys()) == set(dat.keys()), 'zero model: wrong support of p_K')
+            for x in dat:
+                guard(truth.value(tau, x) == dat[x], 'zero model: p_K != f')
+                count += 1
+            guard(truth.rho(tau) == 0, 'zero model: radius not 0')
+            guard(lower_dist(truth, tau, dat) == 0, 'zero model: distance of u to f not 0')
+    # The k-fold sumset for a unit datum on a complex stencil.
+    model = complex_model_1d()
+    check_model(model, True, 'sumset model')
+    Dh, c = int_model(model)
+    Df, fn = int_vec({(7,): gq(1)})
+    walks = walks_upto(model['S'], c, fn, 5)
+    reach = set([(7,)])
+    for k in range(6):
+        guard(set(walks[k].keys()) <= reach, 'sumset: support outside the k-fold sumset')
+        guard(len(walks[k]) > 0, 'sumset: empty walk')
+        count += 1
+        nxt = set()
+        for x in reach:
+            for z in model['S']:
+                nxt.add(site_add(x, z))
+        reach = nxt
+    # Square roots and the Lean conventions.
+    guard(sqrt_lo(Fraction(9, 16)) == Fraction(3, 4) and sqrt_up(Fraction(9, 16)) == Fraction(3, 4),
+          'sqrt: exact square not exact')
+    guard(sqrt_lo(Fraction(2)) < sqrt_up(Fraction(2)) and sqrt_up(Fraction(2)) - sqrt_lo(Fraction(2)) <=
+          Fraction(1, SCALE), 'sqrt: bounds of sqrt 2 not adjacent')
+    guard(lean_sqrt_up(Fraction(-2)) == 0 and sqrt_up(F0) == 0 and sqrt_lo(F0) == 0, 'sqrt: zero conventions')
+    guard(Fraction(0) ** 0 == 1, 'power: 0^0 != 1')
+    guard(int_sqrt_up(0) == 0 and int_sqrt_up(1) == 1 and int_sqrt_up(2) == 2 and int_sqrt_up(4) == 2 and
+          int_sqrt_up(5) == 3, 'int_sqrt_up wrong')
+    guard(round_up(Fraction(1, 3), 10) == Fraction(4, 10) and round_up(Fraction(1, 2), 10) == Fraction(1, 2),
+          'round_up wrong')
+    count += 6
+    return count
+
+
+def control_herm(stat):
+    """NC-herm: RES-G as typed, applied to the non-Hermitian shift, is false at t = 4, s = 1."""
+    model = shift_model()
+    check_model(model, False, 'NC-herm')
+    t = Fraction(4)
+    f = {(0,): gq(1)}
+    T = [(0,)]
+    v = [{(0,): gq(1)}]
+    check_candidate(1, 0, T, v, 'NC-herm')
+    r = res_list(model, t, 0, v, False)
+    P = res_support(model, T)
+    epair = poly_pairing(P, 0, 0, r, r, True, 1)
+    guard(epair[0] == t * t and epair[1] == 0, 'NC-herm: E != t^2 (guard G6)')
+    up = rhs_G(sqrt_up(dist2(f, v[0])), epair[0], F1, None)
+    partial = F0
+    for x in range(1, 13):
+        partial += g_abs2(shift_exact(t, x))
+    lo = sqrt_lo(partial)
+    stat.add('shift h(1)=1, f=v_0=delta_0, N=0, t=4, s=1', lo, up)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------------------------------------------
+
+G_PLANTS = (('NC-ext', 'ext'), ('NC-conj', 'conj'), ('NC-jk', 'jk'), ('NC-sign', 'sign'), ('NC-e0', 'e0'),
+            ('NC-Es', 'Es'))
+D_PLANTS = (('NC-F2', 'F2', 'D-F'), ('NC-Jq', 'Jq', 'D-J'), ('NC-rev', 'rev', 'D-J'), ('NC-pair', 'pair', 'D'),
+            ('NC-w0', 'w0', 'D'))
+CONTROL_ORDER = ('NC-ext', 'NC-conj', 'NC-jk', 'NC-sign', 'NC-e0', 'NC-Es', 'NC-herm', 'NC-bern', 'NC-div',
+                 'NC-F2', 'NC-Jq', 'NC-rev', 'NC-pair', 'NC-w0')
+
+
+def own_sha256():
+    with open(__file__, 'rb') as handle:
+        data = handle.read()
+    return hashlib.sha256(data).hexdigest()
+
+
+def report_line(stat):
+    for label, lo, up in stat.fails:
+        out('FAIL line %s: %s: lower(left) = %s > upper(right) = %s' % (stat.name, label, fmt(lo), fmt(up)))
+    verdict = 'PASS' if len(stat.fails) == 0 and stat.n > 0 else 'FAIL'
+    if stat.worst is None:
+        out('LINE %s: %s (0 evaluations)' % (stat.name, verdict))
+    else:
+        out('LINE %s: %s (%d evaluations, %d failing; worst margin = %s at %s)'
+            % (stat.name, verdict, stat.n, len(stat.fails), fmt(stat.worst), stat.worst_label))
+    return verdict == 'PASS'
+
+
+def run():
+    out('RESG numeric test of the draft statements RES-G, RES-B, RES-D, third draft (exact rational arithmetic)')
+    out('program sha256: %s' % own_sha256())
+    out('python: %d.%d.%d' % sys.version_info[:3])
+    out('seed: %d' % SEED)
+    n_self = self_checks()
+    out('guard G5 self-checks: %d passed' % n_self)
+
+    rng = random.Random(SEED)
+    cases = fixed_cases()
+    n_fixed = len(cases)
+    for index in range(1, N_RANDOM + 1):
+        cases.append(random_case(rng, index))
+    for case in cases:
+        case['duals'].extend(generic_duals(case, rng))
+    guard(n_fixed >= 16 and len(cases) == n_fixed + N_RANDOM, 'wrong number of cases')
+    guard(len(set(case['name'] for case in cases)) == len(cases), 'case names not distinct')
+    out('cases: %d fixed, %d random; s in {%s}' % (n_fixed, N_RANDOM, ', '.join(str(s) for s in S_VALUES)))
+
+    st_g = LineStat('G')
+    st_b = LineStat('B')
+    st_df = LineStat('D-F')
+    st_dj = LineStat('D-J')
+    st_z = IdentityStat()
+    n_f_smaller = 0
+    n_j_smaller = 0
+    n_fj_equal = 0
+    n_designed = 0
+    controls = {}
+    for cname, _ in G_PLANTS:
+        controls[cname] = ControlStat(cname, 'G')
+    controls['NC-herm'] = ControlStat('NC-herm', 'G')
+    controls['NC-bern'] = ControlStat('NC-bern', 'B')
+    controls['NC-div'] = ControlStat('NC-div', 'B')
+    for cname, _, cline in D_PLANTS:
+        controls[cname] = ControlStat(cname, cline)
+    k_max_seen = 0
+    n_duals = 0
+
+    for case in cases:
+        name = case['name']
+        ctx = build_ctx(case)
+        if ctx['truth'].K > k_max_seen:
+            k_max_seen = ctx['truth'].K
+        N = case['N']
+        e0_up = ctx['e0_up']
+        E = ctx['E']
+        planted = {}
+        for cname, plant in G_PLANTS:
+            if plant in ('ext', 'conj', 'sign'):
+                planted[cname] = planted_gram(case, plant)
+            else:
+                planted[cname] = ctx['gram']
+        # Line G and its controls.
+        for s in S_VALUES:
+            label = '%s s=%s' % (name, s)
+            lo = ctx['lows'][s]
+            st_g.add(label, lo, rhs_G(e0_up, ctx['Es'][s], s, None))
+            for cname, plant in G_PLANTS:
+                e_s = energy_upto(planted[cname], N, s, 2 if plant == 'jk' else 1)
+                controls[cname].add(label, lo, rhs_G(e0_up, e_s, s, plant))
+        # Identities Z7 and Z8 on the case's own candidate.
+        p_coef = conv_coeffs(ctx['gram'], N)
+        prev = None
+        for s in S_VALUES:
+            e_s = ctx['Es'][s]
+            alt = F0
+            for i in range(len(p_coef)):
+                alt += p_coef[i] * s ** (i + 1) / (i + 1)
+            st_z.check(e_s == alt, '%s s=%s: Z7 E(s) != sum_i p_i s^{i+1}/(i+1)' % (name, s))
+            st_z.check(0 <= e_s <= E, '%s s=%s: Z7 E(s) outside [0, E]' % (name, s))
+            if prev is not None:
+                st_z.check(prev <= e_s, '%s s=%s: Z7 E(s) decreases' % (name, s))
+            prev = e_s
+        st_z.check(ctx['Es'][F1] == E, name + ': Z7 E(1) != E')
+        f_alt = F0
+        for i in range(len(p_coef)):
+            f_alt += p_coef[i] / ((i + 1) * (i + 3))
+        st_z.check(ctx['F'] == f_alt, name + ': Z8 F != sum_i p_i/((i+1)(i+3))')
+        st_z.check(0 <= ctx['F'] <= E / 2, name + ': Z8 F outside [0, E/2]')
+        # Line B and its controls.
+        lo1 = ctx['lows'][F1]
+        st_b.add(name, lo1, rhs_B(e0_up, N, ctx['b'], ctx['P'], N + 1))
+        b_plant = [bernstein(N, ctx['r'], i, True) for i in range(N + 1)]
+        controls['NC-bern'].add(name, lo1, rhs_B(e0_up, N, b_plant, ctx['P'], N + 1))
+        controls['NC-div'].add(name, lo1, rhs_B(e0_up, N, ctx['b'], ctx['P'], N + 2))
+        # Line D and its controls.
+        for dual in case['duals']:
+            n_duals += 1
+            label = '%s dual=%s' % (name, dual['name'])
+            parts = dual_parts(ctx, dual)
+            st_z.check(parts['D'] >= 0, label + ': Z5 D < 0')
+            st_z.check(parts['Dim'] == 0, label + ': Z5 Im pairing != 0 (dual)')
+            q_coef = conv_coeffs(parts['gd'], dual['M'])
+            d_alt = F0
+            for m in range(len(q_coef)):
+                d_alt += q_coef[m] / (m + 1)
+            st_z.check(parts['D'] == d_alt, label + ': Z9 D != sum_m q_m/(m+1)')
+            st_z.check(parts['J'] == cross_by_polynomials(p_coef, q_coef), label + ': Z9 J != integral of Q PP')
+            st_z.check(0 <= parts['J'] <= E * parts['D'], label + ': Z9 J outside [0, E D]')
+            st_z.check(parts['J'] + parts['Jrev'] == E * parts['D'], label + ': Z9 J + J_rev != E D')
+            lo, up_f, up_j, gap2 = combine_D(ctx, parts, None)
+            n_designed += designed_guards(ctx, dual, parts, gap2)
+            st_df.add(label, lo, up_f)
+            st_dj.add(label, lo, up_j)
+            if up_f < up_j:
+                n_f_smaller += 1
+            elif up_j < up_f:
+                n_j_smaller += 1
+            else:
+                n_fj_equal += 1
+            for cname, plant, cline in D_PLANTS:
+                lo_p, up_fp, up_jp, _ = combine_D(ctx, parts, plant)
+                if cline == 'D-F':
+                    controls[cname].add(label, lo_p, up_fp)
+                elif cline == 'D-J':
+                    controls[cname].add(label, lo_p, up_jp)
+                else:
+                    controls[cname].add(label, lo_p, min(up_fp, up_jp))
+        # Line Z.
+        z_checks(ctx, st_z)
+
+    control_herm(controls['NC-herm'])
+    guard(n_designed == 4, 'guard G7: not all four designed (case, dual) pairs were met')
+
+    out('guards G1-G4 and G7 passed on every case; largest Taylor order K = %d; dual candidates: %d'
+        % (k_max_seen, n_duals))
+    ok = True
+    for stat in (st_g, st_b, st_df, st_dj):
+        if not report_line(stat):
+            ok = False
+    for label in st_z.violations:
+        out('FAIL line Z: %s' % label)
+    z_ok = len(st_z.violations) == 0 and st_z.n > 0
+    out('LINE Z: %s (%d identities, %d violated)' % ('PASS' if z_ok else 'FAIL', st_z.n, len(st_z.violations)))
+    if not z_ok:
+        ok = False
+    out('LINE T (report only): upper bound of D-F smaller than that of D-J on %d evaluations, larger on %d, '
+        'equal on %d' % (n_f_smaller, n_j_smaller, n_fj_equal))
+    for stat in (st_g, st_b, st_df, st_dj):
+        if stat.ratio is None:
+            out('LINE T (report only): %s: no evaluation with a positive right side' % stat.name)
+        else:
+            out('LINE T (report only): %s: largest lower(left)/upper(right) = %s at %s'
+                % (stat.name, fmt(stat.ratio), stat.ratio_label))
+    for cname in CONTROL_ORDER:
+        stat = controls[cname]
+        if stat.nfail > 0:
+            out('control %s (line %s): fails as required on case %s (%d of %d evaluations fail; largest excess '
+                '= %s)' % (cname, stat.line, stat.first, stat.nfail, stat.n, fmt(stat.gap)))
+        else:
+            out('control %s (line %s): DOES NOT FAIL on any of %d evaluations (defect of the test)'
+                % (cname, stat.line, stat.n))
+            ok = False
+    return ok
+
+
+def main():
+    ok = False
+    try:
+        ok = run()
+    except GuardError as exc:
+        out('GUARD VIOLATION: %s' % exc)
+        ok = False
+    except Exception as exc:
+        out('CRASH: %s: %s' % (type(exc).__name__, exc))
+        ok = False
+    out('OVERALL PASS' if ok else 'OVERALL FAIL')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Acceptance replay: `make verify-all` on the committed, clean tree. Writes start and end times, HEAD and
+# `git status --porcelain` before and after, the exit code, and the full log; starts the isolation watcher.
+D=$(dirname "$(readlink -f "$0")")
+cd /home/user/lean-oscillatory || exit 97
+export PATH=$HOME/lean/lean-4.35.0-linux/bin:$PATH
+{ echo "start $(date -u +%FT%TZ)"; echo "HEAD $(git rev-parse HEAD)"; echo "status-before [$(git status --porcelain)]"; } > "$D/meta.txt"
+python3 -I tools/replay_preflight.py watch $$ "$D/watch.log" > /dev/null 2>&1 &
+make verify-all > "$D/verify-all.log" 2>&1; rc=$?
+{ echo "exit $rc"; echo "HEAD $(git rev-parse HEAD)"; echo "status-after [$(git status --porcelain)]"; echo "finished $(date -u +%FT%TZ)"; } >> "$D/meta.txt"

@@ -1,0 +1,57 @@
+"""Cross-language differential of the two residual evaluators on seeded random inputs (valid and invalid)."""
+import json, random, subprocess, sys, os
+S=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RS=[S+"/wt-rese-rs/rust/oscint-cert/target/release/examples/dev_residual"]
+PY=[sys.executable,"-I","-c","import sys; sys.path.insert(0,%r); from oscint_cert.residual import main; raise SystemExit(main(sys.argv[1:]))"%(S+"/wt-rese-py/python")]
+def num(r,big=False):
+    k=r.random()
+    a=r.randrange(-9,10) if not big else r.randrange(-10**30,10**30)
+    if k<.4: return str(a)
+    if k<.8: return f"{a}/{r.randrange(1,9) if not big else r.randrange(1,10**20)}"
+    return f"{a}.{r.randrange(0,1000):03d}"
+def case(r):
+    d=r.choice([0,1,1,1,2,2,3]); big=r.random()<.1
+    site=lambda m: [r.randrange(-m,m+1) for _ in range(d)]
+    hops=[]; seen=set()
+    for _ in range(r.randrange(0,4)):
+        z=tuple(site(2))
+        if z in seen or tuple(-c for c in z) in seen: continue
+        seen.add(z); seen.add(tuple(-c for c in z))
+        re,im=num(r,big),num(r,big)
+        if all(c==0 for c in z): hops.append({"z":list(z),"re":re,"im":"0"})
+        else:
+            hops.append({"z":list(z),"re":re,"im":im})
+            neg=im[1:] if im.startswith("-") else "-"+im
+            hops.append({"z":[-c for c in z],"re":re,"im":neg})
+    def vec(n):
+        out=[]; s=set()
+        for _ in range(n):
+            x=tuple(site(3))
+            if x in s: continue
+            s.add(x); out.append({"x":list(x),"re":num(r,big),"im":num(r,big)})
+        return out
+    c={"format":"oscint-residual-input/0","d":d,"hops":hops,"t":num(r),"datum":vec(r.randrange(0,4)),
+       "candidate":[vec(r.randrange(0,4)) for _ in range(r.randrange(1,6))],"digits":r.choice([0,1,6,30,60])}
+    m=r.random()
+    if m<.25:  # corrupt
+        k=r.randrange(8)
+        if k==0 and hops: hops[0]["im"]="1" if hops[0]["im"]!="1" else "2"
+        elif k==1: c["digits"]=61
+        elif k==2: c["t"]=1.5
+        elif k==3 and c["datum"]: c["datum"].append(dict(c["datum"][0]))
+        elif k==4: c["extra"]=1
+        elif k==5: c["t"]="1/0"
+        elif k==6: c["d"]=5
+        elif k==7 and c["candidate"][0]: c["candidate"][0][0]["x"]=c["candidate"][0][0]["x"]+[0]
+    b=json.dumps(c).encode()
+    if .25<=m<.3: b=b[:r.randrange(len(b))]
+    return b
+r=random.Random(int(sys.argv[2])); n=int(sys.argv[1]); bad=0; ok=0; codes={}
+for i in range(n):
+    b=case(r)
+    a=subprocess.run(PY,input=b,capture_output=True); c=subprocess.run(RS,input=b,capture_output=True)
+    codes[a.returncode]=codes.get(a.returncode,0)+1
+    if (a.returncode,a.stdout)!=(c.returncode,c.stdout):
+        bad+=1
+        if bad<=3: print("DISAGREE",i,a.returncode,c.returncode,a.stdout[:200],c.stdout[:200],b[:300])
+print(f"{n} inputs, seed {sys.argv[2]}: {bad} disagreement(s) in (exit code, stdout bytes); python exit codes {dict(sorted(codes.items()))}")
