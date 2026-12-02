@@ -151,6 +151,15 @@ Results:
 
 The binary uses this interface only. The crate stays `publish = false`.
 
+## Residual evaluator (development only)
+
+`src/residual.rs` and the example target `dev_residual` implement the residual evaluator of `docs/dev/residual-evaluator-spec.md` (specification version 0). It is a development only backend: an exact calculator that issues no verdict, no certificate and no certificate kind. It is not part of the certificate contract, `kinds()` does not list it, and the `oscint-cert` binary has no command for it. No number it prints may be reported as a proved or certified bound.
+
+- Command line, from `rust/oscint-cert/`: `cargo run --quiet --locked --example dev_residual -- [PATH]` (standard input without `PATH` or with `-`; `-h` and `--help` print the usage text). Exit codes: 0 evaluated, 1 input error, 2 over a resource cap, 3 transport or usage, 4 internal failure. These are not the exit codes of `oscint-cert`.
+- Library: `oscint_cert::residual::evaluate(bytes)` returns the output line or a `ResidualError` (`non_exhaustive`; `class()`, `exit_code()`, `error_line()`); `read_input(source)` reads at most `MAX_INPUT_BYTES + 1` bytes.
+- The module has its own JSON reader, because the lexical rules of the specification (integer tokens only, at most 300 digits, depth at most 32) are not those of the certificate reader; it shares only the pinned big-number dependency with the checker.
+- `tests/residual.rs` runs the whole frozen matrix `docs/dev/residual-fixtures-v0` (after checking it against its `SHA256SUMS`) through the library and through the example binary, on standard input and through `PATH`, with the two derived cases at the byte cap, property tests that do not use the fixtures, and hostile inputs.
+
 ## Trust boundary
 
 What the checker trusts, and what CERTIFIED means, is section 1 of the contract. This section is about the crate as a library: what code in another crate can do with it.
