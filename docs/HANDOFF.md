@@ -9,7 +9,7 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session-20 wrap-up, 2026-12-02, branch `claude/nice-johnson-1vq2nh` at main ba6df4c plus one records commit, no pull request; read first)
+## Resume here (session-20 wrap-up, 2026-12-02, branch `claude/nice-johnson-1vq2nh` at main ba6df4c plus two records commits, no pull request; read first)
 
 - **v0.8.0 is published** (by the owner, 2026-12-02T05:16:49Z, with `tools/publish_release.sh`): the annotated tag
   `v0.8.0` points at ba6df4c, the merge of pull request 29 into `main`. Its tree equals that of 96c1ca3 (the pull
@@ -18,9 +18,17 @@ below it, and every rule is binding.
   the comparator check (owner decision 15) passed on that run and on the pull request's final verify run (46680599806,
   attempt 2; attempt 1 was cancelled by a runner hang and is kept). c4e4576 is the replayed commit, not the tagged
   one. Details: session log rows from 15:25 on 2026-12-01; ledger row REL-080.
-- **First thing to do:** read `post-release.yml` run 46815947021 (at the wrap-up `check` had passed and
-  `consumer-release` was running; `pins-pr` follows). The owner merges `release/v0.8.0-pins` when `ci` and `verify`
-  are green and records the Zenodo version DOI (`CITATION.cff`, README).
+- **Pull request 31 (`release/v0.8.0-pins`) is corrected and merge-ready; the merge is the owner's.**
+  `post-release.yml` run 46815947021 passed and opened it, but its line-wide pin rewrite had also changed row
+  "01:31–01:45" of the session-20 log. Owner decision of 2026-12-02: correct it before the merge, in new commits.
+  4f3fecd and 8101a18 (fast-forwards; no force-push, no tag moved) restore the row byte for byte and add
+  tools/release_pins.py, the one definition of the release pins that the post-release rewrite, `tools/check_docs.py`
+  and `tools/check_release_pin.sh` read: managed pin lines are rewritten inside their tag slots only, records never,
+  and an unclassified pin fails. Its tests run the real rewrite on disposable repositories; the record is
+  docs/decisions/2026-12-02-release-pins-correction.md (both on that branch until the merge). On 8101a18: push gate
+  exit 0, `ci` and `verify` green (42 of 42 check runs), comparator check PASS (34 of 34). After the merge the owner
+  records the Zenodo version DOI (`CITATION.cff`, README). Details: session log rows from 05:42 on 2026-12-02;
+  ledger row PINS-080.
 - **Order of work now** (`docs/decisions/2026-12-01-session20-owner-decisions.md`, "Order after the release"): REP-C
   item 7 (early stale-build inventory; the new lesson goes through the rule-file procedure) and item 5 (one consumer
   verification); then items 6, 10, 8, 9, interleaved with CONE's return from 01d8042 and its freeze, and the fresh
