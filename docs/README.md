@@ -118,7 +118,7 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 refereed; parts proved, replayed and reviewed 2026-11-14; machine-checked as stated), `proof-D4U.md`, `proof-PA.md`,
 `proof-KL.md`, `proof-FR.md`, `proof-VC2.md`, `proof-HW.md`, `proof-SPL.md`, `proof-TRI.md`, `proof-K2.md`,
 `proof-SPLN.md`, `proof-A5U.md`, `proof-LOC2.md`, `proof-FRG.md`, `proof-PRP.md`, `proof-SPLX.md`, `proof-CHEB.md`,
-`proof-SPLIT.md`.
+`proof-SPLIT.md`, `proof-CONE.md` (route and compiled assembly; not yet read by a route referee; no part proved).
 
 ## Process and history
 
