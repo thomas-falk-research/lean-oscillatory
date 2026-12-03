@@ -9,7 +9,41 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 21, state of 2026-12-03 after the session limit; read first)
+## Resume here (session 21, state of 2026-12-03 at the close of pull request 32; read first)
+
+The blocks below this one are historical where this block differs.
+
+- **Baseline.** `main` b7d1db1. Working branch `claude/magical-mendel-lxb8rz`, pull request 32, whose scope the owner
+  froze on 2026-12-03 (`docs/decisions/2026-12-03-session21-pr32-milestone.md`). The owner decides the merge; no
+  release and no tag is authorised. Records: session log `docs/progress/2026-12-02-session21-log.md`, ledger
+  `docs/progress/2026-12-02-session21-ledger.tsv` (read it first). Rules in force are 1 to 29 (`docs/lessons.md`).
+- **Batch CONE: machine-checked as stated.** The acceptance replay passed on 6192a52
+  (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, 134 statements, 35 of 35 comparator
+  configurations by identity, six kernels). The commits after 6192a52 are records only; the session log holds the
+  review of their difference. The results of CI on the final head of the pull request, the comparator auditor's
+  output and the final independent review are in comments on the pull request, not in the tree (owner decision,
+  point 6: no commit records CI on its own head).
+- **Owed, with a date: anchors (ledger ANCHOR-S21-2).** The stamp of the route and post-proof answers of batch CONE
+  was made on 2026-12-03 (the newest directory under `stamps/`; the log names it). Its two OpenTimestamps proofs are
+  pending. From 2026-12-04: a virtual environment from `tools/requirements-ots.txt` with `--require-hashes`, then
+  `make anchors OTS_PYTHON=<its python>`; commit the proof files and the lines of `anchors/ots/LOG.txt` in a later
+  pull request.
+- **Not in pull request 32 (owner decision, point 3), each continuing through its own gates:**
+  - PINS-TXN (`tools/release_pins.py record-release` as a journaled transaction): qualified for its own pull
+    request after five rounds (the last independent review: no BLOCKER, no MAJOR; two minor findings stated as
+    known limits in the tool's documentation). It lives on the local branch
+    `claude/magical-mendel-lxb8rz-pins-txn` and in the owner's private archive. Next: the push gate on that branch,
+    then its own pull request. The public branch `…-wip-pins-txn` is an old ungated snapshot: never merge it.
+  - Release portability (`tools/publish_release.sh`): reviewed, on the backup branch `…-wip-publish` (a324422); its
+    own narrow pull request; not verified on macOS.
+  - RESG (global residual batch), LCOMP, and the implementation of REP-C item 5: preserved as described in the
+    next block and in the owner's private continuity archive. The RESG numeric test program has never been
+    executed and must be registered before its first run.
+- **After the merge of pull request 32** (the owner's act): read the post-merge CI results on `main`, then resume
+  the programme from the new `main`. The WIP backup branches were pushed without the gate (recorded deviations);
+  the owner may delete them.
+
+## Resume here (session 21, state of 2026-12-03 after the session limit)
 
 The block below this one was written at 18:45Z on 2026-12-02 and is historical where this block differs.
 
