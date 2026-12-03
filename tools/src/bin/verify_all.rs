@@ -8,7 +8,11 @@
 //! step: nothing to check yet); FAIL otherwise. Exit 0 / 3 / 1 respectively.
 //! `verify_all --only STEP [--only STEP …]` runs only the named steps, in the order of `STEPS` (same verdict rules;
 //! the header says which steps ran, so a partial run is never mistaken for a full one).
+//! Before any step, full run or partial: the system tools, the clone's depth, and the read-only build inventory in
+//! mode `prebuild` (`tools/src/inventory.rs`: a build product whose source is gone stops the run here, with its exact
+//! path, instead of failing the replay after the build; a tree that is not built yet passes).
 
+use oscint_tools::inventory::{preflight, Mode};
 use std::process::Command;
 
 const STEPS: &[&str] =
@@ -77,6 +81,23 @@ pub fn missing(path: &str) -> Vec<(&'static str, &'static str)> {
         .collect()
 }
 
+/// The inventory preflight of `root` before any step: the lines to print and, when it fails, the preflight problem.
+/// Owner decision 7 of 2026-12-01: on 4495da7 two modules' build products had outlived their sources, and the run
+/// failed closed only in the replay, four hours in.
+pub fn inventory_preflight(root: &std::path::Path) -> (Vec<String>, Option<String>) {
+    let rep = preflight(Mode::Prebuild, root);
+    if rep.pass() {
+        return (vec![format!("verify-all: {}", rep.verdict_line())], None);
+    }
+    let problem = format!(
+        "the build inventory is not clean ({} orphaned build product(s), {} unsafe path(s), {} error(s); listed above; `make inventory` repeats the check)",
+        rep.orphans().len(),
+        rep.unsafe_paths.len(),
+        rep.errors.len()
+    );
+    (rep.lines(), Some(problem))
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let steps = match select(&args) {
@@ -95,6 +116,11 @@ fn main() {
     if matches!(&shallow, Ok(o) if String::from_utf8_lossy(&o.stdout).trim() == "true") {
         problems.push("the clone is shallow, so stamped commits are missing; run `git fetch --unshallow`".into());
     }
+    let (inv_lines, inv_problem) = inventory_preflight(std::path::Path::new("."));
+    for l in &inv_lines {
+        println!("{l}");
+    }
+    problems.extend(inv_problem);
     if !problems.is_empty() {
         for p in &problems {
             println!("verify-all: FAIL: {p}");

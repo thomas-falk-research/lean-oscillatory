@@ -27,107 +27,21 @@
 //! run `lake`; the coordinator, after every worker has joined, writes the raw logs and the step lines in inventory
 //! order with the same predicate and format as the sequential loop, and a result that is missing, duplicated or
 //! foreign, or a worker that panicked or could not start, is a FAIL. Steps 2 and 3 stay sequential, after the pool.
+//!
+//! The module inventory and the stale/unbuilt relation of the step "no stale build products" are defined in
+//! `tools/src/inventory.rs`, which the early read-only preflight (`inventory MODE ROOT`, `verify_all`) uses as well.
 
 use oscint_tools::export::{Export, Kind};
+use oscint_tools::inventory::{modules, stale_and_unbuilt};
 use oscint_tools::sys::{run, sha256_file};
 use std::fs;
 use std::io::BufReader;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 const PERMITTED: &[&str] = &["propext", "Classical.choice", "Quot.sound"];
-
-/// The module inventory of the `OscInt` and `Blueprint` libraries, sorted per directory. Fails closed: a missing
-/// library directory, a directory or entry that cannot be read, a file name that is not UTF-8 and an empty inventory
-/// are errors, never a shorter list (session 18, REP-A: the earlier version returned silently on a `read_dir` error and
-/// dropped unreadable entries through `.flatten()`). An entry whose type cannot be determined (other than a dangling
-/// symlink, which holds nothing) is an error too, not "not a directory" (session 19 audit: `is_dir()` hid the error).
-fn modules(root: &Path) -> Result<Vec<String>, String> {
-    fn walk(dir: &Path, root: &Path, out: &mut Vec<String>) -> Result<(), String> {
-        let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let mut v: Vec<PathBuf> = Vec::new();
-        for e in rd {
-            v.push(e.map_err(|e| format!("{}: {e}", dir.display()))?.path());
-        }
-        v.sort();
-        for p in v {
-            if is_dir(&p)? {
-                walk(&p, root, out)?;
-            } else if p.extension().is_some_and(|e| e == "lean") {
-                let rel = p.strip_prefix(root).map_err(|e| format!("{}: {e}", p.display()))?.with_extension("");
-                let mut parts = Vec::new();
-                for c in rel.components() {
-                    parts.push(c.as_os_str().to_str().ok_or_else(|| format!("{}: file name is not UTF-8", p.display()))?.to_string());
-                }
-                out.push(parts.join("."));
-            }
-        }
-        Ok(())
-    }
-    // The root module `OscInt` only imports; checking it re-checks every submodule in one process, which exceeded
-    // 13 GB at 21 modules (OOM-killed, lessons 14). Each submodule is checked on its own instead.
-    let mut out = Vec::new();
-    walk(&root.join("OscInt"), root, &mut out)?;
-    walk(&root.join("Blueprint"), root, &mut out)?;
-    if out.is_empty() {
-        return Err("no module found under OscInt/ and Blueprint/".into());
-    }
-    let mut seen = std::collections::HashSet::new();
-    if let Some(d) = out.iter().find(|m| !seen.insert(m.as_str())) {
-        return Err(format!("module {d} found twice"));
-    }
-    Ok(out)
-}
-
-/// `Path::is_dir` (symlinks followed) with its error reported: false for a dangling symlink, an error for any other
-/// failure to determine the type (a symlink loop, an I/O error).
-fn is_dir(p: &Path) -> Result<bool, String> {
-    match fs::metadata(p) {
-        Ok(m) => Ok(m.is_dir()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
-        Err(e) => Err(format!("{}: cannot be inspected: {e}", p.display())),
-    }
-}
-
-/// Every `.olean` under `dir`, recursively; errors as in `modules`.
-fn oleans(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), String> {
-    let rd = fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    for e in rd {
-        let p = e.map_err(|e| format!("{}: {e}", dir.display()))?.path();
-        if is_dir(&p)? {
-            oleans(&p, out)?;
-        } else if p.extension().is_some_and(|e| e == "olean") {
-            out.push(p);
-        }
-    }
-    Ok(())
-}
-
-/// Modules with an `.olean` but no source (stale: leanchecker would check them) and modules with a source but no
-/// `.olean` (not built). `lib` is `.lake/build/lib/lean`.
-fn stale_and_unbuilt(lib: &Path, mods: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
-    let mut found = Vec::new();
-    oleans(&lib.join("OscInt"), &mut found)?;
-    oleans(&lib.join("Blueprint"), &mut found)?;
-    let mut built = std::collections::HashSet::new();
-    let mut stale = Vec::new();
-    for o in found {
-        let rel = o.strip_prefix(lib).map_err(|e| format!("{}: {e}", o.display()))?.with_extension("");
-        let mut parts = Vec::new();
-        for c in rel.components() {
-            parts.push(c.as_os_str().to_str().ok_or_else(|| format!("{}: file name is not UTF-8", o.display()))?.to_string());
-        }
-        let m = parts.join(".");
-        if !mods.contains(&m) {
-            stale.push(m.clone());
-        }
-        built.insert(m);
-    }
-    let unbuilt = mods.iter().filter(|m| !built.contains(*m)).cloned().collect();
-    Ok((stale, unbuilt))
-}
 
 pub const EXEMPT: &str = "no typechecker errors";
 
@@ -461,6 +375,8 @@ fn go(root: &str, names_path: &str, outdir: &str, jobs: usize) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use oscint_tools::inventory::oleans;
+    use std::path::PathBuf;
     use std::io::Cursor;
     #[test]
     fn verdicts() {

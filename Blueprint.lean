@@ -35,5 +35,6 @@ import Blueprint.FiniteRange
 import Blueprint.FiniteRangePropagation
 import Blueprint.SplitTaylor
 import Blueprint.ChebPropagation
+import Blueprint.FiniteRangeCone
 
 /-! Root of the blueprint library: intermediate propositions (definitions only, no proofs). -/

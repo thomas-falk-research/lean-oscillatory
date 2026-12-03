@@ -27,6 +27,13 @@ path = "numerics/review/application_chains_checks.py"
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
 
+# The read-only comparator check of owner decision 15 of 2026-12-01, cited by its SHA-256 in the session-20 log and
+# hand-off (release v0.8.0); a comment header would change that hash, so it carries none.
+[[annotations]]
+path = "tools/check_comparator_jobs.py"
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
 # Frozen challenges: the comparator checks their export's SHA-256 against the stamp, and a header would shift the source
 # positions that Lean records in each `sorry`, changing the export; they carry no comment header. Since 2026-11-19
 # each ends with the fixed attribution block (docs/decisions/2026-11-19-attribution-blocks.md), which shifts nothing.
@@ -62,6 +69,13 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # Inside docs/: generated from code, or copies of Lean code, follow the code (Apache-2.0).
 [[annotations]]
 path = ["docs/api.json", "docs/replay/plants/**"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The frozen fixture matrix of the development residual evaluator (docs/dev/residual-evaluator-spec.md): test data of
+# the software, read by both implementations' test suites; JSON and byte-exact inputs cannot carry a header.
+[[annotations]]
+path = "docs/dev/residual-fixtures-v0/**"
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
 

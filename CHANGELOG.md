@@ -10,6 +10,17 @@ Versions follow semantic versioning from v0.3.0 (`docs/policy.md`): before 1.0.0
 statements and says so under "Statement changes"; a patch (0.y.Z) changes no statement, commitment, statement file
 or `proved_by` name. Every release lists its statement changes, even when there are none.
 
+## Unreleased (development branch)
+
+### Statement changes
+
+Batch CONE (`OscInt/Statements/FiniteRangeCone.lean`, stamp `stamps/20261202T165633Z-21affbe4ee5e`): five new entries, CONE-W, CONE-T, CONE-A,
+CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped
+`stamps/20261202T180034Z-4ba28023dd56`; proved in Lean on 2026-12-02 (route `docs/proof-CONE.md`); post-proof reviews
+answered (`review/2026-12-02-CONE-post-proof-answers.md`); replayed on 2026-12-03
+(`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, six kernels, 134 of 134 statements, 35 of 35
+comparator configurations), so the five entries are machine-checked as stated. No existing entry changes.
+
 ## v0.8.0 — 2026-12-02
 
 A minor release (prepared; the owner publishes). Before 1.0.0 a minor release may change statements; this one changes no

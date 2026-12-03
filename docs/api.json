@@ -3177,6 +3177,132 @@
    ],
    "snippet": "example : SplitMomentStatement := OscInt.API.splitMoment",
    "status": "see docs/STATUS.md (row RES-M)"
+  },
+  {
+   "label": "CONE-W",
+   "name": "OscInt.Statements.ConeWeightedStatement",
+   "proved_by": "OscInt.API.coneWeighted",
+   "summary": "For a Hermitian hopping, positive weights `q` and every solution `u` with `u(0) = δ_y`: at every real `t`, `Σ_x w_q(x − y)² |u(t, x)|²` converges and is at most `exp(2|t| B_q)`.",
+   "file": "OscInt/Statements/FiniteRangeCone.lean",
+   "commitment": "57798d7925b22c86a9d3bf6475203adbd502c8da6d5a6a81629a78cada3c4cc1",
+   "stamp": "stamps/20261202T165633Z-21affbe4ee5e",
+   "lean_statement": "def ConeWeightedStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (q : Fin d → ℝ), (∀ j, 0 < q j) →\n    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n      ∀ t : ℝ,\n        Summable (fun x : Fin d → ℤ => coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2) ∧\n          ∑' x : Fin d → ℤ, coneWeight d q (x - y) ^ 2 * ‖u t x‖ ^ 2 ≤\n            Real.exp (2 * |t| * coneRate d S h q)",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real"
+   ],
+   "conclusion": "Σ_x w_q(x − y)² |u(t, x)|² converges and is ≤ exp(2|t| B_q) (coneWeight, coneRate)",
+   "rate": "exp(2|t| B_q)",
+   "uniform_over": "d, S, h, q, y, u, t",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-T",
+    "CONE-A",
+    "FRG-N"
+   ],
+   "snippet": "example : ConeWeightedStatement := OscInt.API.coneWeighted",
+   "status": "see docs/STATUS.md (row CONE-W)"
+  },
+  {
+   "label": "CONE-T",
+   "name": "OscInt.Statements.ConeTailStatement",
+   "proved_by": "OscInt.API.coneTail",
+   "summary": "The tail beyond the weight level `Q > 0`: `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|²` converges and is at most `min(1, exp(2|t| B_q)/Q²)`.",
+   "file": "OscInt/Statements/FiniteRangeCone.lean",
+   "commitment": "57d23f94c55c2b29f60fec5f073fc3ce7d2553205bd3ba5b1678ada1d5a0e621",
+   "stamp": "stamps/20261202T165633Z-21affbe4ee5e",
+   "lean_statement": "def ConeTailStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (q : Fin d → ℝ), (∀ j, 0 < q j) →\n    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n      ∀ (t Q : ℝ), 0 < Q →\n        Summable (fun x : Fin d → ℤ => if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ∧\n          ∑' x : Fin d → ℤ, (if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ≤\n            min 1 (Real.exp (2 * |t| * coneRate d S h q) / Q ^ 2)",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real",
+    "Q > 0"
+   ],
+   "conclusion": "Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² converges and is ≤ min(1, exp(2|t| B_q)/Q²)",
+   "rate": "exp(2|t| B_q)/Q²",
+   "uniform_over": "d, S, h, q, y, u, t, Q",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-W",
+    "CONE-E"
+   ],
+   "snippet": "example : ConeTailStatement := OscInt.API.coneTail",
+   "status": "see docs/STATUS.md (row CONE-T)"
+  },
+  {
+   "label": "CONE-A",
+   "name": "OscInt.Statements.ConeAmplitudeStatement",
+   "proved_by": "OscInt.API.coneAmplitude",
+   "summary": "The amplitude at every site: `|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))`.",
+   "file": "OscInt/Statements/FiniteRangeCone.lean",
+   "commitment": "11066a5dacc99c17fb4e8e4a47543d2d8d830dc24904546590f5e47c27c61712",
+   "stamp": "stamps/20261202T165633Z-21affbe4ee5e",
+   "lean_statement": "def ConeAmplitudeStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ), IsHermitianHopping d S h →\n    ∀ (q : Fin d → ℝ), (∀ j, 0 < q j) →\n    ∀ (y : Fin d → ℤ) (u : ℝ → LatticeL2 d), IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n      ∀ (t : ℝ) (x : Fin d → ℤ),\n        ‖u t x‖ ≤ min 1 (Real.exp (|t| * coneRate d S h q) / coneWeight d q (x - y))",
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real",
+    "site x"
+   ],
+   "conclusion": "|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))",
+   "rate": "exp(|t| B_q)/w_q(x − y)",
+   "uniform_over": "d, S, h, q, y, u, t, x",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-W",
+    "PROP-S"
+   ],
+   "snippet": "example : ConeAmplitudeStatement := OscInt.API.coneAmplitude",
+   "status": "see docs/STATUS.md (row CONE-A)"
+  },
+  {
+   "label": "CONE-X",
+   "name": "OscInt.Statements.ConeExpStatement",
+   "proved_by": "OscInt.API.coneExp",
+   "summary": "The exponential majorant: for real `x ≥ 0` and `n`, `j` with `x/2^j < n + 2`, `exp x ≤ E_{n,j}(x)`.",
+   "file": "OscInt/Statements/FiniteRangeCone.lean",
+   "commitment": "e8ce2942d0da9cc4374401025fbc4fedd2ac37e1e5a7ce0990551d23221434c8",
+   "stamp": "stamps/20261202T165633Z-21affbe4ee5e",
+   "lean_statement": "def ConeExpStatement : Prop :=\n  ∀ (x : ℝ) (n j : ℕ), 0 ≤ x → x / 2 ^ j < (n : ℝ) + 2 → Real.exp x ≤ coneExpMajorant x n j",
+   "hypotheses": [
+    "x ≥ 0 real; n, j ∈ ℕ with x/2^j < n + 2"
+   ],
+   "conclusion": "exp x ≤ E_{n,j}(x) (coneExpMajorant)",
+   "rate": "— (inequality between real numbers)",
+   "uniform_over": "x, n, j",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-E"
+   ],
+   "snippet": "example : ConeExpStatement := OscInt.API.coneExp",
+   "status": "see docs/STATUS.md (row CONE-X)"
+  },
+  {
+   "label": "CONE-E",
+   "name": "OscInt.Statements.HopTailStatement",
+   "proved_by": "OscInt.API.hopTail",
+   "summary": "The composite statement of the proposed certificate kind `hop-tail` (no checker implements it): for `h = c/D` on `S` (`c` Gaussian integers, `D > 0`) Hermitian, positive weights `q`, real `t` and `n`, `j` with `2|t| B′_q/2^j < n + 2`, the unit datum at `y` has exactly one solution, and every solution satisfies, for every `Q > 0`, `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² ≤ min(1, E_{n,j}(2|t| B′_q)/Q²)` (the series converging), and at every site `|u(t, x)| ≤ min(1, E_{n,j}(|t| B′_q)/w_q(x − y))`.",
+   "file": "OscInt/Statements/FiniteRangeCone.lean",
+   "commitment": "a69b7d8ab50ff52680a5b8b938379e20290147d3664338d902cbb68e8429c27f",
+   "stamp": "stamps/20261202T165633Z-21affbe4ee5e",
+   "lean_statement": "def HopTailStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt) (D : ℕ), 0 < D →\n    (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) → IsHermitianHopping d S h →\n    ∀ (q : Fin d → ℝ), (∀ j, 0 < q j) →\n    ∀ (y : Fin d → ℤ) (t : ℝ) (n j : ℕ), 2 * |t| * coneGaussRate d S c D q / 2 ^ j < (n : ℝ) + 2 →\n      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧\n      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n        (∀ Q : ℝ, 0 < Q →\n          Summable (fun x : Fin d → ℤ => if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ∧\n            ∑' x : Fin d → ℤ, (if Q ≤ coneWeight d q (x - y) then ‖u t x‖ ^ 2 else 0) ≤\n              min 1 (coneExpMajorant (2 * |t| * coneGaussRate d S c D q) n j / Q ^ 2)) ∧\n        ∀ x : Fin d → ℤ,\n          ‖u t x‖ ≤ min 1 (coneExpMajorant (|t| * coneGaussRate d S c D q) n j / coneWeight d q (x - y))",
+   "hypotheses": [
+    "h = c/D on S, c Gaussian integers, D > 0; h Hermitian on S",
+    "q_j > 0; t real; n, j ∈ ℕ with 2|t| B′_q/2^j < n + 2 (coneGaussRate)"
+   ],
+   "conclusion": "δ_y has exactly one solution; every solution satisfies the tail bound of CONE-T and the amplitude bound of CONE-A with the exponentials replaced by E_{n,j}(2|t| B′_q) and E_{n,j}(|t| B′_q)",
+   "rate": "E_{n,j}(2|t| B′_q)/Q², E_{n,j}(|t| B′_q)/w_q(x − y)",
+   "uniform_over": "d, S, h, c, D, q, y, u, t, n, j, Q, x",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-T",
+    "CONE-A",
+    "CONE-X",
+    "HOP-E"
+   ],
+   "snippet": "example : HopTailStatement := OscInt.API.hopTail",
+   "status": "see docs/STATUS.md (row CONE-E)"
   }
  ]
 }

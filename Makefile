@@ -12,7 +12,7 @@ UNSKIP = mkdir -p $(B)/skipped && rm -f $(B)/skipped/$@
 LATEST_STAMP = $(lastword $(sort $(wildcard stamps/2*/)))
 
 .PHONY: push-gate anchors api api-check docs-check stamp-preflight challenge-export tools tools-test verify-toolchain lean guard lean-replay commit comparator stamp stamp-verify verify-all numerics sbom \
-	quick statements statements-check release-pin entry-point
+	quick statements statements-check release-pin entry-point inventory
 
 tools:
 	cd tools && cargo build --release --locked --quiet
@@ -77,6 +77,23 @@ stamp: stamp-preflight commit challenge-export
 # or not) goes to `stamp verify-every`, which rejects it (session 19 audit: `[ -f ]` skipped those, giving INCOMPLETE).
 stamp-verify: tools
 	$(UNSKIP); if [ -e stamps/pins.txt ] || [ -L stamps/pins.txt ]; then $(T)/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; $(SKIP); fi
+
+# The read-only build inventory (tools/src/inventory.rs; owner decision 7 of 2026-12-01): build products whose source
+# is gone, before expensive work. `make inventory` checks in mode prebuild (missing outputs allowed), which verify_all
+# also runs before its first step; `make inventory MODE=prebuilt` and `MODE=postbuild` also fail on missing outputs.
+# It prints exact paths and the commands that would move them away, and changes nothing. Only a MODE on the make
+# command line counts, and only one of the three words reaches the shell; anything else (`MODE=` too) is passed as
+# `invalid-mode`, which the tool rejects with exit status 2; MODE is not exported, so its text is never expanded
+# (tools/test_makefile_failclosed.py).
+unexport MODE
+ifeq ($(origin MODE),command line)
+INVENTORY_MODE := $(value MODE)
+else
+INVENTORY_MODE := prebuild
+endif
+INVENTORY_ARG := $(if $(filter 1,$(words $(INVENTORY_MODE))),$(or $(filter prebuild prebuilt postbuild,$(INVENTORY_MODE)),invalid-mode),invalid-mode)
+inventory: tools
+	$(T)/inventory $(INVENTORY_ARG) .
 
 # `make verify-all ONLY="lean guard"` runs only those steps (reported as a partial run, never as a full PASS).
 verify-all: tools

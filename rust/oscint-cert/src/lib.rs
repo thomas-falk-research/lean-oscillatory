@@ -21,6 +21,10 @@
 //! crate: nothing outside it can hand the checker a statement list, a pin
 //! or a hash that was not read from bytes. See the trust boundary in the
 //! README for what this does and does not protect against.
+//!
+//! Module [`residual`] is separate from all of the above: a development-only exact calculator
+//! (`docs/dev/residual-evaluator-spec.md`) that issues no verdict, registers no certificate kind and is not
+//! reachable from the `oscint-cert` binary.
 
 #![forbid(unsafe_code)]
 
@@ -32,6 +36,7 @@ mod hop;
 mod json;
 mod num;
 mod quant;
+pub mod residual;
 pub mod sha256;
 mod trig;
 

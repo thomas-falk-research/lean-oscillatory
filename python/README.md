@@ -12,8 +12,11 @@ definition, is `docs/contract/certificate-v0.md` (version 0.1, revision 3) with 
 `docs/contract/certificate-v0.2.md` (version 0.2, revision 1), which version 0.3.0 implemented; version 0.4.0
 adds the gated kind `hop-entry` of that page's section 8, as decided for revision 2 (below); version 0.5.0 adds the
 opt-in strict format `oscint-certificate/0.3` of `docs/contract/certificate-v0.3.md` (version 0.3, revision 1: a
-pinned statement list and a pinned acceptance manifest; last section below). Standard library only; Python 3.11 or
-later.
+pinned statement list and a pinned acceptance manifest; last section below). Standard library only. The metadata
+declares Python 3.11 or later. On 2026-12-02 the package was found not to import under Python 3.11.18 (keyword
+arguments to `reprlib.Repr` in `oscint_cert/rational.py`, which need 3.12); it was fixed the same day with a
+regression test, and the CI test line then passed under 3.11.18 and 3.13.18 (531 tests each, and again with `-O`
+under 3.13.18). A checkout older than that fix needs Python 3.12 or later.
 
 ```bash
 cd python
