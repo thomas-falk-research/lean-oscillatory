@@ -98,7 +98,10 @@ new index is prepared privately, and installed and (if need be) put back by git'
         there): a file changed since is never overwritten or removed, the message names it; so is a managed file
         whose permission bits were changed since (restoring it would undo the chmod: refused);
       - HEAD is the commit it was, on the branch it was on; the index this command acts on is the file the
-        journal names (a run under GIT_INDEX_FILE is recovered under the same GIT_INDEX_FILE);
+        journal names. If it is not (a run under GIT_INDEX_FILE recovered without it, or the other way round),
+        the refusal names both indexes and says to run `recover` again in the environment the journal was
+        recorded under; that is a mistake of the environment and not a fault of the journal, so the refusal does
+        not point to `--abandon`, and `recover --abandon` refuses too while it is the only obstacle;
       - the managed files are old and new in an order the protocol leaves (replaced in the journal's order, the
         record after them, INSTALL after the record; an undo, marked by UNDO in the journal, restores in the same
         order), so a single file or the record put back or removed by hand is seen;
@@ -198,7 +201,7 @@ new index is prepared privately, and installed and (if need be) put back by git'
     tool's process group (Ctrl-C at a terminal, a cancelled CI job) reaches the tool, not the child. The tool
     ends the child itself, and everything in the child's group (a filter it started): SIGTERM, then SIGKILL. In
     a rollback the child is left to finish. (If the tool itself is killed with SIGKILL, a git child of that
-    instant runs on to its end; none of them writes the index or the working tree of the repository.) Before
+    instant runs on to its end: see "Not guaranteed".) Before
     the journal exists it ends the run with nothing written, in the commit phase it
     starts the rollback. During a rollback, a `recover` and after the commit point signals are only noted:
     nothing but SIGKILL interrupts a rollback, and that leaves the journal for `recover`. The handlers are Python
@@ -262,7 +265,25 @@ new index is prepared privately, and installed and (if need be) put back by git'
       commit) or run the job without that setting, as the pins job does;
     - core.fileMode=false: the executable bit of a working file is not compared (see "Modes");
     - a process that a git child started and that left the child's process group (a daemon) is not ended with
-      it.
+      it;
+    - children after SIGKILL of the tool. A git child of that instant, and a filter it started, run on in their
+      own session until they end by themselves; nothing bounds them any more (the time limit is the tool's, and
+      the tool is dead), and a `recover` or a new run can take place while they still run. What such a child can
+      write: objects into the object database (`git hash-object -w`; unreachable, harmless); the private index
+      and objects of <git-dir>/release-pins-probe (the decision's `git add -A`), if that directory still or
+      again exists; the journal's own index.next (the `git update-index --refresh` of step 6), if that file
+      still or again exists. In the last two cases a later run whose private file the late child rewrites
+      checks what it then holds against the bytes on disk and the validated tree, and fails and rolls back
+      rather than install it. What it cannot write: the index of the repository (no git command of a run that
+      writes an index has the repository's as its index) and the files of the working tree (no git command of
+      a run writes there). The tests pin
+      this at three boundaries (a child held in the decision's `git add -A` by a clean filter; held before the
+      object write after ARMED; held before the refresh of the candidate after the record was written): the
+      tool is killed, `recover` runs while the child lives, the child then finishes, and HEAD, the index and
+      every file are compared each time. They do not cover every interleaving, nor a filter or hook that
+      itself writes into the repository;
+    - `recover` on another index than the run's (GIT_INDEX_FILE): refused, as described under "Rollback", until
+      it is run in the environment of the interrupted command; the tool does not guess which index was meant.
   FAULT_ENV names an environment variable that is a test hook (see _fault); it does nothing unless set.
 
 Usage:
@@ -591,6 +612,12 @@ class _Abort(Exception):
 class _Wait(_Abort):
     """A refusal that ends by itself: another git command holds index.lock, or changed the index at this instant.
     Nothing is wrong with the journal; `recover --abandon` does not act on it."""
+
+
+class _OtherIndex(_Abort):
+    """A refusal the caller can put right: this command runs on another index than the journal was recorded on
+    (GIT_INDEX_FILE is not what it was). Nothing is wrong with the journal; `recover --abandon` does not act on
+    it."""
 
 
 def _faults():
@@ -1535,13 +1562,19 @@ def _rollback(session, managed=MANAGED, dry=False, untouched=()):
                     bad.append(f"{e['path']} is a file of HEAD: this run cannot have created it")
     index_path = index_st = index_now = None
     lock_ours = restore_index = False
-    index_was = "installed"
+    index_was, elsewhere = "installed", None
     if j["index"]:
         index_path, identity = _index_identity(repo, session.gitdir, _Abort)
         if identity != j["index"]["path"]:
-            raise _Abort(f"the transaction was made on the index {j['index']['path']}, and this command would act "
-                         f"on {identity} (GIT_INDEX_FILE was set then and is not now, or the other way round): run "
-                         "`recover` with the index the interrupted command had. " + ABANDON)
+            # a mistake of the environment, not a fault of the journal: the index is not looked at, and the answer
+            # is to run recover as the interrupted command was run
+            then = ("with GIT_INDEX_FILE not set" if j["index"]["path"] == "<git-dir>/index"
+                    else f"with GIT_INDEX_FILE naming {j['index']['path']}")
+            elsewhere = (f"the transaction was made on the index {j['index']['path']}, and this command would act "
+                         f"on the index {identity}: GIT_INDEX_FILE is not what it was for the interrupted command. "
+                         "Nothing is wrong with the journal for that. Run `tools/release_pins.py recover` again in "
+                         f"the environment the journal was recorded under ({then})")
+    if j["index"] and elsewhere is None:
         index_st, index_now = _regular_bytes(index_path)
         if index_st is not None and index_now is None:
             raise _Abort("the index is not a regular file")
@@ -1582,7 +1615,9 @@ def _rollback(session, managed=MANAGED, dry=False, untouched=()):
                        f"run began (its bytes are now {now or 'not there'}, and were {then}; git checkout -- <path> "
                        "or git stash takes the change away)")
     if bad:
-        raise _Abort("; ".join(bad + wait) + ". " + ABANDON)
+        raise _Abort("; ".join(bad + wait + ([elsewhere] if elsewhere else [])) + ". " + ABANDON)
+    if elsewhere:
+        raise _OtherIndex(elsewhere)
     if wait:
         raise _Wait("; ".join(wait))
 
@@ -1816,6 +1851,9 @@ def _abandon(session, managed):
     except _Wait as e:
         return 1, (f"refused, nothing moved: what stops `recover` now ends by itself ({e}). Run "
                    "`tools/release_pins.py recover` again then")
+    except _OtherIndex as e:
+        return 1, (f"refused, nothing moved: {e}; a journal that `recover` can deal with on its own index is not "
+                   "abandoned")
     except _Abort as e:
         reason = str(e)
     state = _state(session, managed) if _lstat(jdir) is not None else {"journal": "none", "overall": "unknown"}

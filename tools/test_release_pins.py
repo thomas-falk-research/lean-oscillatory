@@ -2752,13 +2752,44 @@ def case_txn_modes_groups_and_markers():
     mid, alt_mid = snapshot(d), file_sha(alt)
     rc1, out1 = cli("recover", d)
     same = not unchanged(mid, snapshot(d), SAME) and file_sha(alt) == alt_mid
+    rc_a, out_a = cli("recover", "--abandon", d)
+    same_a = (not unchanged(mid, snapshot(d), SAME) and file_sha(alt) == alt_mid and quarantines(d) == []
+              and os.path.isdir(os.path.join(d, JOURNAL)))
     rc2, out2 = cli_env({"GIT_INDEX_FILE": alt}, "recover", d)
+    record("... that refusal names the index of the journal and the one this command has, says to run recover "
+           "again in the environment the journal was recorded under (GIT_INDEX_FILE naming that index), and does "
+           "not point to --abandon; `recover --abandon` refuses as well (exit 1): nothing moved, no quarantine",
+           rc1 == 1 and "made on the index <git-dir>/other-index" in out1
+           and "would act on the index <git-dir>/index" in out1
+           and "with GIT_INDEX_FILE naming <git-dir>/other-index" in out1 and "--abandon" not in out1
+           and rc_a == 1 and "refused, nothing moved" in out_a and "the transaction was made on the index" in out_a
+           and same_a, (rc1, out1, rc_a, out_a, same_a))
     record("a record-release under GIT_INDEX_FILE, killed after it installed that index: recover without the "
            "variable refuses (it would act on another index), changes nothing and keeps the journal; recover with "
            "it restores the files and that index",
            rc == -9 and installed and rc1 == 1 and "the transaction was made on the index" in out1 and same
            and rc2 == 0 and file_sha(alt) == alt_before and not unchanged(before, snapshot(d), ("head", "tree"))
            and [n for n in leftovers(d)] == [], (rc, installed, rc1, out1, same, rc2, out2))
+    shutil.rmtree(d)
+
+    # ... and the other way round: a run on the repository's own index, recover under GIT_INDEX_FILE
+    d, before, rc = killed_at("installed")
+    alt = os.path.join(d, ".git", "other-index")
+    shutil.copy2(os.path.join(d, ".git/index"), alt)
+    mid, alt_mid = snapshot(d), file_sha(alt)
+    rc1, out1 = cli_env({"GIT_INDEX_FILE": alt}, "recover", d)
+    rc_a, out_a = cli_env({"GIT_INDEX_FILE": alt}, "recover", "--abandon", d)
+    same = not unchanged(mid, snapshot(d), SAME) and file_sha(alt) == alt_mid and quarantines(d) == []
+    os.remove(alt)
+    rc2, out2 = cli("recover", d)
+    record("a record-release on the repository's own index, killed, then recover under a GIT_INDEX_FILE: refused "
+           "with both indexes named and `with GIT_INDEX_FILE not set` as the way out, no --abandon in it; `recover "
+           "--abandon` under that variable refuses too; nothing changed by either; recover without the variable "
+           "restores the exact state",
+           rc1 == 1 and "made on the index <git-dir>/index" in out1 and "with GIT_INDEX_FILE not set" in out1
+           and "<git-dir>/other-index" in out1 and "--abandon" not in out1 and rc_a == 1
+           and "refused, nothing moved" in out_a and same and rc2 == 0
+           and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [], (rc1, out1, rc_a, out_a, out2))
     shutil.rmtree(d)
 
     # ... while a repository moved as a whole (its index is still <git-dir>/index) is recovered where it now is
@@ -2882,6 +2913,116 @@ def case_txn_modes_groups_and_markers():
            and "line-ending conversion" in out and "--really-refresh" not in out
            and not unchanged(before, snapshot(d)) and leftovers(d) == [], (clean, rc, out))
     shutil.rmtree(d)
+
+
+def case_txn_orphaned_children():
+    """A git child (and a filter it runs) that outlives a SIGKILL of the tool cannot change the index of the
+    repository or a file of the working tree: not before a recovery, not during one, not when it finishes late."""
+    hold_filter = ("import os, sys, time\n"
+                   "data = sys.stdin.buffer.read()\n"
+                   "ctl = os.environ.get('PINS_TEST_HOLD')\n"
+                   "if ctl:\n"
+                   "    open(os.path.join(ctl, 'filter'), 'w').write(str(os.getpid()))\n"
+                   "    stop = time.monotonic() + 150\n"
+                   "    while not os.path.exists(os.path.join(ctl, 'go')) and time.monotonic() < stop:\n"
+                   "        time.sleep(0.02)\n"
+                   "sys.stdout.buffer.write(data)\n")
+
+    def running(pid):
+        try:
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as fh:
+                return fh.read().rsplit(")", 1)[1].split()[0] != "Z"
+        except OSError:
+            return False
+
+    def wait_for(path, seconds=90):
+        stop = time.monotonic() + seconds
+        while time.monotonic() < stop and not os.path.exists(path):
+            time.sleep(0.02)
+        time.sleep(0.02)                      # written in one small write; let it be complete
+        return os.path.exists(path)
+
+    # the paused child: (name, which git command of the tool, how it is held, is the journal armed then)
+    cases = (
+        ("the decision's `git add -A` on the private index, held inside a clean filter (journal not armed)",
+         '[ "$3 $4" = "add -A" ]', "filter", False),
+        ("the object write `git hash-object -w` after ARMED, held just before the real git runs",
+         '[ "$3 $4" = "hash-object -w" ] && [ -z "${GIT_INDEX_FILE:-}" ]', "before", True),
+        ("the refresh of the candidate index after the record was written, held just before the real git runs",
+         '[ "$3 $4" = "update-index --refresh" ]', "before", True))
+    for name, match, how, armed_then in cases:
+        ctl = tempfile.mkdtemp(prefix="release-pins-ctl-")
+        with open(os.path.join(ctl, "filter.py"), "w", encoding="utf-8") as fh:
+            fh.write(hold_filter)
+
+        def prepare(d):
+            # an identity clean filter on a file that `git add -A` has to read again (txn_repo gives it a newer
+            # time than the index knows); it only pauses where the stand-in asks for it
+            write(d, ".gitattributes", "docs/release-notes/v1.2.3.md filter=hold\n")
+            git(d, "config", "filter.hold.clean", f'"{sys.executable}" "{os.path.join(ctl, "filter.py")}"')
+            git(d, "config", "filter.hold.required", "true")
+            commit_all(d, "a clean filter")
+
+        d = txn_repo(None, prepare)
+        wait = ("" if how == "filter" else
+                f'n=0; while [ ! -e "{ctl}/go" ] && [ $n -lt 7500 ]; do sleep 0.02; n=$((n+1)); done; ')
+        tmp = standin_git(f'if {match}; then echo $$ > "{ctl}/child"; '
+                          + (f'PINS_TEST_HOLD="{ctl}"; export PINS_TEST_HOLD; ' if how == "filter" else "") + wait
+                          + f'"$REAL" "$@" > "{ctl}/late.log" 2>&1; echo $? > "{ctl}/done"; exit 0; fi')
+        before = snapshot(d)
+        child, p, facts, out_r = None, None, {}, ""
+        try:
+            p = subprocess.Popen([sys.executable, "-I", TOOL, "record-release", "v1.3.0", HEX, d],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+                                 env=dict(os.environ, PATH=tmp + os.pathsep + os.environ.get("PATH", ""),
+                                          **{RP.TIMEOUT_ENV: "170"}))
+            facts["held"] = wait_for(os.path.join(ctl, "child")) and (
+                how != "filter" or wait_for(os.path.join(ctl, "filter")))
+            if facts["held"]:
+                child = int(read(ctl, "child"))
+                facts["tool alive"] = p.poll() is None
+                facts["own group"] = os.getpgid(child) == child and os.getpgid(child) != os.getpgid(p.pid)
+                facts["armed as expected"] = os.path.exists(os.path.join(d, JOURNAL, "ARMED")) == armed_then
+                facts["record written"] = os.path.exists(os.path.join(d, "docs/release-notes/v1.3.0.commit")) == (
+                    "refresh" in match)
+                facts["index untouched so far"] = not unchanged(before, snapshot(d), ("head", "index"))
+                p.kill()
+                facts["tool killed"] = p.wait(timeout=10) == -signal.SIGKILL
+                facts["child outlives the tool"] = running(child) and not os.path.exists(os.path.join(ctl, "done"))
+                rc_r, out_r = cli("recover", d)
+                facts["recover exits 0"] = rc_r == 0
+                facts["exact state after recover"] = unchanged(before, snapshot(d), RESTORED) == []
+                facts["nothing left after recover"] = leftovers(d) == []
+                facts["child still alive after recover"] = running(child) and not os.path.exists(
+                    os.path.join(ctl, "done"))
+                open(os.path.join(ctl, "go"), "w").close()
+                facts["child finished"] = wait_for(os.path.join(ctl, "done"), 60)
+                for _ in range(200):
+                    if not running(child):
+                        break
+                    time.sleep(0.02)
+                facts["exact state after the child's end"] = unchanged(before, snapshot(d), RESTORED) == []
+                facts["nothing left after the child's end"] = leftovers(d) == []
+                rc_c, out_c = cli("check", d)
+                facts["check passes"] = rc_c == 0
+        finally:
+            open(os.path.join(ctl, "go"), "w").close()
+            if p is not None and p.poll() is None:
+                p.kill()
+                p.wait()
+            if child is not None and not os.path.exists(os.path.join(ctl, "done")):
+                try:
+                    os.killpg(child, signal.SIGKILL)       # the group this test made, and no other
+                except (ProcessLookupError, PermissionError):
+                    pass
+        wrong = [k for k, v in facts.items() if not v]
+        record(f"a git child that outlives SIGKILL of the tool ({name}), in a process group of its own: recover, "
+               "run while the child lives, exits 0 and restores HEAD, the index (bytes and time) and every file "
+               "(bytes, mode, time) exactly, leaving no journal, no remains and no index.lock; when the child then "
+               "finishes, all of that is still so",
+               len(facts) == 16 and not wrong, (wrong, facts.get("held"), out_r))
+        for x in (d, tmp, ctl):
+            shutil.rmtree(x, ignore_errors=True)
 
 
 def case_txn_signals_and_output():
@@ -3270,7 +3411,8 @@ def main():
                  case_txn_symlinks, case_txn_index_protocol, case_txn_io_errors, case_txn_recover_validation,
                  case_txn_unarmed_and_abandon, case_txn_controls, case_txn_concurrency_and_signals,
                  case_txn_exact_bytes,
-                 case_txn_modes_groups_and_markers, case_txn_decision_extra, case_txn_signals_and_output,
+                 case_txn_modes_groups_and_markers, case_txn_orphaned_children, case_txn_decision_extra,
+                 case_txn_signals_and_output,
                  case_txn_remains, case_txn_enumeration):
         try:
             case()
