@@ -24,7 +24,7 @@ The blocks below this one are historical where this block differs.
   output and the final independent review are in comments on the pull request, not in the tree (owner decision,
   point 6: no commit records CI on its own head).
 - **Owed, with a date: anchors (ledger ANCHOR-S21-2).** The stamp of the route and post-proof answers of batch CONE
-  was made on 2026-12-03 (the newest directory under `stamps/`; the log names it). Its two OpenTimestamps proofs are
+  was made on 2026-12-03: `stamps/20261203T195933Z-bc44c41bd1fc` (three RFC 3161 tokens verify). Its two OpenTimestamps proofs are
   pending. From 2026-12-04: a virtual environment from `tools/requirements-ots.txt` with `--require-hashes`, then
   `make anchors OTS_PYTHON=<its python>`; commit the proof files and the lines of `anchors/ots/LOG.txt` in a later
   pull request.
