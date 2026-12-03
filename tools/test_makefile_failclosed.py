@@ -85,6 +85,33 @@ def main():
             if not ok:
                 print(r.stdout + r.stderr)
                 fails += 1
+        # Owner decision 7 (2026-12-01): `inventory` runs in mode prebuild unless MODE on the command line names one
+        # of the three modes; any other MODE reaches the tool as the single word `invalid-mode`, never as shell text.
+        (t / "fake" / "inventory").write_text('#!/bin/sh\necho "fake inventory $# [$1] [$2]"\n[ "$1" != invalid-mode ]\n')
+        (t / "fake" / "inventory").chmod(0o755)
+        for name, args, env_mode, want in [
+            ("no MODE: prebuild", [], None, "prebuild"),
+            ("MODE=prebuild", ["MODE=prebuild"], None, "prebuild"),
+            ("MODE=prebuilt", ["MODE=prebuilt"], None, "prebuilt"),
+            ("MODE=postbuild", ["MODE=postbuild"], None, "postbuild"),
+            ("MODE in the environment is ignored", [], "postbuild", "prebuild"),
+            ("an unknown MODE is rejected", ["MODE=build"], None, "invalid-mode"),
+            ("MODE= is rejected, not read as the default", ["MODE="], None, "invalid-mode"),
+            ("two words are rejected", ["MODE=prebuild postbuild"], None, "invalid-mode"),
+            ("shell text in MODE does not reach the shell", ["MODE=prebuild; touch planted"], None, "invalid-mode"),
+            ("a make function in MODE is not expanded", ["MODE=$(shell touch planted)prebuild"], None, "invalid-mode"),
+        ]:
+            env = {k: v for k, v in os.environ.items() if k not in ("MODE", "MAKEFLAGS")}
+            if env_mode is not None:
+                env["MODE"] = env_mode
+            r = subprocess.run(["make", "--no-print-directory", "-o", "tools", "inventory", "T=fake"] + args, cwd=t,
+                               env=env, capture_output=True, text=True, timeout=60)
+            ok = (f"fake inventory 2 [{want}] [.]" in r.stdout and (r.returncode != 0) == (want == "invalid-mode")
+                  and not (t / "planted").exists())
+            print(f"{'ok  ' if ok else 'FAIL'} inventory: {name}")
+            if not ok:
+                print(r.stdout + r.stderr)
+                fails += 1
     print(f"test_makefile_failclosed: {fails} failure(s)")
     return 1 if fails else 0
 

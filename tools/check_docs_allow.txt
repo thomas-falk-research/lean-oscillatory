@@ -29,3 +29,4 @@ docs/acceptance/manifest.json       # the scoped acceptance manifest of owner de
 numerics/results-cheb-checks-2026-11-30.txt  # output of the registered CHEB test (docs/prereg/2026-11-30-CHEB.md), written by its run
 numerics/results-split-checks-2026-11-30.txt  # output of the registered SPLIT test (docs/prereg/2026-11-30-SPLIT.md), written by its run
 numerics/results-cone-checks-2026-11-30.txt  # output of the registered CONE test (docs/prereg/2026-11-30-CONE.md), written by its run
+tools/target/release/inventory      # the inventory binary built by `make tools` (a build product, not tracked); cited by the session-21 log

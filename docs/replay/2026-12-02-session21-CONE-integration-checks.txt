@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Batch CONE: integration checks of the lead (2026-12-02, session 21), raw outputs
+
+Recorded by the lead from command output (post-proof referee A, finding 3). Not an acceptance replay. Copied
+unchanged from the lead's scratch logs; lines selected by grep where said.
+
+## make quick through the push gate on e3cc2fd (start 2026-12-02T19:17:16Z, finished 19:31:08Z, exit 0; selected lines)
+
+push-gate: 30 changed path(s) against origin/claude/magical-mendel-lxb8rz
+push-gate: REQUIRED make quick    (because of Blueprint.lean)
+push-gate: REQUIRED cd rust/oscint-cert && cargo test --release --locked    (because of rust/oscint-cert/tests/residual.rs)
+guard: ok: 353 file(s), 0 violations, 4040 theorem declaration(s)
+statements: ok: stamps/statements.json matches pins, manifests and sources (134 statements)
+api: ok: 134 statements annotated, outputs up to date
+axiom audit: 4040 of 4040 theorems clean (permitted: propext, Classical.choice, Quot.sound)
+TYPE-OK OscInt.API.coneWeighted : OscInt.Statements.ConeWeightedStatement
+TYPE-OK OscInt.API.coneTail : OscInt.Statements.ConeTailStatement
+TYPE-OK OscInt.API.coneAmplitude : OscInt.Statements.ConeAmplitudeStatement
+TYPE-OK OscInt.API.coneExp : OscInt.Statements.ConeExpStatement
+TYPE-OK OscInt.API.hopTail : OscInt.Statements.HopTailStatement
+entry-point self-test: PASS (the planted name is reported, nothing else)
+entry-point: PASS (268 names from stamps/statements.json, all visible under import OscInt.API)
+push-gate: PASS
+
+## per-module leanchecker on the merged tree (2026-12-02, between 19:14Z and 19:16:41Z; exit status and bytes of output)
+
+leanchecker OscInt.Front.FiniteRangeConeConjugation exit 0 bytes 0
+leanchecker OscInt.Front.FiniteRangeConeDefect exit 0 bytes 0
+leanchecker OscInt.Front.FiniteRangeConeGrowth exit 0 bytes 0
+leanchecker OscInt.Front.FiniteRangeConeExpMajorant exit 0 bytes 0
+leanchecker OscInt.Front.FiniteRangeConeFinal exit 0 bytes 0
+leanchecker OscInt.Front.FiniteRangeConeAssembly exit 0 bytes 0
+leanchecker Blueprint.FiniteRangeCone exit 0
+
+## after the comment corrections of the post-proof answers (three header comments; rebuilt), 2026-12-02T19:40Z
+
+leanchecker OscInt.Front.FiniteRangeConeAssembly exit 0
+leanchecker OscInt.Front.FiniteRangeConeFinal exit 0
+leanchecker Blueprint.FiniteRangeCone exit 0
+
+## challenge check . comparator-CONE.json stamps/20261202T165633Z-21affbe4ee5e, on that working tree (HEAD e3cc2fd plus
+## the uncommitted comment and document corrections that the next commit holds); build replay lines and linter
+## warnings of older files removed by grep, nothing else
+
+start 2026-12-02T19:41:07Z HEAD e3cc2fda858a95a9f5fac1ba15713721d4dcad5f status [8 modified files: uncommitted doc and comment edits]
+challenge: export ./build/challenge/CONE.ndjson sha256 e4ec383d2a737ce9d8092ab832b122264bd0d0671c0c40a8bcc8871b1fbe871f
+challenge: export sha256 e4ec383d2a737ce9d8092ab832b122264bd0d0671c0c40a8bcc8871b1fbe871f matches the stamped manifest
+Resolving dependencies
+Building OscInt
+  mul_zero
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+Build completed successfully (9399 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OscInt.API.coneWeighted, OscInt.API.coneTail, OscInt.API.coneAmplitude, OscInt.API.coneExp, OscInt.API.hopTail, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OscInt
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+[anonymous]:thmDecl _private.Mathlib.Analysis.ODE.ExistUnique.0.ODE_solution_unique_univ._proof_1_2: lean4lean took 1021
+checked 37995 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: accepted 37998 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: accepted 37998 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+comparator: comparator-CONE.json accepted against stamps/20261202T165633Z-21affbe4ee5e
+exit 0
+finished 2026-12-02T19:47:13Z

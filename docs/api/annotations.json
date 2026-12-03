@@ -2103,6 +2103,92 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : SplitMomentStatement := OscInt.API.splitMoment"
+  },
+  "CONE-W": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real"
+   ],
+   "conclusion": "Σ_x w_q(x − y)² |u(t, x)|² converges and is ≤ exp(2|t| B_q) (coneWeight, coneRate)",
+   "rate": "exp(2|t| B_q)",
+   "uniform_over": "d, S, h, q, y, u, t",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-T",
+    "CONE-A",
+    "FRG-N"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ConeWeightedStatement := OscInt.API.coneWeighted"
+  },
+  "CONE-T": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real",
+    "Q > 0"
+   ],
+   "conclusion": "Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² converges and is ≤ min(1, exp(2|t| B_q)/Q²)",
+   "rate": "exp(2|t| B_q)/Q²",
+   "uniform_over": "d, S, h, q, y, u, t, Q",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-W",
+    "CONE-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ConeTailStatement := OscInt.API.coneTail"
+  },
+  "CONE-A": {
+   "hypotheses": [
+    "h Hermitian on S (IsHermitianHopping)",
+    "q : Fin d → ℝ with every q_j > 0",
+    "u a solution with u(0) = δ_y; t real",
+    "site x"
+   ],
+   "conclusion": "|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))",
+   "rate": "exp(|t| B_q)/w_q(x − y)",
+   "uniform_over": "d, S, h, q, y, u, t, x",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-W",
+    "PROP-S"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ConeAmplitudeStatement := OscInt.API.coneAmplitude"
+  },
+  "CONE-X": {
+   "hypotheses": [
+    "x ≥ 0 real; n, j ∈ ℕ with x/2^j < n + 2"
+   ],
+   "conclusion": "exp x ≤ E_{n,j}(x) (coneExpMajorant)",
+   "rate": "— (inequality between real numbers)",
+   "uniform_over": "x, n, j",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : ConeExpStatement := OscInt.API.coneExp"
+  },
+  "CONE-E": {
+   "hypotheses": [
+    "h = c/D on S, c Gaussian integers, D > 0; h Hermitian on S",
+    "q_j > 0; t real; n, j ∈ ℕ with 2|t| B′_q/2^j < n + 2 (coneGaussRate)"
+   ],
+   "conclusion": "δ_y has exactly one solution; every solution satisfies the tail bound of CONE-T and the amplitude bound of CONE-A with the exponentials replaced by E_{n,j}(2|t| B′_q) and E_{n,j}(|t| B′_q)",
+   "rate": "E_{n,j}(2|t| B′_q)/Q², E_{n,j}(|t| B′_q)/w_q(x − y)",
+   "uniform_over": "d, S, h, c, D, q, y, u, t, n, j, Q, x",
+   "smoothness": "—",
+   "see_also": [
+    "CONE-T",
+    "CONE-A",
+    "CONE-X",
+    "HOP-E"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : HopTailStatement := OscInt.API.hopTail"
   }
  },
  "helpers": [

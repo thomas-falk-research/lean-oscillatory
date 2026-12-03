@@ -249,3 +249,22 @@ class ApiTypes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReprLimits(unittest.TestCase):
+    """Regression (session 21): `reprlib.Repr(maxlevel=...)` needs Python 3.12; the package declares 3.11."""
+
+    def test_repr_is_built_without_keyword_arguments(self):
+        import ast
+        import inspect
+        from oscint_cert import rational
+        calls = [n for n in ast.walk(ast.parse(inspect.getsource(rational)))
+                 if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "Repr"]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual((calls[0].args, calls[0].keywords), ([], []))
+
+    def test_limits_are_in_force(self):
+        from oscint_cert import rational
+        r = rational._REPR
+        self.assertEqual((r.maxlevel, r.maxlist, r.maxdict, r.maxstring, r.maxother, r.maxlong), (3, 6, 6, 60, 60, 60))
+        self.assertLess(len(rational.show("x" * 10000)), 200)

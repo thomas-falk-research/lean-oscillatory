@@ -30,8 +30,8 @@ results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 129 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 7 of batch CHEB (Chebyshev propagation) and the 3 of batch SPLIT (half-depth walks and the moment radius), replayed 2026-11-30 (`docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt`) |
-| **Released** | v0.8.0 has all 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
+| **Proved** | 134 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 5 of batch CONE (weighted propagation envelopes), replayed 2026-12-03 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`) |
+| **Released** | v0.8.0 has the first 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
@@ -43,7 +43,7 @@ results without a Lean installation; they are not themselves formally verified.
 |---|---|
 | Find the right mathematical result | [Which theorem?](docs/which-theorem.md) · [statements](docs/statements.md) · [constants](docs/constants.md) |
 | Use OscInt in a Lean project | [Quick start](#quick-start) · [downstream guide](docs/downstream.md) · [cookbook](docs/cookbook.md) · [API index](docs/api.json) |
-| Check numerical certificates without Lean (experimental) | [Consumer guide](docs/consumer/README.md) · [Python](python/README.md) · [Rust](rust/oscint-cert/README.md) · [contract 0.1](docs/contract/certificate-v0.md) with [its 0.2 amendments](docs/contract/certificate-v0.2.md) |
+| Check numerical certificates without Lean (experimental) | [Consumer guide](docs/consumer/README.md) · [Python](python/README.md) · [Rust](rust/oscint-cert/README.md) · [contract 0.1](docs/contract/certificate-v0.md) with [its 0.2 amendments](docs/contract/certificate-v0.2.md) · [contract 0.3 (opt-in strict format)](docs/contract/certificate-v0.3.md) |
 | Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md) · [applications](docs/applications.md) · [examples](examples/) |
 | Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked) · [status](docs/STATUS.md) · [toolchain](docs/toolchain.md) |
 | Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md) · [support](SUPPORT.md) · [security](SECURITY.md) |
@@ -202,7 +202,7 @@ derivative data from `OscInt.API.Poly`).
 ## Depending on OscInt
 
 The tag in the line above is the latest published release (the release procedure moves it after each release). Each
-release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86, v0.8.0 all 129 (`docs/release-notes/`). To use
+release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86, v0.8.0 the first 129 (`docs/release-notes/`). To use
 work that is not in a published release, set `rev` to a full commit hash and take the SHA-256 of
 `stamps/statements.json` at that commit as your pin; at such a commit, rely only on the statements whose row in
 `docs/STATUS.md` says "machine-checked as stated" (a row saying "replay pending" is proved in Lean but not yet

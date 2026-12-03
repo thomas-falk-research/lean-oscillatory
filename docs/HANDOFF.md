@@ -9,7 +9,243 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 20, 2026-11-30/12-01, branch `claude/nice-johnson-1vq2nh`, pull request 29, open; read first)
+## Resume here (session 21, state of 2026-12-03 at the close of pull request 32; read first)
+
+The blocks below this one are historical where this block differs.
+
+- **Baseline.** `main` b7d1db1. Working branch `claude/magical-mendel-lxb8rz`, pull request 32, whose scope the owner
+  froze on 2026-12-03 (`docs/decisions/2026-12-03-session21-pr32-milestone.md`). The owner decides the merge; no
+  release and no tag is authorised. Records: session log `docs/progress/2026-12-02-session21-log.md`, ledger
+  `docs/progress/2026-12-02-session21-ledger.tsv` (read it first). Rules in force are 1 to 29 (`docs/lessons.md`).
+- **Batch CONE: machine-checked as stated.** The acceptance replay passed on 6192a52
+  (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, 134 statements, 35 of 35 comparator
+  configurations by identity, six kernels). The commits after 6192a52 are records only; the session log holds the
+  review of their difference. The results of CI on the final head of the pull request, the comparator auditor's
+  output and the final independent review are in comments on the pull request, not in the tree (owner decision,
+  point 6: no commit records CI on its own head).
+- **Owed, with a date: anchors (ledger ANCHOR-S21-2).** The stamp of the route and post-proof answers of batch CONE
+  was made on 2026-12-03: `stamps/20261203T195933Z-bc44c41bd1fc` (three RFC 3161 tokens verify). Its two OpenTimestamps proofs are
+  pending. From 2026-12-04: a virtual environment from `tools/requirements-ots.txt` with `--require-hashes`, then
+  `make anchors OTS_PYTHON=<its python>`; commit the proof files and the lines of `anchors/ots/LOG.txt` in a later
+  pull request.
+- **Not in pull request 32 (owner decision, point 3), each continuing through its own gates:**
+  - PINS-TXN (`tools/release_pins.py record-release` as a journaled transaction): qualified for its own pull
+    request after five rounds (the last independent review: no BLOCKER, no MAJOR; two minor findings stated as
+    known limits in the tool's documentation). It lives on the local branch
+    `claude/magical-mendel-lxb8rz-pins-txn` and in the owner's private archive. Next: the push gate on that branch,
+    then its own pull request. The public branch `…-wip-pins-txn` is an old ungated snapshot: never merge it.
+  - Release portability (`tools/publish_release.sh`): reviewed, on the backup branch `…-wip-publish` (a324422); its
+    own narrow pull request; not verified on macOS.
+  - RESG (global residual batch), LCOMP, and the implementation of REP-C item 5: preserved as described in the
+    next block and in the owner's private continuity archive. The RESG numeric test program has never been
+    executed and must be registered before its first run.
+- **After the merge of pull request 32** (the owner's act): read the post-merge CI results on `main`, then resume
+  the programme from the new `main`. The WIP backup branches were pushed without the gate (recorded deviations);
+  the owner may delete them.
+
+## Resume here (session 21, state of 2026-12-03 after the session limit)
+
+The block below this one was written at 18:45Z on 2026-12-02 and is historical where this block differs.
+
+- **Baseline.** `main` b7d1db1. Working branch `claude/magical-mendel-lxb8rz`, draft pull request 32. Records:
+  session log `docs/progress/2026-12-02-session21-log.md`, ledger `docs/progress/2026-12-02-session21-ledger.tsv`
+  (read it first), owner decisions `docs/decisions/2026-12-02-session21-g0-development-authorisation.md`,
+  `…-owner-decisions-2.md`, `…-owner-decisions-3.md`. Rules in force are now 1 to 29 (`docs/lessons.md`).
+- **Batch CONE: proved in Lean; replay pending.** Frozen (stamp `stamps/20261202T165633Z-21affbe4ee5e`), pre-proof
+  answers stamped (`stamps/20261202T180034Z-4ba28023dd56`), route refereed, proved (parts K1 to K4, five finals),
+  post-proof review answered (`review/2026-12-02-CONE-post-proof-answers.md`), comparator accepted
+  (`docs/replay/2026-12-02-session21-CONE-integration-checks.txt`). **The first acceptance replay was cut off** when
+  the session hit its usage limit and the container was suspended: `docs/replay/2026-12-02-session21-CONE-verify-all-partial.txt`
+  is PARTIAL and supports nothing. Owed: a new isolated `make verify-all` (about four hours; start it only when the
+  session can stay busy for that long, with waits re-armed as rule 22 says; no other Lean process, no stand-in
+  `lake` executables, agents limited to two processes); then the replay record, STATUS, the stamp of the route and
+  post-proof answers. The **anchors** of the two stamps of 2026-12-02 were made and checked on 2026-12-03
+  (`anchors/ots/LOG.txt`: 118 anchored, 0 pending); the next stamp needs its anchors a day later (rule 21).
+- **Not in this branch; on public backup branches pushed without the gate on 2026-12-02 (recorded deviations; never
+  merge them wholesale; integrate lane by lane through gate and review):**
+  - `claude/magical-mendel-lxb8rz-wip-publish` (a324422): `tools/publish_release.sh` portability, reviewed (no
+    BLOCKER, no MAJOR), accepted on the real v0.8.0 and v0.7.0 assets; not verified on macOS (the owner runs
+    `bash tools/publish_release.sh --self-test > publish-self-test.txt 2>&1; echo "exit status $?"` there).
+  - `claude/magical-mendel-lxb8rz-wip-resg` (81d4dba): sanity layer (135 theorems) and plant record (41 plants)
+    for version 1 of the RESG statements. The command file lean.sh.txt of its plant record (under docs/replay/plants/, on that branch only) holds
+    container-local paths (lines 3, 6, 7): handle before integration.
+  - `claude/magical-mendel-lxb8rz-wip-notes` (325b08c): the lead's scratch drafts: RESG statement versions 1 to 3
+    (3 is current: partial-time energy, weighted energy `F`, cross-energy `J`), the prose, the exploration scripts,
+    and the numeric test program **which has never been executed and must be registered before its first run**.
+  - `claude/magical-mendel-lxb8rz-wip-lcomp` (29ec4b8): LCOMP drafts (a drafts directory under docs/, on that branch only).
+  - `claude/magical-mendel-lxb8rz-wip-pins-txn` (785e142): an early snapshot of PINS-TXN round 3. The committed
+    round 3 (5030a64) is only in the session's container and in the owner's private archive; it has no review yet
+    (round 2 failed with 2 BLOCKER and 1 MAJOR; the round-3 review was cut off). No pull request before a review
+    with no BLOCKER and no MAJOR.
+- **Private, with the owner only:** the research packet, two supplements (intake:
+  `review/2026-12-02-session21-supplements-answers.md`), and three archives of 2026-12-02 (continuity; PINS-TXN in two
+  revisions) with a restart brief.
+- **Next, in order:** a stable head; the CONE acceptance replay; meanwhile and after it, without Lean:
+  the PINS-TXN round-3 review; integration of the portability change. With Lean free: RESG (compile version 3,
+  update the affected sanity theorems and plants, register, run, freeze, blind review, route, proofs); LCOMP
+  (integer witness, composite-modulus control, compile, sanity, freeze); REP-C item 5 implementation (decided:
+  option (ii) of `docs/design/2026-12-02-repc5-consumer-coverage.md` with the owner's answers; its tests use
+  stand-in executables, so never during a replay), then items 6, 10, 8, 9.
+- **Open for the owner:** the R14 archive and the release evidence archive (not attached); whether the backup
+  branches are deleted; the dependency pull requests 30, 20 and 7; packaging items of the clean-install check.
+
+## Resume here (session 21 in progress, 2026-12-02, branch `claude/magical-mendel-lxb8rz`, draft pull request 32)
+
+Kept current at each checkpoint; the block below it was written before the session and is historical from here on.
+
+- **Where things stand.** `main` is b7d1db1; its post-merge CI is recorded as green with the comparator check (ledger
+  row G0-CI, DONE). The working branch holds the session-20 records, the session-21 intake
+  (`review/2026-12-02-session21-packet-answers.md`; the revised research packet is private and outside the tree), the
+  log `docs/progress/2026-12-02-session21-log.md` and the ledger `docs/progress/2026-12-02-session21-ledger.tsv`
+  (read the ledger before starting anything). Owner decision of 2026-12-02 on the release-transition gate:
+  `docs/decisions/2026-12-02-session21-g0-development-authorisation.md` (development is not acceptance; nine
+  constraints).
+- **Batch CONE is frozen and reviewed, not proved.** Stamp `stamps/20261202T165633Z-21affbe4ee5e` (statements), stamp
+  `stamps/20261202T180034Z-4ba28023dd56` (pre-proof answers, `review/2026-12-02-CONE-preproof-answers.md`: five
+  FAITHFUL, no counterexample, no BLOCKER, no MAJOR). 134 pinned statements, 129 proved. Next for CONE: the route
+  `docs/proof-CONE.md`, the blueprint and the assembly (an agent was writing them in a worktree when this block was
+  written; nothing of it is in the tree until the lead integrates it), a route referee, the proofs of the parts,
+  `make verify-all` (isolated), post-proof review. Route in one line: conjugate the hopping by the weight
+  (`h_w(z) = h(z) w_q(z)`, a finite-range hopping, no unbounded operator), identify `w·u` with the FRG-E solution for
+  `h_w`, and bound `d/dt ‖v‖²` by `2 B_q ‖v‖²` through the anti-Hermitian part. Anchors for both stamps are due by
+  2026-12-03 (rule 21; `make anchors` needs the pinned environment of `tools/requirements-ots.txt`).
+- **Done this session, in the tree:** REP-C item 7 (`tools/src/inventory.rs`, `tools/src/bin/inventory.rs`,
+  `make inventory`, the preflight of `verify_all`; two review passes; on this session's real build tree PASS in all
+  three modes); limits and retries around `apt-get` in `.github/actions/setup-lean` (`apt-install.sh`); the residual
+  evaluator as a development backend without kind or verdict (`docs/dev/residual-evaluator-spec.md`, 146 fixtures,
+  `python/oscint_cert/residual.py`, `rust/oscint-cert/src/residual.rs`; each 146 of 146; a 3000-input differential
+  with no disagreement); the clean-install check and the refreshed consumer guide; the fix of the Python package's
+  import on Python 3.11.
+- **Not in the tree:**
+  - PINS-TXN, on branch `claude/magical-mendel-lxb8rz-pins-txn` (local to the session until pushed): implemented as a
+    journaled transaction; its independent review found 2 BLOCKER and 2 MAJOR in rollback and recovery (session log,
+    row 17:29–17:49); a fix round was running. It needs a fresh review with no BLOCKER and no MAJOR before any push,
+    and then its own pull request.
+  - Batch RESG (global residual bounds RES-G, RES-B, RES-D for polynomial candidates): draft statements and prose by
+    the lead in the session scratch, checked on 300 random models in scratch; a sanity agent and a test author were
+    at work. Order still owed: sanity layer and plants, registration of the numeric test before its first run, the
+    run, the freeze, blind review. No proof exists and none may be written before the answers are stamped.
+- **Proposed lessons, for the owner (rule-file procedure; `docs/lessons.md` is unchanged):**
+  1. Removing, renaming or moving a module reconciles its build products under `.lake/build/` in the same operation;
+     `make inventory` (and `verify_all` before its first step) checks this read-only and prints the exact files; it
+     never deletes (owner decision 7 of 2026-12-01; the 4495da7 run).
+  2. A repository-wide rewrite never touches records: managed lines are rewritten inside their slots only, and an
+     unclassified occurrence fails (the v0.8.0 pins incident).
+  3. An agent gets its own temporary directory and never deletes by pattern in a shared one (this session: an agent's
+     clean-up removed a running push gate's test directory).
+  4. "Run every CI command locally" does not cover a different tool version on the runner: read the first CI run of
+     every new test (this session: a Rust test helper that depended on cargo's directory layout).
+  5. A time in a log row is read from a command, never estimated (this session: four estimated times, corrected by
+     appended rows).
+- **Open for the owner:** FRG finding C-1; HOP-E activation; the R14 original archive and the release evidence
+  archive (neither was attached to this session, so R14-DERIV, ACCEPT-R14 and the fixtures of REP-C item 10 are
+  blocked); the dependency pull requests 30, 20 and 7; whether the fixture directory of the residual evaluator stays
+  Apache-2.0 (as test data) or follows `docs/**` (CC-BY-4.0); packaging items found by the clean-install check
+  (licence files in the wheel, sdist and crate; a `kinds` subcommand for the Rust command line).
+- **Next, in the owner's order:** REP-C item 5 (one consumer verification: the coverage relation of the two
+  invocations in `ci.yml`'s consumer job first), then items 6, 10, 8, 9; alongside, CONE's proofs and replay, RESG's
+  freeze, and the remaining rows of the ledger (SWEEP, ROBUST, LCOMP, ADOPT-M2, SPEC, the analytic lane).
+- **Environment.** As the block below says; in addition this session keeps Lean worktrees with their own copies of
+  `.lake/build` and hard-linked `.lake/packages` (2.4 GB each), which Lake accepts without rebuilding.
+
+## Resume here (session 21, prepared 2026-12-02; historical once the session started)
+
+- **Baseline.** `main` is b7d1db1 (2026-12-02T15:09:59Z): the merge of pull request 31 into ba6df4c, the commit of
+  v0.8.0; its tree bba22a7f is the one verify run 46890243040 checked and the comparator check passed (34 of 34). The
+  session-20 records after ba6df4c (log rows, ledger rows REL-080, PINS-080 and PINS-TXN, this hand-off, and
+  `tools/check_comparator_jobs.py`) are on branch `claude/nice-johnson-1vq2nh`, which has `main` merged in (9265300);
+  no pull request is open for it. They reach `main` through a pull request the owner merges; until then session 21
+  starts from that branch, not from `main` alone. The post-merge CI of b7d1db1 (`ci` run 46911257834, `verify` run
+  46911258579) was still running when session 20 ended: read its result from GitHub and record it in the session-21
+  log first.
+- **v0.8.0 is published and unchanged:** annotated tag `v0.8.0` (81fb6570) on ba6df4c; release 465848230, its body
+  and its three assets checked byte for byte again after the merge (session log, 2026-12-02 15:12–15:13).
+- **Inputs only the owner holds** (private; never in the repository or its history: rule 19, lessons 46, owner
+  decision 16 of 2026-12-01):
+  - the revised research packet for session 21. It was not in the session-20 container (only the session-20 packet
+    was). At intake: record its SHA-256 and check it against the owner's value; write the intake in the lead's words
+    (as `review/2026-11-30-session20-packet-answers.md` did); keep its master prompt and any verbatim text out;
+  - the original R14 archive (SHA-256 2e5bc475…f680), for the repository-safe derivative of decision 16;
+  - `session20-release080-evidence.tar.gz` (SHA-256 ca69a06e…2d9f), for the path-clean fixtures of REP-C item 10.
+- **Decisions in force:** `docs/decisions/2026-11-30-session20-owner-decisions.md`,
+  `docs/decisions/2026-12-01-session20-owner-decisions.md` (decisions 1 to 16 and "Order after the release" under
+  "How the lead applies it"), `docs/decisions/2026-12-02-release-pins-correction.md`, and the session log rows of
+  2026-12-02 (pull request 31 accepted and merged; work package closed; this preparation). Still open for the owner:
+  FRG C-1 and HOP-E activation. Where the revised packet differs from these, ask the owner which governs and record
+  the answer.
+- **Done; do not redo:** release v0.8.0 and its post-release checks; the release-pins correction
+  (`tools/release_pins.py` as the one definition, `tools/test_release_pins.py`, the record above); the comparator
+  check script, committed byte for byte (read-only, not wired into CI); 129 of 129 pinned statements machine-checked
+  as stated (`docs/STATUS.md`); the R14 original exported to the owner; the evidence archive exported to the owner.
+- **Acceptance requirements unchanged.** Nothing here lowers them: the local full acceptance replay is not replaced by
+  CI evidence (decision 9); green aggregate status is not acceptance, and every comparator and mandatory obligation
+  must be shown to have run and been accepted (decisions 3, 10, 15); ACCEPT-R14 stays unaccepted until its fresh
+  review and the other gates pass (decision 16); CONE stays unfrozen until it returns from 01d8042 and is frozen
+  through the normal procedure (decision 1); rule 18 (push gate before every push) and the exclusive Lean lock hold.
+- **Session-21 assurance backlog**, in the owner's order ("Order after the release"): REP-C item 7 (early stale-build
+  inventory; the lesson through the rule-file procedure) and item 5 (one consumer verification); then items 6
+  (sharded replay), 10 (CI aggregation and comparator exit 3; run 46461649501 is the regression case), 8 (comparator
+  scheduler, with REP-B) and 9 (reuse research), interleaved with CONE's return and freeze and the fresh review of
+  R14, under the exclusive Lean lock. Carried items: **PINS-TXN** (new, non-blocking: `record-release` all-or-nothing
+  in the checkout it runs in, files replaced atomically; ledger row PINS-TXN gives the acceptance tests); a lesson on
+  records and repository-wide rewrites (rule-file procedure); `setup-lean` `apt-get` timeout and retries;
+  `tools/publish_release.sh` portability and its tool requirements in the notes; the R14 derivative; ACCEPT-C.
+- **Research alongside** (decision 11): CONE, conditional HOP-E, ADOPT-M1, the computational optimisation work, and
+  the Lattices, Asymptotic Spectra and Certified Propagation bridges through the normal research-packet intake.
+  Verification work must not consume the whole campaign.
+- **Environment.** A fresh container has no Lean toolchain outside the checkout: install the one `lean-toolchain`
+  names, as `.github/actions/setup-lean` does, before `make quick`. The owner's macOS needs GNU findutils and
+  coreutils first on the path for `tools/publish_release.sh`.
+
+## Resume here (session-20 wrap-up, 2026-12-02; historical up to the merge of pull request 31)
+
+- **v0.8.0 is published** (by the owner, 2026-12-02T05:16:49Z, with `tools/publish_release.sh`): the annotated tag
+  `v0.8.0` points at ba6df4c, the merge of pull request 29 into `main`. Its tree equals that of 96c1ca3 (the pull
+  request's head, the evidence commit) and of the merge-test commit 276c43c that the final verify run tested. The
+  release's assets and body are byte for byte those of `release-candidate` run 46721147907 (44 of 44 jobs passed);
+  the comparator check (owner decision 15) passed on that run and on the pull request's final verify run (46680599806,
+  attempt 2; attempt 1 was cancelled by a runner hang and is kept). c4e4576 is the replayed commit, not the tagged
+  one. Details: session log rows from 15:25 on 2026-12-01; ledger row REL-080.
+- **Pull request 31 (`release/v0.8.0-pins`), corrected before the merge, was merged by the owner as b7d1db1.**
+  `post-release.yml` run 46815947021 passed and opened it, but its line-wide pin rewrite had also changed row
+  "01:31–01:45" of the session-20 log. Owner decision of 2026-12-02: correct it before the merge, in new commits.
+  4f3fecd and 8101a18 (fast-forwards; no force-push, no tag moved) restore the row byte for byte and add
+  tools/release_pins.py, the one definition of the release pins that the post-release rewrite, `tools/check_docs.py`
+  and `tools/check_release_pin.sh` read: managed pin lines are rewritten inside their tag slots only, records never,
+  and an unclassified pin fails. Its tests run the real rewrite on disposable repositories; the record is
+  docs/decisions/2026-12-02-release-pins-correction.md (both on that branch until the merge). On 8101a18: push gate
+  exit 0, `ci` and `verify` green (42 of 42 check runs), comparator check PASS (34 of 34). After the merge the owner
+  records the Zenodo version DOI (`CITATION.cff`, README). Details: session log rows from 05:42 on 2026-12-02;
+  ledger row PINS-080.
+- **Order of work now** (`docs/decisions/2026-12-01-session20-owner-decisions.md`, "Order after the release"): REP-C
+  item 7 (early stale-build inventory; the new lesson goes through the rule-file procedure) and item 5 (one consumer
+  verification); then items 6, 10, 8, 9, interleaved with CONE's return from 01d8042 and its freeze, and the fresh
+  review of ACCEPT-R14, under the exclusive Lean lock. The research programme continues alongside (decision 11).
+- **Comparator check:** `tools/check_comparator_jobs.py` is the script used for the release, committed byte for byte
+  (SHA-256 8874d003…9cdc, read-only, not wired into CI; its docstring states the rule). It passes runs 46592820593,
+  46680599806 (attempt 2) and 46721147907, and fails 46461649501 (CHEB and SPLIT skipped), 46552605211, a wrong subject
+  or workflow, `ci.yml` run 46592820546 and 46680599806 attempt 1. Its raw material (the recorded API responses of
+  46461649501, the 15 mutations and their stub `gh` scripts, which hold the old session's scratch paths) is in the
+  owner's private archive `session20-release080-evidence.tar.gz` (SHA-256 ca69a06e…2d9f); REP-C item 10 makes
+  path-clean committed fixtures from it. Ask the owner for it; the public runs' logs can also be recorded again from
+  GitHub while GitHub keeps them.
+- **ACCEPT-R14:** the original archive (tarball SHA-256 2e5bc475…f680, 88 files) is the owner's private copy and
+  never enters the repository. The repository-safe derivative (owner decision 16) needs that archive from the owner.
+  Known: `accept-r14.patch` changes six files (`Makefile`, `docs/acceptance/README.md`, `tools/acceptance.py`,
+  `tools/test_acceptance.py`, `tools/release_preflight.sh`, `tools/src/bin/verify_all.rs`) and adds a seventh, the
+  receipt producer replay_receipt.py in the tools directory (not in the tree); its base blobs are unchanged from a5ade5e through ba6df4c, and `git apply --check`
+  passes on ba6df4c. Leave out the brief, the agent's report and `start.txt`; the outputs hold scratch paths; inspect
+  every other file before anything enters the tree. R14 stays unaccepted until its fresh review.
+- **Follow-ups from this release (for REP-C):** a timeout and retries on the `apt-get` step of `setup-lean`; the replay
+  job's runtime varies by runner (lean-replay step 48.5 and 77.3 min on the same commit; the release-candidate replay
+  job 85 of its 120 min); `tools/publish_release.sh` portability (GNU `find -printf` and `sha256sum --strict --quiet`
+  stopped the owner's macOS dry run for v0.7.0 and again for v0.8.0; GNU findutils and coreutils first on the path
+  worked both times) and its tool requirements in the notes' publishing section, which the lead's hand-off of
+  v0.8.0 omitted (process deviation, logged).
+- **Still current from the block below:** the owner decisions open (FRG C-1; HOP-E activation), CONE's state, the
+  development checkers, and the open items carried.
+
+## Resume here (session 20, 2026-11-30/12-01, branch `claude/nice-johnson-1vq2nh`, pull request 29, merged 2026-12-01; historical up to the release)
 
 - **Where things stand.** Branch base: `main` at ffb623e (merge of pull request 28). The owner's directives and
   decisions of 2026-11-30 and 2026-12-01 (`docs/decisions/2026-11-30-session20-owner-decisions.md`; later decisions in

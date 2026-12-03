@@ -523,4 +523,24 @@ example : SplitGaussWalkStatement := OscInt.API.splitGaussWalk
 
 example : SplitMomentStatement := OscInt.API.splitMoment
 
+/-! ### CONE-W: For a Hermitian hopping, positive weights `q` and every solution `u` with `u(0) = δ_y`: at every real `t`, `Σ_x w_q(x − y)² |u(t, x)|²` converges and is at most `exp(2|t| B_q)`. -/
+
+example : ConeWeightedStatement := OscInt.API.coneWeighted
+
+/-! ### CONE-T: The tail beyond the weight level `Q > 0`: `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|²` converges and is at most `min(1, exp(2|t| B_q)/Q²)`. -/
+
+example : ConeTailStatement := OscInt.API.coneTail
+
+/-! ### CONE-A: The amplitude at every site: `|u(t, x)| ≤ min(1, exp(|t| B_q)/w_q(x − y))`. -/
+
+example : ConeAmplitudeStatement := OscInt.API.coneAmplitude
+
+/-! ### CONE-X: The exponential majorant: for real `x ≥ 0` and `n`, `j` with `x/2^j < n + 2`, `exp x ≤ E_{n,j}(x)`. -/
+
+example : ConeExpStatement := OscInt.API.coneExp
+
+/-! ### CONE-E: The composite statement of the proposed certificate kind `hop-tail` (no checker implements it): for `h = c/D` on `S` (`c` Gaussian integers, `D > 0`) Hermitian, positive weights `q`, real `t` and `n`, `j` with `2|t| B′_q/2^j < n + 2`, the unit datum at `y` has exactly one solution, and every solution satisfies, for every `Q > 0`, `Σ_{x : w_q(x − y) ≥ Q} |u(t, x)|² ≤ min(1, E_{n,j}(2|t| B′_q)/Q²)` (the series converging), and at every site `|u(t, x)| ≤ min(1, E_{n,j}(|t| B′_q)/w_q(x − y))`. -/
+
+example : HopTailStatement := OscInt.API.hopTail
+
 end OscIntSnippets
