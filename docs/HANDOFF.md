@@ -25,9 +25,8 @@ The block below this one was written at 18:45Z on 2026-12-02 and is historical w
   is PARTIAL and supports nothing. Owed: a new isolated `make verify-all` (about four hours; start it only when the
   session can stay busy for that long, with waits re-armed as rule 22 says; no other Lean process, no stand-in
   `lake` executables, agents limited to two processes); then the replay record, STATUS, the stamp of the route and
-  post-proof answers. **Anchors** for the two stamps of 2026-12-02 were due on 2026-12-03 (rule 21; `make anchors`
-  with the pinned environment of `tools/requirements-ots.txt`); if this line still stands, they are late: do them
-  first and log the delay.
+  post-proof answers. The **anchors** of the two stamps of 2026-12-02 were made and checked on 2026-12-03
+  (`anchors/ots/LOG.txt`: 118 anchored, 0 pending); the next stamp needs its anchors a day later (rule 21).
 - **Not in this branch; on public backup branches pushed without the gate on 2026-12-02 (recorded deviations; never
   merge them wholesale; integrate lane by lane through gate and review):**
   - `claude/magical-mendel-lxb8rz-wip-publish` (a324422): `tools/publish_release.sh` portability, reviewed (no
@@ -47,7 +46,7 @@ The block below this one was written at 18:45Z on 2026-12-02 and is historical w
 - **Private, with the owner only:** the research packet, two supplements (intake:
   `review/2026-12-02-session21-supplements-answers.md`), and three archives of 2026-12-02 (continuity; PINS-TXN in two
   revisions) with a restart brief.
-- **Next, in order:** anchors; a stable head; the CONE acceptance replay; meanwhile and after it, without Lean:
+- **Next, in order:** a stable head; the CONE acceptance replay; meanwhile and after it, without Lean:
   the PINS-TXN round-3 review; integration of the portability change. With Lean free: RESG (compile version 3,
   update the affected sanity theorems and plants, register, run, freeze, blind review, route, proofs); LCOMP
   (integer witness, composite-modulus control, compile, sanity, freeze); REP-C item 5 implementation (decided:
