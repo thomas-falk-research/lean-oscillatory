@@ -1330,11 +1330,12 @@ def case_txn_index_protocol():
                and rc2 == 0 and not diff and leftovers(d) == [], (rc, out, took, journal, out2, diff))
         shutil.rmtree(d)
         shutil.rmtree(tmp)
-    # a signal during a rollback: the tool goes on, and a git child of the rollback is not immune to it
+    # a signal during a rollback, to the tool and then to its whole process group: the tool goes on, and the git
+    # child of the rollback (in a process group of its own) is not reached by it, so the rollback completes
     d = txn_repo()
     mark = os.path.join(d, ".git", "in-rollback-git")
     tmp = standin_git(f'if [ -z "${{GIT_OBJECT_DIRECTORY:-}}" ]; then for a in "$@"; do if [ "$a" = --verify ]; then '
-                      f': > "{mark}"; exec sleep 60; fi; done; fi')
+                      f': > "{mark}"; sleep 2; : > "{mark}.lived"; fi; done; fi')
     before = snapshot(d)
     p = subprocess.Popen([sys.executable, "-I", TOOL, "record-release", "v1.3.0", HEX, d], stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, start_new_session=True,
@@ -1355,13 +1356,15 @@ def case_txn_index_protocol():
         os.killpg(p.pid, signal.SIGKILL)
         out = "timeout: " + p.communicate()[0]
     os.remove(mark)
-    journal = os.path.isdir(os.path.join(d, JOURNAL))
-    rc2, out2 = cli("recover", d)
+    lived = os.path.exists(mark + ".lived")
+    gone(mark + ".lived")
     diff = unchanged(before, snapshot(d), RESTORED)
-    record("SIGTERM during a rollback does not stop the rollback; sent to the process group it ends the git child "
-           "the rollback waits for (the child does not inherit 'ignore'), the journal is kept and recover restores",
-           reached and alive and p.returncode == 1 and "DID NOT FINISH" in out and journal and rc2 == 0 and not diff,
-           (reached, alive, p.returncode, out, journal, out2, diff))
+    record("SIGTERM during a rollback does not stop the rollback; sent to the whole process group of the tool (as "
+           "a terminal or a CI runner does) it does not reach the git child the rollback waits for, which runs in "
+           "a group of its own: the child finishes, the rollback completes (exit 1 for the failure that began it), "
+           "no journal is left and the state is the one of before",
+           reached and alive and lived and p.returncode == 1 and "rolled back" in out and "DID NOT FINISH" not in out
+           and not diff and leftovers(d) == [], (reached, alive, lived, p.returncode, out, diff, leftovers(d)))
     shutil.rmtree(d)
     shutil.rmtree(tmp)
 
@@ -1494,9 +1497,9 @@ def case_txn_io_errors():
 def forged(d, **change):
     """A self-consistent armed journal for the clean repository d (as record-release v1.3.0 HEX writes it, with no
     file replaced yet), changed by `change`."""
-    j = {"version": 3, "command": "record-release", "tag": "v1.3.0", "sha": HEX, "head": before_head(d),
+    j = {"version": 4, "command": "record-release", "tag": "v1.3.0", "sha": HEX, "head": before_head(d),
          "ref": "refs/heads/main",
-         "index": {"existed": True, "sha256": file_sha(os.path.join(d, ".git/index")),
+         "index": {"existed": True, "path": "<git-dir>/index", "sha256": file_sha(os.path.join(d, ".git/index")),
                    "mtime_ns": os.stat(os.path.join(d, ".git/index")).st_mtime_ns,
                    "tree": git(d, "rev-parse", "HEAD^{tree}").decode().strip(),
                    "candidate_sha256": file_sha(os.path.join(d, ".git/index")), "candidate_mtime_ns": 0},
@@ -2232,8 +2235,7 @@ def case_txn_concurrency_and_signals():
     mid = snapshot(d)
     rc1, out1 = cli_env({"PATH": tmp + os.pathsep + os.environ.get("PATH", "")}, "recover", d)
     theirs = "user.txt" in git(d, "diff", "--cached", "--name-only").decode().split()
-    same = not unchanged(mid, snapshot(d), ("head",)) and managed_bytes(d) == {
-        f: v for f, v in managed_bytes(d).items()} and os.path.isdir(os.path.join(d, JOURNAL))
+    same = not unchanged(mid, snapshot(d), ("head",)) and os.path.isdir(os.path.join(d, JOURNAL))
     files_same = all(mid["tree"][f] == snapshot(d)["tree"][f] for f in mid["tree"])
     lock = os.path.exists(os.path.join(d, ".git/index.lock"))
     git(d, "rm", "-q", "--cached", "user.txt")
@@ -2249,8 +2251,7 @@ def case_txn_concurrency_and_signals():
     shutil.rmtree(tmp)
 
     # 2. signals from outside at random instants of the decision and the commit phase: the tool never hangs, and
-    # ends in the state of before (exit 1, or the signal's own status before the handlers exist) or the complete
-    # state (exit 0)
+    # ends in the state of before (exit 4 or 5) or the complete state (exit 0)
     work = tempfile.mkdtemp(prefix="release-pins-sig-")
     tpl = txn_repo()
     pre = snapshot(tpl)
@@ -2264,6 +2265,35 @@ def case_txn_concurrency_and_signals():
         took[cmd] = time.time() - t0
         posts[cmd] = {p: v[:2] for p, v in snapshot(d)["tree"].items()}
         shutil.rmtree(d)
+    # The tool can only answer for a signal once its handlers exist. So the run is started through a wrapper that
+    # makes a marker file the moment they are installed, and the signal is sent at a random instant after that:
+    # every such run must end in one of the tool's three outcomes, with no exception for anything Python prints.
+    # (Signals before the handlers exist are the next case.)
+    ready = os.path.join(work, "ready")
+    mark_ready = (f"READY = {ready!r}\n_enter = RP._signals.__enter__\n"
+                  "def enter(self):\n"
+                  "    r = _enter(self)\n"
+                  "    if not os.path.exists(READY): open(READY, 'w').close()\n"
+                  "    return r\n"
+                  "RP._signals.__enter__ = enter\n")
+
+    def start(cmd, d):
+        """The command, started; returns when its handlers are installed (or it has ended)."""
+        gone(ready)
+        p = subprocess.Popen([sys.executable, "-I", "-c", PATCHED, TOOL, mark_ready, *cmd, d],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        while not os.path.exists(ready) and p.poll() is None:
+            time.sleep(0.0005)
+        return p
+
+    for cmd in (REC, RW):
+        d = os.path.join(work, "post")
+        shutil.copytree(tpl, d, symlinks=True)
+        p = start(cmd, d)
+        t0 = time.time()
+        p.communicate()
+        took[cmd] = time.time() - t0
+        shutil.rmtree(d)
     rnd, bad, seen, n = random.Random(20261203), [], {}, 0
     sigs = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
     for i in range(1000):
@@ -2272,8 +2302,7 @@ def case_txn_concurrency_and_signals():
         cmd, sig = (REC, RW)[i % 4 == 3], sigs[i % 4 if i % 4 != 3 else (i // 4) % 4]
         d = os.path.join(work, f"r{i}")
         shutil.copytree(tpl, d, symlinks=True)
-        p = subprocess.Popen([sys.executable, "-I", TOOL, *cmd, d], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                             text=True)
+        p = start(cmd, d)
         time.sleep(rnd.uniform(0.0, took[cmd] * 1.05))
         delivered = p.poll() is None
         if delivered:
@@ -2294,28 +2323,63 @@ def case_txn_concurrency_and_signals():
         said = "nothing else" in out or "line(s) changed" in out
         kind = {0: "committed", 4: "cancelled", 5: "rolled back"}.get(p.returncode, f"status {p.returncode}")
         seen[kind] = seen.get(kind, 0) + 1
-        startup = "release-pins:" not in out and (out == "" or out.rstrip().endswith("KeyboardInterrupt"))
-        early = "Exception ignored in" in out and "KeyboardInterrupt" in out      # Python's own, while it starts
-        ok = (not out.startswith("HANG") and ("Traceback" not in out or startup or early) and leftovers(d) == []
+        ok = (not out.startswith("HANG") and "Traceback" not in out and "Error" not in out and leftovers(d) == []
               and ((p.returncode == 0 and is_post and said)
                    or (p.returncode == 4 and is_pre and not said and "cancelled by SIG" in out
                        and "before anything was written" in out)
-                   or (p.returncode == 5 and is_pre and not said and "in the commit phase; rolled back" in out)
-                   or (p.returncode in (1, -2, -15, -1, -3) and is_pre and startup)))
+                   or (p.returncode == 5 and is_pre and not said and "in the commit phase; rolled back" in out)))
         if not ok:
             bad.append((i, cmd[0], sig.name, p.returncode, is_pre, is_post, leftovers(d), out[-300:]))
         shutil.rmtree(d)
-    shutil.rmtree(work)
-    shutil.rmtree(tpl)
     record(f"{n} signals from outside (SIGINT, SIGTERM, SIGHUP, SIGQUIT) at random instants of record-release and "
-           f"rewrite, a second one soon after in one of nine ({seen}): no run hangs (30 s watchdog), each ends in "
-           "the exact state of before (exit 4, cancelled before anything was written, or exit 5, rolled back; or, "
-           "if the signal came while Python was starting, before the tool's "
-           "handlers exist, the signal's status or Python's KeyboardInterrupt) or in the complete state (exit 0 "
-           "and the result line): never a result "
-           "line with another exit status, never anything left in .git",
+           f"rewrite after their handlers are installed, a second one soon after in one of nine ({seen}): no run "
+           "hangs (30 s watchdog), each ends in the exact state of before (exit 4, cancelled before anything was "
+           "written, or exit 5, rolled back) or in the complete state (exit 0 and the result line): never another "
+           "exit status, never a traceback, never a result line with another status, never anything left in .git",
            n >= 600 and not bad and seen.get("cancelled", 0) > 50 and seen.get("rolled back", 0) > 20
            and seen.get("committed", 0) > 5, bad[:3])
+
+    # ... and signals while Python is still starting, before the tool's handlers exist (the plain command line,
+    # the signal within the first 90 ms). What Python prints then, and the status it ends with, are its own and
+    # are not judged. What is judged is the state: a run that did not end in one of the tool's three outcomes
+    # must have printed no line of the tool, must not claim success, and must have left the repository, every
+    # file of .git included, exactly as it was, with nothing left behind.
+    bad, seen = [], {}
+    for i in range(160):
+        d = os.path.join(work, f"s{i}")
+        shutil.copytree(tpl, d, symlinks=True)
+        p = subprocess.Popen([sys.executable, "-I", TOOL, *REC, d], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             text=True)
+        time.sleep(rnd.uniform(0.0, 0.09))
+        if p.poll() is None:
+            p.send_signal(sigs[i % 4])
+        try:
+            out = p.communicate(timeout=30)[0]
+        except subprocess.TimeoutExpired:
+            p.kill()
+            out = "HANG " + p.communicate()[0]
+        now = snapshot(d)
+        is_pre = not unchanged(pre, now, RESTORED)
+        is_post = now["head"] == pre["head"] and {q: v[:2] for q, v in now["tree"].items()} == posts[REC]
+        said = "nothing else" in out
+        tool = ((p.returncode == 0 and is_post and said)
+                or (p.returncode == 4 and is_pre and not said and "before anything was written" in out)
+                or (p.returncode == 5 and is_pre and not said and "in the commit phase; rolled back" in out))
+        startup = (not tool and "release-pins:" not in out and p.returncode not in (0, 3, 4, 5, 6)
+                   and not unchanged(pre, now, SAME))
+        kind = "before the handlers" if startup else {0: "committed", 4: "cancelled", 5: "rolled back"}.get(
+            p.returncode, f"status {p.returncode}")
+        seen[kind] = seen.get(kind, 0) + 1
+        if out.startswith("HANG") or leftovers(d) != [] or not (tool or startup):
+            bad.append((i, sigs[i % 4].name, p.returncode, is_pre, is_post, leftovers(d), out[-300:]))
+        shutil.rmtree(d)
+    shutil.rmtree(work)
+    shutil.rmtree(tpl)
+    record(f"160 signals within the first 90 ms of a record-release, many of them before the tool's handlers exist "
+           f"({seen}): a run that Python itself ended (whatever it printed and whatever its status) printed no line "
+           "of the tool, did not exit 0, and left HEAD, the index, the working tree and every file of .git exactly "
+           "as they were, with nothing left behind; every other run ended in one of the tool's three outcomes; no "
+           "run hangs", not bad and seen.get("before the handlers", 0) >= 10, bad[:3])
 
     # 3. exit 0 iff committed, also for a signal in the shutdown of the interpreter (when Python has already put
     # the default action back): from the end of the command on the signals are blocked
@@ -2522,6 +2586,302 @@ def case_txn_exact_bytes():
                rc1 == 1 and "README.md has the mode 755" in out1 and mode == 0o755 and rc2 == 0
                and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [], (rc1, out1, mode, rc2, out2))
         shutil.rmtree(d)
+
+
+def case_txn_modes_groups_and_markers():
+    """Modes are compared as bytes are; a signal to the process group does not reach the git children; a file
+    changed after the journal is not overwritten; the journal names its index; only a marked quarantine is the
+    tool's; a refusal that ends by itself is not abandoned."""
+    def quarantined():
+        d = txn_repo()
+        os.mkdir(os.path.join(d, JOURNAL))
+        write(d, JOURNAL + "/ARMED", "damaged\n")
+        rc, out = cli("recover", "--abandon", d)
+        return d, quarantines(d), rc
+
+    def running(pid):
+        try:
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as fh:
+                return fh.read().rsplit(")", 1)[1].split()[0] != "Z"
+        except OSError:
+            return False
+
+    with_path = lambda tmp: {"PATH": tmp + os.pathsep + os.environ.get("PATH", "")}
+
+    # --clear-abandoned: the mode of a managed file and of a record, not only their bytes
+    for path in ("README.md", "docs/release-notes/v1.2.3.commit"):
+        d, q, rc0 = quarantined()
+        os.chmod(os.path.join(d, path), 0o755)
+        before = snapshot(d)
+        rc, out = cli("recover", "--clear-abandoned", q[0] if q else "x", d)
+        same = not unchanged(before, snapshot(d))
+        os.chmod(os.path.join(d, path), 0o644)
+        rc1, out1 = cli("recover", "--clear-abandoned", q[0] if q else "x", d)
+        record(f"--clear-abandoned refuses while {path} has another mode than its index entry (chmod 755, the "
+               "bytes equal): exit 1, the mode named, the quarantine stays, nothing changed; with the mode put "
+               "back it is accepted",
+               rc0 == 3 and len(q) == 1 and rc == 1 and "not in order" in out
+               and f"{path}: the working tree does not hold what the index holds (the file has the mode 100755, the "
+               "index entry 100644" in out and same and rc1 == 0 and leftovers(d) == [], (rc0, rc, out, rc1, out1))
+        shutil.rmtree(d)
+    d, q, rc0 = quarantined()
+    git(d, "config", "core.fileMode", "false")
+    os.chmod(os.path.join(d, "README.md"), 0o755)
+    rc, out = cli("recover", "--clear-abandoned", q[0] if q else "x", d)
+    record("with core.fileMode=false the executable bit of a working file is not compared (as git does not): "
+           "--clear-abandoned accepts", rc0 == 3 and rc == 0, (rc, out))
+    shutil.rmtree(d)
+    # ... and in the decision: an unrelated file made executable behind an assume-unchanged bit
+    d = txn_repo()
+    git(d, "update-index", "--assume-unchanged", "--", "lakefile.toml")
+    os.chmod(os.path.join(d, "lakefile.toml"), 0o755)
+    hidden = status(d) == ""
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    record("an unrelated tracked file whose mode was changed where git does not show it (assume-unchanged) stops "
+           "record-release in the decision phase: refused, both modes named, nothing written",
+           hidden and rc == 1 and "lakefile.toml: the working tree holds" in out and "with mode 100755" in out
+           and "with mode 100644" in out and not unchanged(before, snapshot(d)) and leftovers(d) == [],
+           (hidden, rc, out))
+    shutil.rmtree(d)
+    # a commit record is a plain file: one staged as executable is refused
+    for tracked in (False, True):
+        d = txn_repo()
+        write(d, "docs/release-notes/v1.3.0.commit", HEX + "\n")
+        os.chmod(os.path.join(d, "docs/release-notes/v1.3.0.commit"), 0o755)
+        if tracked:
+            commit_all(d, "the record, executable")
+        before = snapshot(d)
+        rc, out = cli("record-release", "v1.3.0", HEX, d)
+        same = not unchanged(before, snapshot(d))
+        if not tracked:
+            os.chmod(os.path.join(d, "docs/release-notes/v1.3.0.commit"), 0o644)
+            rc1, out1 = cli("record-release", "v1.3.0", HEX, d)
+            mode = git(d, "ls-files", "-s", "--", "docs/release-notes/v1.3.0.commit").decode().split()[0]
+        else:
+            rc1, out1, mode = 0, "", "100644"
+        record("an existing commit record with the executable bit (" + ("committed" if tracked else "untracked")
+               + ", holding the right commit) is not staged as 100755: refused, the mode named, nothing written"
+               + ("" if tracked else "; after chmod 644 the run stages it as 100644"),
+               rc == 1 and "docs/release-notes/v1.3.0.commit: staged with the mode 100755" in out and same
+               and leftovers(d) == [] and rc1 == 0 and mode == "100644", (rc, out, rc1, out1, mode))
+        shutil.rmtree(d)
+
+    # a signal to the whole process group of the tool (Ctrl-C at a terminal, a cancelled CI job) while a git child
+    # runs: the child, in a group of its own, is not reached by it; the tool ends it and what it started
+    for where, trigger, want, words in (
+            ("the decision phase", '[ -n "${GIT_INDEX_FILE:-}" ] && [ "$3" = ls-tree ]', 4,
+             "cancelled by SIGTERM before anything was written"),
+            ("the commit phase", '[ -z "${GIT_INDEX_FILE:-}" ] && [ "$3 $4" = "hash-object -w" ]', 5,
+             "interrupted by SIGTERM in the commit phase; rolled back")):
+        d = txn_repo()
+        mark = os.path.join(d, ".git", "git-child")
+        # the stand-in and the process it starts ignore SIGTERM: only SIGKILL to their group ends them
+        tmp = standin_git(f'if {trigger}; then trap "" TERM; sleep 300 & echo $! > "{mark}.pid"; : > "{mark}"; '
+                          'wait; fi')
+        before = snapshot(d)
+        p = subprocess.Popen([sys.executable, "-I", TOOL, "record-release", "v1.3.0", HEX, d], stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, text=True, start_new_session=True,
+                             env=dict(os.environ, **with_path(tmp)))
+        for _ in range(600):
+            if os.path.exists(mark) or p.poll() is not None:
+                break
+            time.sleep(0.05)
+        reached = os.path.exists(mark) and p.poll() is None
+        pid = int(read(d, ".git/git-child.pid")) if reached else 0
+        was_running = running(pid)
+        os.killpg(p.pid, signal.SIGTERM)
+        try:
+            out = p.communicate(timeout=30)[0]
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            out = "HANG " + p.communicate()[0]
+        for _ in range(100):
+            if not running(pid):
+                break
+            time.sleep(0.05)
+        survivor = running(pid)
+        if survivor:
+            os.kill(pid, signal.SIGKILL)
+        for name in ("git-child", "git-child.pid"):
+            gone(os.path.join(d, ".git", name))
+        diff = unchanged(before, snapshot(d), RESTORED)
+        record(f"SIGTERM to the process group of the tool while a git child of {where} runs: exit {want} with its "
+               "message (not a failed git command without a reason), the state of before, nothing left, and the "
+               "process the git child had started is ended by the tool",
+               reached and was_running and p.returncode == want and words in out and "failed:" not in out
+               and not survivor and not diff and leftovers(d) == [],
+               (reached, was_running, p.returncode, out, survivor, diff, leftovers(d)))
+        shutil.rmtree(d)
+        shutil.rmtree(tmp)
+
+    # a managed file changed by someone between the journal and its replacement is not overwritten
+    for what, change in (("its bytes", "open(P, 'a').write('edited by someone else\\n')"),
+                         ("its mode", "os.chmod(P, 0o600)")):
+        d = txn_repo()
+        second = sorted({f for f, _ in RP.MANAGED})[1]
+        patch = (f"P = {os.path.join(d, second)!r}\n_f = RP._fault\n"
+                 "def fault(point):\n"
+                 f"    if point == 'writing-2': {change}\n"
+                 "    return _f(point)\n"
+                 "RP._fault = fault\n")
+        before = snapshot(d)
+        rc, out = patched_cli(patch, "record-release", "v1.3.0", HEX, d)
+        now = snapshot(d)
+        theirs = now["tree"][second]
+        others = {f: v for f, v in now["tree"].items() if f != second} == {
+            f: v for f, v in before["tree"].items() if f != second}
+        kept = (read(d, second).endswith("edited by someone else\n") and 'rev = "v1.2.3"' in read(d, second)
+                if what == "its bytes" else theirs[0].endswith("600") and theirs[1] == before["tree"][second][1])
+        record(f"a managed file changed by another process after the journal was written and before its "
+               f"replacement ({what}) is not overwritten: the run stops and rolls back (exit 1), says which file "
+               "it left as it was found, the other files, the index and HEAD are as before, no journal is left",
+               rc == 1 and f"{second} was changed by another process after the journal was written" in out
+               and f"{second} left as it was found" in out and kept and others
+               and not unchanged(before, now, ("head", "index")) and leftovers(d) == [], (rc, out, theirs, others))
+        shutil.rmtree(d)
+
+    # the journal names the index it was made on: a run under GIT_INDEX_FILE is not recovered on another index
+    d = txn_repo()
+    alt = os.path.join(d, ".git", "other-index")
+    shutil.copy2(os.path.join(d, ".git/index"), alt)
+    before, alt_before = snapshot(d), file_sha(alt)
+    env = dict(fault("installed:kill"), GIT_INDEX_FILE=alt)
+    rc, out = cli_env(env, "record-release", "v1.3.0", HEX, d)
+    installed = file_sha(alt) != alt_before and not unchanged(before, snapshot(d), ("index",))
+    mid, alt_mid = snapshot(d), file_sha(alt)
+    rc1, out1 = cli("recover", d)
+    same = not unchanged(mid, snapshot(d), SAME) and file_sha(alt) == alt_mid
+    rc2, out2 = cli_env({"GIT_INDEX_FILE": alt}, "recover", d)
+    record("a record-release under GIT_INDEX_FILE, killed after it installed that index: recover without the "
+           "variable refuses (it would act on another index), changes nothing and keeps the journal; recover with "
+           "it restores the files and that index",
+           rc == -9 and installed and rc1 == 1 and "the transaction was made on the index" in out1 and same
+           and rc2 == 0 and file_sha(alt) == alt_before and not unchanged(before, snapshot(d), ("head", "tree"))
+           and [n for n in leftovers(d)] == [], (rc, installed, rc1, out1, same, rc2, out2))
+    shutil.rmtree(d)
+
+    # ... while a repository moved as a whole (its index is still <git-dir>/index) is recovered where it now is
+    d, before, rc = killed_at("installed")
+    moved = d + "-moved"
+    os.rename(d, moved)
+    recovers("a repository that was moved as a whole after the kill is recovered at its new place", moved, before)
+    shutil.rmtree(moved)
+
+    # only a directory with the tool's own marker is a quarantine: nothing else is offered for clearing or removed
+    stamp = "20260101T000000Z"
+    for what, fill in (
+            ("no marker", lambda q: write(q, "notes.txt", "mine\n")),
+            ("a marker that is not JSON", lambda q: write(q, "ABANDONED.json", "not json\n")),
+            ("a marker of another time", lambda q: write(q, "ABANDONED.json", json.dumps(
+                {"abandoned_at": "19990101T000000Z", "recover_said": "x", "overall": "unknown",
+                 "journal": "none"})))):
+        d = txn_repo()
+        name = RP.ABANDONED + stamp + "-1"
+        os.mkdir(os.path.join(d, ".git", name))
+        fill(os.path.join(d, ".git", name))
+        held = sorted(os.listdir(os.path.join(d, ".git", name)))
+        rc, out = cli("check", d)
+        rc1, out1 = cli("recover", "--clear-abandoned", name, d)
+        still = sorted(os.listdir(os.path.join(d, ".git", name))) if os.path.isdir(os.path.join(d, ".git", name)) \
+            else None
+        rc2, out2 = cli("record-release", "v1.3.0", HEX, d)
+        shutil.rmtree(os.path.join(d, ".git", name), ignore_errors=True)
+        rc3, out3 = cli("check", d)
+        record(f"a directory with the name of a quarantine and {what}: check fails, says the tool did not make it "
+               "and does not recommend --clear-abandoned; --clear-abandoned refuses and removes nothing; "
+               "record-release refuses; removed by hand, check passes",
+               rc == 1 and "this tool did not make it" in out and "--clear-abandoned" not in out and rc1 == 1
+               and "not an abandoned journal" in out1 and still == held and rc2 == 1 and rc3 == 0,
+               (rc, out, rc1, out1, still, rc2, rc3))
+        shutil.rmtree(d)
+
+    # `recover --abandon` is for a journal recover refuses for good, not for a refusal that ends by itself
+    d, before, rc = killed_at("installed")
+    write(d, ".git/index.lock", "another git\n")
+    mid = snapshot(d)
+    rc0, out0 = cli("recover", d)
+    rc1, out1 = cli("recover", "--abandon", d)
+    same = not unchanged(mid, snapshot(d), SAME) and os.path.isdir(os.path.join(d, JOURNAL))
+    q = quarantines(d)
+    os.remove(os.path.join(d, ".git/index.lock"))
+    rc2, out2 = cli("recover", d)
+    record("while all that stops recover is the index.lock of another git command, `recover --abandon` refuses "
+           "(exit 1), moves nothing and makes no quarantine; recover's own refusal does not recommend --abandon; "
+           "once the lock is gone, recover restores the exact state",
+           rc == -9 and rc0 == 1 and "index.lock exists" in out0 and "--abandon" not in out0 and rc1 == 1
+           and "ends by itself" in out1 and same and q == [] and rc2 == 0
+           and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [], (rc0, out0, rc1, out1, q, out2))
+    shutil.rmtree(d)
+    # ... a journal of an earlier version of the tool is refused for good, and that one can be abandoned
+    for form, change in (
+            ("the format of the version before (version 3, no name of the index)",
+             lambda j: (j.update(version=3), j["index"].pop("path", None)) and None),
+            ("the version number of the version before alone", lambda j: j.update(version=3))):
+        d, before, rc = killed_at("replaced-2")
+        edit_journal(d, change)
+        recover_refuses(f"a journal with {form}", d, "not a journal this tool writes")
+        rc1, out1 = cli("recover", "--abandon", d)
+        record(f"... and `recover --abandon` moves that one aside (exit 3): {form}",
+               rc1 == 3 and len(quarantines(d)) == 1 and not os.path.lexists(os.path.join(d, JOURNAL)), (rc1, out1))
+        shutil.rmtree(d)
+
+    # another process stages exactly what the transaction wrote: the run says what it did to the index
+    d = txn_repo()
+    tmp = standin_git(f'for a in "$@"; do if [ "$a" = --refresh ]; then ( unset GIT_INDEX_FILE; cd "{d}"; '
+                      f'"$REAL" add -A ); fi; done')
+    before = snapshot(d)
+    rc, out = cli_env(with_path(tmp), "record-release", "v1.3.0", HEX, d)
+    record("another process stages exactly the files the transaction had written (its index has the candidate's "
+           "entries) before the installation: the run does not install, rolls back to the exact state of before, "
+           "and says what was done to the index without contradicting itself (not installed; the index of before "
+           "put in its place, and why)",
+           rc == 1 and "the candidate index was not installed over it" in out and "is not overwritten" not in out
+           and "index restored (another process had written an index with exactly the entries" in out
+           and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [], (rc, out))
+    shutil.rmtree(d)
+    shutil.rmtree(tmp)
+
+    # a tracked file whose name begins with a double quote (git reads such a line of --stdin-paths as quoted)
+    d = txn_repo({'"quoted" \\ name.txt': "x\n", '"': "y\n"})
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    rc_c, out_c = cli("check", d)
+    record("tracked files whose names begin with a double quote (one with a backslash) do not stop record-release",
+           rc == 0 and rc_c == 0 and "staged" in out and leftovers(d) == [], (rc, out, out_c))
+    write(d, '"quoted" \\ name.txt', "changed\n")
+    git(d, "commit", "-q", "-m", "pins v1.3.0")
+    git(d, "update-index", "--assume-unchanged", "--", '"quoted" \\ name.txt')
+    add_release(d, "v1.4.0")
+    commit_all(d, "notes v1.4.0")
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.4.0", HEX, d)
+    record("... and a change of such a file that git does not show is still found by its bytes",
+           rc == 1 and 'name.txt: the working tree holds' in out and not unchanged(before, snapshot(d)), (rc, out))
+    shutil.rmtree(d)
+
+    # documented limits, pinned as they are
+    d = txn_repo()
+    git(d, "sparse-checkout", "set", "--no-cone", "/*", "!/lakefile.toml")
+    absent = not os.path.exists(os.path.join(d, "lakefile.toml")) and status(d) == ""
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    record("a sparse checkout that leaves a tracked file out is refused, nothing written (the tool does not take "
+           "the skip-worktree bit for the file): documented as intended",
+           absent and rc == 1 and "lakefile.toml: the working tree holds no regular file" in out
+           and "sparse checkout" in out and not unchanged(before, snapshot(d)) and leftovers(d) == [],
+           (absent, rc, out))
+    shutil.rmtree(d)
+    d = txn_repo({"crlf.txt": b"one\r\ntwo\r\n"})
+    git(d, "config", "core.autocrlf", "true")
+    clean = status(d) == ""
+    before = snapshot(d)
+    rc, out = cli("record-release", "v1.3.0", HEX, d)
+    record("a committed blob with CRLF line endings under core.autocrlf=true: refused (a false refusal, "
+           "documented), the file and the line-ending conversion named, nothing written; --really-refresh is not "
+           "advised", clean and rc == 1 and "crlf.txt: the working tree holds" in out
+           and "line-ending conversion" in out and "--really-refresh" not in out
+           and not unchanged(before, snapshot(d)) and leftovers(d) == [], (clean, rc, out))
+    shutil.rmtree(d)
 
 
 def case_txn_signals_and_output():
@@ -2910,7 +3270,7 @@ def main():
                  case_txn_symlinks, case_txn_index_protocol, case_txn_io_errors, case_txn_recover_validation,
                  case_txn_unarmed_and_abandon, case_txn_controls, case_txn_concurrency_and_signals,
                  case_txn_exact_bytes,
-                 case_txn_decision_extra, case_txn_signals_and_output,
+                 case_txn_modes_groups_and_markers, case_txn_decision_extra, case_txn_signals_and_output,
                  case_txn_remains, case_txn_enumeration):
         try:
             case()
