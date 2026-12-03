@@ -9,7 +9,54 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 21 in progress, 2026-12-02, branch `claude/magical-mendel-lxb8rz`, draft pull request 32; read first)
+## Resume here (session 21, state of 2026-12-03 after the session limit; read first)
+
+The block below this one was written at 18:45Z on 2026-12-02 and is historical where this block differs.
+
+- **Baseline.** `main` b7d1db1. Working branch `claude/magical-mendel-lxb8rz`, draft pull request 32. Records:
+  session log `docs/progress/2026-12-02-session21-log.md`, ledger `docs/progress/2026-12-02-session21-ledger.tsv`
+  (read it first), owner decisions `docs/decisions/2026-12-02-session21-g0-development-authorisation.md`,
+  `…-owner-decisions-2.md`, `…-owner-decisions-3.md`. Rules in force are now 1 to 29 (`docs/lessons.md`).
+- **Batch CONE: proved in Lean; replay pending.** Frozen (stamp `stamps/20261202T165633Z-21affbe4ee5e`), pre-proof
+  answers stamped (`stamps/20261202T180034Z-4ba28023dd56`), route refereed, proved (parts K1 to K4, five finals),
+  post-proof review answered (`review/2026-12-02-CONE-post-proof-answers.md`), comparator accepted
+  (`docs/replay/2026-12-02-session21-CONE-integration-checks.txt`). **The first acceptance replay was cut off** when
+  the session hit its usage limit and the container was suspended: `docs/replay/2026-12-02-session21-CONE-verify-all-partial.txt`
+  is PARTIAL and supports nothing. Owed: a new isolated `make verify-all` (about four hours; start it only when the
+  session can stay busy for that long, with waits re-armed as rule 22 says; no other Lean process, no stand-in
+  `lake` executables, agents limited to two processes); then the replay record, STATUS, the stamp of the route and
+  post-proof answers. **Anchors** for the two stamps of 2026-12-02 were due on 2026-12-03 (rule 21; `make anchors`
+  with the pinned environment of `tools/requirements-ots.txt`); if this line still stands, they are late: do them
+  first and log the delay.
+- **Not in this branch; on public backup branches pushed without the gate on 2026-12-02 (recorded deviations; never
+  merge them wholesale; integrate lane by lane through gate and review):**
+  - `claude/magical-mendel-lxb8rz-wip-publish` (a324422): `tools/publish_release.sh` portability, reviewed (no
+    BLOCKER, no MAJOR), accepted on the real v0.8.0 and v0.7.0 assets; not verified on macOS (the owner runs
+    `bash tools/publish_release.sh --self-test > publish-self-test.txt 2>&1; echo "exit status $?"` there).
+  - `claude/magical-mendel-lxb8rz-wip-resg` (81d4dba): sanity layer (135 theorems) and plant record (41 plants)
+    for version 1 of the RESG statements. The command file lean.sh.txt of its plant record (under docs/replay/plants/, on that branch only) holds
+    container-local paths (lines 3, 6, 7): handle before integration.
+  - `claude/magical-mendel-lxb8rz-wip-notes` (325b08c): the lead's scratch drafts: RESG statement versions 1 to 3
+    (3 is current: partial-time energy, weighted energy `F`, cross-energy `J`), the prose, the exploration scripts,
+    and the numeric test program **which has never been executed and must be registered before its first run**.
+  - `claude/magical-mendel-lxb8rz-wip-lcomp` (29ec4b8): LCOMP drafts (a drafts directory under docs/, on that branch only).
+  - `claude/magical-mendel-lxb8rz-wip-pins-txn` (785e142): an early snapshot of PINS-TXN round 3. The committed
+    round 3 (5030a64) is only in the session's container and in the owner's private archive; it has no review yet
+    (round 2 failed with 2 BLOCKER and 1 MAJOR; the round-3 review was cut off). No pull request before a review
+    with no BLOCKER and no MAJOR.
+- **Private, with the owner only:** the research packet, two supplements (intake:
+  `review/2026-12-02-session21-supplements-answers.md`), and three archives of 2026-12-02 (continuity; PINS-TXN in two
+  revisions) with a restart brief.
+- **Next, in order:** anchors; a stable head; the CONE acceptance replay; meanwhile and after it, without Lean:
+  the PINS-TXN round-3 review; integration of the portability change. With Lean free: RESG (compile version 3,
+  update the affected sanity theorems and plants, register, run, freeze, blind review, route, proofs); LCOMP
+  (integer witness, composite-modulus control, compile, sanity, freeze); REP-C item 5 implementation (decided:
+  option (ii) of `docs/design/2026-12-02-repc5-consumer-coverage.md` with the owner's answers; its tests use
+  stand-in executables, so never during a replay), then items 6, 10, 8, 9.
+- **Open for the owner:** the R14 archive and the release evidence archive (not attached); whether the backup
+  branches are deleted; the dependency pull requests 30, 20 and 7; packaging items of the clean-install check.
+
+## Resume here (session 21 in progress, 2026-12-02, branch `claude/magical-mendel-lxb8rz`, draft pull request 32)
 
 Kept current at each checkpoint; the block below it was written before the session and is historical from here on.
 
