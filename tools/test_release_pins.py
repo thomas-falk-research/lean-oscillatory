@@ -468,15 +468,18 @@ def case_record_release():
         rc, out = cli("record-release", "v9.9.9", HEX, d)
         staged = sorted(p for p in git(d, "diff", "--cached", "--name-only").decode().split("\n") if p)
         changed_managed = sorted({f for f, _ in RP.MANAGED})
+        first_ok = (rc == 0 and staged == sorted(changed_managed + ["docs/release-notes/v9.9.9.commit"])
+                    and read(d, S20) == rec and read(d, "docs/release-notes/v9.9.9.commit") == HEX + "\n")
         record("record-release on the real tree stages the commit record and the managed files only, and the "
                "session-20 record stays byte for byte",
-               rc == 0 and staged == sorted(changed_managed + ["docs/release-notes/v9.9.9.commit"])
-               and read(d, S20) == rec and read(d, "docs/release-notes/v9.9.9.commit") == HEX + "\n", (out, staged))
+               first_ok, (out, staged, {"exit": rc}))
         rc2, out2 = cli("check", d)
         rc3, out3 = cli("record-release", "v9.9.9", HEX, d)
         staged3 = sorted(p for p in git(d, "diff", "--cached", "--name-only").decode().split("\n") if p)
-        record("record-release a second time changes nothing more", rc2 == 0 and rc3 == 0 and staged3 == staged,
-               (out2, out3))
+        record("record-release a second time changes nothing more",
+               first_ok and rc2 == 0 and rc3 == 0 and staged3 == staged,
+               (out2, out3, {"prerequisite_ok": first_ok, "first_exit": rc, "check_exit": rc2,
+                             "second_exit": rc3, "staged_before": staged, "staged_after": staged3}))
     finally:
         shutil.rmtree(d)
 
@@ -505,6 +508,75 @@ def case_record_release():
     refused("a tag that is not vX.Y.Z", lambda d: None, tag="v1.3")
     refused("a tag with non-ASCII digits", lambda d: None, tag="v１.3.0")
     refused("a commit that is not 40 lower-case hex digits", lambda d: None, sha=HEX.upper())
+
+
+def pipe_capacity():
+    """The bytes a pipe takes before a writer blocks, measured (64 KiB on Linux with pages of 4 KiB; more with larger
+    pages)."""
+    r, w = os.pipe()
+    try:
+        os.set_blocking(w, False)
+        n = 0
+        try:
+            while True:
+                n += os.write(w, b"\0" * 4096)
+        except BlockingIOError:
+            return n
+    finally:
+        os.close(r)
+        os.close(w)
+
+
+def case_git_child_input_beyond_pipe():
+    """The input of a git child that does not fit into a pipe is written whole and stdin is closed, also when the
+    child reads nothing of it in the first waits of 0.1 s of _run_git. Main at 406e3fa, CI run 47306163468 (job
+    quick, Python 3.12.3): Popen.communicate called again after TimeoutExpired does not go on writing the input
+    before Python 3.13, so `git hash-object --stdin-paths` over the real tree (272 kB of paths) waited for the rest
+    until the time limit of 120 s ended it. Here a stand-in git holds the real one for 0.5 s, which makes that
+    deterministic; the time limit is 30 s, far above what the work needs."""
+    cap = pipe_capacity()
+    slow = 'for a in "$@"; do if [ "$a" = --stdin-paths ]; then sleep 0.5; fi; done'
+    names = [f"long/{i:03d}-" + "x" * 200 + ".txt" for i in range(32)]
+    d = make_repo({n: f"file {i}\n" for i, n in enumerate(names)})
+    tmp = standin_git(slow)
+    saved = {k: os.environ.get(k) for k in ("PATH", RP.TIMEOUT_ENV)}
+    try:
+        want = {n: git(d, "hash-object", "--", n).decode().strip() for n in names}
+        paths = names * (2 * cap // sum(len(n) + 1 for n in names) + 1)
+        size = sum(len(n) + 1 for n in paths)
+        os.environ.update({"PATH": tmp + os.pathsep + os.environ.get("PATH", ""), RP.TIMEOUT_ENV: "30"})
+        t0 = time.monotonic()
+        try:
+            got, error = RP._work_oids(d, paths), None
+        except SystemExit as e:              # the time limit: the error the tool raises (not an Exception)
+            got, error = None, str(e)
+        took = time.monotonic() - t0
+    finally:
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+    record(f"git hash-object --stdin-paths given {size} bytes of paths (more than twice the {cap} a pipe takes) by a "
+           "git that reads nothing in its first 0.5 s: every path is written, stdin is closed and the ids are git's "
+           "own, well within the time limit", got == want and error is None and took < 30,
+           (error, round(took, 2), sys.version.split()[0]))
+    shutil.rmtree(d)
+    # ... and the same through record-release, whose decision phase hashes every tracked file of the tree
+    extra = {f"long/{i:04d}-" + "y" * 200 + ".txt": f"file {i}\n" for i in range(2 * cap // 210 + 1)}
+    d = txn_repo(extra=extra)
+    try:
+        tracked = len([p for p in git(d, "ls-files", "-z").split(b"\0") if p])
+        rc, out = cli_env({"PATH": tmp + os.pathsep + os.environ.get("PATH", ""), RP.TIMEOUT_ENV: "30"},
+                          "record-release", "v1.3.0", HEX, d)
+        staged = sorted(p for p in git(d, "diff", "--cached", "--name-only").decode().split("\n") if p)
+        record(f"record-release on a tree of {tracked} tracked files under a git that reads nothing of its "
+               "stdin in its first 0.5 s: staged the commit record and the managed files only, nothing left",
+               rc == 0 and staged == sorted({f for f, _ in RP.MANAGED} | {"docs/release-notes/v1.3.0.commit"})
+               and leftovers(d) == [], (rc, out, staged))
+    finally:
+        shutil.rmtree(d)
+        shutil.rmtree(tmp)
 
 
 def case_workflow_wiring():
@@ -3406,7 +3478,8 @@ def case_txn_enumeration():
 def main():
     for case in (case_definition, case_synthetic_valid_rewrite_idempotent, case_records_untouched,
                  case_stale_managed, case_unclassified, case_unrelated_versions, case_malformed, case_real_tree,
-                 case_pin_forms, case_frozen_and_result_records, case_record_release, case_workflow_wiring,
+                 case_pin_forms, case_frozen_and_result_records, case_record_release, case_git_child_input_beyond_pipe,
+                 case_workflow_wiring,
                  case_txn_refusals, case_txn_success, case_txn_fault_injection, case_txn_interruption,
                  case_txn_symlinks, case_txn_index_protocol, case_txn_io_errors, case_txn_recover_validation,
                  case_txn_unarmed_and_abandon, case_txn_controls, case_txn_concurrency_and_signals,
