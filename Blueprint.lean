@@ -36,5 +36,6 @@ import Blueprint.FiniteRangePropagation
 import Blueprint.SplitTaylor
 import Blueprint.ChebPropagation
 import Blueprint.FiniteRangeCone
+import Blueprint.SimEntry
 
 /-! Root of the blueprint library: intermediate propositions (definitions only, no proofs). -/
