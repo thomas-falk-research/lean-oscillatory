@@ -402,3 +402,10 @@ W.verify_capsule("run-1", trust).consistent        # True: bound to its request,
 Tests: `tests/test_workflow.py` and `tests/test_worker.py` (in CI's unittest line; they also pass under
 `python3 -O`), with negative controls for the invariants listed above (worker limits exercised with real limits);
 `examples/python/workflow_capsule.py` runs the facade end to end.
+
+## Residual evaluator (development only)
+
+`oscint_cert/residual.py` (`python3 -I -m oscint_cert.residual`) implements the residual evaluator of
+`docs/dev/residual-evaluator-spec.md` (specification version 0). It is a development-only backend: an exact calculator
+that issues no verdict and no certificate and defines no certificate kind. It is not part of the certificate contract,
+`check` never calls it, and nothing it prints is machine-checked. Tests: `tests/test_residual.py`.
