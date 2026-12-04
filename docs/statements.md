@@ -2890,3 +2890,9 @@ RESULT PASS. Each obligation, registered before the launch, was checked as an ex
 configurations, among them `comparator-SIM.json`. SIM-ENTRY-2 and SIM-ENTRY-8 are therefore machine-checked as stated,
 with the scope of the clarifications above: one amplitude, at one time and one site, in the convention `u′ = i H u`
 with no diagonal term.
+
+Correction of the same date to the paragraph above, after a fresh-context audit
+(`docs/replay/2026-12-04-session22-SIM-verify-all-addendum.txt`): "checked as an exact set" holds for the sets it names
+(modules, statements, comparator pairs and files, stamp directories). The other pre-registered obligations were
+checked as flags and counts. A supplementary check written after the run, labelled as not pre-registered, closes the
+gaps the audit found, and it passes. The verdict is unchanged.

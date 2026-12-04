@@ -27,7 +27,8 @@ and SIM-ENTRY-8, concrete instances of HOP-E on the chain, stated and frozen on 
 `OscInt.API.simEntryTwo`, `OscInt.API.simEntryEight`); post-proof reviews answered
 (`review/2026-12-04-SIM-post-proof-answers.md`); comparator accepted by six kernels; replayed on 2026-12-04
 (`docs/replay/2026-12-04-session22-SIM-verify-all.txt`: RESULT PASS, six kernels, 136 of 136 statements, 36 of 36
-comparator configurations, every pre-registered obligation checked as an exact set), so the two entries are
+comparator configurations, every pre-registered obligation and a supplementary check passed; addendum
+`docs/replay/2026-12-04-session22-SIM-verify-all-addendum.txt`), so the two entries are
 machine-checked as stated. No existing entry changes.
 
 ### Other changes (session 21)

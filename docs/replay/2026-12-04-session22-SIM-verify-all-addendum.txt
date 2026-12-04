@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Addendum to docs/replay/2026-12-04-session22-SIM-verify-all.txt (the replay of eb0fb79), session-22 lead, 2026-12-04.
+# That record is not edited; it is read with this addendum. Written in the lead's words after a fresh-context audit.
+#
+# Audit. One fresh-context agent of the lead's model family worked read-only (no Lean, lake, make or cargo; no write to
+# the repository) on commit da7a9ee, the record and the run's raw files in the session scratch. Run time 422.9 s, 50 tool
+# calls (task record). It recomputed every number with its own scripts and wrote eight altered copies of the real log.
+# Its report is kept outside the tree (rule 19).
+#
+# What the audit confirmed. The verification result stands:
+#   - the record's log, watcher and sample sections are byte-identical to the run's files;
+#   - every cited hash matches, and the three RFC 3161 tokens on the pre-registration verify against the pinned roots,
+#     all before the launch;
+#   - the expected sets match an independent derivation from eb0fb79;
+#   - no Lean file, statement, pin, comparator configuration, tool, Lake file or Makefile changed from ed44386;
+#   - the stage times, CPU shares, per-module, kernel and per-configuration times and the memory figures are as stated.
+#   Read directly in the real log:
+#     - every comparator configuration has exactly one "Your solution is okay!" and six "accepts the solution" lines;
+#     - every stamp directory has its manifest match and three time-stamp OK lines;
+#     - there is no error, failure, panic or sorry line.
+#
+# Corrections, in the order of their weight:
+# 1. The pre-registered checker is weaker than the record says. "Each as an exact set, not as a count or an exit
+#    status" is true of 8 of its 32 checks, which compare sets: modules, TYPE-OK lines, commitments, comparator pairs,
+#    comparator files, stamp directories and kernels. The rest are flags, counts, or the exit status. Eight altered
+#    copies of the real log still passed it, 32 of 32:
+#      - one Gamma-free OK line left;
+#      - an "okay" line moved between configurations;
+#      - a time-stamp authority line changed to FAILED;
+#      - a manifest line changed to a mismatch;
+#      - a capitalised "Error:" line;
+#      - a kernel line changed to "REJECTS";
+#      - con-leche accepting 0 declarations;
+#      - 200 watcher samples deleted.
+#    The lead reproduced three such cases. The real log contains none of them. To close the gaps, the lead wrote a
+#    supplementary check after the run; it is not pre-registered and is labelled so (scratch replay3/supplement.py,
+#    SHA-256 e4357f9e94c98f4a604af36452c6acdc6bd8dec37acdfc32dcb9974e10837623). It checks:
+#      - each of the 36 comparator blocks: each of the six kernels runs and accepts exactly once, one okay, the
+#        challenge export matches its manifest, and con-leche and con-ron agree on a positive count;
+#      - the whole-library kernels: nanoda checks all 78713 exported declarations, con-leche = con-ron = 76314, and the
+#        paranoid lake check reports six acceptances;
+#      - each of the 63 stamp blocks: manifest match, three time-stamp OK lines, and nothing else but the two OTS lines;
+#      - the Gamma-free OK lines and controls equal the targets in GammaFree.lean at the commit, and nothing is skipped;
+#      - a case-insensitive scan for failure words, after five benign phrases are removed;
+#      - one watcher sample a minute, without a gap, from the launch to the end.
+#    On the real log it prints "SUPPLEMENT ALL OK: 6 of 6" (output SHA-256
+#    cee266db4076ed5c4f3c77e398587358912461c799a9b0f86e0a84583a839ec5). It catches each of the eleven altered logs, the
+#    auditor's eight and the lead's three. The next replay's pre-registration should include these checks.
+# 2. "lean4lean 948 s" is wrong. The 948 s step is `lake check --from-export --paranoid`, which itself runs all six
+#    kernels in turn (samples: leanchecker-paranoid about 4.5 min, lean4lean about 4.5 min, nanoda, con-leche, con-ron,
+#    leanchecker about 4 min). The whole-library export was therefore checked by eleven kernel runs: five standalone,
+#    plus six in the paranoid check.
+# 3. The 30 s samples name the process with the largest resident memory, and `lake` is that process whenever it wraps
+#    a child. So "`lake` 34 % … the build that `lake comparator` runs" is not supported. What runs under `lake` there is
+#    not known from the samples. A warm build of the library took 20 s in the `lean` stage.
+# 4. Prediction P4 is not tested by this run. The fastest module (3.7 s, OscInt.Front.KusminLandauFinal, not a
+#    statement module) bounds the fixed cost per process from above: at most 357 × 3.7 s = 1321 s, 60.6 % of 2180 s.
+#    The record's companion document said "at least 61 %", which has the wrong direction.
+# 5. Prediction P5 (time spent re-checking the shared closure) is not tested either. The count, about 22 times the
+#    library's declarations, is consistent with overlap. "Most of them belong to the Mathlib closure" is not measured.
+# 6. Small figures:
+#    - Available memory at the start was 14.78 GiB, not 15.1.
+#    - The disk figures marked "GB" are GiB.
+#    - Free disk dipped to 33.86 GiB at 17:34:20; the record did not mention it.
+#    - CPU use is measured by the system's counters, not by the pre-registered measure (CPU ticks of make's
+#      descendants). This is a deviation; prediction P3 holds under either measure, since the system total is the larger.
+#    - The lead's light Python and the session's agent harness also ran during the replay.
+# 7. "Exclusive" means: no foreign Lean-family process in 312 one-minute samples. It says nothing finer.
+# 8. The list of what eb0fb79 adds over ed44386 omits three items: the CI workflow line for the journey test, the two SIM
+#    conclusions in docs/api.json, and python/README.md.
+# 9. Deviations from the registration, not called so in the record:
+#    - The 2 h background wait was not restarted (section 3).
+#    - The runner inherits the environment, so "no JOBS" was not enforced by it. The log agrees with a sequential
+#      replay: from the "no stale build products" line to the last module line 2180.1 s pass, against a sum of 2180 s.
+#    - The hash list covers the calibration script but not its inputs or output.
+#
+# Nothing in these corrections changes the verdict. Every obligation the record lists holds in the real log, by the
+# pre-registered check and by the supplementary one. The statuses "machine-checked as stated" of SIM-ENTRY-2 and
+# SIM-ENTRY-8 stand. The design document docs/design/2026-12-04-repc-replay-measurements.md is revised with
+# corrections 2 to 7.
