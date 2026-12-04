@@ -56,4 +56,4 @@ HOP-E clauses are the probability clauses after `norm_num` evaluates `(q âˆ“ r)Â
 Blueprint and assembly compiled on 2026-12-04 (`lake build Blueprint.SimEntry OscInt.Front.SimEntryAssembly`, exit 0;
 `#print axioms` of `hopEntry_sim`, `simEntryTwo_of`, `simEntryEight_of`: propext, Classical.choice, Quot.sound) before
 any part is proved. Next: a route referee on this text, the blueprint and the assembly; then the parts S1 to S4 and
-the final theorems `OscInt.API.simEntryTwo` and `OscInt.API.simEntryEight` in `OscInt/Front/SimEntryFinal.lean`.
+the final theorems `OscInt.API.simEntryTwo` and `OscInt.API.simEntryEight` in a final module `OscInt.Front.SimEntryFinal`.
