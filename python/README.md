@@ -436,3 +436,11 @@ probability interval, rests on the global-residual derivation RES-G (the spec's 
 derivation and **not a proved statement** of this repository. Every result is a development calculation: no
 verdict, no certificate, never CERTIFIED. `d = 0` is not supported (the model has `1 ≤ d ≤ 4`). Example:
 `PYTHONPATH=python python3 examples/python/trajectory_seed.py`. Tests: `tests/test_trajectory.py`.
+
+One model at three levels of assurance: `PYTHONPATH=python python3 examples/python/sim_entry_journey.py` takes the chain
+of batch SIM (`docs/statements.md`), physical hopping `−1`, datum `δ₀`, time `1/10`, detector `+1`. It computes
+`|u(1/10, +1)|²` as (1) a development calculation of this front end on Taylor candidates of degree 2 and 8, (2) the
+exact arithmetic of the proved HOP-E (`oscint_cert.hop`; the certificate kind stays gated), and (3) it checks that
+these numbers are the endpoints of the frozen statements SIM-ENTRY-2 and SIM-ENTRY-8. Those two statements are
+proved in Lean (`OscInt.API.simEntryTwo`, `OscInt.API.simEntryEight`); their status and evidence are in
+`docs/STATUS.md`. Test: `tests/test_sim_journey.py`.
