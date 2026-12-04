@@ -2883,3 +2883,10 @@ paragraphs above are left as written and are read with these notes).
   kernel. The trust basis is the kernel's check, and the six replay kernels of the comparator.
 - Done after the post-proof reviews: the comparator, `comparator-SIM.json` against the freeze stamp, accepted by all six
   kernels (`docs/replay/2026-12-04-session22-SIM-integration-checks.txt`). Pending: the full replay.
+
+**Replayed on 2026-12-04** (`docs/replay/2026-12-04-session22-SIM-verify-all.txt`): `make verify-all` on eb0fb79,
+RESULT PASS. Each obligation, registered before the launch, was checked as an exact set: 357 modules by per-module
+`leanchecker`, the whole-library export accepted by six kernels, 136 of 136 statements, and 36 of 36 comparator
+configurations, among them `comparator-SIM.json`. SIM-ENTRY-2 and SIM-ENTRY-8 are therefore machine-checked as stated,
+with the scope of the clarifications above: one amplitude, at one time and one site, in the convention `u′ = i H u`
+with no diagonal term.
