@@ -1,0 +1,85 @@
+# Batch SIM integration checks (session 22), run by the lead in the main checkout
+# HEAD ed44386f03b932c735074b969c101d8fb276c7e6; tree clean: yes
+# lean Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release); bwrap bubblewrap 0.9.0
+
+## 2026-12-04T16:38:23Z lake build OscInt.API Blueprint Challenge
+⚠ [9437/9441] Replayed Challenge.SimEntry
+warning: Challenge/SimEntry.lean:10:8: declaration uses `sorry`
+warning: Challenge/SimEntry.lean:12:8: declaration uses `sorry`
+Build completed successfully (9441 jobs).
+exit 0
+
+## 2026-12-04T16:38:28Z lake env lean StatementTypes.lean (SIM lines and count)
+exit 0
+TYPE-OK lines: 136
+TYPE-OK OscInt.API.simEntryTwo : OscInt.Statements.SimEntryTwoStatement
+TYPE-OK OscInt.API.simEntryEight : OscInt.Statements.SimEntryEightStatement
+
+## 2026-12-04T16:38:34Z #print axioms (finals and parts)
+'OscInt.API.simEntryTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.simEntryEight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SimEntryAux.numeratorFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SimEntryAux.arithmeticFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SimEntryAux.dataFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SimEntryAux.massFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+
+## 2026-12-04T16:38:40Z leanchecker per module (rule 13)
+leanchecker OscInt.Statements.SimEntry: exit 0 output []
+leanchecker OscInt.Front.SimEntrySanity: exit 0 output []
+leanchecker Blueprint.SimEntry: exit 0 output []
+leanchecker OscInt.Front.SimEntryAssembly: exit 0 output []
+leanchecker OscInt.Front.SimEntryParts: exit 0 output []
+leanchecker OscInt.Front.SimEntryFinal: exit 0 output []
+
+## 2026-12-04T16:39:20Z tools/target/release/challenge check . comparator-SIM.json stamps/20261204T143951Z-b0ce22d0ae83
+challenge: export ./build/challenge/SIM.ndjson sha256 d212c43f71cd56450696bfa98a5c9dd87506992326f31006c8cda621006f6993
+challenge: export sha256 d212c43f71cd56450696bfa98a5c9dd87506992326f31006c8cda621006f6993 matches the stamped manifest
+Resolving dependencies
+Building OscInt
+⚠ [9136/9405] Replayed OscInt.Cusp.Implicit4
+warning: OscInt/Cusp/Implicit4.lean:131:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: OscInt/Cusp/Implicit4.lean:131:13: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:227:42: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Build completed successfully (9405 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OscInt.API.simEntryTwo, OscInt.API.simEntryEight, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from OscInt
+Running Lean paranoid kernel on solution
+Lean paranoid kernel accepts the solution
+Running lean4lean kernel on solution
+[anonymous]:thmDecl OscInt.SimEntryAux.numeratorFacts: lean4lean took 1030
+checked 37845 declarations
+lean4lean kernel accepts the solution
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running con-leche kernel on solution
+con-leche: accepted 37848 declarations (--verified)
+con-leche kernel accepts the solution
+Running con-ron kernel on solution
+con-ron: accepted 37848 declarations (--verified)
+con-ron kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+comparator: comparator-SIM.json accepted against stamps/20261204T143951Z-b0ce22d0ae83
+exit 0
+
+## 2026-12-04T16:44:03Z end; HEAD ed44386; tree clean: yes

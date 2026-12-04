@@ -2195,7 +2195,7 @@
     "the chain ℤ¹, offsets S = {+1, −1}, hopping 1 on both: (Hg)(x) = g(x − 1) + g(x + 1); u′ = iHu on ℓ²(ℤ) in the solution sense of FRG (IsSimChainSolution)",
     "u(0) = δ₀; time t = 1/10; detector site +1; no other hypothesis (a closed proposition)"
    ],
-   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/750, |Im u(1/10, +1) − 1/10| ≤ 1/750 and 1369/140625 ≤ |u(1/10, +1)|² ≤ 1444/140625 (HOP-E at N = 2)",
+   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/750, |Im u(1/10, +1) − 1/10| ≤ 1/750 and 1369/140625 ≤ |u(1/10, +1)|² ≤ 1444/140625 (HOP-E at N = 2) — this one amplitude only, in the convention u′ = iHu with no diagonal term (a constant energy shift changes the Re and Im clauses, not |u|²; docs/statements.md, Batch SIM, clarifications)",
    "rate": "— (finite-time enclosure, exact rational endpoints)",
    "uniform_over": "— (one model, one time, one site)",
    "smoothness": "—",
@@ -2212,7 +2212,7 @@
     "the chain ℤ¹, offsets S = {+1, −1}, hopping 1 on both: (Hg)(x) = g(x − 1) + g(x + 1); u′ = iHu on ℓ²(ℤ) in the solution sense of FRG (IsSimChainSolution)",
     "u(0) = δ₀; time t = 1/10; detector site +1; no other hypothesis (a closed proposition)"
    ],
-   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/708750000000, |Im u(1/10, +1) − 143281199/1440000000| ≤ 1/708750000000 and |u(1/10, +1)|² between 1273149896618849362367881/128595600000000000000000000 and 1273149896691063086663881/128595600000000000000000000 (HOP-E at N = 8)",
+   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/708750000000, |Im u(1/10, +1) − 143281199/1440000000| ≤ 1/708750000000 and |u(1/10, +1)|² between 1273149896618849362367881/128595600000000000000000000 and 1273149896691063086663881/128595600000000000000000000 (HOP-E at N = 8) — this one amplitude only, in the convention u′ = iHu with no diagonal term (a constant energy shift changes the Re and Im clauses, not |u|²; docs/statements.md, Batch SIM, clarifications)",
    "rate": "— (finite-time enclosure, exact rational endpoints)",
    "uniform_over": "— (one model, one time, one site)",
    "smoothness": "—",

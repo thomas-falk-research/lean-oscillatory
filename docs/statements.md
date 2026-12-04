@@ -2867,3 +2867,19 @@ left as written and are read with these notes).
 `OscInt/Front/SimEntryFinal.lean`, from the parts in `OscInt/Front/SimEntryParts.lean` and the assembly on the proved
 HOP-E). The numerators `A₂(+1) = 20 i` and `A₈(+1) = 401187357200 i` are evaluated by the kernel (`decide`); the rest
 is exact arithmetic. Replay and post-proof reviews pending.
+
+**Clarifications of 2026-12-04, after the post-proof reviews** (`review/2026-12-04-SIM-post-proof-answers.md`; the
+paragraphs above are left as written and are read with these notes).
+- Phase convention. The statements are about the generator they name, `(H g)(x) = g(x − 1) + g(x + 1)` with no diagonal
+  term, in the convention `u′ = i H u`. A constant energy shift multiplies the amplitude by a phase. Under it the
+  probability clauses do not change, but the Re and Im clauses do. In particular, the chain of batch LS
+  (`i u′ + Δu = 0` with `Δ = H − 2`) gives at the same datum, time and site `e^{−2it} · i J₁(2t) ≈ 0.01977 + 0.09752 i`.
+  That value violates the amplitude clauses of both statements and satisfies their probability clauses. Only
+  `|u(1/10, +1)|²` is independent of this choice.
+- The range ends of the clarification after the pre-proof review, to more digits (bisection by the lead and by a
+  referee, which agree): SIM-ENTRY-2 stays true for `h(−1) = β` exactly when `β ∈ [−2.65489, 2.67860]`, and for times
+  `t ∈ [0.0991533, 0.1018609]`.
+- "Evaluated by the kernel (`decide`)": plain `decide` evaluates the recurrence in the elaborator and again in the
+  kernel. The trust basis is the kernel's check, and the six replay kernels of the comparator.
+- Done after the post-proof reviews: the comparator, `comparator-SIM.json` against the freeze stamp, accepted by all six
+  kernels (`docs/replay/2026-12-04-session22-SIM-integration-checks.txt`). Pending: the full replay.
