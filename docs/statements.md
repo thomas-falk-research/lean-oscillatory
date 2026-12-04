@@ -2835,3 +2835,29 @@ Prior art. The method is the truncated Taylor series of `e^{itH}` with the remai
 (classical; in the repository FRG-T and HOP-E), and the closed form `iˣ Jₓ(2t)` for the nearest-neighbour chain is
 standard (the continuous-time quantum walk on the line; e.g. Childs, Farhi and Gutmann, Quantum Inf. Process. 1, 35–43,
 2002). Nothing is claimed as new.
+
+**Clarifications of 2026-12-04, after the blind pre-proof review** (`review/2026-12-04-SIM-preproof-answers.md`; the
+Lean text is frozen and unchanged, and so is the header of `OscInt/Statements/SimEntry.lean`; the paragraphs above are
+left as written and are read with these notes).
+- What the statements cannot see, corrected. The paragraph above names two mutations and says every other mutation
+  *in the record* is rejected; that is true of the record, but the record is small, and the impression that the two
+  are the only blind spots is wrong. Each statement constrains the model through one number only, `u(1/10, +1)`, to a
+  box of half-width `r` around `P` (`1/750` for SIM-ENTRY-2, `1/708750000000` for SIM-ENTRY-8); any model whose
+  amplitude there lands in the box satisfies it. At the width of SIM-ENTRY-2 that number is essentially the first-order
+  term `i t h(+1)`. Found by the referees and re-checked by the lead with exact Taylor sums and a tail bound
+  (scratch, not in the tree): SIM-ENTRY-2 stays true for a backward hopping `h(−1) = β` with `h(+1) = 1` for every
+  real `β` from about `−2.655` to `2.679` (Hermitian or not; e.g. `β = 0`, `−1`, `2`; also `β = i`), for the stencils
+  `{+1, +2}`, `{±1, +3}` and `{±1, −2}`, for an on-site term `±1/10`, for the hopping `101/100` on both offsets, for
+  the datum `δ₀ + δ₄`, and for every time from about `0.09915` to `0.10186`. SIM-ENTRY-8 rejects all of these, but
+  stays true for changes that reach the detector only after eight or more hops: the datum `δ₀ + δ₉` (but not
+  `δ₀ + δ₈`), the extra offset `+9` (but not `+8`), and times within about `10⁻¹²` of `1/10`. The Hermitian addition
+  `{±3}` is rejected by both. In general a statement at one time and one site cannot see what lies outside the light
+  cone of its precision; the statements are exactly as strong as one enclosed amplitude, and are claimed as no more.
+- The probability clauses add little to the amplitude clauses. The lower end is exactly `(|P| − r)²`, and it follows
+  from `|Im u − Im P| ≤ r` since `Im P − r > 0`; the upper end `(|P| + r)²` only trims the corner bound
+  `(|P| + r)² + r²` of the rectangle. They are kept because they are the form in which the claim is stated for users.
+- Wording of the frozen header: "the times `t = 1/10`" is one time; "nothing else of the repository" omits `LatticeL2`
+  (batch LS) and the import of `FiniteRangePropagation` (batch PRP), whose definitions the statements do not use.
+- The sanity layer's constant curve has value `0` at the detector, so it violates the imaginary-part clause and the
+  lower probability clause, not the upper one; the docstrings of `OscInt/Front/SimEntrySanity.lean` said "both
+  probability clauses" and were corrected after this review (the theorems were unchanged).

@@ -12,8 +12,8 @@ The two statements of `OscInt/Statements/SimEntry.lean` are closed propositions 
 definitions they unfold to and the relations between them (lessons 33, 38, 44, 47; rules 8 and 9):
 * form A, on the definitions: the offset set is exactly `{+1, −1}` (two elements, closed under negation, without `0`
   and `±2`), and the operator of `IsSimChainSolution` is `(H g)(x) = g(x − 1) + g(x + 1)`;
-* bite of the solution notion: the constant curve `δ₀` is not a solution, and it violates every clause that
-  depends on `u(1/10, +1)` except `|Re u| ≤ …` (both parts are needed: the conclusion is not true of every curve);
+* bite of the solution notion: the constant curve `δ₀` is not a solution, and it violates the imaginary-part clause
+  and the lower probability clause at `u(1/10, +1)` (both parts are needed: the conclusion is not true of every curve);
 * form B: each statement constant, as the only hypothesis, gives a solution with `Im u(1/10, +1) > 0` (the sign the
   physical convention `H_phys = −H` must produce), and SIM-ENTRY-8 implies SIM-ENTRY-2 (the intervals are nested).
 
@@ -74,8 +74,8 @@ theorem const_not_solution : ¬ IsSimChainSolution (fun _ => lp.single 2 0 1) :=
   norm_num at hx
   exact Complex.I_ne_zero hx.symm
 
-/-- The constant curve `δ₀` violates the imaginary-part and both probability clauses of SIM-ENTRY-2 at `(1/10, +1)`
-(its value there is `0`): the conclusions are not true of every curve. -/
+/-- The constant curve `δ₀` violates the imaginary-part clause and the lower probability clause of SIM-ENTRY-2 at
+`(1/10, +1)` (its value there is `0`): the conclusions are not true of every curve. -/
 theorem const_violates_two :
     ¬ |((fun _ => lp.single 2 0 1 : ℝ → LatticeL2 1) (1 / 10) (fun _ => 1)).im - 1 / 10| ≤ 1 / 750 ∧
       ¬ (1369 / 140625 : ℝ) ≤ ‖(fun _ => lp.single 2 0 1 : ℝ → LatticeL2 1) (1 / 10) (fun _ => 1)‖ ^ 2 := by

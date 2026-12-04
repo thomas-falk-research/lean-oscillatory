@@ -21,6 +21,10 @@ answered (`review/2026-12-02-CONE-post-proof-answers.md`); replayed on 2026-12-0
 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, six kernels, 134 of 134 statements, 35 of 35
 comparator configurations), so the five entries are machine-checked as stated. No existing entry changes.
 
+Batch SIM (`OscInt/Statements/SimEntry.lean`, stamp `stamps/20261204T143951Z-b0ce22d0ae83`): two new entries, SIM-ENTRY-2
+and SIM-ENTRY-8, concrete instances of HOP-E on the chain, stated and frozen on 2026-12-04; blind review pending, not
+proved. No existing entry changes.
+
 ### Other changes (session 21)
 
 - `tools/release_pins.py`: `record-release` and `rewrite` are one journaled transaction over the managed pin lines, the
