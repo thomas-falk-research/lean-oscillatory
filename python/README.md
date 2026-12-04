@@ -409,3 +409,30 @@ Tests: `tests/test_workflow.py` and `tests/test_worker.py` (in CI's unittest lin
 `docs/dev/residual-evaluator-spec.md` (specification version 0). It is a development-only backend: an exact calculator
 that issues no verdict and no certificate and defines no certificate kind. It is not part of the certificate contract,
 `check` never calls it, and nothing it prints is machine-checked. Tests: `tests/test_residual.py`.
+
+### Typed front end for the residual evaluator (development only)
+
+`oscint_cert/trajectory.py` (import `oscint_cert.trajectory`; not exported from `oscint_cert`; standard library only,
+NumPy values accepted by duck typing and never imported) builds the evaluator's input from typed data and runs the
+frozen evaluator in process (`residual.evaluate`, unchanged). `build_request(stencil, t, datum, candidate, *,
+digits=6, degree=None, float_conversion=None, allow_binary_float=False)` takes an `InfiniteStencil` (h of `u′ = iHu`;
+`from_physical_hamiltonian` for `iψ′ = H_phys ψ`), an exact signed time, an exact datum `{site: value}` and a candidate
+`{site: [c_0, …, c_N]}` meaning `V(s) = Σ_j s^j v_j` with `v_j(site) = c_j` (a Gaussian value is a tuple `(re, im)`);
+`.to_bytes()` gives the canonical `oscint-residual-input/0` bytes (the tests regenerate 39 frozen fixture inputs byte
+for byte). Physical inputs must be exact: a float is refused unless `allow_binary_float=True`, which takes its exact
+binary value. Floats in the candidate need an explicit `FloatConversion.exact_binary()` or
+`FloatConversion.rational_approx(max_denominator)`: rounding the candidate is legitimate because the residual is
+recomputed exactly for the candidate as rounded. NaN, infinities, bools, `Decimal`, duplicate sites and ambiguous
+shapes are refused. `evaluate_trajectory(request, *, site=None, radius="gram", tolerance=None, sqrt_digits=30)`
+returns a `TrajectoryResult` with separate fields: `input_validity` (`valid`, `invalid`, `over-cap`), `calculation`
+(`development-calculation` or `not-evaluated`), the exact `quantities` of the evaluator, for a queried site the
+`amplitude` (centre `c = V(1, x)`, radius `R` = `radius_gram` or `radius_l1`, outward rational bounds on `|c|` by
+integer square roots, and when `‖f‖² = 1` the probability interval `[max(0, |c| − R)², min(1, |c| + R)²]` enclosed
+from outside), and a `tolerance` check (`probability-width` or `amplitude-radius`: `met`, `not-met` or
+`not-applicable`).
+
+What it does not guarantee: reading `R` as a bound on `‖u(t) − V(1)‖`, and hence the amplitude disk and the
+probability interval, rests on the global-residual derivation RES-G (the spec's appendix A), which is a paper
+derivation and **not a proved statement** of this repository. Every result is a development calculation: no
+verdict, no certificate, never CERTIFIED. `d = 0` is not supported (the model has `1 ≤ d ≤ 4`). Example:
+`PYTHONPATH=python python3 examples/python/trajectory_seed.py`. Tests: `tests/test_trajectory.py`.
