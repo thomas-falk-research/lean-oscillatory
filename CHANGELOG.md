@@ -21,6 +21,21 @@ answered (`review/2026-12-02-CONE-post-proof-answers.md`); replayed on 2026-12-0
 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, six kernels, 134 of 134 statements, 35 of 35
 comparator configurations), so the five entries are machine-checked as stated. No existing entry changes.
 
+### Other changes (session 21)
+
+- `tools/release_pins.py`: `record-release` and `rewrite` are one journaled transaction over the managed pin lines, the
+  release's commit record and the git index, with a `recover` subcommand; refusals, the record rule and the scope guard
+  are unchanged. Known limits are in the tool's documentation ("Not guaranteed").
+- `python/oscint_cert/rational.py`: an import-time fix for Python 3.11 (integer representation limits read as
+  attributes). No certificate, contract or verdict changes; the package version stays 0.5.0.
+- A residual evaluator, for development only, in both checker packages (`python/oscint_cert/residual.py`,
+  `rust/oscint-cert/src/residual.rs`; specification `docs/dev/residual-evaluator-spec.md`, version 0, with fixtures). It
+  issues no verdict and no certificate, defines no certificate kind, and nothing is machine-checked by it.
+- `make inventory` and a preflight in `verify_all`: a read-only inventory of build products whose source is gone.
+- The Lean setup action installs its apt packages through a bounded retry script that fails closed.
+- `tools/check_docs.py` looks for cited paths in the history of HEAD, not of every local branch.
+- `tools/check_comparator_jobs.py`: a read-only auditor of the comparator jobs of a `verify` run.
+
 ## v0.8.0 — 2026-12-02
 
 A minor release (prepared; the owner publishes). Before 1.0.0 a minor release may change statements; this one changes no

@@ -1,5 +1,5 @@
-# anchors/ots/LOG.txt: written by tools/ots_anchor.py check at 2026-12-03T13:11:55Z
-# 118 anchored and checked, 0 pending, 0 failed. A block time dates a manifest to within about two hours.
+# anchors/ots/LOG.txt: written by tools/ots_anchor.py check at 2026-12-04T07:05:25Z
+# 120 anchored and checked, 0 pending, 0 failed. A block time dates a manifest to within about two hours.
 # Trust: the opentimestamps library, the explorers mempool.space and blockstream.info, and the network path to them.
 20261105T203058Z-7516eb518dce manifest.a.pool.ots: OK; manifest sha256 c4e57af73da3b41e00e77e7483e44dd54e0cf5396daedfd0c11d010a980785d0; original proof sha256 a6a71fbf17a3d270adf4c9b6b024b0d1e239972f2f05c4dfaff20b44fa56966d; upgraded proof sha256 a2e27b3a770bb8327d5048f73c96690db2c8a72de34a6c8e6525b7eb6dc49eaf
     block 974708: mempool.space: match (block time 2026-11-05T20:51:13Z); blockstream.info: match (block time 2026-11-05T20:51:13Z)
@@ -237,3 +237,7 @@
     block 978505: mempool.space: match (block time 2026-12-02T18:38:57Z); blockstream.info: match (block time 2026-12-02T18:38:57Z)
 20261202T180034Z-4ba28023dd56 manifest.b.pool.ots: OK; manifest sha256 48cc8d677c379f6e79dcdb64373f25de4674a375c6ecd5a422704e425e56d587; original proof sha256 99f31a6399cd482fc504f7ca34c0102235c5dab931e9507a12bb81a548ab490d; upgraded proof sha256 5938fbaa607b0b60a56cff80f9988053234b848dafc1a4ced39c3aa049eb7c2f
     block 978507: mempool.space: match (block time 2026-12-02T18:40:56Z); blockstream.info: match (block time 2026-12-02T18:40:56Z)
+20261203T195933Z-bc44c41bd1fc manifest.a.pool.ots: OK; manifest sha256 bc2f7c06264e10b9ba39d88e858bb7375a009f88f82caedec3a6f878654b7144; original proof sha256 3b203ef25d51ab881252f143de6e76242ef16d4d06b130b43a5e0eb9ee07a079; upgraded proof sha256 517a689672400baf5cbd37790efb69a324fea68fefc230a0426ef9f233bf5a40
+    block 978677: mempool.space: match (block time 2026-12-04T00:00:44Z); blockstream.info: match (block time 2026-12-04T00:00:44Z)
+20261203T195933Z-bc44c41bd1fc manifest.b.pool.ots: OK; manifest sha256 bc2f7c06264e10b9ba39d88e858bb7375a009f88f82caedec3a6f878654b7144; original proof sha256 0dc6246b5a14666e9f36520d6438a757e06c6a1e641b0f12d701601f7c44871d; upgraded proof sha256 f4c4d92ce8c8839a2fbab57d84f570d4dcaab54c6fb70d4ddca4eeaffec0caf8
+    block 978682: mempool.space: match (block time 2026-12-04T01:16:26Z); blockstream.info: match (block time 2026-12-04T01:16:26Z)
