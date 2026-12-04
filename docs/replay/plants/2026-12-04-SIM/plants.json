@@ -1,0 +1,359 @@
+[
+ {
+  "plant": "base",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "unmutated model (positive control)",
+  "verdict": "TRUE",
+  "refuted_by": {},
+  "mp_value": "0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "base",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "unmutated model (positive control)",
+  "verdict": "TRUE",
+  "refuted_by": {},
+  "mp_value": "0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "x0",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "detector 0 instead of +1",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(0.9900249722395764+0j)",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "x0",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "detector 0 instead of +1",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(0.9900249722395764+0j)",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "x2",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "detector +2 instead of +1",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(-0.004983354152783563+0j)",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "x2",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "detector +2 instead of +1",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(-0.004983354152783563+0j)",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "xm1",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "detector -1 instead of +1 (mirror symmetry)",
+  "verdict": "TRUE",
+  "refuted_by": {},
+  "mp_value": "0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "xm1",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "detector -1 instead of +1 (mirror symmetry)",
+  "verdict": "TRUE",
+  "refuted_by": {},
+  "mp_value": "0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "t2",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "time 1/5 instead of 1/10",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.19602657795531875j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "t2",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "time 1/5 instead of 1/10",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.19602657795531875j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "tneg",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "time -1/10 instead of 1/10",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "-0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "tneg",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "time -1/10 instead of 1/10",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "-0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "h2",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "hopping 2 on both offsets",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.19602657795531875j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "h2",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "hopping 2 on both offsets",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.19602657795531875j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "hneg",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "hopping -1 (physical sign H_phys = H read as H)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "-0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "hneg",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "hopping -1 (physical sign H_phys = H read as H)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "-0.099500832639236j",
+  "evidence": "B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)"
+ },
+ {
+  "plant": "t0",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "time 0",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0j",
+  "evidence": "exact: u(0) = datum"
+ },
+ {
+  "plant": "t0",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "time 0",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0j",
+  "evidence": "exact: u(0) = datum"
+ },
+ {
+  "plant": "datum1",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "datum delta_{+1} instead of delta_0",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(0.9900249722395764+0j)",
+  "evidence": "translation invariance + B"
+ },
+ {
+  "plant": "datum1",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "datum delta_{+1} instead of delta_0",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "(0.9900249722395764+0j)",
+  "evidence": "translation invariance + B"
+ },
+ {
+  "plant": "datum2",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "datum 2 delta_0 (not unit)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.199001665278472j",
+  "evidence": "linearity + B"
+ },
+ {
+  "plant": "datum2",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "datum 2 delta_0 (not unit)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.199001665278472j",
+  "evidence": "linearity + B"
+ },
+ {
+  "plant": "oneside",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "offset set {+1} only (missing opposite hop)",
+  "verdict": "TRUE",
+  "refuted_by": {},
+  "mp_value": "0.1j",
+  "evidence": "exact explicit solution u(t,k) = (it)^k/k! (k>=0) + FRG-E uniqueness"
+ },
+ {
+  "plant": "oneside",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "offset set {+1} only (missing opposite hop)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.1j",
+  "evidence": "exact explicit solution u(t,k) = (it)^k/k! (k>=0) + FRG-E uniqueness"
+ },
+ {
+  "plant": "swapReIm",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "Re and Im roles swapped",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": true,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "0.099500832639236j",
+  "evidence": "B on the unmutated model"
+ },
+ {
+  "plant": "noFact",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "centre without N! (A_2/(bD)^2 = i/5)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": true
+  },
+  "mp_value": "0.099500832639236j",
+  "evidence": "B on the unmutated model"
+ },
+ {
+  "plant": "den20",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "centre with denominator 20 in place of 200 (i)",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": true,
+   "prob": false
+  },
+  "mp_value": "0.099500832639236j",
+  "evidence": "B on the unmutated model"
+ },
+ {
+  "plant": "narrow",
+  "statement": "SIM-ENTRY-2",
+  "mutation": "probability interval narrowed to (1/10)^2 +- 10^-6",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": false,
+   "prob": true
+  },
+  "mp_value": "0.099500832639236j",
+  "evidence": "B on the unmutated model"
+ },
+ {
+  "plant": "narrow8",
+  "statement": "SIM-ENTRY-8",
+  "mutation": "SIM-ENTRY-8 interval shifted by its width",
+  "verdict": "FALSE",
+  "refuted_by": {
+   "re": false,
+   "im": false,
+   "prob": true
+  },
+  "mp_value": "0.099500832639236j",
+  "evidence": "B on the unmutated model"
+ }
+]

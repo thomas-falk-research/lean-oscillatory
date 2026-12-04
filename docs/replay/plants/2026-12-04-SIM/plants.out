@@ -1,0 +1,29 @@
+base      SIM-ENTRY-2  TRUE      unmutated model (positive control)  refuted_by={}
+base      SIM-ENTRY-8  TRUE      unmutated model (positive control)  refuted_by={}
+x0        SIM-ENTRY-2  FALSE     detector 0 instead of +1  refuted_by={'re': True, 'im': True, 'prob': True}
+x0        SIM-ENTRY-8  FALSE     detector 0 instead of +1  refuted_by={'re': True, 'im': True, 'prob': True}
+x2        SIM-ENTRY-2  FALSE     detector +2 instead of +1  refuted_by={'re': True, 'im': True, 'prob': True}
+x2        SIM-ENTRY-8  FALSE     detector +2 instead of +1  refuted_by={'re': True, 'im': True, 'prob': True}
+xm1       SIM-ENTRY-2  TRUE      detector -1 instead of +1 (mirror symmetry)  refuted_by={}
+xm1       SIM-ENTRY-8  TRUE      detector -1 instead of +1 (mirror symmetry)  refuted_by={}
+t2        SIM-ENTRY-2  FALSE     time 1/5 instead of 1/10  refuted_by={'re': False, 'im': True, 'prob': True}
+t2        SIM-ENTRY-8  FALSE     time 1/5 instead of 1/10  refuted_by={'re': False, 'im': True, 'prob': True}
+tneg      SIM-ENTRY-2  FALSE     time -1/10 instead of 1/10  refuted_by={'re': False, 'im': True, 'prob': False}
+tneg      SIM-ENTRY-8  FALSE     time -1/10 instead of 1/10  refuted_by={'re': False, 'im': True, 'prob': False}
+h2        SIM-ENTRY-2  FALSE     hopping 2 on both offsets  refuted_by={'re': False, 'im': True, 'prob': True}
+h2        SIM-ENTRY-8  FALSE     hopping 2 on both offsets  refuted_by={'re': False, 'im': True, 'prob': True}
+hneg      SIM-ENTRY-2  FALSE     hopping -1 (physical sign H_phys = H read as H)  refuted_by={'re': False, 'im': True, 'prob': False}
+hneg      SIM-ENTRY-8  FALSE     hopping -1 (physical sign H_phys = H read as H)  refuted_by={'re': False, 'im': True, 'prob': False}
+t0        SIM-ENTRY-2  FALSE     time 0  refuted_by={'re': False, 'im': True, 'prob': True}
+t0        SIM-ENTRY-8  FALSE     time 0  refuted_by={'re': False, 'im': True, 'prob': True}
+datum1    SIM-ENTRY-2  FALSE     datum delta_{+1} instead of delta_0  refuted_by={'re': True, 'im': True, 'prob': True}
+datum1    SIM-ENTRY-8  FALSE     datum delta_{+1} instead of delta_0  refuted_by={'re': True, 'im': True, 'prob': True}
+datum2    SIM-ENTRY-2  FALSE     datum 2 delta_0 (not unit)  refuted_by={'re': False, 'im': True, 'prob': True}
+datum2    SIM-ENTRY-8  FALSE     datum 2 delta_0 (not unit)  refuted_by={'re': False, 'im': True, 'prob': True}
+oneside   SIM-ENTRY-2  TRUE      offset set {+1} only (missing opposite hop)  refuted_by={}
+oneside   SIM-ENTRY-8  FALSE     offset set {+1} only (missing opposite hop)  refuted_by={'re': False, 'im': True, 'prob': True}
+swapReIm  SIM-ENTRY-2  FALSE     Re and Im roles swapped  refuted_by={'re': True, 'im': True, 'prob': False}
+noFact    SIM-ENTRY-2  FALSE     centre without N! (A_2/(bD)^2 = i/5)  refuted_by={'re': False, 'im': True, 'prob': True}
+den20     SIM-ENTRY-2  FALSE     centre with denominator 20 in place of 200 (i)  refuted_by={'re': False, 'im': True, 'prob': False}
+narrow    SIM-ENTRY-2  FALSE     probability interval narrowed to (1/10)^2 +- 10^-6  refuted_by={'re': False, 'im': False, 'prob': True}
+narrow8   SIM-ENTRY-8  FALSE     SIM-ENTRY-8 interval shifted by its width  refuted_by={'re': False, 'im': False, 'prob': True}

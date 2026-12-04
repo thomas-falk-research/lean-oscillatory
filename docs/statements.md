@@ -2763,3 +2763,73 @@ is only a finite-time form with the explicit constant `1`, the rate `B_q` read o
 majorant, proved in Lean. The Bessel identity of item 2 is Graf's addition theorem with order `0` (DLMF §10.23),
 continued to a complex angle; the lead checked it numerically at 60 digits (6 cases, `mpmath`), which is not a proof.
 Nothing is claimed as new.
+
+## Batch SIM: two concrete enclosures of the chain dynamics at one time and one site (session 22, 2026-12-04)
+
+Order. The statements in `OscInt/Statements/SimEntry.lean`, a sanity layer (`OscInt/Front/SimEntrySanity.lean`),
+planted controls by exact computation (`docs/replay/plants/2026-12-04-SIM/`), a challenge file and a comparator
+(`Challenge/SimEntry.lean`, `comparator-SIM.json`), frozen and stamped before the blind pre-proof reviews. Requested by
+the owner in the Session 22 instruction of 2026-12-04 (work item S0-A: "propose a narrowly scoped concrete statement
+… prepare … in the repository's required order; only then write the proof"); the suggested identifier there was
+SIM-ENTRY-2, with the N = 8 instance as an optional second step. The design is the lead's; the research packet of the
+same date proposed the probability clause of SIM-ENTRY-2 and the endpoints of both.
+
+Why. Every proved statement of the finite-range batches is general: it quantifies over the dimension, the stencil, the
+hopping, the datum, the time and the site. A user who wants a number for one model must instantiate them and do the
+arithmetic, and nothing in the repository's registry says that this was done for any model. SIM-ENTRY-2 and SIM-ENTRY-8
+are the first registered statements that name one model, one time, one site and rational endpoints, so that the claim
+"for this lattice dynamics, `|u(1/10, +1)|²` lies in this interval" is a frozen proposition with a comparator, not
+prose. Mathematically they are instances of HOP-E (`HopEntryStatement`, proved: `OscInt.API.hopEntry`); they add no
+new mathematics. The repository's sanity layers already contain proved instances of HOP-E on the same chain at other
+times and sites (`OscInt.API.ChebPropagationSanity.pm_eighth`, `t = 1/8`, `N = 2`; `pm_one`, `t = 1`, `N = 6`); those
+are tests of other statements, not registered claims, and they have no probability clause.
+
+Notation (batch FRG unchanged). `simChainOffsets = {+1, −1}` as lattice vectors `Fin 1 → ℤ`; the hopping is `1` on both,
+so `(H g)(x) = g(x − 1) + g(x + 1)`; `IsSimChainSolution u` is `IsFiniteRangeSolution 1 simChainOffsets (fun _ => 1) δ₀ u`
+with `δ₀ = lp.single 2 0 1`. The detector site `+1` is `fun _ => 1`; the time `1/10` is a real number.
+
+**SIM-ENTRY-2.** There is exactly one `u : ℝ → ℓ²(ℤ)` with `IsSimChainSolution u`, and every such `u` satisfies
+`|Re u(1/10, +1)| ≤ 1/750`, `|Im u(1/10, +1) − 1/10| ≤ 1/750` and `1369/140625 ≤ |u(1/10, +1)|² ≤ 1444/140625`.
+
+**SIM-ENTRY-8.** There is exactly one such `u`, and every such `u` satisfies `|Re u(1/10, +1)| ≤ 1/708750000000`,
+`|Im u(1/10, +1) − 143281199/1440000000| ≤ 1/708750000000` and
+`1273149896618849362367881/128595600000000000000000000 ≤ |u(1/10, +1)|² ≤ 1273149896691063086663881/128595600000000000000000000`.
+
+Where the numbers come from (re-derived by the lead with a literal transcription of the frozen `gaussWalk`,
+`gaussTaylorNum`, `gaussMass` and `hopRadius` in exact rational arithmetic; record
+`docs/replay/plants/2026-12-04-SIM/`). HOP-E with `d = 1`, `S = simChainOffsets`, `c = 1` (Gaussian integers),
+`D = 1`, `a = 1`, `b = 10`, `y = 0`, `x = +1`. For `N = 2`: `W₀(+1) = 0`, `W₁(+1) = 1`, `W₂(+1) = 0`; `A₂(+1) = 20i`;
+centre `P = 20i/(10² · 2!) = i/10`; mass `M′ = 2`; radius `r = (2/10)³/3! = 1/750`; `|P| = 1/10`, so
+`(|P| − r)² = (74/750)² = 1369/140625` and `min(1, |P| + r)² = (76/750)² = 1444/140625`. For `N = 8`:
+`A₈(+1) = 401187357200 i`, denominator `10⁸ · 8! = 4032000000000`, centre `143281199 i/1440000000`,
+`r = (2/10)⁹/9! = 1/708750000000`, and the squares of `|P| ∓ r`. In both cases `P` is purely imaginary, so `|P|` is
+rational and the HOP-E ends are the squares above with no rounding. Independent check: on this chain
+`u(t, x) = iˣ Jₓ(2t)` (the generating function of the Bessel functions), so `u(1/10, +1) = i J₁(1/5)`; the alternating
+series of `J₁(1/5)` bracketed in exact rationals, and `mpmath` 1.3.0 at 50 digits (`0.0995008326…`), lie inside both
+enclosures. That identity is used only as a test oracle; neither statement depends on it.
+
+Modelling choices and what is omitted. The infinite lattice `ℤ` only: no finite device, open or periodic box, and no
+truncation (the solution notion is FRG's on all of `ℓ²(ℤ)`). The sign convention is the repository's `u′ = i H u`;
+the physical `i ψ′ = H_phys ψ` is `H_phys = −H`, nearest-neighbour hopping `−1`. One time, one site, one datum; no
+uniformity in any of them. The existence-and-uniqueness conjunct is FRG-E's for these data and is kept so that neither
+statement is vacuous. Nothing here concerns a program: no certificate kind, no checker output and no evaluator is
+bound to these statements (the HOP-E certificate kind stays gated).
+
+What the statements cannot see (exact plant record, `docs/replay/plants/2026-12-04-SIM/`). The detector `−1` in place
+of `+1`: `u(t, −1) = u(t, +1)` by mirror symmetry, so both statements stay true (no data can refute this mutation).
+At the precision of SIM-ENTRY-2, the one-sided offset set `{+1}` (hopping `1`): for it the solution is
+`u(t, k) = (it)^k/k!` for `k ≥ 0`, so `u(1/10, +1) = i/10`, which satisfies every clause of SIM-ENTRY-2; SIM-ENTRY-8
+is false for it. Every other mutation in the record (detector `0` or `+2`; time `1/5`, `−1/10` or `0`; hopping `2` or
+`−1`; datum `δ₊₁` or `2δ₀`; the centre without `N!` or with denominator `20`; real and imaginary parts swapped; a
+probability interval narrowed to `(1/10)² ± 10⁻⁶`; the SIM-ENTRY-8 interval shifted by its width) makes both statements
+false, or the only one it applies to. The amplitude clauses are what reject the time `−1/10` and the hopping `−1`: the
+squared modulus is the same for `±t` and for `±h`.
+
+The sanity layer compiles the implication SIM-ENTRY-8 ⇒ SIM-ENTRY-2 before the freeze (the intervals are nested:
+`1/10 − 143281199/1440000000 = 718801/1440000000 < 1/750 − 1/708750000000`); it proves neither statement and does not
+use `hopEntry` or FRG-E.
+
+Prior art. The method is the truncated Taylor series of `e^{itH}` with the remainder bound `(|t| M)^{N+1}/(N+1)!`
+(classical; in the repository FRG-T and HOP-E), and the closed form `iˣ Jₓ(2t)` for the nearest-neighbour chain is
+standard (the continuous-time quantum walk on the line; e.g. Childs, Farhi and Gutmann, Quantum Inf. Process. 1, 35–43,
+2002). Nothing is claimed as new.
