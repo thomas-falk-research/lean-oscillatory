@@ -2784,6 +2784,8 @@ new mathematics. The repository's sanity layers already contain proved instances
 times and sites (`OscInt.API.ChebPropagationSanity.pm_eighth`, `t = 1/8`, `N = 2`; `pm_one`, `t = 1`, `N = 6`); those
 are tests of other statements, not registered claims, and they have no probability clause.
 
+**Frozen on 2026-12-04** (stamp `stamps/20261204T143951Z-b0ce22d0ae83`, commit b0ce22d; pins in the commit that follows it). From here on the two statements are claims of the repository in the sense of `docs/STATUS.md`: stated and frozen, not proved.
+
 Notation (batch FRG unchanged). `simChainOffsets = {+1, −1}` as lattice vectors `Fin 1 → ℤ`; the hopping is `1` on both,
 so `(H g)(x) = g(x − 1) + g(x + 1)`; `IsSimChainSolution u` is `IsFiniteRangeSolution 1 simChainOffsets (fun _ => 1) δ₀ u`
 with `δ₀ = lp.single 2 0 1`. The detector site `+1` is `fun _ => 1`; the time `1/10` is a real number.
