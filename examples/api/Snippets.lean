@@ -545,10 +545,10 @@ example : HopTailStatement := OscInt.API.hopTail
 
 /-! ### SIM-ENTRY-2: The chain `u′ = i H u`, `(H g)(x) = g(x − 1) + g(x + 1)`, `u(0) = δ₀`, has exactly one solution, and every solution satisfies at `t = 1/10` and the site `+1`: `|Re u| ≤ 1/750`, `|Im u − 1/10| ≤ 1/750` and `1369/140625 ≤ |u|² ≤ 1444/140625`. -/
 
-example (h : SimEntryTwoStatement) : SimEntryTwoStatement := h
+example : SimEntryTwoStatement := OscInt.API.simEntryTwo
 
 /-! ### SIM-ENTRY-8: The chain `u′ = i H u`, `(H g)(x) = g(x − 1) + g(x + 1)`, `u(0) = δ₀`, has exactly one solution, and every solution satisfies at `t = 1/10` and the site `+1`: `|Re u| ≤ 1/708750000000`, `|Im u − 143281199/1440000000| ≤ 1/708750000000` and `|u|²` between `1273149896618849362367881/128595600000000000000000000` and `1273149896691063086663881/128595600000000000000000000`. -/
 
-example (h : SimEntryEightStatement) : SimEntryEightStatement := h
+example : SimEntryEightStatement := OscInt.API.simEntryEight
 
 end OscIntSnippets

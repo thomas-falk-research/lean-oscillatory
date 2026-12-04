@@ -22,8 +22,9 @@ answered (`review/2026-12-02-CONE-post-proof-answers.md`); replayed on 2026-12-0
 comparator configurations), so the five entries are machine-checked as stated. No existing entry changes.
 
 Batch SIM (`OscInt/Statements/SimEntry.lean`, stamp `stamps/20261204T143951Z-b0ce22d0ae83`): two new entries, SIM-ENTRY-2
-and SIM-ENTRY-8, concrete instances of HOP-E on the chain, stated and frozen on 2026-12-04; blind review pending, not
-proved. No existing entry changes.
+and SIM-ENTRY-8, concrete instances of HOP-E on the chain, stated and frozen on 2026-12-04; pre-proof answers stamped
+`stamps/20261204T152441Z-2510460a7767`; proved in Lean on 2026-12-04 (route `docs/proof-SIM.md`; final theorems
+`OscInt.API.simEntryTwo`, `OscInt.API.simEntryEight`); replay and post-proof reviews pending. No existing entry changes.
 
 ### Other changes (session 21)
 

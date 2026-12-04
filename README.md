@@ -30,7 +30,7 @@ results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 136 pinned statements: 134 proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 5 of batch CONE (weighted propagation envelopes), replayed 2026-12-03 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`); the 2 of batch SIM (concrete enclosures of the chain dynamics at one time and one site) are frozen and not yet proved |
+| **Proved** | 136 pinned statements, all proved in Lean: 134 machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 5 of batch CONE (weighted propagation envelopes), replayed 2026-12-03 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`); the 2 of batch SIM (concrete enclosures of the chain dynamics at one time and one site) proved in Lean on 2026-12-04, replay and post-proof reviews pending |
 | **Released** | v0.8.0 has the first 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |

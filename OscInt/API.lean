@@ -58,6 +58,8 @@ import OscInt.Front.SplitTaylorSanity
 import OscInt.Front.FiniteRangeConeSanity
 import OscInt.Front.SimEntrySanity
 import OscInt.Front.SimEntryAssembly
+import OscInt.Front.SimEntryParts
+import OscInt.Front.SimEntryFinal
 import OscInt.Front.FiniteRangeConeAssembly
 import OscInt.Front.FiniteRangeConeFinal
 import OscInt.Front.SplitTaylorAssembly

@@ -2861,3 +2861,9 @@ left as written and are read with these notes).
 - The sanity layer's constant curve has value `0` at the detector, so it violates the imaginary-part clause and the
   lower probability clause, not the upper one; the docstrings of `OscInt/Front/SimEntrySanity.lean` said "both
   probability clauses" and were corrected after this review (the theorems were unchanged).
+
+**Proved in Lean on 2026-12-04** (session 22; route `docs/proof-SIM.md`, route referee answered
+`review/2026-12-04-SIM-route-answers.md`; final theorems `OscInt.API.simEntryTwo` and `OscInt.API.simEntryEight` in
+`OscInt/Front/SimEntryFinal.lean`, from the parts in `OscInt/Front/SimEntryParts.lean` and the assembly on the proved
+HOP-E). The numerators `A₂(+1) = 20 i` and `A₈(+1) = 401187357200 i` are evaluated by the kernel (`decide`); the rest
+is exact arithmetic. Replay and post-proof reviews pending.

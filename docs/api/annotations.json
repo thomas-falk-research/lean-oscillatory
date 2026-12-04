@@ -2205,7 +2205,7 @@
     "FRG-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SimEntryTwoStatement) : SimEntryTwoStatement := h"
+   "snippet": "example : SimEntryTwoStatement := OscInt.API.simEntryTwo"
   },
   "SIM-ENTRY-8": {
    "hypotheses": [
@@ -2222,7 +2222,7 @@
     "FRG-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SimEntryEightStatement) : SimEntryEightStatement := h"
+   "snippet": "example : SimEntryEightStatement := OscInt.API.simEntryEight"
   }
  },
  "helpers": [
