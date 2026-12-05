@@ -2906,3 +2906,86 @@ of the three. The verdict is unchanged. Two details of the plant record: the pla
 twice its width, not by its width (the verdict is the same either way), and every plant verdict was computed with the
 Bessel-series oracle only; the "H" evidence named in the record was not computed then. A closeout reviewer re-derived
 every verdict with the proved HOP-E enclosure applied to each mutant, and all agree.
+
+
+## Batch USIM: one owner-specified enclosure of a complex Hermitian chain at one time and one site (session 23, 2026-12-05)
+
+Order. The statement in `OscInt/Statements/UserSim.lean`, a sanity layer (`OscInt/Front/UserSimSanity.lean`), planted
+controls by exact computation (`docs/replay/plants/2026-12-05-USIM/`), a challenge file and a comparator configuration
+(`Challenge/UserSim.lean`, `comparator-USIM.json`), all written before any Lean proof of the statement and to be frozen
+and stamped before the blind pre-proof reviews. Commissioned by the owner
+(`docs/decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md`, point 1), who fixed the model, the
+datum, the detector, the time, the convention and the required width; the statement's form, the degree and the
+endpoints are the lead's.
+
+Why. SIM-ENTRY-2 and SIM-ENTRY-8 name one model, but a real hopping with no diagonal term: their amplitude is purely
+imaginary, and the probability-only blind spot of the sign convention showed up there only through one clause. This
+statement is the first registered one for a model with complex off-diagonal hopping, an on-site term, a source and a
+detector away from the origin, and both parts of the amplitude nonzero. It is stated in the owner's physical
+coefficients, with the negation `H = −H_phys` written explicitly. Mathematically it is an instance of HOP-E
+(`HopEntryStatement`, proved: `OscInt.API.hopEntry`) followed by outward rounding; it adds no new mathematics.
+
+Notation (batch FRG unchanged). `userSimOffsets = {−1, 0, +1}` as lattice vectors `Fin 1 → ℤ`. `userSimPhysHopping` is
+the owner's `h_phys`: `1/3` at `0`, `−1 + i/2` at `+1`, `−1 − i/2` at `−1`, `0` elsewhere; with `hopApply`,
+`(H_phys g)(x) = Σ_z h_phys(z) g(x − z) = (1/3) g(x) + (−1 + i/2) g(x − 1) + (−1 − i/2) g(x + 1)`, the owner's formula
+with `n = x`. `IsUserSimSolution u` is `IsFiniteRangeSolution 1 userSimOffsets (fun z => −userSimPhysHopping z) δ₋₂ u`
+with `δ₋₂ = lp.single 2 (fun _ => −2) 1`: `u′ = i H u` with `H = −H_phys`, the time unchanged (convention finding
+`review/2026-12-05-session23-convention-answers.md`, rule (a)). The detector `−1` is `fun _ => −1`; the time `1/5` is a
+real number.
+
+**USER-SIM-1.** There is exactly one `u : ℝ → ℓ²(ℤ)` with `IsUserSimSolution u`, and every such `u` satisfies, at
+`t = 1/5` and the site `−1`,
+`110297178/10⁹ ≤ Re u ≤ 110297323/10⁹`, `188111587/10⁹ ≤ Im u ≤ 188111731/10⁹` and
+`475514366/10¹⁰ ≤ |u|² ≤ 475515229/10¹⁰`. The widths are `145/10⁹`, `144/10⁹` and `863/10¹⁰`, each at most `10⁻⁶`.
+
+Where the numbers come from (re-derived by the lead with a literal transcription of the frozen `gaussWalk`,
+`gaussTaylorNum`, `gaussMass` and `hopRadius` in exact rational arithmetic; record `docs/replay/plants/2026-12-05-USIM/`).
+HOP-E with `d = 1`, `S = userSimOffsets`, `D = 6`, `c(0) = −2`, `c(+1) = 6 − 3i`, `c(−1) = 6 + 3i` (so that
+`h = c/D = −h_phys` on `S`), `a = 1`, `b = 5`, `y = −2`, `x = −1`.
+- `A₈(−1) = 2917798169286576 + 4976296804995312 i`, denominator `(5 · 6)⁸ · 8! = 26453952000000000`, so
+  `P = (60787461860137 + 103672850104069 i)/551124000000000 ≈ 0.1102972505 + 0.1881116593 i`.
+- Mass `M′ = (2 + 9 + 9)/6 = 10/3`; radius `r = ((1/5)(10/3))⁹/9! = 4/55801305 ≈ 7.17 · 10⁻⁸`.
+- The real and imaginary ends are `Re P ∓ r` and `Im P ∓ r`, rounded outward to multiples of `10⁻⁹`. Both lower ends
+  are positive, so on the whole box `|u|² = (Re u)² + (Im u)²` lies between the sum of the squares of the lower ends and
+  the sum of the squares of the upper ends; those two sums are rounded outward to multiples of `10⁻¹⁰`.
+- Degree 8 is the least that meets the width: at `N = 7` the radius is `2/2066715`, and `2r ≈ 1.94 · 10⁻⁶`.
+- Independent check (a test oracle, not used by the statement). For this stencil, `h(+1) = p`, `h(−1) = conj p`,
+  `h(0) = h₀`, the Fourier representation and the generating function of the Bessel functions give
+  `u(t, y + n) = e^{i t h₀} (i t p)ⁿ Σ_k (−|p|² t²)^k/(k! (k + n)!)` for `n ≥ 0`. Here
+  `u(1/5, −1) = e^{−i/15} (1/10)(1 + 2i) Σ_k (−1/20)^k/(k! (k + 1)!) ≈ 0.1102972509 + 0.1881116601 i`. The alternating
+  series, and those of `cos(1/15)` and `sin(1/15)`, bracketed in exact rationals lie inside every clause, at least
+  `7 · 10⁻⁸` from each real or imaginary end.
+
+Modelling choices and what is omitted. The infinite lattice `ℤ` only, as the owner required: no finite box, open or
+periodic, and no truncation. The convention is the repository's `u′ = i H u` with `H = −H_phys` and the time
+unchanged; the owner's alternative, keeping `H_phys` and reversing time, gives the same amplitude and is not used.
+One time, one site, one datum; no uniformity in any of them. The existence-and-uniqueness conjunct is FRG-E's for
+these data and keeps the statement from being vacuous. No certificate kind, checker output or evaluator is bound to
+the statement; the `hop-entry` kind stays gated.
+
+What the statement can and cannot see (exact plant record, `docs/replay/plants/2026-12-05-USIM/`; each verdict from
+two independent enclosures of the mutant's amplitude, the closed form above and HOP-E applied to the mutant, which
+agree in every row where both apply).
+- Rejected, each by at least one clause: the physical sign not flipped (`h = +h_phys`); the time `−1/5`; the diagonal
+  term dropped; the diagonal sign alone or the hopping sign alone not flipped; the orientation swapped
+  (`h(+1) ↔ h(−1)`); source and detector swapped; the detectors `−3`, `−2` and `0`; the datum `δ₀` with the detector
+  `−1`; the time `2/5` or `0`; the datum `2δ₋₂`; the hopping doubled; the complex conjugate `conj u`; the real and
+  imaginary parts swapped; the one-sided stencil `{0, +1}`; an open box `{−2, −1}` or `[−4, 0]`; periodic rings of 3
+  and 7 sites; endpoints at the centre with no radius; the real interval shifted by its width; the centre without
+  `N!`; the probability interval narrowed to `±10⁻¹⁰` around its midpoint. The physical sign, the time sign, the
+  orientation and the conjugation are rejected only by the real and imaginary clauses, never by the probability
+  clause.
+- Not rejected:
+  - The translation of the whole problem (datum `δ₀`, detector `+1`). It is the same amplitude, a true variant that no
+    data can refute.
+  - Keeping `H_phys` and reversing time. This is the same mathematics, not a mutation.
+  - Every endpoint moved inward by `10⁻⁹`. That is a true strengthening.
+  - An open box `[−5, 1]` or `[−6, 2]` and a periodic ring of 12 sites. Their boundary is at least three hops from both
+    the source and the detector, and its effect on `u(1/5, −1)` is below the width.
+
+  As for batch SIM, the statement constrains the model through one amplitude only, to a box of half-width about
+  `7 · 10⁻⁸`, and it is claimed as no more.
+
+Prior art. The method is that of batch SIM: the truncated Taylor series of `e^{itH}` with the remainder
+`(|t| M)^{N+1}/(N+1)!` (classical; in the repository FRG-T and HOP-E). The closed form used as the oracle is the
+standard continuous-time quantum walk on the line with a gauge phase and an on-site term. Nothing is claimed as new.

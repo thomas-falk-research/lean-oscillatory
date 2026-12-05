@@ -1,0 +1,41 @@
+# Independent oracle for the 3-term Hermitian stencil on Z, u' = iHu, (Hg)(x) = sum_z h(z) g(x-z),
+# h(0) = h0 real, h(+1) = p, h(-1) = conj p. Closed form (Fourier/Bessel generating function):
+#   u(t, y+n) = e^{i t h0} (i t p)^n  sum_k (-|p|^2 t^2)^k / (k! (k+n)!)          for n >= 0,
+#   u(t, y-n) = e^{i t h0} (i t conj p)^n sum_k (-|p|^2 t^2)^k / (k! (k+n)!)     for n >= 0.
+# Rigorous rational brackets: the series in k alternates with decreasing terms once |p|^2 t^2 <= 1;
+# cos and sin of t h0 by their alternating Taylor series (|t h0| <= 1). Exact Fractions throughout.
+from fractions import Fraction as Q
+from math import factorial
+def alt_bracket(terms):
+    s = sum(terms[:-1]); t = terms[-1]
+    return (min(s, s + t), max(s, s + t))
+def series_bracket(n, q, K=14):          # sum_k (-q)^k/(k!(k+n)!), 0 <= q <= 1
+    assert 0 <= q <= 1
+    return alt_bracket([(-q) ** k / (factorial(k) * factorial(k + n)) for k in range(K)])
+def cos_bracket(th, K=12):
+    assert abs(th) <= 1
+    return alt_bracket([(-1) ** k * th ** (2 * k) / factorial(2 * k) for k in range(K)])
+def sin_bracket(th, K=12):
+    assert abs(th) <= 1
+    return alt_bracket([(-1) ** k * th ** (2 * k + 1) / factorial(2 * k + 1) for k in range(K)])
+def imul(a, b):  # interval product of [a0,a1]*[b0,b1]
+    ps = [a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1]]; return (min(ps), max(ps))
+def iadd(a, b): return (a[0] + b[0], a[1] + b[1])
+def ineg(a): return (-a[1], -a[0])
+def amp_box(h0, p, t, n):
+    """Rigorous box (Re interval, Im interval) for u(t, y+n), with p = (pre, pim) = h(+1) as Fractions."""
+    pre, pim = p
+    if n < 0: pim = -pim; n = -n              # the other direction uses conj p
+    q = (pre * pre + pim * pim) * t * t
+    s = series_bracket(n, q)
+    # (i t p)^n exactly, as a Gaussian rational
+    zr, zi = Q(1), Q(0); ar, ai = -pim * t, pre * t   # i t p = i t (pre + i pim) = -t pim + i t pre
+    for _ in range(n): zr, zi = zr * ar - zi * ai, zr * ai + zi * ar
+    c, sn = cos_bracket(t * h0), sin_bracket(t * h0)
+    # e^{i t h0} (zr + i zi) = (c zr - sn zi) + i (c zi + sn zr), times s
+    re = iadd(imul(c, (zr, zr)), ineg(imul(sn, (zi, zi))))
+    im = iadd(imul(c, (zi, zi)), imul(sn, (zr, zr)))
+    return imul(re, s), imul(im, s)
+if __name__ == '__main__':
+    box = amp_box(Q(-1, 3), (Q(1), Q(-1, 2)), Q(1, 5), 1)
+    print([float(v) for v in box[0]], [float(v) for v in box[1]], float(box[0][1] - box[0][0]))
