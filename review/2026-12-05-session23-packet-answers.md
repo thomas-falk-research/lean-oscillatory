@@ -33,7 +33,8 @@ manifest is not an intake of the original.
 |---|---|---|
 | Machine-checked statements | HOP-E (`OscInt.API.hopEntry`); FRG-E, FRG-T; PROP-P, PROP-S, PROP-R, PROP-U; SPLIT-T (`splitWalk`); RES-M (`splitMoment`); CHEB; CONE; SIM-ENTRY-2 and SIM-ENTRY-8 (`simEntryTwo`, `simEntryEight`) | `docs/STATUS.md` rows with replay records; 136 statements |
 | Proved supporting lemmas (not registered claims) | the pairing induction of `OscInt/Front/SplitTaylorMoment.lean`; sanity-layer instances of HOP-E on the chain (`ChebPropagationSanity.pm_eighth`, `pm_one`) | compiled modules of the replay |
-| Development implementations (no verdict, no activated kind) | `oscint_cert`: the gated `hop-entry/taylor` route (`python/oscint_cert/hop.py`, `centre_and_radius`, the HOP-E L1 radius only) and `lattice-envelope/ls-d`; the exact workflow `InfiniteStencil`, `EntryRequest`, `prepare_entry`, `execute_entry`; the split half-depth centre (SPLIT-E, Python and Rust, identical results); the residual evaluator (RES-E); the trajectory calculator (ADAPT-TRAJ, never CERTIFIED); the second checker in `rust/oscint-cert` | ledger rows RES-E, SPLIT-E (session 20), ADAPT-TRAJ; contract 0.3 keeps hop-entry activation false |
+| Checker kinds that answer CERTIFIED (both checkers, development version 0.5.0: in this repository only, not released or published) | `lattice-envelope` (cites LS-D), `lattice-population` (LS-K), `vdc-hypothesis` (S1.k), and the theorem-free `bessel-j`. Under the default contract (0.1 with its 0.2 amendments) all four can be CERTIFIED. Under the opt-in contract 0.3 only `bessel-j` can, because no acceptance manifest is in force | `python/oscint_cert/cert.py`, table `KINDS`; `docs/consumer/README.md`, status block and the table of measured outcomes |
+| Development implementations (no verdict, or a gated kind) | the kind `hop-entry`: implemented, its statement HOP-E proved, gated in both checkers under both contracts (`GATED`, `HOP_ENTRY_ACTIVATED = False`); its radius is HOP-E's L1 radius (`python/oscint_cert/hop.py`, `centre_and_radius`), and outside the envelope the target-cone centre recurrence (ADOPT-R22, commit 6c74346, both checkers); the exact workflow `InfiniteStencil`, `EntryRequest`, `prepare_entry`, `execute_entry`; the split half-depth centre (SPLIT-E, Python and Rust, identical results); the residual evaluator (RES-E); the trajectory calculator (ADAPT-TRAJ, never CERTIFIED) | ledger rows RES-E, ADAPT-TRAJ (current), SPLIT-E and ADOPT-R22 (session 20); contract 0.3, section 8 |
 | Unfrozen drafts | RES-G (draft v3; not in this tree, on a work-in-progress branch); LCOMP (uncompiled Lean draft); PCW (paper level, `experiments/pcw/`: `check_comparison`, `repair`, `goal_correction`) | ledger rows RES-G, LCOMP, PCW |
 | Research-only (packet), no repository presence | GOAL-PCW, GOAL-Q, RED-GRAM, the adaptive portfolio, SPEC-INERTIA, TENSOR-LIFT, ROB-SENS/INV, OPEN-BLOCH; the packet's piecewise dual-weighted certificate and quadratic correction; one-qubit Bloch contraction | the packet only |
 
@@ -50,8 +51,15 @@ manifest is not an intake of the original.
 2. **"Existing RES-G/GOAL infrastructure."** RES-G is an unfrozen draft that is not in this tree. GOAL has no
    repository presence; it is research only.
 3. **"Balanced-moment infrastructure."** The checking agent reported it absent; the lead corrects that.
-   - The packet's balanced spectral-moment remainder, `|u − P_N| ≤ |t|^m/m! · ‖H^s δ_x‖ ‖H^{m−s} δ_y‖`, is RES-M with
-     `m = N + M + 2` and `s = M + 1`. RES-M is machine-checked as stated, for unit data.
+   - RES-M (`OscInt.API.splitMoment`, statement in `OscInt/Statements/SplitTaylor.lean`) states, for the unit datum
+     `δ_y`, the Taylor polynomial `p = hopTaylor … (N + M + 1)` of degree `N + M + 1`, every real `t`, all `N, M ≥ 0` and every
+     site `x`:
+     `|u(t, x) − p(x)| ≤ |t|^{N+M+2}/(N+M+2)! · ‖H^{N+1} δ_y‖ ‖H^{M+1} δ_x‖`.
+   - The packet's balanced spectral-moment remainder, `|u − P| ≤ |t|^m/m! · ‖H^s δ_x‖ ‖H^{m−s} δ_y‖`, is this
+     statement with `m = N + M + 2` and `s = M + 1`. So it covers every `m ≥ 2` and `1 ≤ s ≤ m − 1`, for unit data
+     only. The packet's `P` is its Taylor polynomial in the physical convention; it must be translated (`H = −H_phys`,
+     convention finding) before it is compared with the repository's `p`. The moment norms are unchanged by the
+     translation.
    - The split half-depth centre is implemented as an identical-result development backend.
    - No development checker computes the moment radius: `hop.py` computes the L1 radius of HOP-E only. No certificate
      kind uses the moment radius.

@@ -9,7 +9,55 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 22, final hand-over of 2026-12-05 after the merge of pull request 35; read first)
+## Resume here (session 23, 2026-12-05, branch `claude/affectionate-meitner-0vajk0`; read first)
+
+The blocks below this one are historical where this block differs. The authoritative ledger is
+`docs/progress/2026-12-05-session23-ledger.tsv`; the session log is `docs/progress/2026-12-05-session23-log.md`.
+
+- **Where things stand.**
+  - `main` is f13cf78, the merge of pull request 36 (head 00bbdfd) from the owner's account, author time
+    2026-12-05T13:13:19Z. Its tree, 78c3d867, equals the head's.
+  - Its post-merge `ci` 47523825131 and `verify` 47523825176 are green and were read in substance (comparator jobs
+    RESULT PASS 36 of 36, replay RESULT PASS, `test_release_pins` 409 of 409). POSTMERGE-22 is DONE as a process row.
+  - 136 statements, all machine-checked as stated. v0.8.0 remains the latest release. No release, tag, merge by the
+    lead, certificate activation, acceptance or new proof batch is authorised.
+  - This branch holds records, one design note and one standard-library experiment script only. No pull request has
+    been opened; the owner has not asked for one.
+- **Owner decisions in force this session.** `docs/decisions/2026-12-05-session23-owner-instruction.md` (intake of
+  research revision 5) and `docs/decisions/2026-12-05-session23-reconciliation-authorisation.md` (ledger continuity,
+  the convention translation, the capability reconciliation, the post-merge reconciliation; records and design only).
+- **What session 23 did.**
+  - Intake of research revision 5 from its compact transport: verified and replayed (INTAKE-23 PARTLY DONE; the exact
+    original needs the recovery volumes, and continuity revisions 2 and 3 were not supplied). The owner's private
+    supplementary archive (805c2525…) was verified and kept outside the repository; it confirms the PR 36 rows.
+  - Ledger continuity: twelve not-terminal obligations dropped by earlier ledger copies were restored with their
+    source rows, among them ACCEPT-M (an explicit acceptance dependency of ACCEPT-C and HOPE-ACT), ACCEPT-R2,
+    ADOPT-T-RUST, DEVICE, OPT and QUOTIENT-REGION. Four of them were dropped when the session-20 ledger was created
+    and the others at the session-21 ledger (the commit message of 3405c8e says session 21 for all; the log corrects
+    it). Rows that could not be settled say AWAITING RECONCILIATION or UNRESOLVED.
+  - Convention finding `review/2026-12-05-session23-convention-answers.md`: the packet's `i ψ′ = H_phys ψ` is the
+    repository's `u′ = i H u` with `H = −H_phys` (or `t → −t`, never both). Exact controls in
+    `experiments/convention/convention_controls.py`: 28 identities hold, 14 planted wrong translations fail.
+  - Capability reconciliation `review/2026-12-05-session23-packet-answers.md`: GOAL has no repository presence; the
+    packet's balanced moment is the proved RES-M, but no evaluator computes its radius; four checker kinds answer
+    CERTIFIED, `hop-entry` is gated.
+  - Design proposal `docs/design/2026-12-05-ledger-continuity-verifier.md` (not implemented; needs its own decision).
+  - Three fresh-context agents checked the work; every finding was verified and answered (log).
+- **Owner decisions still needed.**
+  - USER-SIM: authorisation and the exact request (model and hopping, convention and sign, datum, detector site, time,
+    precision). It is the first item of the proposed sequence, and nothing else should delay it.
+  - The recovery volumes (or a decision that the compact intake suffices), and continuity revisions 2 and 3.
+  - ADOPT-T-RUST: authorise `libc`, choose another mechanism, or withdraw.
+  - DEVICE against FIN-CUT (consolidate or keep separate); where PROP-B's path exclusion goes; whether the periodic
+    boxes belong to QUOTIENT-REGION (the lead's proposal).
+  - DOI-080: the v0.8.0 version DOI.
+  - The verifier: implement it or not, and integration option (i), (ii) or (iii) (the lead recommends (iii)).
+  - Unchanged from session 22: PR34-NOOP stays open and undiagnosed; REP-C order; PCW's first statements; the
+    packaging items; R14-DERIV and ACCEPT-R14 not started.
+- **Stale blockers marked, not resolved.** ANALYTIC and FIN-CUT named CONE as a blocker; CONE is machine-checked, so
+  that part is marked stale in the ledger; RES-G stands.
+
+## Resume here (session 22, final hand-over of 2026-12-05 after the merge of pull request 35; historical where the block above differs)
 
 The blocks below this one are historical where this block differs.
 

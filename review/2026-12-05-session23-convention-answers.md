@@ -25,9 +25,9 @@ SIM clarifications of 2026-12-04 in `docs/statements.md` record the same blind s
 - `IsFiniteRangeSolution` (`OscInt/Statements/FiniteRange.lean`): `u 0 = f`, and the derivative in `ℓ²` at every real
   time is `i (H u(t))` at every site, with `hopApply`: `(H g)(x) = Σ_{z ∈ S} h(z) g(x − z)`. The module docstring says
   the physical equation `i ψ′ = H_phys ψ` is the case `H = −H_phys`. Time is signed and real.
-- `IsHermitianHopping`: `S = −S` and `h(−z) = conj h(z)`.
-- `hopTaylor`: `Σ_{k ≤ N} (i t)^k / k! · H^k g`. `hopRadius`: `(|t| M)^{N+1} / (N+1)!`.
-- `gaussWalk`, `gaussTaylorNum` (`OscInt/Statements/FiniteRangePropagation.lean`):
+- `IsHermitianHopping` (the same module): `S = −S` and `h(−z) = conj h(z)`.
+- In `OscInt/Statements/FiniteRangePropagation.lean`: `hopTaylor`, `Σ_{k ≤ N} (i t)^k / k! · H^k g`; `hopRadius`,
+  `(|t| M)^{N+1} / (N+1)!` with `M` the hopping mass; and `gaussWalk`, `gaussTaylorNum`:
   `A_k = (b D k) A_{k−1} + (i a)^k W_k`, for `t = a/b` and `h = c/D`. `gaussMass`: `Σ (|Re c| + |Im c|)/D`.
 - The inner product `inner ℂ` of Mathlib is conjugate-linear in its first argument and linear in its second, the same
   as the packet's. Evidence at the pin: `OscInt/Front/SplitTaylorMoment.lean` rewrites `⟪g, I • x⟫` with
@@ -54,10 +54,15 @@ Applying both is the identity map, and it is wrong (control T2). The table uses 
 | Exact dual | `z′ = −A* z` | `z′ = i t h_j H z`, the primal equation, run backward from `g` | follows from skew-adjointness |
 | Jumps | `e⁺ = e⁻ + J`, `J = p⁻ − p⁺`; increment `⟨z⁺, J⟩ + ⟨z⁺ − z⁻, e⁻⟩` | unchanged | convention-free (T6) |
 | Amplitude goal | `⟨g, u(T)⟩`, conjugate-linear in `g` | `u(t, x) = ⟨δ_x, u(t)⟩` | the other linearity gives `conj u(t, x)` (T4) |
-| Quadratic observable | centre `2 Re C − b`, radius `2ρ + M E²`, for any Hermitian `O` | unchanged | `O` is not translated (T7) |
+| Quadratic observable | centre `2 Re C − b`, radius `2ρ + M_O E²`, for any Hermitian `O` (names below) | unchanged | `O` is not translated (T7, T9, T10) |
 | Energy | `⟨ψ, H_phys ψ⟩` | `−⟨u, H u⟩` | the one observable that changes sign (T7) |
 | Parameter family | `H_phys(λ) = H₀ + λ K` | `H(λ) = −H₀ − λ K` | negate the direction `K` too (T8); PROP-U's `M_{h−g}` is invariant |
 | Signed time, `t = 0` | `t` real, any sign | the same `t` under rule (a) | `t = 0` is the identity in both |
+
+Names in the quadratic row, as the packet defines them: `p` is the candidate at the final time, `g = O p`,
+`b = ⟨p, O p⟩` (real), `e = u − p`; `C` and `ρ` are a computed value and radius with `|C − ⟨g, u⟩| ≤ ρ`;
+`E ≥ ‖e‖`; `M_O ≥ ‖O‖`. The exact identity is `⟨u, O u⟩ = 2 Re ⟨g, u⟩ − b + ⟨e, O e⟩`. The packet also intersects
+with `b ± M_O E (2‖p‖ + E)`. `M_O` is a bound of the observable, not the hopping mass `M` of the row above it.
 
 Example: SIM-ENTRY-2 is the chain with `h(±1) = 1`, so `h_phys(±1) = −1`, the usual tight-binding sign. Its centre
 `i/10` at `t = 1/10`, site `+1`, `N = 2` comes out of the pinned recurrence and out of the research convention's goal
@@ -66,9 +71,25 @@ Example: SIM-ENTRY-2 is the chain with `h(±1) = 1`, so `h_phys(±1) = −1`, th
 ## Controls
 
 `python3 -I -B experiments/convention/convention_controls.py` gives exit 0, empty stderr and identical bytes (SHA-256
-5c05f5c6df36b261db110790b398416046d9e2d07e37e146d0b4d6642fc30fa9). It was run with and without `-O` under CPython 3.11,
-3.12 and 3.13 at 2026-12-05T14:21:53Z, on script SHA-256 7cb42127c97115b139b00a96329158341030608f09d74404657e54f887576564 (an earlier run at 14:10Z, on the same script before its docstring named this record, gave the same output).
-- **Result.** 15 identities hold, and 11 planted wrong translations fail, each by an exact computation.
+7f20ede2ac4503784c6fe6cde6134dde05b35b3753c90f777ec428466bf654df). It was run with and without `-O` under CPython
+3.11, 3.12 and 3.13 at 2026-12-05T14:36:15Z, on script SHA-256
+f58f27f0a929796e00abd5fff8ef72c221c365e2e19258877a346d0ae1b9f457. Earlier versions of the script, with fewer checks, are
+in the session log (rows 14:10:38 and 14:21:53, and the row of the fresh-context check that asked for the extension).
+- **Result.** 28 identities and preconditions hold, and 14 planted wrong translations fail, each by an exact
+  computation. Hermitian preconditions are checks, not assertions, so `-O` does not remove them.
+- **Which checks see the convention.** Each check is labelled in the output: 22 are convention-sensitive (they involve
+  the sign or the linearity of the translation) and 20 are convention-free (identities the translation leaves alone,
+  such as the jump increment, the dual identity, the quadratic identity and its radius). A mutation run, outside the
+  repository, that replaces the translation `H = −H_phys` by `H = +H_phys` in the script makes 7 checks fail: T1, T2's
+  plant (which then holds), the T5 generator and residual, the T5 residual plant, the T7 energy and the T9 expectation.
+  The T8 checks build both parameter families explicitly, so they test the rule for the direction `K` on their own.
+- **New in this version.** T9 compares the expectation `⟨u_N(t), O u_N(t)⟩` of a generic Hermitian `O` along the
+  degree-`N` Taylor polynomials of both conventions, with a plant `H = +H_phys`. It also shows the blind spot: the norm
+  of `u_N(t)` is exactly the same under the wrong sign. T8 adds the derivative in `λ`: the generator's derivative is
+  `−i K` in both conventions, and the derivative of every Taylor coefficient agrees; a direction left unnegated fails.
+  T5 adds the residual computed from each convention's own generator. T10 checks the packet's radius exactly:
+  `|⟨e, O e⟩|² ≤ Σ|O_ij|² ‖e‖⁴`; the radius `2ρ + M_O E²` with rational outward bounds (`M_O` the Frobenius norm,
+  rounded up) and `C` at the extreme of its enclosure; the plant `ρ + M_O E²` fails; and the second enclosure holds.
 - **Data.** A 4×4 complex Hermitian `H_phys` with complex off-diagonal entries and distinct nonzero diagonal entries;
   a complex datum that is not normalised; the signed time `t = −3/7`; degree 7.
 - **Lattice cases.**
@@ -86,7 +107,9 @@ Example: SIM-ENTRY-2 is the chain with `h(±1) = 1`, so `h_phys(±1) = −1`, th
   - the residual formed with `+H_phys`;
   - the jump sign reversed;
   - the quadratic centre without the factor 2;
-  - the parameter direction not negated.
+  - the parameter direction not negated, in the family and in its derivative;
+  - the expectation of `O` with `H = +H_phys`;
+  - the quadratic radius `ρ + M_O E²`.
 
 Scope: these are exact checks of algebraic identities on finite data, at level L1 of the verification ladder; they are
 not a Lean proof. They check the translation, not the packet's bounds. The packet's own scripts were replayed

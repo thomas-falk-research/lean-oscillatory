@@ -13,10 +13,14 @@ into `make`, CI or the push gate.
 ## Problem
 
 Each session copies the previous ledger (`docs/progress/<date>-session<N>-ledger.tsv`) into a new one, and the new one
-supersedes it. Nothing checks that copy. When the session-21 ledger was created, it dropped several obligations that
-were not finished: ACCEPT-M, ACCEPT-R2, ADOPT-M1, DEVICE, OPT and QUOTIENT-REGION. Their names survived only as
-dependencies of other rows, or not at all. Session 23 found this by hand. The reconciliation is in the session-23 log
-and ledger.
+supersedes it. Nothing checks that copy. Two copies dropped obligations that were not finished:
+- when the session-20 ledger was created from the session-18 ledger, D4-P, PROP-B, ANT-P/ANT-C/RH and REPORT-D;
+- when the session-21 ledger was created, ACCEPT-M, ACCEPT-R2, DEVICE, OPT, QUOTIENT-REGION and the Rust part of
+  ADOPT-T.
+
+Their names survived only as dependencies of other rows, or not at all. ADOPT-M1 was also absent from later ledgers,
+but its work had been completed (commits 04c323c and 66c15b4), so it was not restored. Session 23 found all of this by
+hand. The reconciliation is in the session-23 log and ledger.
 
 ## Proposed tool
 
@@ -58,6 +62,9 @@ verdict (rule 28).
    - an existing decision path.
 
    Free prose in `depends_on` is allowed only after a `;` and a lowercase word, so that a token is never ambiguous.
+   The rows restored in session 23 do not follow this yet: their `depends_on` fields are prose such as "ACCEPT-R2
+   (session 20), whose review continues as …". Rule 3 would flag them until they are rewritten in token form or listed
+   in the baseline file (below).
 4. **No unsupported closure.** A row that changes from not terminal to terminal between two ledgers must cite evidence
    in `result_receipt` or `status`: a path that exists at the checked commit (rule 14), a full or abbreviated commit
    reachable from that commit (rule 29), a workflow run id, or a decision path. A closure whose evidence is only
@@ -88,7 +95,9 @@ applies one planted defect and requires a FAIL that names the planted row. A con
   - a duplicate id;
   - a lookalike of an id (NFC-different, or with a trailing space).
 - **Positive controls:** the real chain from session 18 to the current ledger passes once the session-23 reconciliation
-  is in. It passes again after each of the following, applied to a chain that already passes: a legitimate
+  is in, the consolidated rows (ANALYTIC, PROP-B) carry explicit `carries:` tokens, and the baseline file (below) lists
+  the historical drops and ADOPT-M1's completion. The session-23 ledger has none of these tokens yet, so today the real
+  chain would fail. It passes again after each of the following, applied to a chain that already passes: a legitimate
   `CONSOLIDATED` row; a `carries:` clause; a closure that cites a run id.
 
 ### Run on the real chain
@@ -98,8 +107,8 @@ As a dry run, the lead's script (scratch, not in the tree) reproduced the sessio
 - one partial terminal (ADOPT-T);
 - orphaned dependency names, among them ACCEPT-M and ADOPT-M1.
 
-That script is not this design and proves nothing about it. It shows that the rules above would have caught the drop at
-session 21.
+That script is not this design and proves nothing about it. It shows that the rules above would have caught the drops
+at sessions 20 and 21.
 
 ## What it does not do
 
