@@ -2991,3 +2991,25 @@ agree in every row where both apply).
 Prior art. The method is that of batch SIM: the truncated Taylor series of `e^{itH}` with the remainder
 `(|t| M)^{N+1}/(N+1)!` (classical; in the repository FRG-T and HOP-E). The closed form used as the oracle is the
 standard continuous-time quantum walk on the line with a gauge phase and an on-site term. Nothing is claimed as new.
+
+**Clarifications of 2026-12-05, after the blind pre-proof review** (`review/2026-12-05-USIM-preproof-answers.md`; the
+statement file is unchanged). These paragraphs correct and complete the prose above, which is not edited.
+
+- Reflections. The list of variants that are not rejected names the translation but not the reflections, and three
+  more variants give exactly the same amplitude: the orientation swapped together with source and detector swapped
+  (for a Hermitian `H`, `(e^{itHᵀ})_{yx} = (e^{itH})_{xy}`); the orientation swapped with the detector at `−3` (the
+  reflection about the source); and the mirror image of the whole problem (orientation swapped, datum `δ₊₂`, detector
+  `+1`). Each part alone is rejected, but the statement does not pin the orientation and the placement separately. The
+  Lean text fixes them, and the sanity layer compiles them (`hopApply_phys`, `datum_source`, `datum_detector`).
+- Finite domains, with exact thresholds in place of examples. An open box `[lo, hi]` with Dirichlet ends satisfies
+  every clause exactly when it contains `[−4, 1]` (scanned for `lo` from `−10` to `−2` and `hi` from `−1` to `7`). A
+  periodic ring satisfies every clause exactly when it has at least 8 sites; rings of 2 to 7 sites are rejected.
+- Phase-type changes. The conjugate amplitude is rejected by the imaginary clause alone; the sentence above that names
+  the real and imaginary clauses for it is corrected. The datum `−δ₋₂` and a unit-phase datum `((3 + 4i)/5) δ₋₂` are
+  rejected by the real and imaginary clauses only. As with the physical sign, the time sign and the orientation, the
+  probability clause cannot see them.
+- Small changes. A change of about `10⁻⁸` in `h(0)` or in an added hopping to `±2`, or of `10⁻⁹` in the time, is not
+  detected. Changes of `10⁻⁵`, `10⁻³` and `10⁻⁶` respectively are rejected.
+- The plant record. In the rows `t0`, `conj` and `swapReIm`, the HOP-E column repeats the oracle's verdict; no
+  separate HOP-E computation was made there when the record was written. The lead has since computed them with HOP-E
+  at `N = 12`, and they agree. The record is not edited.
