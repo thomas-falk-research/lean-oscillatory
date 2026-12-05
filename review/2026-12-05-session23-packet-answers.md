@@ -11,7 +11,7 @@ Written by the lead, in the lead's words (rule 19), under the owner instruction
 `docs/decisions/2026-12-05-session23-reconciliation-authorisation.md` (point 3). The packet, its receipts and every
 brief stay outside the repository. A fresh-context agent checked, name by name, the identifiers that the packet cites as
 existing against f13cf78; the lead re-checked the findings this record relies on and corrected one of them (section 3).
-The convention finding is a separate record: `review/2026-12-05-session23-convention-finding.md`.
+The convention finding is a separate record: `review/2026-12-05-session23-convention-answers.md`.
 
 ## 1. Intake
 

@@ -47,7 +47,7 @@ Applying both is the identity map, and it is wrong (control T2). The table uses 
 | Generator on a cell | `A_j = −i t h_j H_phys` | `A_j = i t h_j H` | equal objects (T5) |
 | Primal Taylor terms | `(−i t)^k / k! · H_phys^k f` | `(i t)^k / k! · H^k f` | equal coefficients (T1) |
 | Gaussian numerators | `c_phys`, `a` | `c = −c_phys`, `a`; equivalently `c_phys`, `−a` | `A_N` equal (T3); `P = A_N/((bD)^N N!)` equals the research Taylor value |
-| Mass, radius | `M`, `(|t| M)^{N+1}/(N+1)!` | unchanged | `|−h| = |h|`; `gaussMass` invariant (T3) |
+| Mass, radius | `M`, `(\|t\| M)^{N+1}/(N+1)!` | unchanged | `\|−h\| = \|h\|`; `gaussMass` invariant (T3) |
 | Residual | `r = p′ − A p` | the same `r` | same object once `A` is translated (T5); with `H = +H_phys` it is wrong |
 | Adjoint | `A* = i t h_j H_phys` | `A* = −i t h_j H = −A` | skew-adjoint for real `t`, `h_j` (T5) |
 | Dual residual | `d = z′ + A* z` | `d = z′ − i t h_j H z` | identity `⟨z, e⟩′ = ⟨d, e⟩ − ⟨z, r⟩` checked exactly; `A` in place of `A*` fails (T5) |
@@ -67,7 +67,7 @@ Example: SIM-ENTRY-2 is the chain with `h(±1) = 1`, so `h_phys(±1) = −1`, th
 
 `python3 -I -B experiments/convention/convention_controls.py` gives exit 0, empty stderr and identical bytes (SHA-256
 5c05f5c6df36b261db110790b398416046d9e2d07e37e146d0b4d6642fc30fa9). It was run with and without `-O` under CPython 3.11,
-3.12 and 3.13 at 2026-12-05T14:10Z, on script SHA-256 e582e8e8118bc281f0880803adb4993bd956c49078b26ace1978022335cc6083.
+3.12 and 3.13 at 2026-12-05T14:21:53Z, on script SHA-256 7cb42127c97115b139b00a96329158341030608f09d74404657e54f887576564 (an earlier run at 14:10Z, on the same script before its docstring named this record, gave the same output).
 - **Result.** 15 identities hold, and 11 planted wrong translations fail, each by an exact computation.
 - **Data.** A 4×4 complex Hermitian `H_phys` with complex off-diagonal entries and distinct nonzero diagonal entries;
   a complex datum that is not normalised; the signed time `t = −3/7`; degree 7.

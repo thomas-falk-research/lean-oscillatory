@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 """Exact controls for the evolution-convention translation of session 23
-(review/2026-12-05-session23-convention-finding.md).
+(review/2026-12-05-session23-convention-answers.md).
 
 The repository's pinned convention (OscInt/Statements/FiniteRange.lean): u' = i H u, (H g)(x) = sum_{z in S} h(z) g(x - z),
 Taylor polynomial sum_k (i t)^k / k! H^k f (hopTaylor), numerators A_k = (b D k) A_{k-1} + (i a)^k W_k (gaussTaylorNum).

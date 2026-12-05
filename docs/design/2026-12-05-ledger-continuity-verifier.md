@@ -20,7 +20,7 @@ and ledger.
 
 ## Proposed tool
 
-`tools/check_ledger.py`: standard library only, read-only, deterministic, no network. It follows the conventions of
+A new script, tools/check_ledger.py (proposed name; it does not exist): standard library only, read-only, deterministic, no network. It follows the conventions of
 `tools/check_docs.py`: a `--self-test` with planted controls, `PASS`/`FAIL` lines, and an exit status that is the
 verdict (rule 28).
 
@@ -124,6 +124,6 @@ the closed vocabulary, and that should be reconciled before the check can block 
 
 - A superseded ledger is history and is kept as written. Only the current ledger changes during its session, and a
   repository-wide rewrite never touches records (rule 24). The verifier therefore needs a baseline
-  file. `docs/progress/ledger-continuity-baseline.tsv` would list the historical drops, each with the session-23
+  file. A file docs/progress/ledger-continuity-baseline.tsv (proposed name) would list the historical drops, each with the session-23
   disposition that answers it, so that the check of the old chain passes without rewriting old ledgers.
 - That file is itself a record: it is written once, and changes only by appended rows.
