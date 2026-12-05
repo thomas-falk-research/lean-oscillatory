@@ -176,3 +176,5 @@ challenge:comparator-CONE.json stamps/20261202T165633Z-21affbe4ee5e
 OscInt.Statements.SimEntryTwoStatement stamps/20261204T143951Z-b0ce22d0ae83
 OscInt.Statements.SimEntryEightStatement stamps/20261204T143951Z-b0ce22d0ae83
 challenge:comparator-SIM.json stamps/20261204T143951Z-b0ce22d0ae83
+OscInt.Statements.UserSimOneStatement stamps/20261205T170834Z-299b747f7623
+challenge:comparator-USIM.json stamps/20261205T170834Z-299b747f7623

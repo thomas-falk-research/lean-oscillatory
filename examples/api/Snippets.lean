@@ -551,4 +551,8 @@ example : SimEntryTwoStatement := OscInt.API.simEntryTwo
 
 example : SimEntryEightStatement := OscInt.API.simEntryEight
 
+/-! ### USER-SIM-1: The owner's problem `i ψ′ = H_phys ψ`, `(H_phys ψ)_n = (1/3) ψ_n + (−1 + i/2) ψ_{n−1} + (−1 − i/2) ψ_{n+1}`, `ψ(0) = δ_{−2}`, written as `u′ = i H u` with `H = −H_phys`, has exactly one solution, and every solution satisfies at `t = 1/5` and the site `−1`: `110297178/10⁹ ≤ Re u ≤ 110297323/10⁹`, `188111587/10⁹ ≤ Im u ≤ 188111731/10⁹` and `475514366/10¹⁰ ≤ |u|² ≤ 475515229/10¹⁰`. -/
+
+example (h : UserSimOneStatement) : UserSimOneStatement := h
+
 end OscIntSnippets

@@ -501,3 +501,11 @@ one time and one site, followed by exact arithmetic. Recalled, not re-read: the 
 nearest-neighbour chain is the continuous-time quantum walk on the line (e.g. A. M. Childs, E. Farhi and S. Gutmann,
 Quantum Inf. Process. 1, 35–43 (2002)), and the truncated Taylor series of `e^{itH}` with the remainder
 `(|t| M)^{N+1}/(N+1)!` is classical. Nothing is claimed as new.
+
+## Batch USIM: prior art (2026-12-05, session 23)
+
+No search was run for this batch: the statement is an instance of HOP-E (prior art above, batches PRP and SIM) at one
+model, one time and one site, followed by exact arithmetic and outward rounding. The closed form used as a test oracle,
+`u(t, y + n) = e^{i t h₀} (i t p)ⁿ Σ_k (−|p|² t²)^k/(k! (k + n)!)`, is the continuous-time quantum walk on the line
+(batch SIM above) with a gauge phase `p/|p|` and an on-site shift `h₀`; it is recalled, not re-read, and is not
+proved in the repository. Nothing is claimed as new.

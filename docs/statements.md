@@ -2925,6 +2925,8 @@ detector away from the origin, and both parts of the amplitude nonzero. It is st
 coefficients, with the negation `H = −H_phys` written explicitly. Mathematically it is an instance of HOP-E
 (`HopEntryStatement`, proved: `OscInt.API.hopEntry`) followed by outward rounding; it adds no new mathematics.
 
+**Frozen on 2026-12-05** (stamp `stamps/20261205T170834Z-299b747f7623`, commit 299b747; pins and the freeze records in the commit that follows it). From here on the statement is a claim of the repository in the sense of `docs/STATUS.md`: stated and frozen, not proved.
+
 Notation (batch FRG unchanged). `userSimOffsets = {−1, 0, +1}` as lattice vectors `Fin 1 → ℤ`. `userSimPhysHopping` is
 the owner's `h_phys`: `1/3` at `0`, `−1 + i/2` at `+1`, `−1 − i/2` at `−1`, `0` elsewhere; with `hopApply`,
 `(H_phys g)(x) = Σ_z h_phys(z) g(x − z) = (1/3) g(x) + (−1 + i/2) g(x − 1) + (−1 − i/2) g(x + 1)`, the owner's formula

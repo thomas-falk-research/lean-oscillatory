@@ -34,6 +34,10 @@ machine-checked as stated. No existing entry changes. A second addendum
 both obligation checks missed altered logs whose blocks were not bound to their configurations or manifests, and a
 third check of those bindings, written after the run, which passes on the real log (6 of 6).
 
+Batch USIM (`OscInt/Statements/UserSim.lean`, stamp `stamps/20261205T170834Z-299b747f7623`): one new entry, USER-SIM-1, an instance of
+HOP-E for a model the owner specified (complex hopping, an on-site term, source −2, detector −1, time 1/5), stated and
+frozen on 2026-12-05; blind review pending, not proved. No existing entry changes.
+
 ### Other changes (session 22)
 
 - `tools/release_pins.py`: a git child's whole input is written before its output is awaited, so the release-pin tests
