@@ -38,7 +38,8 @@ third check of those bindings, written after the run, which passes on the real l
 
 - `tools/release_pins.py`: a git child's whole input is written before its output is awaited, so the release-pin tests
   no longer time out under Python 3.12 (the cause of the failed post-merge CI of `main` 406e3fa; ledger row
-  G0-CI-22, open until a merge and green post-merge CI). Regression tests in `tools/test_release_pins.py`.
+  G0-CI-22, closed on 2026-12-05 on green post-merge `ci` and `verify` of `main` f8fe070). Regression tests in
+  `tools/test_release_pins.py`.
 - `python/oscint_cert/trajectory.py` (new, EXPERIMENTAL, not exported from `oscint_cert`): a typed front end over the
   development residual evaluator. It issues no verdict and no certificate, and nothing it reports is proved or
   machine-checked. Tests `python/tests/test_trajectory.py`; examples `examples/python/trajectory_seed.py` and
@@ -48,6 +49,9 @@ third check of those bindings, written after the run, which passes on the real l
   frozen or proved in Lean.
 - `docs/design/2026-12-04-repc-replay-measurements.md`: where the replay's time goes, with options for the owner; no
   tool, target or obligation changed.
+- Records of the session-22 close: the post-merge evidence of `main` f8fe070 and the closure of G0-CI-22 (session log
+  and ledger), the owner decision `docs/decisions/2026-12-05-session22-postmerge-followup-authorisation.md` and the
+  final hand-over block of `docs/HANDOFF.md`. Records only.
 
 ### Other changes (session 21)
 
