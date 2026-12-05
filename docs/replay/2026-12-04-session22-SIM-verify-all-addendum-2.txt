@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Second addendum to docs/replay/2026-12-04-session22-SIM-verify-all.txt (the replay of eb0fb79), session-22 lead,
+# 2026-12-05. The record and its first addendum are not edited; they are read with this one. Written in the lead's
+# words after the session-wide closeout audit (review/2026-12-05-session22-closeout-answers.md, findings R1b-1 to
+# R1b-9). The verdict stands; what changes is how much of it each checker had shown.
+#
+# 1. Both checkers missed failures of binding (closeout finding R1b-1, MAJOR). A fresh-context reviewer built twelve
+#    altered copies of the real log. Eight of them pass both the pre-registered check (32 of 32) and the supplementary
+#    check of the first addendum (6 of 6), although each shows a failed or incomplete replay. The eight:
+#      - the block of comparator-SIM.json replaced by the block of the configuration before it (S44);
+#      - the SIM block with a zero export hash on its "matches" line, a target theorem missing from the export, and
+#        lean4lean checking 0 declarations;
+#      - a stamp block naming the wrong commit and file count, with a time-stamp time after the proof;
+#      - a stamp block whose two OpenTimestamps lines report an invalid and a truncated proof;
+#      - one cargo test binary missing from tools-test;
+#      - `lake build OscInt.Basic` in place of the full build, with the "Build completed" and toolchain lines removed;
+#      - every per-module leanchecker time 0.0 s;
+#      - all 136 recomputed commitment hashes removed.
+#    The lead reproduced the first (both checkers pass it). So the first addendum's sentence that the supplementary
+#    check closes the gaps was too strong: it counts kernel, okay and manifest lines in each block, but never ties a
+#    block to its configuration, a stamp block to its manifest, or a stage to its expected output.
+#    To close these, the lead wrote a third check after the run, labelled as such and not pre-registered (scratch
+#    closeout/lead/binding.py, SHA-256 054e34621b68896c1397a5b20cc6010973f893569cbc6dcfbccf7f230d31deea, in the owner's
+#    private archive). It checks six bindings against git objects of eb0fb79:
+#      - each of the 36 comparator blocks: its configuration's pin, its export file name, its export hash equal to the
+#        `challenge-export` line of the pinned stamp's manifest (and on the "matches" line), every target theorem in
+#        the export list, and positive and agreeing lean4lean, con-leche and con-ron counts;
+#      - each of the 63 stamp blocks: the commit and file count of the directory's own manifest, three time-stamp
+#        times between 0 and 15 min after the directory name, and the two OpenTimestamps lines verbatim;
+#      - the `lean` stage: a bare `lake build`, one "Build completed successfully" before the axiom audit, and the
+#        toolchain "byte-identical" line;
+#      - every per-module leanchecker time positive;
+#      - 136 recomputed commitment hashes, one per entry of stamps/statements.json, each equal to the `commitment` line
+#        of the stamp it is said to match;
+#      - tools-test: the Rust sources of tools/ unchanged from 6192a52 (the CONE replay's subject), and the same 14
+#        test binaries with the same pass counts (99 tests) as the CONE replay's log.
+#    On the real log it prints "BINDING ALL OK: 6 of 6" (output SHA-256
+#    020cc7b4fbad7a3dc6b51e4b4ba402dac2be7ad520d22db337bf51482ab4435a). Run on 20 altered logs (the reviewer's 12 and
+#    the first audit's 8), it catches 14. Every one of the 20 is caught by at least one of the three checks: the 8
+#    above by the binding check only; 4 (a FAILED test, a REJECTS kernel line, a time-stamp FAILED line, con-leche
+#    accepting 0 declarations) by the supplementary check, and 3 of those 4 also by the binding check; the first
+#    audit's 8 by the supplementary check, 3 of them also by the binding check.
+#    What none of the three checks covers, stated plainly: the log names no commit (eb0fb79 and its tree come from the
+#    runner's meta-before.json and meta-after.json, whose hashes the record cites); the run's start and end times come
+#    from the machine clock only (it agreed with the time-stamp authorities within about 1 s at 17:32); and the hashes
+#    of the runner and checker were not recorded at run time (prereg/check.py reproduces check.out byte for byte).
+#    Every other recipe line that make echoes is not compared with the Makefile at the commit.
+#    The next replay's pre-registration should include all three checks, each with planted negative controls (rule 10).
+# 2. Three cited hashes have wrong last characters (finding R1b-2). The full values, recomputed with sha256sum:
+#      - ts.log (this record's header, line 74, "d1864d57…5d6d"):
+#        d1864d57785b3f960ba9d73f9728657ef1b4a28c94d4e525065fa525ca5d4d6d (it ends …4d6d);
+#      - the freeze stamp's manifest (session log row 14:16-14:41, "07d8a20a…f200a8"):
+#        07d8a20a8e9acd41290908d668265bbef5d17e260a5d5bb812d1b6b7f9c200a8;
+#      - the post-proof answers stamp's manifest (session log row 16:46:04-17:09:28, "8ed8a1e3…c676"):
+#        8ed8a1e36068c559e8d80ba3e1c1670c7f008d56bba46075d93ae6c7f2a8e15f. The tail c676 belongs to a commitment
+#        hash printed nearby.
+#    So the first addendum's "every cited hash matches" was wrong for these three. The reviewer matched every other
+#    abbreviated hash in the session-22 records (16) against the tree and the scratch; they agree.
+# 3. Corrections 1 and 8 of the first addendum were incomplete (finding R1b-4). Correction 1 says 8 of the
+#    pre-registered checks compare sets but names 7; the eighth is the equality of the `#assert_type_is` lines with
+#    `proved_by`. Its "kernels" check only tests presence, because its list of found kernels is built from the expected
+#    list itself, so an extra or doubled kernel line would pass it. Correction 8 still omits one file that eb0fb79 adds
+#    over ed44386: docs/api/annotations.json (the two SIM conclusions).
+# 4. One time in the record had no cited command output (finding R1b-9): "stopped at 19:34:26Z" (line 89). It is backed
+#    by the event times of the session transcript (in the owner's private archive), 2026-12-04T19:34:26.950Z.
+# 5. Re-verification. Independently of the three checks, the closeout reviewer confirmed from the real log and git
+#    objects of eb0fb79: nine stage lines PASS and RESULT PASS; 357 per-module lines for exactly the 357 OscInt and
+#    Blueprint modules; 36 comparator blocks bound to their configurations and pinned exports; 63 stamp blocks equal to
+#    the stamp directories tracked at eb0fb79; 136 commitments and 136 TYPE-OK lines; the Gamma-free lines; and
+#    expected.json equal to its own derivation. The three session-22 stamps and the three tokens on the
+#    pre-registration verify against the pinned roots (openssl ts -verify).
+#
+# Nothing here changes the verdict or the statuses "machine-checked as stated" of SIM-ENTRY-2 and SIM-ENTRY-8.

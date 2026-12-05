@@ -5,20 +5,22 @@ SPDX-License-Identifier: CC-BY-4.0
 -->
 # PCW: positive-comparison witnesses for verified linear and fixed-point computation (design note)
 
-**Status: development only; nothing here is frozen, stamped, reviewed or formalised.** The statements below are
+**Status: development only; no statement here is frozen, stamped, refereed or formalised** (the files appear in
+the whole-tree manifests of later stamps, as every tracked file does; that freezes nothing). The statements below are
 *proposals* for a later statement batch "PCW". Their proofs are on paper, written and self-checked by the author of
 this note (an AI agent, 2026-12-04); no independent referee has read them, so the label is PROVEN (unrefereed), i.e.
 "proof written, every step checked by the writer, not independently refereed". No Lean was written or run for this
 note (repository rule: no proof of a statement before its freeze and blind review, `docs/lessons.md`, rules 1-3).
 All mathematics here is **classical** (nonnegative matrices, M-matrices, componentwise error bounds, adjoint
 correction); no novelty is claimed. The input was an external research packet ("S22", PCW lane: research/01,
-research/06, implementation/06, fixtures/pcw-repair.json, reference/pcw_repair.py), treated as untrusted data: its
-code was read, not run; every number it reports was recomputed here by independent code.
+research/06, implementation/06, fixtures/pcw-repair.json, reference/pcw_repair.py), treated as untrusted data: the
+author of this note read its code and did not run it (the lead ran the packet's `reference/recheck_fixtures.py` at
+intake); every number it reports was recomputed here by independent code.
 
 | File | What it is |
 |---|---|
 | `pcw.py` | Exact checker (Fractions, sparse dict rows): `check_comparison` (L1), `repair` (L2), `goal_correction` and `goal_correction_gaussian` (L3), `spectral_radius_below_one` (L4(c)), `solve` (exact elimination oracle) |
-| `chains.py` | The packet's five anisotropic chain examples, rebuilt from the prose description |
+| `chains.py` | The packet's five anisotropic chain examples: parameters taken from the packet's reference code (read, not run), arithmetic re-implemented and checked against independent exact elimination |
 | `test_pcw.py` | 21 unittest cases: packet fixtures, controls, n = 0, seeded random systems, one counterexample per dropped hypothesis, validation |
 | `measure.py` | Bit lengths and wall time of witnesses against a direct exact solve, n up to 512 |
 
@@ -174,7 +176,7 @@ Collatz–Wielandt; Varga ch. 2, Berman–Plemmons ch. 2); this is not used and 
 supply a separate strict weight `a` (L2).
 
 **Combined use (PCW-2 pattern).** `B ≥ |I − MA|`, `r ≥ |M(b − Av)|`, strict weight `a`, `Y` from L2: by the argument of L4(b)3
-`I − MA` is invertible (`‖I − MA‖_a ≤ θ < 1` via Fact W and `|Eu| ≤ |E||u| ≤ B|u|`), so `A` (square) is invertible,
+`MA = I − E` with `E = I − MA` is invertible (`‖E‖_a ≤ θ < 1` via Fact W and `|Eu| ≤ |E||u| ≤ B|u|`), so `A` (square) is invertible,
 `x = A⁻¹b` exists, `e := |x − v|` satisfies `e ≤ r + Be` (from `x − v = (I − MA)(x − v) + M(b − Av)`), hence
 `e ≤ Y` by L0 (with `z = Y`), and `|ℓᵀ(x − v)| ≤ yᵀr` for a dual witness `y` by L1a, and `|cᵀx − C| ≤ |η|ᵀY` by L3.
 
@@ -328,3 +330,13 @@ confirmed only through secondary citations (web search, 2026-12-04), not against
   physics.
 - Complex L3 is checked only with exact Gaussian rationals and an `|Re| + |Im|` upper bound of the modulus.
 - Timings are single runs; the dense direct baseline overstates the direct cost for sparse problems.
+
+## Corrections of 2026-12-05 (session-22 closeout audit)
+
+Made in place above, listed here so that the earlier text can be found in git history (f7822ba):
+the status line (the files are in whole-tree stamp manifests; no statement is stamped); the provenance of the chain
+parameters (taken from the packet's reference code, not rebuilt from its prose); who ran which packet code; and the
+"Combined use" paragraph, which had named `I − MA` where the invertible operator is `MA = I − E`. A closeout reviewer
+checked L0, L1a, L1b, L2, L3 and L4 line by line and found each correct as stated
+(`review/2026-12-05-session22-closeout-answers.md`, area R4); that is a check by one reviewer, not a referee's report.
+The correct way to run the tests is the one above, from this directory: `python3 -m unittest -v test_pcw`.

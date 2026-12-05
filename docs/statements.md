@@ -2896,3 +2896,13 @@ Correction of the same date to the paragraph above, after a fresh-context audit
 (modules, statements, comparator pairs and files, stamp directories). The other pre-registered obligations were
 checked as flags and counts. A supplementary check written after the run, labelled as not pre-registered, closes the
 gaps the audit found, and it passes. The verdict is unchanged.
+
+Correction of 2026-12-05, after the session-wide closeout audit
+(`docs/replay/2026-12-04-session22-SIM-verify-all-addendum-2.txt`, `review/2026-12-05-session22-closeout-answers.md`):
+the supplementary check did not close every gap. Altered logs whose comparator or stamp blocks belong to another
+configuration or manifest passed both checks. A third check written after the run, which ties each block to its
+configuration, pin, export and manifest, passes on the real log, and every altered log tried is caught by at least one
+of the three. The verdict is unchanged. Two details of the plant record: the planted SIM-ENTRY-8 interval is shifted by
+twice its width, not by its width (the verdict is the same either way), and every plant verdict was computed with the
+Bessel-series oracle only; the "H" evidence named in the record was not computed then. A closeout reviewer re-derived
+every verdict with the proved HOP-E enclosure applied to each mutant, and all agree.

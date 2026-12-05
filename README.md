@@ -342,7 +342,9 @@ Read these before relying on a row of the table; each is documented where the li
   their Bitcoin anchors; `review/` the lead's answers to every review (`review/README.md`; older verbatim reports
   are in history only, owner privacy rule).
 - `examples/` consumer projects and worked examples; `python/` and `rust/` two independent checkers for the
-  experimental certificate contract (`docs/contract/`); `experiments/` a pre-registered experiment package.
+  experimental certificate contract (`docs/contract/`); `experiments/` experiments that are not evidence:
+  `experiments/ctqw-chain/` a pre-registered experiment package, and `experiments/pcw/` paper-level drafts of
+  positive-comparison witnesses with an exact checker (nothing frozen).
 
 ## Documents
 

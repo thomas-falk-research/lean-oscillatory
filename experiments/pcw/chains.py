@@ -2,9 +2,9 @@
 # SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 #
 # SPDX-License-Identifier: Apache-2.0
-"""The anisotropic sparse chain examples of the external PCW packet (research/06-PCW-REPAIR.md), rebuilt from their
-prose description with this directory's own checker (pcw.py) and oracle (exact dense elimination), not from the
-packet's code. Development only; standard library only.
+"""The anisotropic sparse chain examples of the external PCW packet (research/06-PCW-REPAIR.md). The parameters
+below are taken from the packet's reference code (read, not run); the arithmetic is this directory's own checker
+(pcw.py), checked against an exact dense-elimination oracle. Development only; standard library only.
 
 Chain of size n: B[i][i+1] = 2 for even i, 1/8 for odd i (i < n - 1); last row zero. ||B||_inf = 2, B nilpotent.
 Primal weight a = (4, 1, 4, 1, ...): (B a)_i / a_i <= 1/2. Dual weight a_d = (1, 4, 1, 4, ...) for B^T.

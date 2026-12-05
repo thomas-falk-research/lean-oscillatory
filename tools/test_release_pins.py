@@ -648,6 +648,22 @@ def unchanged(a, b, keys=("head", "index", "tree", "objects", "git")):
     return [k for k in keys if a[k] != b[k]]
 
 
+def changes(a, b, keys=("head", "index", "tree", "objects", "git"), most=5):
+    """For a failure's detail only (decides nothing): what differs between two snapshots, per key; for the tree and
+    .git, the first paths that were added, removed or changed, with their two values."""
+    out = {}
+    for k in unchanged(a, b, keys):
+        if isinstance(a[k], dict):
+            paths = sorted(p for p in set(a[k]) | set(b[k]) if a[k].get(p) != b[k].get(p))
+            out[k] = [(p, a[k].get(p), b[k].get(p)) for p in paths[:most]] + ([f"... {len(paths) - most} more"]
+                                                                            if len(paths) > most else [])
+        elif isinstance(a[k], list):
+            out[k] = {"added": sorted(set(b[k]) - set(a[k]))[:most], "removed": sorted(set(a[k]) - set(b[k]))[:most]}
+        else:
+            out[k] = (a[k], b[k])
+    return out
+
+
 RESTORED = ("head", "index", "tree")   # after a rollback: unreachable objects may stay in the object database
 SAME = ("head", "index", "tree", "objects", "git")
 
@@ -2563,8 +2579,17 @@ def case_txn_exact_bytes():
     d = txn_repo()
     before = snapshot(d)
     rc, out = cli("record-release", "v1.2.3", HEX, d)
+    after = snapshot(d)
+    # the detail names what changed (finding R2-1 of the session-22 closeout: the failure of PR34's first CI attempt in
+    # this case reported only rc and output); the predicate is unchanged
     record("an existing record on which HEAD, the index and the bytes on disk agree is accepted (nothing to write)",
-           rc == 0 and not unchanged(before, snapshot(d)), (rc, out))
+           rc == 0 and not unchanged(before, after), (rc, out, changes(before, after)))
+    planted = dict(after, index=(after["index"][0], after["index"][1] + 1),
+                   tree=dict(after["tree"], **{"planted.txt": ("0o100644", "0" * 64, 1)}))
+    record("the detail of that case names what changed (planted control: index time and one new file)",
+           changes(after, after) == {} and changes(after, planted) == {
+               "index": (after["index"], planted["index"]), "tree": [("planted.txt", None, ("0o100644", "0" * 64, 1))]},
+           changes(after, planted))
     shutil.rmtree(d)
     # ... and any other tracked file that git does not show as changed
     for kind in ("assume-unchanged", "skip-worktree", "stat"):

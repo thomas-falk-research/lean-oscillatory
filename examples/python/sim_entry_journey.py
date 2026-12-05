@@ -28,6 +28,7 @@ Exit code 0 if every check holds.
 """
 import re
 import sys
+from decimal import Decimal
 from fractions import Fraction as F
 from math import factorial
 from pathlib import Path
@@ -60,6 +61,26 @@ def taylor_candidate(N):
     return coeffs
 
 
+def _down(q, digits=15):
+    """q rounded down to `digits` significant decimal digits, as a decimal string (q >= 0)."""
+    if q == 0:
+        return "0"
+    e = len(str(q.numerator // q.denominator)) if q >= 1 else -len(str(q.denominator // q.numerator)) + 1
+    scale = F(10) ** (digits - e)
+    n = (q * scale).numerator // (q * scale).denominator
+    return str(Decimal(n).scaleb(e - digits))
+
+
+def _up(q, digits=15):
+    """q rounded up to `digits` significant decimal digits, as a decimal string (q >= 0)."""
+    if q == 0:
+        return "0"
+    e = len(str(q.numerator // q.denominator)) if q >= 1 else -len(str(q.denominator // q.numerator)) + 1
+    scale = F(10) ** (digits - e)
+    n = -((-q * scale).numerator // (q * scale).denominator)
+    return str(Decimal(n).scaleb(e - digits))
+
+
 def frozen_endpoints():
     text = (ROOT / "OscInt/Statements/SimEntry.lean").read_text(encoding="utf-8")
     out = {}
@@ -76,12 +97,15 @@ def main():
     print("model: h of u' = iHu:", [(h.offset, str(h.re), str(h.im)) for h in stencil.hops])
 
     print("\n1. development calculation (residual evaluator; RES-G unproved):")
+    dev_centre = {}
     for N in (2, 8):
         req = T.build_request(stencil, T_TIME, {0: 1}, taylor_candidate(N), digits=40)
         res = T.evaluate_trajectory(req, site=1, radius="gram", tolerance=T.Tolerance("probability-width", "1/1000"))
         a = res.amplitude
-        print(f"   N={N}: {res.calculation}; probability in [{float(a.probability_lower):.15g}, "
-              f"{float(a.probability_upper):.15g}], width {float(a.probability_upper - a.probability_lower):.3g}; "
+        ok &= res.calculation == "development-calculation" and res.tolerance.outcome == "met"
+        dev_centre[N] = tuple(a.center)
+        print(f"   N={N}: {res.calculation}; probability in [{_down(a.probability_lower)}, "
+              f"{_up(a.probability_upper)}] (rounded outward), width {float(a.probability_upper - a.probability_lower):.3g}; "
               f"tolerance 1/1000: {res.tolerance.outcome}")
 
     print("\n2. exact hop-entry arithmetic (numbers of the proved HOP-E; the certificate kind stays gated):")
@@ -92,7 +116,10 @@ def main():
         lo, hi = max(F(0), abs(pi) - r) ** 2, min(F(1), abs(pi) + r) ** 2
         ok &= pr == 0
         computed[N] = (r, pi, r, lo, hi)
-        print(f"   N={N}: centre {pr} + {pi} i, radius {r}, probability in [{lo}, {hi}]")
+        same = dev_centre[N] == (pr, pi)
+        ok &= same
+        print(f"   N={N}: centre {pr} + {pi} i, radius {r}, probability in [{lo}, {hi}]; "
+              f"level-1 centre {'equal' if same else 'DIFFERS'}")
 
     print("\n3. the frozen statements (OscInt/Statements/SimEntry.lean):")
     ends = frozen_endpoints()

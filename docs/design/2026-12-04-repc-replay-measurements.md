@@ -113,3 +113,42 @@ decision, not proposed:
 - The CI runners have their own CPU and memory figures; no timing here transfers to them without a measurement there.
 - The comparator's per-kernel times and the fixed cost per leanchecker process are not measured (section 1).
 - Proportional memory per process was not measured; it decides how far O1 to O3 can go.
+
+## 5. Revision of 2026-12-05, after the session-wide closeout audit
+
+Appended; sections 1 to 4 above are left as pushed in f99c857. The closeout audit's reviewer of this document
+recomputed every figure in sections 1 to 3 from the run's files and confirmed them, except the points below
+(`review/2026-12-05-session22-closeout-answers.md`, findings R5-1, R5-2, R5-5 and R5-11).
+
+- **Earlier comparisons, and variance (corrects the opening paragraph and section 4).** The CONE replay was not the
+  only earlier comparison. The repository holds other complete replays, three of them faster (the machine and
+  container of each are as their records describe them; they were not compared here):
+
+  | Replay record | Modules | Per-module leanchecker, sum | Whole run |
+  |---|---:|---:|---:|
+  | `docs/replay/2026-11-30-session20-SPLX-verify-all.txt` | 323 | 1421.7 s | 3 h 47 min |
+  | `docs/replay/2026-11-30-session20-CHEB-SPLIT-verify-all.txt` | 342 | 1625.0 s | 4 h 4 min |
+  | `docs/replay/2026-12-01-session20-c4e4576-verify-all.txt` | 342 | 1633.1 s | 4 h 13 min |
+  | `docs/replay/2026-12-03-session21-CONE-verify-all.txt` (machine shared) | 351 | (not recomputed here) | 6 h 1 min |
+  | this run (eb0fb79) | 357 | 2180 s | 5 h 12 min |
+
+  Against the c4e4576 run, 4 % more modules took 28 % more time per module (4.8 s against 6.1 s a module; the
+  module `OscInt.Basic` 2.9 s against 3.8 s), and the whole run took 59 min longer. The work grew little. The
+  speed of the machine, or of the container it ran in, varied by about a quarter, for reasons not measured. So the
+  5.2 h of this run is one sample from an observed spread of about 3.8 h to 6.0 h. The statement "where the six hours
+  go" is about this run's shares, not about a typical duration; the shares of the earlier runs were not computed
+  here. The savings of options O1 to O5 were estimated from this run's stage times. On a
+  faster run they shrink in proportion, so "about 2 to 2.7 h instead of 5.2 h" reads as "roughly half of the wall time
+  of the same run", still CONJECTURED. Any qualification run of an option needs a sequential baseline run on the same
+  machine, back to back, so that a gain is not confused with this spread.
+- **CPU of `verify-toolchain` (section 1 table).** "About 16 % (two samples)" interpolates the CPU counters to the
+  exact stage boundaries, which uses four samples. Every other row uses the samples inside the stage, and by that
+  method `verify-toolchain` reads 21.5 % (the two samples at 17:33:50 and 17:34:20). Both are rough for a 67 s stage.
+  No conclusion depends on them.
+- **The `lake` block of each comparator configuration (section 1, "Comparator").** "1.5 to 2 minutes" describes 26
+  of the 35 such blocks that end at lean4lean. Seven last 2.5 to 3.5 minutes and two are shorter. Six of the 35
+  follow leanchecker, not the export. The reading of what runs in that block stays PLAUSIBLE.
+- **Option O1 (section 3).** The owner already approved a bounded, opt-in comparator scheduler for qualification at 1,
+  2 and 3 workers (`docs/decisions/2026-12-01-session20-owner-decisions.md`, decision 8). The sequential default stays
+  until qualification passes and the owner approves a default. What awaits a decision is therefore the default and the
+  order of work, not the qualification itself.
