@@ -124,7 +124,7 @@ Severity as the reviewer gave it. "Fixed" means changed in the closeout commit a
 - R2 notes:
   - the governance was circular (resolved by the owner decision of 2026-12-05);
   - the docstrings say "up to 3.12" (3.11 and 3.12 verified affected, 3.13 fixed);
-  - the suite writes `tools/__pycache__` through two subprocesses without `-B`. Git-ignored; carried.
+  - the suite writes a byte-code cache directory under tools/ through two subprocesses without `-B`. Git-ignored; carried.
 
 **R3 (Python, Rust, packaging).**
 - R3-1 MINOR (close to MAJOR). The packaging evidence was of 406e3fa, built before `oscint_cert.trajectory` existed;
