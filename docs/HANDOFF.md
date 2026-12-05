@@ -9,9 +9,60 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 22, closeout state of 2026-12-05; read first)
+## Resume here (session 22, final hand-over of 2026-12-05 after the merge of pull request 35; read first)
 
 The blocks below this one are historical where this block differs.
+
+- **Where things stand.**
+  - `main` is f8fe070, the owner's merge of pull request 35 (session 22, head cf3e2e4) at 2026-12-05T08:00:13Z.
+  - Its tree, 0888296c, is the tree that the pull request's `ci` and `verify` tested.
+  - The branch has 136 statements, all machine-checked as stated, and `main` now has them too. v0.8.0 (129 statements) remains the latest release. No release, tag, package publication or certificate activation is authorised.
+- **G0-CI-22 is closed** (ledger) on green post-merge `ci` 47496839319 and `verify` 47496839374 of f8fe070. The evidence:
+  - 41 of 41 `verify` jobs and 3 of 3 `ci` jobs;
+  - 44 of 44 check runs;
+  - `tools/check_comparator_jobs.py` RESULT PASS, 36 of 36 configurations against their pinned stamps, cross-checked by the lead from the git objects;
+  - `test_release_pins` 409 of 409, with both "ok" lines of the G0 case.
+  
+  The record is in the session log, row 08:00:16-10:31:57.
+- **Follow-up pull request (ledger POSTMERGE-22).** By the owner decision `docs/decisions/2026-12-05-session22-postmerge-followup-authorisation.md`, one follow-up pull request carries only records:
+  - this block;
+  - the post-merge record;
+  - the log row of the cf3e2e4 gate;
+  - the ledger changes;
+  - the decision record.
+  
+  It changes no statement, proof, production code or verification semantics. The owner reviews it and decides its merge separately.
+- **PR34-NOOP is open.** The no-op release-pin case failed once, on PR34's first CI attempt, with rc 0. It has passed in every hosted run since, but it is not diagnosed. If it fails again, its detail names the changed snapshot keys; diagnose from them. The owner decides how a red run caused only by this case is recorded.
+- **Anchors: none owed.** `anchors/ots/LOG.txt`: 126 anchored and checked, 0 pending, 0 failed. Every stamp, including the three of session 22, is anchored. The next stamp needs its anchors a day later (rule 21).
+- **Acceptance and activation obligations, unchanged.**
+  - R14-DERIV is not started: the owner's original archive was not attached.
+  - ACCEPT-R14 is not started.
+  - ACCEPT-C is carried: the implementation is done, but the acceptance side is blocked.
+  - HOPE-ACT is gated by design.
+  - CHEB-K and FIN-CUT are blocked.
+  - The research drafts RES-G and LCOMP are not frozen.
+- **Not done, still owed.**
+  - The Arb differential tests were not executed (python-flint is not installed in this environment).
+  - Two `MathlibNames.lean` entries (closeout R1a-3).
+  - Three missing PCW tests (R4-4).
+  - The adapter boundary items (R3-5).
+  - All three replay checks, with planted controls, in the next replay's pre-registration (replay addendum 2).
+- **Open, for the owner:**
+  - the default and order of the REP-C options (O1 qualification already approved);
+  - the first PCW statements to freeze;
+  - the packaging items: the sdist lacks two test files; neither archive has a LICENSE; version 0.5.0 is unchanged although `oscint_cert.trajectory` was added;
+  - whether N = 8 in the same batch as N = 2 was the intended reading;
+  - the scratch path in the pinned plant record `docs/replay/plants/2026-12-04-SIM/plants.py.txt`;
+  - DEP-PRS and OWNER-OPEN;
+  - the release transition.
+- **Next.** The owner plans a fresh independent research cycle, then a fresh session. Session 22 starts no further implementation. The ledger orders the remaining lanes.
+- **Private, with the owner only.**
+  - Continuity archives revisions 1 to 3 of session 22. Revision 3 has SHA-256 dac7e05426390c226b172b9b600e392f3c63a32614633bdd23b79e2a1ffc64c6 (session log, row 01:20:49).
+  - A supplementary archive with the hosted and post-merge logs. Its digest is in the lead's final message and cannot be in this commit.
+
+## Resume here (session 22, closeout state of 2026-12-05 before the merge of pull request 35; historical)
+
+Superseded by the block above where they differ.
 
 - **Where things stand.** `main` is 406e3fa. Session 22's work is on `claude/beautiful-mayer-24iku4`, every commit
   pushed after its local gate. By the owner decision of 2026-12-05
