@@ -549,3 +549,17 @@ import Mathlib
 #check @div_le_div_of_nonneg_left
 #check @div_mul_div_comm
 #check @mul_nonpos_of_nonpos_of_nonneg
+
+-- Batch SIM: the route docs/proof-SIM.md (2026-12-04, session 22); names already listed above are not repeated.
+#check @GaussianInt.toComplex_def'
+#check @Complex.norm_def
+#check @Real.sqrt_sq
+#check @abs_of_pos
+#check @abs_le
+#check @max_eq_right
+#check @min_eq_right
+#check @map_one
+#check @Nat.cast_one
+#check @div_one
+#check @Int.cast_sum
+#check @Finset.sum_pair

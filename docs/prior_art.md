@@ -494,3 +494,10 @@ maximal-velocity bounds by exponential conjugation (Sigal and Wu; Arbunich, Faup
 and Simon (1978). The two arXiv identifiers of the search above (2610.28927, 2611.20516) were taken from the index's
 listing and were not opened. Nothing is claimed as new for CONE-W, CONE-T or CONE-A.
 
+## Batch SIM: prior art (2026-12-04, session 22)
+
+No search was run for this batch: both statements are instances of HOP-E (prior art above, batch PRP) at one model,
+one time and one site, followed by exact arithmetic. Recalled, not re-read: the closed form `iˣ Jₓ(2t)` of the
+nearest-neighbour chain is the continuous-time quantum walk on the line (e.g. A. M. Childs, E. Farhi and S. Gutmann,
+Quantum Inf. Process. 1, 35–43 (2002)), and the truncated Taylor series of `e^{itH}` with the remainder
+`(|t| M)^{N+1}/(N+1)!` is classical. Nothing is claimed as new.

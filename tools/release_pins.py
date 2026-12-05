@@ -318,6 +318,8 @@ import hashlib
 import json
 import os
 import re
+import select
+import selectors
 import shutil
 import signal
 import stat
@@ -698,9 +700,79 @@ def _end_child(p):
                 pass
 
 
+def _stopping(deadline):
+    """Whether the wait for a git child ends here: a signal is pending (see _checkpoint) or the time limit passed."""
+    return (_sig["pending"] is not None and not _sig["defer"]) or time.monotonic() > deadline
+
+
+def _exchange(p, data, deadline, fed):
+    """(stdout, stderr) of the git child p once it has been given all of data (if any), both of its pipes have
+    ended and it has exited; None as soon as _stopping, looked at after every wait of at most 0.1 s that leaves the
+    exchange unfinished. fed[0]: the bytes of data written so far (named in the error of a run that was ended).
+    POSIX only (selectors on pipes).
+
+    Its own loop, not Popen.communicate(timeout=0.1) called again after each TimeoutExpired: up to Python 3.12 (the
+    python3 of the CI runner is 3.12.3) a communicate() called again does not go on writing the input
+    (Lib/subprocess.py registers stdin for writing only `if self.stdin and input`, and input is None from the second
+    call on), so the part of data that had not gone into the pipe within the first 0.1 s was never written and
+    stdin was never closed. `git hash-object --stdin-paths` with the paths of the whole tree (about 270 kB, more
+    than a pipe holds) then waited for the rest of its input until the time limit ended it (main at 406e3fa, CI run
+    47306163468, job quick)."""
+    view, written = memoryview(data or b""), 0
+    chunks = {p.stdout: [], p.stderr: []}
+    with (selectors.PollSelector if hasattr(selectors, "PollSelector") else selectors.SelectSelector)() as sel:
+        if p.stdin is not None:
+            if len(view):
+                sel.register(p.stdin, selectors.EVENT_WRITE)
+            else:
+                p.stdin.close()
+        for pipe in (p.stdout, p.stderr):
+            sel.register(pipe, selectors.EVENT_READ)
+        while sel.get_map():
+            for key, _ in sel.select(0.1):
+                if key.fileobj is p.stdin:
+                    try:      # at most PIPE_BUF bytes: a write the selector reported ready for does not block
+                        written += os.write(key.fd, view[written:written + getattr(select, "PIPE_BUF", 512)])
+                        fed[0] = written
+                    except BrokenPipeError:   # the child stopped reading: its exit code and stderr say why
+                        written = len(view)
+                    if written >= len(view):
+                        sel.unregister(p.stdin)
+                        p.stdin.close()
+                else:
+                    chunk = os.read(key.fd, 32768)
+                    if chunk:
+                        chunks[key.fileobj].append(chunk)
+                    else:
+                        sel.unregister(key.fileobj)
+                        key.fileobj.close()
+            if sel.get_map() and _stopping(deadline):
+                return None
+    while True:
+        try:
+            p.wait(0.1)
+            return b"".join(chunks[p.stdout]), b"".join(chunks[p.stderr])
+        except subprocess.TimeoutExpired:
+            if _stopping(deadline):
+                return None
+
+
+def _communicate_loop(p, data, deadline, fed):
+    """_exchange where selectors do not work on pipes (not POSIX): Popen.communicate in waits of 0.1 s. There the
+    first call writes all of data and closes stdin before it waits (a blocking write), so nothing is lost."""
+    first = True
+    while True:
+        try:
+            return p.communicate(data if first else None, timeout=0.1)
+        except subprocess.TimeoutExpired:
+            first, fed[0] = False, len(data or b"")
+            if _stopping(deadline):
+                return None
+
+
 def _run_git(repo, args, env=None, data=None, error=SystemExit):
-    """(exit code, stdout, stderr) of a git command. The wait for it is a loop of short waits: a signal that
-    arrived (see _checkpoint) or the time limit ends the child and its process group, and the child is reaped
+    """(exit code, stdout, stderr) of a git command. The wait for it is a loop of short waits (_exchange): a signal
+    that arrived (see _checkpoint) or the time limit ends the child and its process group, and the child is reaped
     before the error is raised."""
     _checkpoint()
     # its own session: a signal sent to the tool's process group (Ctrl-C at a terminal, a cancelled CI job) reaches
@@ -708,22 +780,19 @@ def _run_git(repo, args, env=None, data=None, error=SystemExit):
     p = subprocess.Popen(["git", "-C", repo, *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                          stdin=subprocess.PIPE if data is not None else subprocess.DEVNULL,
                          start_new_session=os.name == "posix")
-    deadline, first = time.monotonic() + _timeout(), True
-    while True:
-        try:
-            out, err = p.communicate(data if first else None, timeout=0.1)
-            return p.returncode, out, err
-        except subprocess.TimeoutExpired:
-            first = False
-            signalled = _sig["pending"] is not None and not _sig["defer"]
-            if signalled or time.monotonic() > deadline:
-                _end_child(p)
-                _checkpoint()
-                raise error(f"release-pins: git {' '.join(args)} did not end within {_timeout():g} s "
-                            f"({TIMEOUT_ENV}); it was ended") from None
-        except BaseException:
-            _end_child(p)
-            raise
+    deadline, fed = time.monotonic() + _timeout(), [0]
+    try:
+        result = (_exchange if os.name == "posix" else _communicate_loop)(p, data, deadline, fed)
+    except BaseException:
+        _end_child(p)
+        raise
+    if result is None:
+        _end_child(p)
+        _checkpoint()
+        given = "" if data is None else f" ({fed[0]} of the {len(data)} bytes of its input written)"
+        raise error(f"release-pins: git {' '.join(args)} did not end within {_timeout():g} s "
+                    f"({TIMEOUT_ENV}){given}; it was ended") from None
+    return p.returncode, result[0], result[1]
 
 
 def _git(repo, *args, ok=(0,), env=None, data=None, error=SystemExit):

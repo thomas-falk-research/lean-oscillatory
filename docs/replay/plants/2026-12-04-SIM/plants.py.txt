@@ -1,0 +1,111 @@
+# Plant table for batch SIM: for each mutated model/claim, decide with semantic evidence whether the
+# mutated statement is FALSE (rejected) or TRUE (not detectable). Evidence per row:
+#  (H) the proved HOP-E (OscInt.API.hopEntry) applied to the mutant model, exact rational arithmetic, and
+#  (B) an independent rigorous bracket from the closed form u(t,x) = (s i)^x J_x(2 t |h|) on the chain h(±1)=h,
+#      s = sign(h), via the alternating Bessel series (terms decrease for |2th| <= 1), plus mpmath 50-digit values.
+import sys, json
+sys.path.insert(0, '/tmp/claude-0/s/405849048625/scratchpad/sim')
+from fractions import Fraction as Q
+from math import factorial
+from derive import hopE
+import mpmath
+mpmath.mp.dps = 50
+
+def besselJ_bracket(n, z, K=12):
+    # J_n(z) = sum_k (-1)^k (z/2)^(2k+n) / (k! (k+n)!), n >= 0, 0 <= z <= 2: alternating, decreasing terms.
+    assert n >= 0 and 0 <= z <= 2
+    terms = [(-1)**k * (z/2)**(2*k+n) / (factorial(k)*factorial(k+n)) for k in range(K)]
+    s = sum(terms[:-1]); t = terms[-1]
+    return (min(s, s+t), max(s, s+t))
+
+def exact_chain_amp(x, t, hval):
+    # u(t,x) for H g(x) = h g(x-1) + h g(x+1), u' = iHu, u(0)=delta_0: u = i^|x|... with sign:
+    # e^{itH} delta_0 at x = i^x J_x(2 t h) (generating function e^{(z/2)(w - 1/w)} with w = i e^{ik}); J_{-n} = (-1)^n J_n.
+    z = 2*t*hval
+    n = abs(x); sgn = 1
+    if z < 0: z = -z; sgn = (-1)**n          # J_n(-z) = (-1)^n J_n(z)
+    if x < 0: sgn *= (-1)**n                  # J_{-n} = (-1)^n J_n
+    lo, hi = besselJ_bracket(n, z)
+    lo, hi = sorted((sgn*lo, sgn*hi))
+    ph = [ (1,0), (0,1), (-1,0), (0,-1) ][x % 4]  # i^x as (re, im)
+    mp = complex(mpmath.mpc(0,1)**x * mpmath.besselj(x, 2*mpmath.mpf(t.numerator)/t.denominator*hval))
+    return ph, (lo, hi), mp
+
+def claim(stmt, re_c, re_r, im_c, im_r, plo, phi):
+    return dict(stmt=stmt, re_c=re_c, re_r=re_r, im_c=im_c, im_r=im_r, plo=plo, phi=phi)
+
+C2 = claim('SIM-ENTRY-2', Q(0), Q(1,750), Q(1,10), Q(1,750), Q(1369,140625), Q(1444,140625))
+_,_,P8,_,r8 = hopE((1,-1), {1:(1,0),-1:(1,0)}, 1, 1, 10, 0, 8, 1)
+m8 = P8[1]
+C8 = claim('SIM-ENTRY-8', Q(0), r8, m8, r8, (m8-r8)**2, (m8+r8)**2)
+
+def holds(cl, amp_box):
+    # amp_box = ((relo,rehi),(imlo,imhi)) rigorous enclosure of the true amplitude; returns
+    # 'FALSE' if the claim is refuted by the enclosure, 'TRUE' if implied, else 'UNDECIDED'.
+    (rl, rh), (il, ih) = amp_box
+    re_ok_all = cl['re_c']-cl['re_r'] <= rl and rh <= cl['re_c']+cl['re_r']
+    re_bad_all = rh < cl['re_c']-cl['re_r'] or rl > cl['re_c']+cl['re_r']
+    im_ok_all = cl['im_c']-cl['im_r'] <= il and ih <= cl['im_c']+cl['im_r']
+    im_bad_all = ih < cl['im_c']-cl['im_r'] or il > cl['im_c']+cl['im_r']
+    # |w|^2 bounds from the box
+    def sqrange(l,h): return (Q(0) if l<=0<=h else min(l*l,h*h), max(l*l,h*h))
+    a,b = sqrange(rl,rh); c,d = sqrange(il,ih); pl, ph = a+c, b+d
+    p_ok_all = cl['plo'] <= pl and ph <= cl['phi']
+    p_bad_all = ph < cl['plo'] or pl > cl['phi']
+    if re_bad_all or im_bad_all or p_bad_all: return 'FALSE', dict(re=re_bad_all, im=im_bad_all, prob=p_bad_all)
+    if re_ok_all and im_ok_all and p_ok_all: return 'TRUE', {}
+    return 'UNDECIDED', {}
+
+def box_from_chain(x, t, hval):
+    ph, (lo, hi), mp = exact_chain_amp(x, t, hval)
+    # amplitude = ph * J where J in [lo,hi]
+    re = sorted((ph[0]*lo, ph[0]*hi)); im = sorted((ph[1]*lo, ph[1]*hi))
+    return (tuple(re), tuple(im)), mp
+
+rows = []
+def add(name, desc, box, mp, evidence):
+    for cl in (C2, C8):
+        v, why = holds(cl, box)
+        rows.append(dict(plant=name, statement=cl['stmt'], mutation=desc, verdict=v, refuted_by=why,
+                         mp_value=repr(mp), evidence=evidence))
+
+T = Q(1,10)
+cases = [
+ ('base',  'unmutated model (positive control)', 1, T, 1),
+ ('x0',    'detector 0 instead of +1', 0, T, 1),
+ ('x2',    'detector +2 instead of +1', 2, T, 1),
+ ('xm1',   'detector -1 instead of +1 (mirror symmetry)', -1, T, 1),
+ ('t2',    'time 1/5 instead of 1/10', 1, Q(1,5), 1),
+ ('tneg',  'time -1/10 instead of 1/10', 1, -T, 1),
+ ('h2',    'hopping 2 on both offsets', 1, T, 2),
+ ('hneg',  'hopping -1 (physical sign H_phys = H read as H)', 1, T, -1),
+]
+for name, desc, x, t, hv in cases:
+    box, mp = box_from_chain(x, t, hv)
+    add(name, desc, box, mp, 'B: alternating Bessel bracket (exact rationals) + mpmath; H: HOP-E on the mutant (Hermitian)')
+# time 0: u(0) = delta_0, amplitude at +1 is exactly 0
+add('t0', 'time 0', ((Q(0),Q(0)),(Q(0),Q(0))), 0j, 'exact: u(0) = datum')
+# datum delta_1: u(t,1) = J_0(2t)
+box, mp = box_from_chain(0, T, 1); add('datum1', 'datum delta_{+1} instead of delta_0', box, mp, 'translation invariance + B')
+# datum 2 delta_0: amplitude doubles (linearity)
+(rb, ib), mp = box_from_chain(1, T, 1)
+add('datum2', 'datum 2 delta_0 (not unit)', ((2*rb[0],2*rb[1]),(2*ib[0],2*ib[1])), 2*mp, 'linearity + B')
+# missing opposite hop: S={+1}, h=1: u(t) = sum_k (it)^k/k! delta_k exactly, u(t,1) = i t
+add('oneside', 'offset set {+1} only (missing opposite hop)', ((Q(0),Q(0)),(T,T)), 1j*float(T), 'exact explicit solution u(t,k) = (it)^k/k! (k>=0) + FRG-E uniqueness')
+rows_json = rows
+
+# claim mutations of the conclusion (model unchanged): evaluated against the true amplitude box
+truebox, mp = box_from_chain(1, T, 1)
+def claim_mut(name, desc, cl):
+    v, why = holds(cl, truebox)
+    rows.append(dict(plant=name, statement=cl['stmt'], mutation=desc, verdict=v, refuted_by=why, mp_value=repr(mp),
+                     evidence='B on the unmutated model'))
+claim_mut('swapReIm', 'Re and Im roles swapped', claim('SIM-ENTRY-2', Q(1,10), Q(1,750), Q(0), Q(1,750), Q(0), Q(1)))
+claim_mut('noFact', 'centre without N! (A_2/(bD)^2 = i/5)', claim('SIM-ENTRY-2', Q(0), Q(1,750), Q(1,5), Q(1,750), (Q(1,5)-Q(1,750))**2, (Q(1,5)+Q(1,750))**2))
+claim_mut('den20', 'centre with denominator 20 in place of 200 (i)', claim('SIM-ENTRY-2', Q(0), Q(1,750), Q(1), Q(1,750), Q(0), Q(1)))
+claim_mut('narrow', 'probability interval narrowed to (1/10)^2 +- 10^-6', claim('SIM-ENTRY-2', Q(0), Q(1), Q(1,10), Q(1), Q(1,100)-Q(1,10**6), Q(1,100)+Q(1,10**6)))
+claim_mut('narrow8', 'SIM-ENTRY-8 interval shifted by its width', claim('SIM-ENTRY-8', Q(0), r8, m8, r8, C8['plo']+(C8['phi']-C8['plo'])*2, C8['phi']+(C8['phi']-C8['plo'])*2))
+
+for r in rows:
+    print(f"{r['plant']:9s} {r['statement']:12s} {r['verdict']:9s} {r['mutation']}  refuted_by={r['refuted_by']}")
+json.dump(rows, open(sys.argv[1],'w'), indent=1, default=str)

@@ -23,14 +23,14 @@ with the exact D4 leading term; the bound 8(1 + √7)/3 · t^{−1/3} for the 1D
 d-th power on ℤ^d; the Kusmin–Landau inequality in Landau's sharp form; and, new in v0.8.0, the best
 constant of the quadratic-phase stationary-phase remainder in an interval of width 10^{−14}, and the decay rate of
 the anisotropic triangular-lattice kernel (t^{−2/3} at three couplings, t^{−3/4} at all others) with a matching lower
-bound at some site. Each statement is written, timestamped and reviewed blind before its Lean proof, and every proof
-is replayed by six kernel checkers. A downstream project can check in CI that it depends on exactly the reviewed
+bound at some site. Each statement is written, timestamped and reviewed blind before its Lean proof, and a proof is
+called machine-checked as stated only after a replay by six kernel checkers. A downstream project can check in CI that it depends on exactly the reviewed
 statements. Numerical certificate checkers in Python and Rust give experimental, exact-arithmetic access to selected
 results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 134 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 5 of batch CONE (weighted propagation envelopes), replayed 2026-12-03 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`) |
+| **Proved** | 136 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 2 of batch SIM (one chain model, one time, one site: enclosures of a single amplitude), replayed 2026-12-04 (`docs/replay/2026-12-04-session22-SIM-verify-all.txt`) |
 | **Released** | v0.8.0 has the first 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
@@ -342,7 +342,9 @@ Read these before relying on a row of the table; each is documented where the li
   their Bitcoin anchors; `review/` the lead's answers to every review (`review/README.md`; older verbatim reports
   are in history only, owner privacy rule).
 - `examples/` consumer projects and worked examples; `python/` and `rust/` two independent checkers for the
-  experimental certificate contract (`docs/contract/`); `experiments/` a pre-registered experiment package.
+  experimental certificate contract (`docs/contract/`); `experiments/` experiments that are not evidence:
+  `experiments/ctqw-chain/` a pre-registered experiment package, and `experiments/pcw/` paper-level drafts of
+  positive-comparison witnesses with an exact checker (nothing frozen).
 
 ## Documents
 

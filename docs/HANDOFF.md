@@ -9,7 +9,103 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 21, state of 2026-12-04 after the merges of pull requests 32 and 33; read first)
+## Resume here (session 22, closeout state of 2026-12-05; read first)
+
+The blocks below this one are historical where this block differs.
+
+- **Where things stand.** `main` is 406e3fa. Session 22's work is on `claude/beautiful-mayer-24iku4`, every commit
+  pushed after its local gate. By the owner decision of 2026-12-05
+  (`docs/decisions/2026-12-05-session22-integration-authorisation.md`) the lead opens one pull request from this branch
+  to `main`, ready for review, after the closeout commit. The owner reviews it and decides the merge separately. No
+  merge by the lead, release, tag, publication, package upload or certificate activation is authorised. Until that
+  pull request, no commit of session 22 had run on a CI runner (rule 18 could not be met; the decision resolves this).
+- **Closeout audit.** Six fresh-context reviewers audited the branch at 5d0d94b against 406e3fa (SIM mathematics;
+  chronology and replay evidence; the G0 fix; Python, Rust and packaging; PCW; REP-C, documents, licensing, privacy
+  and rules). There were no BLOCKER findings and three MAJOR, each resolved or carried with an owner decision. Findings,
+  dispositions, the replay-subject reconciliation, the pull request's text and the qualification procedure are in
+  `review/2026-12-05-session22-closeout-answers.md`.
+- **Batch SIM is machine-checked as stated** (replay of eb0fb79; record and two addenda in `docs/replay/`). The second
+  addendum records that both obligation checks missed altered logs whose blocks were not bound to their
+  configurations or manifests, and a third check of those bindings that passes on the real log. The next replay's
+  pre-registration should include all three checks with planted controls. The replay subject eb0fb79 and the head
+  differ only in files that no stage of `make verify-all` reads (documents, records, examples, tests, the tools' test
+  file, anchors and the PCW experiment); the closeout answers list them.
+- **G0-CI-22 is open.** The fix (3378e48) is reviewed; the cause is established (the CPython 3.12 library behaviour is
+  read from its source and reproduced; that it caused the CI failure is validated, not proved). The failure was
+  intermittent: the same code passed CI twice before. The row closes only after the owner's merge and the lead's
+  record of green post-merge `ci` and `verify` on the actual `main` commit, citing the two "ok" lines of the new
+  deterministic case in that job's log.
+- **PR34-NOOP is open** (new ledger row). The first CI attempt of PR34 failed one release-pin case with rc 0. It is
+  not diagnosed, and it is not the G0 mechanism. The case now names the changed snapshot keys in its failure detail.
+  If it fails again, diagnose from that detail before any closure of G0-CI-22; the owner decides how such a red run is
+  recorded.
+- **Anchors done.** The OpenTimestamps proofs of the three session-22 stamps were upgraded and checked on 2026-12-05
+  (`anchors/ots/`; 126 anchored and checked, 0 pending, 0 failed).
+- **Open, for the owner:**
+  - the default and order of the REP-C options (O1 qualification is already approved);
+  - the first PCW statements to freeze;
+  - the packaging items (the sdist lacks two test files; neither archive has a LICENSE; version 0.5.0 unchanged
+    though `oscint_cert.trajectory` was added; the head's wheel and sdist now build and clean-install on Python 3.11
+    and 3.13);
+  - whether N = 8 in the same batch as N = 2 was the intended reading of the session-22 instruction;
+  - a scratch path in a pinned plant record (`docs/replay/plants/2026-12-04-SIM/plants.py.txt`, line 7), which
+    cannot be edited without breaking its pins.
+- **Not done, still owed:** the Arb differential tests (python-flint is not installed in this environment); the
+  three missing PCW tests and the `MathlibNames.lean` entries of finding R1a-3 (a Lean file, left for the next
+  batch so that the replay subject stays reconciled).
+- **Private, with the owner only:** the continuity archives of session 22 (revision 1 before the replay, revision 2
+  after it, and revision 3 after the closeout, with the closeout reviewers' reports and the final identities). Their
+  SHA-256 digests are in the session log and in the lead's messages.
+
+## Resume here (session 22, state of 2026-12-04 after the SIM replay; historical)
+
+Superseded by the block above where they differ.
+
+- **Baseline and branch.** `main` is 406e3fa (pull request 34). The session works on `claude/beautiful-mayer-24iku4`.
+  Every commit is pushed after its local gate, and no pull request is open (decision of 2026-12-02: none before ledger
+  row G0-CI closes). No release, tag or publication is authorised. Records: the log
+  `docs/progress/2026-12-04-session22-log.md`, the ledger `docs/progress/2026-12-04-session22-ledger.tsv` (read it
+  first; it carries the session-21 rows), and the owner instruction `docs/decisions/2026-12-04-session22-owner-instruction.md`.
+- **Batch SIM is machine-checked as stated.** SIM-ENTRY-2 and SIM-ENTRY-8 are concrete instances of HOP-E on the chain,
+  for one amplitude, at one time and one site, in the convention `u′ = i H u` (read the Batch SIM clarifications in
+  `docs/statements.md`). The trail: freeze stamp `20261204T143951Z-b0ce22d0ae83`; blind pre-proof, route and
+  post-proof reviews answered (`review/2026-12-04-SIM-*-answers.md`; the post-proof answers stamped in
+  `20261204T170907Z-5f68ad1a548f`); integration checks `docs/replay/2026-12-04-session22-SIM-integration-checks.txt`;
+  and the acceptance replay `docs/replay/2026-12-04-session22-SIM-verify-all.txt` (eb0fb79, RESULT PASS). That replay's
+  obligations were registered before the launch (RFC 3161 tokens on the hash list) and all hold, 32 of 32. A
+  fresh-context audit found the pre-registered checker weaker than described; read the addendum
+  `docs/replay/2026-12-04-session22-SIM-verify-all-addendum.txt`, whose supplementary check (written after the run)
+  passes and catches the audit's altered logs. The next replay's pre-registration should include those checks.
+  The branch has 136 statements, all machine-checked as stated; `main` has 134; v0.8.0 (129) remains the latest release.
+- **G0-CI-22 is open.** The post-merge CI of `main` 406e3fa failed in the release-pin tests. The cause is proved from the
+  CPython source: under Python 3.12, `Popen.communicate` does not resume writing stdin after a timeout. The fix is
+  reviewed and on the branch (3378e48). The row closes only after the owner opens and merges a pull request and the
+  post-merge CI of `main` is green. The PR34 no-op discrepancy is a separate item.
+- **Anchors owed from 2026-12-05 (rule 21, ledger ANCHOR-S22):** the OpenTimestamps proofs of the three session-22
+  stamps `20261204T143951Z-b0ce22d0ae83`, `20261204T152441Z-2510460a7767` and `20261204T170907Z-5f68ad1a548f`
+  (`make anchors OTS_PYTHON=…`).
+- **REP-C evidence for the owner.** `docs/design/2026-12-04-repc-replay-measurements.md` measures where the replay's
+  5.2 h go: the comparator 69 %, `lean-replay` 21 %, and about one CPU of four busy. It gives five options that keep
+  every obligation (O1 to O5, estimated 2 to 2.7 h on this machine, CONJECTURED), each awaiting an owner decision and a
+  qualification run. The replay's instrumented runner, expectation and obligation scripts are in the owner's private
+  archive, not in the tree.
+- **Done in session 22, in the tree:** Python/Rust parity of the development evaluator and clean-install packaging
+  (RES-PARITY; MINOR packaging items open, an owner choice: the sdist lacks two test files, and neither wheel nor sdist
+  has a LICENSE); the typed trajectory adapter and the SIM journey example with its CI test (ADAPT-TRAJ; development
+  results, never CERTIFIED); the PCW reference checker and paper-level drafts in `experiments/pcw/` (nothing frozen; the
+  owner chooses the first statements, and the agent recommended L1a and L3-real).
+- **Private, with the owner only:** `session22-continuity-private.tar.gz` (SHA-256 3ef157a9…00b1, 1678 files, delivered
+  2026-12-04 before the replay). It holds the scratch work, the session's and the subagents' transcripts with the
+  referees' reports, a git bundle of the branch and the three agent branches, identities, and the replay's
+  pre-registration. The research packet of session 22 also stays private (rule 19).
+- **Next lanes, each through its own gates:** G0 closure (owner); anchors (2026-12-05); the owner's decision on the
+  REP-C options, then their qualification (items 8 and REPB-Q first); PCW freeze after the owner's choice; RESG, LCOMP
+  and the remaining REP-C items as the ledger orders them.
+- **Environment notes.** The comparator needs `bwrap` (`apt-get install -y bubblewrap zstd`). The three finished agent
+  worktrees under `.claude/worktrees/` are git-ignored and outside every replay input; their branches
+  `worktree-agent-*` are local only and are in the private archive's bundle.
+
+## Resume here (session 21, state of 2026-12-04 after the merges of pull requests 32 and 33; historical)
 
 The blocks below this one are historical where this block differs.
 

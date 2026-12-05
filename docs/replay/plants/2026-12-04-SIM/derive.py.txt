@@ -1,0 +1,45 @@
+# Literal transcription of the frozen defs gaussWalk / gaussTaylorNum / gaussMass / hopRadius
+# (OscInt/Statements/FiniteRangePropagation.lean) for d=1; exact arithmetic only.
+from fractions import Fraction as Q
+from math import factorial
+import functools, sys
+G = complex  # not used for arithmetic; Gaussian ints as (re, im) int pairs
+def gmul(a,b): return (a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0])
+def gadd(a,b): return (a[0]+b[0], a[1]+b[1])
+def gpow(a,k):
+    r=(1,0)
+    for _ in range(k): r=gmul(r,a)
+    return r
+def model(S, c, D, a, b, y):
+    @functools.lru_cache(None)
+    def W(k,x):
+        if k==0: return (1,0) if x==y else (0,0)
+        s=(0,0)
+        for z in S: s=gadd(s, gmul(c[z], W(k-1, x-z)))
+        return s
+    @functools.lru_cache(None)
+    def A(k,x):
+        if k==0: return (1,0) if x==y else (0,0)
+        return gadd(gmul((b*D*k,0), A(k-1,x)), gmul(gpow((0,a),k), W(k,x)))
+    return W,A
+def hopE(S,c,D,a,b,y,N,x):
+    W,A=model(S,c,D,a,b,y)
+    num=A(N,x); den=(b*D)**N*factorial(N)
+    P=(Q(num[0],den),Q(num[1],den))
+    M=Q(sum(abs(c[z][0])+abs(c[z][1]) for z in S),D)
+    r=(abs(Q(a,b))*M)**(N+1)/factorial(N+1)
+    return num,den,P,M,r
+def report(N, x=1, S=(1,-1), cval=(1,0), D=1, a=1, b=10, y=0):
+    c={z:cval for z in S}
+    num,den,P,M,r=hopE(S,c,D,a,b,y,N,x)
+    out=dict(N=N,x=x,A=num,den=den,P=P,M=M,r=r)
+    if P[0]==0:  # purely imaginary centre: |P| rational
+        m=abs(P[1]); lo=max(Q(0),m-r)**2; hi=min(Q(1),m+r)**2
+        out.update(absP=m, lo=lo, hi=hi, width=hi-lo)
+    elif P[1]==0:
+        m=abs(P[0]); lo=max(Q(0),m-r)**2; hi=min(Q(1),m+r)**2
+        out.update(absP=m, lo=lo, hi=hi, width=hi-lo)
+    return out
+if __name__=='__main__':
+    for N in (2,8):
+        o=report(N); print({k:str(v) for k,v in o.items()}); print('width float', float(o['width']))

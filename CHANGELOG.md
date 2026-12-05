@@ -21,6 +21,34 @@ answered (`review/2026-12-02-CONE-post-proof-answers.md`); replayed on 2026-12-0
 (`docs/replay/2026-12-03-session21-CONE-verify-all.txt`: RESULT PASS, six kernels, 134 of 134 statements, 35 of 35
 comparator configurations), so the five entries are machine-checked as stated. No existing entry changes.
 
+Batch SIM (`OscInt/Statements/SimEntry.lean`, stamp `stamps/20261204T143951Z-b0ce22d0ae83`): two new entries, SIM-ENTRY-2
+and SIM-ENTRY-8, concrete instances of HOP-E on the chain, stated and frozen on 2026-12-04; pre-proof answers stamped
+`stamps/20261204T152441Z-2510460a7767`; proved in Lean on 2026-12-04 (route `docs/proof-SIM.md`; final theorems
+`OscInt.API.simEntryTwo`, `OscInt.API.simEntryEight`); post-proof reviews answered
+(`review/2026-12-04-SIM-post-proof-answers.md`); comparator accepted by six kernels; replayed on 2026-12-04
+(`docs/replay/2026-12-04-session22-SIM-verify-all.txt`: RESULT PASS, six kernels, 136 of 136 statements, 36 of 36
+comparator configurations, every pre-registered obligation and a supplementary check passed; addendum
+`docs/replay/2026-12-04-session22-SIM-verify-all-addendum.txt`), so the two entries are
+machine-checked as stated. No existing entry changes. A second addendum
+(`docs/replay/2026-12-04-session22-SIM-verify-all-addendum-2.txt`, after the session-wide closeout audit) records that
+both obligation checks missed altered logs whose blocks were not bound to their configurations or manifests, and a
+third check of those bindings, written after the run, which passes on the real log (6 of 6).
+
+### Other changes (session 22)
+
+- `tools/release_pins.py`: a git child's whole input is written before its output is awaited, so the release-pin tests
+  no longer time out under Python 3.12 (the cause of the failed post-merge CI of `main` 406e3fa; ledger row
+  G0-CI-22, open until a merge and green post-merge CI). Regression tests in `tools/test_release_pins.py`.
+- `python/oscint_cert/trajectory.py` (new, EXPERIMENTAL, not exported from `oscint_cert`): a typed front end over the
+  development residual evaluator. It issues no verdict and no certificate, and nothing it reports is proved or
+  machine-checked. Tests `python/tests/test_trajectory.py`; examples `examples/python/trajectory_seed.py` and
+  `examples/python/sim_entry_journey.py` (one model at three levels of assurance), whose regression test
+  `python/tests/test_sim_journey.py` runs in CI. The package version stays 0.5.0.
+- `experiments/pcw/`: paper-level drafts of positive-comparison witnesses with an exact checker and tests; nothing
+  frozen or proved in Lean.
+- `docs/design/2026-12-04-repc-replay-measurements.md`: where the replay's time goes, with options for the owner; no
+  tool, target or obligation changed.
+
 ### Other changes (session 21)
 
 - `tools/release_pins.py`: `record-release` and `rewrite` are one journaled transaction over the managed pin lines, the

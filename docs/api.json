@@ -3303,6 +3303,56 @@
    ],
    "snippet": "example : HopTailStatement := OscInt.API.hopTail",
    "status": "see docs/STATUS.md (row CONE-E)"
+  },
+  {
+   "label": "SIM-ENTRY-2",
+   "name": "OscInt.Statements.SimEntryTwoStatement",
+   "proved_by": "OscInt.API.simEntryTwo",
+   "summary": "The chain `u′ = i H u`, `(H g)(x) = g(x − 1) + g(x + 1)`, `u(0) = δ₀`, has exactly one solution, and every solution satisfies at `t = 1/10` and the site `+1`: `|Re u| ≤ 1/750`, `|Im u − 1/10| ≤ 1/750` and `1369/140625 ≤ |u|² ≤ 1444/140625`.",
+   "file": "OscInt/Statements/SimEntry.lean",
+   "commitment": "fad03b2b157dc177a8c2ded2741302e6bfa57e45ef041c9d2be8e4e1ab00ba4e",
+   "stamp": "stamps/20261204T143951Z-b0ce22d0ae83",
+   "lean_statement": "def SimEntryTwoStatement : Prop :=\n  (∃! u : ℝ → LatticeL2 1, IsSimChainSolution u) ∧\n    ∀ u : ℝ → LatticeL2 1, IsSimChainSolution u →\n      |(u (1 / 10) (fun _ => 1)).re| ≤ 1 / 750 ∧\n        |(u (1 / 10) (fun _ => 1)).im - 1 / 10| ≤ 1 / 750 ∧\n        1369 / 140625 ≤ ‖u (1 / 10) (fun _ => 1)‖ ^ 2 ∧\n        ‖u (1 / 10) (fun _ => 1)‖ ^ 2 ≤ 1444 / 140625",
+   "hypotheses": [
+    "the chain ℤ¹, offsets S = {+1, −1}, hopping 1 on both: (Hg)(x) = g(x − 1) + g(x + 1); u′ = iHu on ℓ²(ℤ) in the solution sense of FRG (IsSimChainSolution)",
+    "u(0) = δ₀; time t = 1/10; detector site +1; no other hypothesis (a closed proposition)"
+   ],
+   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/750, |Im u(1/10, +1) − 1/10| ≤ 1/750 and 1369/140625 ≤ |u(1/10, +1)|² ≤ 1444/140625 (HOP-E at N = 2) — this one amplitude only, in the convention u′ = iHu with no diagonal term (a constant energy shift changes the Re and Im clauses, not |u|²; docs/statements.md, Batch SIM, clarifications)",
+   "rate": "— (finite-time enclosure, exact rational endpoints)",
+   "uniform_over": "— (one model, one time, one site)",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SIM-ENTRY-8",
+    "FRG-E"
+   ],
+   "snippet": "example : SimEntryTwoStatement := OscInt.API.simEntryTwo",
+   "status": "see docs/STATUS.md (row SIM-ENTRY-2)"
+  },
+  {
+   "label": "SIM-ENTRY-8",
+   "name": "OscInt.Statements.SimEntryEightStatement",
+   "proved_by": "OscInt.API.simEntryEight",
+   "summary": "The chain `u′ = i H u`, `(H g)(x) = g(x − 1) + g(x + 1)`, `u(0) = δ₀`, has exactly one solution, and every solution satisfies at `t = 1/10` and the site `+1`: `|Re u| ≤ 1/708750000000`, `|Im u − 143281199/1440000000| ≤ 1/708750000000` and `|u|²` between `1273149896618849362367881/128595600000000000000000000` and `1273149896691063086663881/128595600000000000000000000`.",
+   "file": "OscInt/Statements/SimEntry.lean",
+   "commitment": "3bfbfa7aaa710b1545a0efecde4146ed372ffe52843e5f817a496ecd8486be6b",
+   "stamp": "stamps/20261204T143951Z-b0ce22d0ae83",
+   "lean_statement": "def SimEntryEightStatement : Prop :=\n  (∃! u : ℝ → LatticeL2 1, IsSimChainSolution u) ∧\n    ∀ u : ℝ → LatticeL2 1, IsSimChainSolution u →\n      |(u (1 / 10) (fun _ => 1)).re| ≤ 1 / 708750000000 ∧\n        |(u (1 / 10) (fun _ => 1)).im - 143281199 / 1440000000| ≤ 1 / 708750000000 ∧\n        1273149896618849362367881 / 128595600000000000000000000 ≤ ‖u (1 / 10) (fun _ => 1)‖ ^ 2 ∧\n        ‖u (1 / 10) (fun _ => 1)‖ ^ 2 ≤ 1273149896691063086663881 / 128595600000000000000000000",
+   "hypotheses": [
+    "the chain ℤ¹, offsets S = {+1, −1}, hopping 1 on both: (Hg)(x) = g(x − 1) + g(x + 1); u′ = iHu on ℓ²(ℤ) in the solution sense of FRG (IsSimChainSolution)",
+    "u(0) = δ₀; time t = 1/10; detector site +1; no other hypothesis (a closed proposition)"
+   ],
+   "conclusion": "exactly one solution; every solution satisfies |Re u(1/10, +1)| ≤ 1/708750000000, |Im u(1/10, +1) − 143281199/1440000000| ≤ 1/708750000000 and |u(1/10, +1)|² between 1273149896618849362367881/128595600000000000000000000 and 1273149896691063086663881/128595600000000000000000000 (HOP-E at N = 8) — this one amplitude only, in the convention u′ = iHu with no diagonal term (a constant energy shift changes the Re and Im clauses, not |u|²; docs/statements.md, Batch SIM, clarifications)",
+   "rate": "— (finite-time enclosure, exact rational endpoints)",
+   "uniform_over": "— (one model, one time, one site)",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SIM-ENTRY-2",
+    "FRG-E"
+   ],
+   "snippet": "example : SimEntryEightStatement := OscInt.API.simEntryEight",
+   "status": "see docs/STATUS.md (row SIM-ENTRY-8)"
   }
  ]
 }
