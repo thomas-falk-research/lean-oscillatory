@@ -30,7 +30,7 @@ results without a Lean installation; they are not themselves formally verified.
 
 | | |
 |---|---|
-| **Proved** | 137 pinned statements, all proved in Lean: 136 machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 2 of batch SIM (one chain model, one time, one site: enclosures of a single amplitude), replayed 2026-12-04 (`docs/replay/2026-12-04-session22-SIM-verify-all.txt`); the 1 of batch USIM (an owner-specified complex Hermitian chain, one time, one site) is proved in Lean, with its replay and post-proof reviews pending |
+| **Proved** | 137 pinned statements, all proved in Lean: 136 machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 2 of batch SIM (one chain model, one time, one site: enclosures of a single amplitude), replayed 2026-12-04 (`docs/replay/2026-12-04-session22-SIM-verify-all.txt`); the 1 of batch USIM (an owner-specified complex Hermitian chain, one time, one site) is proved in Lean and post-proof reviewed, with its replay pending |
 | **Released** | v0.8.0 has the first 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
