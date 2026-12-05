@@ -14,7 +14,8 @@ below it, and every rule is binding.
 The blocks below this one are historical where this block differs.
 
 - **Where things stand.**
-  - `main` is f8fe070, the owner's merge of pull request 35 (session 22, head cf3e2e4) at 2026-12-05T08:00:13Z.
+  - `main` is f8fe070, the merge of pull request 35 (session 22, head cf3e2e4) from the owner's account at
+    2026-12-05T08:00:13Z, which the owner's message confirms.
   - Its tree, 0888296c, is the tree that the pull request's `ci` and `verify` tested.
   - The branch has 136 statements, all machine-checked as stated, and `main` now has them too. v0.8.0 (129 statements) remains the latest release. No release, tag, package publication or certificate activation is authorised.
 - **G0-CI-22 is closed** (ledger) on green post-merge `ci` 47496839319 and `verify` 47496839374 of f8fe070. The evidence:
@@ -22,7 +23,7 @@ The blocks below this one are historical where this block differs.
   - 44 of 44 check runs;
   - `tools/check_comparator_jobs.py` RESULT PASS, 36 of 36 configurations against their pinned stamps, cross-checked by the lead from the git objects;
   - `test_release_pins` 409 of 409, with both "ok" lines of the G0 case.
-  
+
   The record is in the session log, row 08:00:16-10:31:57.
 - **Follow-up pull request (ledger POSTMERGE-22).** By the owner decision `docs/decisions/2026-12-05-session22-postmerge-followup-authorisation.md`, one follow-up pull request carries only records:
   - this block;
@@ -30,9 +31,9 @@ The blocks below this one are historical where this block differs.
   - the log row of the cf3e2e4 gate;
   - the ledger changes;
   - the decision record.
-  
+
   It changes no statement, proof, production code or verification semantics. The owner reviews it and decides its merge separately.
-- **PR34-NOOP is open.** The no-op release-pin case failed once, on PR34's first CI attempt, with rc 0. It has passed in every hosted run since, but it is not diagnosed. If it fails again, its detail names the changed snapshot keys; diagnose from them. The owner decides how a red run caused only by this case is recorded.
+- **PR34-NOOP is open.** The no-op release-pin case failed once, on PR34's first CI attempt, with rc 0. It printed ok in all four hosted runs after that failure, but it is not diagnosed. If it fails again, its detail names the changed snapshot keys; diagnose from them. The owner decides how a red run caused only by this case is recorded.
 - **Anchors: none owed.** `anchors/ots/LOG.txt`: 126 anchored and checked, 0 pending, 0 failed. Every stamp, including the three of session 22, is anchored. The next stamp needs its anchors a day later (rule 21).
 - **Acceptance and activation obligations, unchanged.**
   - R14-DERIV is not started: the owner's original archive was not attached.
@@ -47,18 +48,28 @@ The blocks below this one are historical where this block differs.
   - Three missing PCW tests (R4-4).
   - The adapter boundary items (R3-5).
   - All three replay checks, with planted controls, in the next replay's pre-registration (replay addendum 2).
+  - `-B` in two release-pin test subprocesses.
 - **Open, for the owner:**
   - the default and order of the REP-C options (O1 qualification already approved);
   - the first PCW statements to freeze;
-  - the packaging items: the sdist lacks two test files; neither archive has a LICENSE; version 0.5.0 is unchanged although `oscint_cert.trajectory` was added;
+  - the packaging items: the sdist lacks two test files; neither archive has a LICENSE; version 0.5.0 is unchanged although `oscint_cert.trajectory` was added; the licence of the long description;
   - whether N = 8 in the same batch as N = 2 was the intended reading;
   - the scratch path in the pinned plant record `docs/replay/plants/2026-12-04-SIM/plants.py.txt`;
+  - the authorship and licence of the packet's diagnostic patch;
   - DEP-PRS and OWNER-OPEN;
   - the release transition.
+
+  The full list with its sources is section 7 of `review/2026-12-05-session22-closeout-answers.md`.
+- **Other open ledger rows, unchanged:** REPC-5 (decided; implementation not started), REPC-6, REPC-8, REPC-9 and
+  REPC-10 (not started), REPB-Q (authorised; not started), PUBLISH-PORT (implemented and reviewed; not integrated; not
+  verified on macOS), SWEEP, ROBUST, SPEC, ADOPT-M2 and ANALYTIC (not started), HYG-README (partly done) and P2-P3
+  (deferred).
 - **Next.** The owner plans a fresh independent research cycle, then a fresh session. Session 22 starts no further implementation. The ledger orders the remaining lanes.
 - **Private, with the owner only.**
   - Continuity archives revisions 1 to 3 of session 22. Revision 3 has SHA-256 dac7e05426390c226b172b9b600e392f3c63a32614633bdd23b79e2a1ffc64c6 (session log, row 01:20:49).
-  - A supplementary archive with the hosted and post-merge logs. Its digest is in the lead's final message and cannot be in this commit.
+  - A supplementary archive with the hosted logs of pull request 35, the post-merge logs and this pull request's
+    logs. It is built and delivered after this pull request's hosted results, so its digest cannot be in this
+    commit; it is in the lead's message to the owner.
 
 ## Resume here (session 22, closeout state of 2026-12-05 before the merge of pull request 35; historical)
 
