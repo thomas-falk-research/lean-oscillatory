@@ -62,6 +62,7 @@ import OscInt.Front.UserSimSanity
 import OscInt.Front.SimEntryAssembly
 import OscInt.Front.SimEntryParts
 import OscInt.Front.SimEntryFinal
+import OscInt.Front.UserSimAssembly
 import OscInt.Front.FiniteRangeConeAssembly
 import OscInt.Front.FiniteRangeConeFinal
 import OscInt.Front.SplitTaylorAssembly
