@@ -64,3 +64,14 @@ The blueprint and the assembly were compiled on 2026-12-05 before any part was p
 texts at the commit of the answers stamp, exit 0, and `lake build Blueprint.UserSim OscInt.Front.UserSimAssembly` in the
 tree. `#print axioms` of `hopEntry_usim` and `userSimOne_of` gives `propext`, `Classical.choice` and `Quot.sound`. Next comes a route referee on this text, the blueprint and the assembly. Then the parts U1 to U4 and the
 final theorem `OscInt.API.userSimOne` in a final module `OscInt.Front.UserSimFinal`.
+
+## 5. Route referee (2026-12-05)
+
+Route accepted, no BLOCKER and no MAJOR (answers `review/2026-12-05-USIM-route-answers.md`). Read with the text above.
+Plain `decide` evaluates in the elaborator as well as in the kernel, and it closes U2 in about 36 s with no option
+raised, so the fallback is not used. Had it been needed, each walk lemma would unfold one step and rewrite with the
+previous level's values, including the zero values off the support. U3 uses `← Int.cast_sum`. In U4 the denominator
+is a product of two casts; `P.re` and `P.im` are computed with `GaussianInt.toComplex_def'` and
+`norm_num [Nat.factorial, Complex.div_re, Complex.div_im, Complex.normSq_apply]`. The numbers have 16 to 18 digits,
+not 35. The time rewrite of the assembly also rewrites the time inside the radius, and U4 states the radius in the
+cast form of the declared type.
