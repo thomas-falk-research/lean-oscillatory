@@ -2239,7 +2239,7 @@
     "FRG-E"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : UserSimOneStatement) : UserSimOneStatement := h"
+   "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne"
   }
  },
  "helpers": [

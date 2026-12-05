@@ -2992,6 +2992,12 @@ Prior art. The method is that of batch SIM: the truncated Taylor series of `e^{i
 `(|t| M)^{N+1}/(N+1)!` (classical; in the repository FRG-T and HOP-E). The closed form used as the oracle is the
 standard continuous-time quantum walk on the line with a gauge phase and an on-site term. Nothing is claimed as new.
 
+**Proved in Lean on 2026-12-05** (session 23; route `docs/proof-USIM.md`, route referee answered
+`review/2026-12-05-USIM-route-answers.md`; final theorem `OscInt.API.userSimOne` in `OscInt/Front/UserSimFinal.lean`,
+from the parts in `OscInt/Front/UserSimParts.lean` and the assembly on the proved HOP-E). The numerator
+`A₈(−1) = 2917798169286576 + 4976296804995312 i` is evaluated by `decide`; the rest is exact arithmetic. Replay and
+post-proof reviews pending.
+
 **Clarifications of 2026-12-05, after the blind pre-proof review** (`review/2026-12-05-USIM-preproof-answers.md`; the
 statement file is unchanged). These paragraphs correct and complete the prose above, which is not edited.
 

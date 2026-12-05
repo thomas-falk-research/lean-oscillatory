@@ -36,7 +36,9 @@ third check of those bindings, written after the run, which passes on the real l
 
 Batch USIM (`OscInt/Statements/UserSim.lean`, stamp `stamps/20261205T170834Z-299b747f7623`): one new entry, USER-SIM-1, an instance of
 HOP-E for a model the owner specified (complex hopping, an on-site term, source −2, detector −1, time 1/5), stated and
-frozen on 2026-12-05; blind review pending, not proved. No existing entry changes.
+frozen on 2026-12-05; pre-proof answers stamped
+`stamps/20261205T175339Z-195a9dc214b1`; proved in Lean on 2026-12-05 (route `docs/proof-USIM.md`; final theorem
+`OscInt.API.userSimOne`); replay and post-proof reviews pending. No existing entry changes.
 
 ### Other changes (session 22)
 

@@ -3376,7 +3376,7 @@
     "SIM-ENTRY-8",
     "FRG-E"
    ],
-   "snippet": "example (h : UserSimOneStatement) : UserSimOneStatement := h",
+   "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne",
    "status": "see docs/STATUS.md (row USER-SIM-1)"
   }
  ]
