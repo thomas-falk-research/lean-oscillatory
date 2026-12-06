@@ -34,6 +34,21 @@ machine-checked as stated. No existing entry changes. A second addendum
 both obligation checks missed altered logs whose blocks were not bound to their configurations or manifests, and a
 third check of those bindings, written after the run, which passes on the real log (6 of 6).
 
+Batch USIM (`OscInt/Statements/UserSim.lean`, stamp `stamps/20261205T170834Z-299b747f7623`): one new entry, USER-SIM-1, an instance of
+HOP-E for a model the owner specified (complex hopping, an on-site term, source −2, detector −1, time 1/5), stated and
+frozen on 2026-12-05; pre-proof answers stamped
+`stamps/20261205T175339Z-195a9dc214b1`; proved in Lean on 2026-12-05 (route `docs/proof-USIM.md`; final theorem
+`OscInt.API.userSimOne`); comparator accepted by six kernels
+(`docs/replay/2026-12-05-session23-USIM-integration-checks.txt`); post-proof reviews answered
+(`review/2026-12-05-USIM-post-proof-answers.md`); replayed on 2026-12-05/06
+(`docs/replay/2026-12-05-session23-USIM-verify-all.txt`: RESULT PASS, six kernels, 137 of 137 statements, 37 of 37
+comparator configurations; the three registered checks pass and catch each of 51 planted faults). A fresh-context
+audit then built 16 altered logs that the three registered checks also pass; a strict structural check written after
+the run (`docs/replay/prereg/2026-12-05-session23-USIM-posthoc/`, not pre-registered) catches all 16 and passes the real
+run (addendum `docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`). The entry is machine-checked as
+stated on that evidence together: the registered checks, the post-hoc strict check, the reading of the log and the
+audit. No existing entry changes.
+
 ### Other changes (session 22)
 
 - `tools/release_pins.py`: a git child's whole input is written before its output is awaited, so the release-pin tests

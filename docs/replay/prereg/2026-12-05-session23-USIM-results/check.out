@@ -1,0 +1,38 @@
+OK   HEAD before = pre-registered commit  a790848b1bf91da38138a38b503ac81be632d295
+OK   tree before = pre-registered tree  435d65b22a44271575564d3eaffcf873acc7ac34
+OK   HEAD after = pre-registered commit  a790848b1bf91da38138a38b503ac81be632d295
+OK   working tree clean before and after
+OK   exit status 0  0
+OK   build/skipped empty after  []
+OK   registration files at launch = PREREG-HASHES.txt, and its hash = the registered one
+OK   configuration variables all unset (LAKE, ONLY, JOBS, OSCINT_REPLAY_JOBS, make's own)  {'LAKE': None, 'ONLY': None, 'JOBS': None, 'OSCINT_REPLAY_JOBS': None, 'MAKEFLAGS': None, 'MFLAGS': None, 'MAKELEVEL': None, 'MAKEFILES': None, 'GNUMAKEFLAGS': None}
+OK   lean and lake = the registered binaries (path and SHA-256)
+OK   Makefile and replay preflight in the working tree = the registered ones (the commit's)
+OK   nine stages each PASS, no other stage line  [('PASS', 'verify-toolchain'), ('PASS', 'tools-test'), ('PASS', 'guard'), ('PASS', 'lean'), ('PASS', 'lean-replay'), ('PASS', 'commit'), ('PASS', 'comparator'), ('PASS', 'stamp-verify'), ('PASS', 'statements-check')]
+OK   exactly one RESULT line, RESULT PASS  ['RESULT PASS']
+OK   no FAIL, error:, panic or traceback line  []
+OK   inventory PASS with the module count, nothing orphaned or missing  ['PASS mode=prebuild modules=363 oleans=363 orphan-olean=0 missing-olean=0 orphan-companion=0 missing-root=0 unsafe=0 error=0 core=evaluated']
+OK   guard ok, 0 violations  [('365', '0', '4101')]
+OK   axiom audit: all theorems clean, permitted set exactly the three  [('4101', '4101', 'propext, Classical.choice, Quot.sound')]
+OK   leanexport PASS, axioms exactly the three  [('78782', '4101', 'propext, Quot.sound, Classical.choice', '87c3929091c5a5a8473bc5b541bced80cad65a6ae89d7719e335408f9754c03c')]
+OK   theorem count equal in guard, axiom audit and export  guard 4101, audit 4101, export 4101
+OK   guard counts equal to the push gate's at this commit  replay 365/4101, gate 365/4101
+OK   TYPE-OK lines = #assert_type_is lines of StatementTypes.lean  found 137 distinct of 137 required; missing []; extra []; duplicated []
+OK   #assert_type_is lines = proved_by of statements.json
+OK   Gamma-free controls rejected as expected
+OK   every other Gamma-free line OK  []
+OK   no stale build products, module count
+OK   leanchecker PASS lines = OscInt and Blueprint modules of the commit  found 363 distinct of 363 required; missing []; extra []; duplicated []
+OK   whole-library export accepted by the six kernels, one PASS line each, no FAIL line  found 6 distinct of 6 required; missing []; extra []; duplicated []
+OK   no FAIL line for any of the six kernels
+OK   lean4lean line reports 6 kernels accepted
+OK   commit lines = statements.json (name, stamp)  found 137 distinct of 137 required; missing []; extra []; duplicated []
+OK   comparator accepted pairs = challenge lines of stamps/pins.txt  found 37 distinct of 37 required; missing []; extra []; duplicated []
+OK   comparator files accepted = comparator*.json of the tree  found 37 distinct of 37 required; missing []; extra []; duplicated []
+OK   'Your solution is okay!' once per pair
+OK   stamp directories verified = stamp directories of the tree  found 66 distinct of 66 required; missing []; extra []; duplicated []
+OK   stamp-verify summary  ['66 verified, 0 failed']
+OK   statements-check
+OK   watcher: every sample 0 foreign Lean processes, no abort  330 samples
+OK   watcher exited 0 after make ended  0
+ALL OBLIGATIONS OK: 37 of 37

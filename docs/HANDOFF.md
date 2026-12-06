@@ -9,7 +9,109 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 22, final hand-over of 2026-12-05 after the merge of pull request 35; read first)
+## Resume here (session 23, final state of 2026-12-06, branch `claude/affectionate-meitner-0vajk0`; read first)
+
+The blocks below this one are historical where this block differs. The authoritative ledger is
+`docs/progress/2026-12-05-session23-ledger.tsv`; the session log is `docs/progress/2026-12-05-session23-log.md`.
+
+- **Where things stand.**
+  - `main` is still f13cf78. This branch is ahead of it by the session-23 records, the USER-SIM batch (statement,
+    route, proof, checks, stamps, replay record and addendum), one experiment script
+    (`experiments/convention/convention_controls.py`) and an API snippet (`examples/api/Snippets.lean`). Every pushed head passed
+    `make push-gate RUN=1` before its push.
+  - 137 statements, all machine-checked as stated; the new one is USER-SIM-1. v0.8.0 remains the latest release.
+  - The one authorised Session 23 qualification pull request is open: pull request 37, head 6116e1e, for review and
+    qualification only. Its hosted `ci` (47598702684) and `verify` (47598702741, 42 of 42 jobs, replay RESULT PASS)
+    are green and were read (log). The lead does not merge it. No release, tag, publication, certificate activation, new trusted dependency or weakening
+    of the trust chain is authorised.
+- **Owner decisions in force.** `docs/decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md` (USER-SIM
+  authorised and specified; R5 original intake archival only; ADOPT-T-RUST kept, `libc` not authorised; ledger
+  consolidations planning only; DOI-080 needs the version DOI, not the concept DOI; the ledger verifier as option (iii),
+  staged and advisory, after USER-SIM; one qualification pull request).
+- **USER-SIM-1** (`OscInt/Statements/UserSim.lean`, `OscInt.API.userSimOne`).
+  - The owner's model: ℓ²(ℤ; ℂ), `(H_phys ψ)_n = (1/3) ψ_n + (−1 + i/2) ψ_{n−1} + (−1 − i/2) ψ_{n+1}`, in the
+    repository's convention `u′ = i H u` with `H = −H_phys` (time not also reversed), datum δ₋₂, detector −1, time 1/5,
+    infinite lattice. Proved: existence, uniqueness, and rational enclosures of Re u, Im u and |u|², each of width at
+    most 10⁻⁶ (`docs/statements.md`, Batch USIM, with its clarifications and its 2026-12-06 addendum).
+  - Chain: frozen and stamped (`stamps/20261205T170834Z-299b747f7623`); blind pre-proof review answered and stamped;
+    route reviewed; proved in Lean (af95fbc); comparator-USIM accepted by six kernels; blind post-proof reviews answered
+    and stamped (`stamps/20261205T194914Z-50738c83bbf4`); registered isolated `make verify-all` on a790848, RESULT PASS
+    (`docs/replay/2026-12-05-session23-USIM-verify-all.txt`).
+  - The registration (`docs/replay/prereg/2026-12-05-session23-USIM/`) was time-stamped before the launch. It fixed:
+    - the three replay-obligation checks, `check.py`, `supplement.py` and `binding.py`;
+    - their 51 planted controls (`plants.py`);
+    - the actual configuration, the manifest and the subject binding.
+    All four registered conditions hold.
+  - A fresh-context audit of the record then built 16 altered logs that the three registered checks also pass. The
+    lead's answer is `docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`. A strict structural check written
+    after the run, not pre-registered, is in `docs/replay/prereg/2026-12-05-session23-USIM-posthoc/`. It catches all 16
+    and passes the real run, 9 of 9. Every check reproduces byte for byte from the repository's material.
+  - So the status rests on the registered checks, the post-hoc strict check, the reading of the log and the audit
+    together.
+- **Owner decisions needed.**
+  - The qualification pull request: review, and merge or not (the owner merges).
+  - Whether the next replay pre-registers the strict check with the other three, and whether the runner records the
+    tree after the run (the addendum's proposal; no tool or workflow was changed).
+  - The private archive: the session scratch holds material that stays outside the repository. That includes the
+    audit's altered copies (forge-copies.tar, 28f9e57f…1828), the push-gate logs and the run's scratch directory.
+  - Carried, unchanged: the R5 recovery volumes (INTAKE-23 PARTLY DONE); DOI-080 (the version DOI); PR34-NOOP; R14-DERIV
+    and ACCEPT-R14.
+- **Next, in order, once the pull request is open** (secondary to USER-SIM by the owner's decision; one at a time):
+  - LEDGER-VERIFY, advisory version (`docs/design/2026-12-05-ledger-continuity-verifier.md`);
+  - the bounded ADOPT-T-RUST comparison of isolation mechanisms;
+  - the PCW dependency and statement plan;
+  - the PKG-REMED proposal.
+  FIN-CUT-* and the other consolidated rows are planning only.
+
+## Resume here (session 23, state of 2026-12-05 before USER-SIM was authorised; historical where the block above differs)
+
+The blocks below this one are historical where this block differs. The authoritative ledger is
+`docs/progress/2026-12-05-session23-ledger.tsv`; the session log is `docs/progress/2026-12-05-session23-log.md`.
+
+- **Where things stand.**
+  - `main` is f13cf78, the merge of pull request 36 (head 00bbdfd) from the owner's account, author time
+    2026-12-05T13:13:19Z. Its tree, 78c3d867, equals the head's.
+  - Its post-merge `ci` 47523825131 and `verify` 47523825176 are green and were read in substance (comparator jobs
+    RESULT PASS 36 of 36, replay RESULT PASS, `test_release_pins` 409 of 409). POSTMERGE-22 is DONE as a process row.
+  - 136 statements, all machine-checked as stated. v0.8.0 remains the latest release. No release, tag, merge by the
+    lead, certificate activation, acceptance or new proof batch is authorised.
+  - This branch holds records, one design note and one standard-library experiment script only. No pull request has
+    been opened; the owner has not asked for one.
+- **Owner decisions in force this session.** `docs/decisions/2026-12-05-session23-owner-instruction.md` (intake of
+  research revision 5) and `docs/decisions/2026-12-05-session23-reconciliation-authorisation.md` (ledger continuity,
+  the convention translation, the capability reconciliation, the post-merge reconciliation; records and design only).
+- **What session 23 did.**
+  - Intake of research revision 5 from its compact transport: verified and replayed (INTAKE-23 PARTLY DONE; the exact
+    original needs the recovery volumes, and continuity revisions 2 and 3 were not supplied). The owner's private
+    supplementary archive (805c2525…) was verified and kept outside the repository; it confirms the PR 36 rows.
+  - Ledger continuity: twelve not-terminal obligations dropped by earlier ledger copies were restored with their
+    source rows, among them ACCEPT-M (an explicit acceptance dependency of ACCEPT-C and HOPE-ACT), ACCEPT-R2,
+    ADOPT-T-RUST, DEVICE, OPT and QUOTIENT-REGION. Four of them were dropped when the session-20 ledger was created
+    and the others at the session-21 ledger (the commit message of 3405c8e says session 21 for all; the log corrects
+    it). Rows that could not be settled say AWAITING RECONCILIATION or UNRESOLVED.
+  - Convention finding `review/2026-12-05-session23-convention-answers.md`: the packet's `i ψ′ = H_phys ψ` is the
+    repository's `u′ = i H u` with `H = −H_phys` (or `t → −t`, never both). Exact controls in
+    `experiments/convention/convention_controls.py`: 28 identities hold, 14 planted wrong translations fail.
+  - Capability reconciliation `review/2026-12-05-session23-packet-answers.md`: GOAL has no repository presence; the
+    packet's balanced moment is the proved RES-M, but no evaluator computes its radius; four checker kinds answer
+    CERTIFIED, `hop-entry` is gated.
+  - Design proposal `docs/design/2026-12-05-ledger-continuity-verifier.md` (not implemented; needs its own decision).
+  - Three fresh-context agents checked the work; every finding was verified and answered (log).
+- **Owner decisions still needed.**
+  - USER-SIM: authorisation and the exact request (model and hopping, convention and sign, datum, detector site, time,
+    precision). It is the first item of the proposed sequence, and nothing else should delay it.
+  - The recovery volumes (or a decision that the compact intake suffices), and continuity revisions 2 and 3.
+  - ADOPT-T-RUST: authorise `libc`, choose another mechanism, or withdraw.
+  - DEVICE against FIN-CUT (consolidate or keep separate); where PROP-B's path exclusion goes; whether the periodic
+    boxes belong to QUOTIENT-REGION (the lead's proposal).
+  - DOI-080: the v0.8.0 version DOI.
+  - The verifier: implement it or not, and integration option (i), (ii) or (iii) (the lead recommends (iii)).
+  - Unchanged from session 22: PR34-NOOP stays open and undiagnosed; REP-C order; PCW's first statements; the
+    packaging items; R14-DERIV and ACCEPT-R14 not started.
+- **Stale blockers marked, not resolved.** ANALYTIC and FIN-CUT named CONE as a blocker; CONE is machine-checked, so
+  that part is marked stale in the ledger; RES-G stands.
+
+## Resume here (session 22, final hand-over of 2026-12-05 after the merge of pull request 35; historical where the block above differs)
 
 The blocks below this one are historical where this block differs.
 

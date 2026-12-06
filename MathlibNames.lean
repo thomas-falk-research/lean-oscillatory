@@ -563,3 +563,7 @@ import Mathlib
 #check @div_one
 #check @Int.cast_sum
 #check @Finset.sum_pair
+
+-- Batch USIM: the route docs/proof-USIM.md (2026-12-05, session 23); names already listed above are not repeated.
+#check @mul_le_mul
+#check @abs_sub_le_iff

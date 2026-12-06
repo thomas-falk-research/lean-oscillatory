@@ -31,6 +31,7 @@ import Challenge.ChebPropagation
 import Challenge.SplitTaylor
 import Challenge.FiniteRangeCone
 import Challenge.SimEntry
+import Challenge.UserSim
 
 /-! Root of the frozen challenge library. Never a default target, never imported. -/
 

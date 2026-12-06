@@ -2906,3 +2906,133 @@ of the three. The verdict is unchanged. Two details of the plant record: the pla
 twice its width, not by its width (the verdict is the same either way), and every plant verdict was computed with the
 Bessel-series oracle only; the "H" evidence named in the record was not computed then. A closeout reviewer re-derived
 every verdict with the proved HOP-E enclosure applied to each mutant, and all agree.
+
+
+## Batch USIM: one owner-specified enclosure of a complex Hermitian chain at one time and one site (session 23, 2026-12-05)
+
+Order. The statement in `OscInt/Statements/UserSim.lean`, a sanity layer (`OscInt/Front/UserSimSanity.lean`), planted
+controls by exact computation (`docs/replay/plants/2026-12-05-USIM/`), a challenge file and a comparator configuration
+(`Challenge/UserSim.lean`, `comparator-USIM.json`), all written before any Lean proof of the statement and to be frozen
+and stamped before the blind pre-proof reviews. Commissioned by the owner
+(`docs/decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md`, point 1), who fixed the model, the
+datum, the detector, the time, the convention and the required width; the statement's form, the degree and the
+endpoints are the lead's.
+
+Why. SIM-ENTRY-2 and SIM-ENTRY-8 name one model, but a real hopping with no diagonal term: their amplitude is purely
+imaginary, and the probability-only blind spot of the sign convention showed up there only through one clause. This
+statement is the first registered one for a model with complex off-diagonal hopping, an on-site term, a source and a
+detector away from the origin, and both parts of the amplitude nonzero. It is stated in the owner's physical
+coefficients, with the negation `H = −H_phys` written explicitly. Mathematically it is an instance of HOP-E
+(`HopEntryStatement`, proved: `OscInt.API.hopEntry`) followed by outward rounding; it adds no new mathematics.
+
+**Frozen on 2026-12-05** (stamp `stamps/20261205T170834Z-299b747f7623`, commit 299b747; pins and the freeze records in the commit that follows it). From here on the statement is a claim of the repository in the sense of `docs/STATUS.md`: stated and frozen, not proved.
+
+Notation (batch FRG unchanged). `userSimOffsets = {−1, 0, +1}` as lattice vectors `Fin 1 → ℤ`. `userSimPhysHopping` is
+the owner's `h_phys`: `1/3` at `0`, `−1 + i/2` at `+1`, `−1 − i/2` at `−1`, `0` elsewhere; with `hopApply`,
+`(H_phys g)(x) = Σ_z h_phys(z) g(x − z) = (1/3) g(x) + (−1 + i/2) g(x − 1) + (−1 − i/2) g(x + 1)`, the owner's formula
+with `n = x`. `IsUserSimSolution u` is `IsFiniteRangeSolution 1 userSimOffsets (fun z => −userSimPhysHopping z) δ₋₂ u`
+with `δ₋₂ = lp.single 2 (fun _ => −2) 1`: `u′ = i H u` with `H = −H_phys`, the time unchanged (convention finding
+`review/2026-12-05-session23-convention-answers.md`, rule (a)). The detector `−1` is `fun _ => −1`; the time `1/5` is a
+real number.
+
+**USER-SIM-1.** There is exactly one `u : ℝ → ℓ²(ℤ)` with `IsUserSimSolution u`, and every such `u` satisfies, at
+`t = 1/5` and the site `−1`,
+`110297178/10⁹ ≤ Re u ≤ 110297323/10⁹`, `188111587/10⁹ ≤ Im u ≤ 188111731/10⁹` and
+`475514366/10¹⁰ ≤ |u|² ≤ 475515229/10¹⁰`. The widths are `145/10⁹`, `144/10⁹` and `863/10¹⁰`, each at most `10⁻⁶`.
+
+Where the numbers come from (re-derived by the lead with a literal transcription of the frozen `gaussWalk`,
+`gaussTaylorNum`, `gaussMass` and `hopRadius` in exact rational arithmetic; record `docs/replay/plants/2026-12-05-USIM/`).
+HOP-E with `d = 1`, `S = userSimOffsets`, `D = 6`, `c(0) = −2`, `c(+1) = 6 − 3i`, `c(−1) = 6 + 3i` (so that
+`h = c/D = −h_phys` on `S`), `a = 1`, `b = 5`, `y = −2`, `x = −1`.
+- `A₈(−1) = 2917798169286576 + 4976296804995312 i`, denominator `(5 · 6)⁸ · 8! = 26453952000000000`, so
+  `P = (60787461860137 + 103672850104069 i)/551124000000000 ≈ 0.1102972505 + 0.1881116593 i`.
+- Mass `M′ = (2 + 9 + 9)/6 = 10/3`; radius `r = ((1/5)(10/3))⁹/9! = 4/55801305 ≈ 7.17 · 10⁻⁸`.
+- The real and imaginary ends are `Re P ∓ r` and `Im P ∓ r`, rounded outward to multiples of `10⁻⁹`. Both lower ends
+  are positive, so on the whole box `|u|² = (Re u)² + (Im u)²` lies between the sum of the squares of the lower ends and
+  the sum of the squares of the upper ends; those two sums are rounded outward to multiples of `10⁻¹⁰`.
+- Degree 8 is the least that meets the width: at `N = 7` the radius is `2/2066715`, and `2r ≈ 1.94 · 10⁻⁶`.
+- Independent check (a test oracle, not used by the statement). For this stencil, `h(+1) = p`, `h(−1) = conj p`,
+  `h(0) = h₀`, the Fourier representation and the generating function of the Bessel functions give
+  `u(t, y + n) = e^{i t h₀} (i t p)ⁿ Σ_k (−|p|² t²)^k/(k! (k + n)!)` for `n ≥ 0`. Here
+  `u(1/5, −1) = e^{−i/15} (1/10)(1 + 2i) Σ_k (−1/20)^k/(k! (k + 1)!) ≈ 0.1102972509 + 0.1881116601 i`. The alternating
+  series, and those of `cos(1/15)` and `sin(1/15)`, bracketed in exact rationals lie inside every clause, at least
+  `7 · 10⁻⁸` from each real or imaginary end.
+
+Modelling choices and what is omitted. The infinite lattice `ℤ` only, as the owner required: no finite box, open or
+periodic, and no truncation. The convention is the repository's `u′ = i H u` with `H = −H_phys` and the time
+unchanged; the owner's alternative, keeping `H_phys` and reversing time, gives the same amplitude and is not used.
+One time, one site, one datum; no uniformity in any of them. The existence-and-uniqueness conjunct is FRG-E's for
+these data and keeps the statement from being vacuous. No certificate kind, checker output or evaluator is bound to
+the statement; the `hop-entry` kind stays gated.
+
+What the statement can and cannot see (exact plant record, `docs/replay/plants/2026-12-05-USIM/`; each verdict from
+two independent enclosures of the mutant's amplitude, the closed form above and HOP-E applied to the mutant, which
+agree in every row where both apply).
+- Rejected, each by at least one clause: the physical sign not flipped (`h = +h_phys`); the time `−1/5`; the diagonal
+  term dropped; the diagonal sign alone or the hopping sign alone not flipped; the orientation swapped
+  (`h(+1) ↔ h(−1)`); source and detector swapped; the detectors `−3`, `−2` and `0`; the datum `δ₀` with the detector
+  `−1`; the time `2/5` or `0`; the datum `2δ₋₂`; the hopping doubled; the complex conjugate `conj u`; the real and
+  imaginary parts swapped; the one-sided stencil `{0, +1}`; an open box `{−2, −1}` or `[−4, 0]`; periodic rings of 3
+  and 7 sites; endpoints at the centre with no radius; the real interval shifted by its width; the centre without
+  `N!`; the probability interval narrowed to `±10⁻¹⁰` around its midpoint. The physical sign, the time sign, the
+  orientation and the conjugation are rejected only by the real and imaginary clauses, never by the probability
+  clause.
+- Not rejected:
+  - The translation of the whole problem (datum `δ₀`, detector `+1`). It is the same amplitude, a true variant that no
+    data can refute.
+  - Keeping `H_phys` and reversing time. This is the same mathematics, not a mutation.
+  - Every endpoint moved inward by `10⁻⁹`. That is a true strengthening.
+  - An open box `[−5, 1]` or `[−6, 2]` and a periodic ring of 12 sites. Their boundary is at least three hops from both
+    the source and the detector, and its effect on `u(1/5, −1)` is below the width.
+
+  As for batch SIM, the statement constrains the model through one amplitude only, to a box of half-width about
+  `7 · 10⁻⁸`, and it is claimed as no more.
+
+Prior art. The method is that of batch SIM: the truncated Taylor series of `e^{itH}` with the remainder
+`(|t| M)^{N+1}/(N+1)!` (classical; in the repository FRG-T and HOP-E). The closed form used as the oracle is the
+standard continuous-time quantum walk on the line with a gauge phase and an on-site term. Nothing is claimed as new.
+
+**Proved in Lean on 2026-12-05** (session 23; route `docs/proof-USIM.md`, route referee answered
+`review/2026-12-05-USIM-route-answers.md`; final theorem `OscInt.API.userSimOne` in `OscInt/Front/UserSimFinal.lean`,
+from the parts in `OscInt/Front/UserSimParts.lean` and the assembly on the proved HOP-E). The numerator
+`A₈(−1) = 2917798169286576 + 4976296804995312 i` is evaluated by `decide`; the rest is exact arithmetic. Post-proof
+reviews answered (`review/2026-12-05-USIM-post-proof-answers.md`); replay pending.
+
+**Clarifications of 2026-12-05, after the blind pre-proof review** (`review/2026-12-05-USIM-preproof-answers.md`; the
+statement file is unchanged). These paragraphs correct and complete the prose above, which is not edited.
+
+- Reflections. The list of variants that are not rejected names the translation but not the reflections, and three
+  more variants give exactly the same amplitude: the orientation swapped together with source and detector swapped
+  (for a Hermitian `H`, `(e^{itHᵀ})_{yx} = (e^{itH})_{xy}`); the orientation swapped with the detector at `−3` (the
+  reflection about the source); and the mirror image of the whole problem (orientation swapped, datum `δ₊₂`, detector
+  `+1`). Each part alone is rejected, but the statement does not pin the orientation and the placement separately. The
+  Lean text fixes them, and the sanity layer compiles them (`hopApply_phys`, `datum_source`, `datum_detector`).
+- Finite domains, with exact thresholds in place of examples. An open box `[lo, hi]` with Dirichlet ends satisfies
+  every clause exactly when it contains `[−4, 1]` (scanned for `lo` from `−10` to `−2` and `hi` from `−1` to `7`). A
+  periodic ring satisfies every clause exactly when it has at least 8 sites; rings of 2 to 7 sites are rejected.
+- Phase-type changes. The conjugate amplitude is rejected by the imaginary clause alone; the sentence above that names
+  the real and imaginary clauses for it is corrected. The datum `−δ₋₂` and a unit-phase datum `((3 + 4i)/5) δ₋₂` are
+  rejected by the real and imaginary clauses only. As with the physical sign, the time sign and the orientation, the
+  probability clause cannot see them.
+- Small changes. A change of about `10⁻⁸` in `h(0)` or in an added hopping to `±2`, or of `10⁻⁹` in the time, is not
+  detected. Changes of `10⁻⁵`, `10⁻³` and `10⁻⁶` respectively are rejected.
+- The plant record. In the rows `t0`, `conj` and `swapReIm`, the HOP-E column repeats the oracle's verdict; no
+  separate HOP-E computation was made there when the record was written. The lead has since computed them with HOP-E
+  at `N = 12`, and they agree. The record is not edited.
+
+**Replayed on 2026-12-05/06** (`docs/replay/2026-12-05-session23-USIM-verify-all.txt`): `make verify-all` on a790848,
+RESULT PASS. The registration (`docs/replay/prereg/2026-12-05-session23-USIM/`, time-stamped before the launch) fixed
+the three replay-obligation checks, their 51 planted faults and the configuration in force. All three checks pass:
+363 modules by per-module `leanchecker`, the whole-library export accepted by six kernels, 137 of 137 statements, and
+37 of 37 comparator configurations, among them `comparator-USIM.json` against the freeze stamp. Each planted fault built
+from the run's own log is caught. USER-SIM-1 is therefore machine-checked as stated, with the scope of the
+clarifications above: one amplitude, at one time and one site, on the infinite lattice, in the convention `u′ = i H u`
+with `H = −H_phys`; the probability clause alone does not see the sign, the time, the orientation or the phase.
+
+**Addendum of 2026-12-06** (`docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`): a fresh-context audit of the replay record built
+16 altered copies of the run's log and metadata, each showing a failed, incomplete or unbound replay, that the three
+registered checks also pass. The real log contains none of these alterations. A strict structural check written after
+the run and not pre-registered (`docs/replay/prereg/2026-12-05-session23-USIM-posthoc/`) compares every line, stage and
+block of the log with the accepted session-22 replay and binds the metadata to the commit and the registration. It
+passes the real run, 9 of 9, and catches each of the 16 copies. The status above therefore rests on the registered
+checks, the post-hoc strict check, the reading of the log and the audit together, not on the registered checks alone.

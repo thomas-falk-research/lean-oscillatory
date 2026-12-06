@@ -1,0 +1,462 @@
+[
+ {
+  "plant": "base",
+  "mutation": "unmutated model (positive control)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "TRUE",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725092003277,
+   0.18811166010494937
+  ]
+ },
+ {
+  "plant": "physsign",
+  "mutation": "physical sign not flipped: h = +h_phys (H_phys read as H)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   -0.20110479679899584
+  ]
+ },
+ {
+  "plant": "ruleB",
+  "mutation": "rule (b) instead of (a): h = +h_phys with t = -1/5 (the same amplitude; not a mutation)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "TRUE",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725092003277,
+   0.18811166010494937
+  ]
+ },
+ {
+  "plant": "tneg",
+  "mutation": "time -1/5 (signed time)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   -0.20110479679899584
+  ]
+ },
+ {
+  "plant": "nodiag",
+  "mutation": "diagonal term dropped (h(0) = 0)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   0.09752074674443041,
+   0.19504149348886082
+  ]
+ },
+ {
+  "plant": "diagsign",
+  "mutation": "diagonal sign not flipped (h(0) = +1/3, hopping flipped)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   0.08431097753193982,
+   0.20110479679899584
+  ]
+ },
+ {
+  "plant": "hopsign",
+  "mutation": "hopping sign not flipped (h(+-1) = h_phys(+-1), diagonal flipped)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.11029725092003277,
+   -0.18811166010494937
+  ]
+ },
+ {
+  "plant": "orient",
+  "mutation": "coefficient orientation swapped: h(+1) = 1 + i/2, h(-1) = 1 - i/2",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   0.20110479679899584
+  ]
+ },
+ {
+  "plant": "swapSD",
+  "mutation": "source and detector swapped: datum delta_{-1}, detector -2",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   0.20110479679899584
+  ]
+ },
+ {
+  "plant": "det-3",
+  "mutation": "detector -3 (the mirror site of -1 about the source)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   0.20110479679899584
+  ]
+ },
+ {
+  "plant": "det-2",
+  "mutation": "detector -2 (the source)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.9485098285874418,
+   -0.06332783539789888
+  ]
+ },
+ {
+  "plant": "det0",
+  "mutation": "detector 0",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   -0.013408509745585946,
+   0.020607759781337092
+  ]
+ },
+ {
+  "plant": "src0",
+  "mutation": "datum delta_0, detector -1 (source moved)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": [
+   -0.08431097753193982,
+   0.20110479679899584
+  ]
+ },
+ {
+  "plant": "transl",
+  "mutation": "datum delta_0, detector +1 (translation of the whole problem)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "TRUE",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725092003277,
+   0.18811166010494937
+  ]
+ },
+ {
+  "plant": "t2",
+  "mutation": "time 2/5",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.22708444617832033,
+   0.3340883153687569
+  ]
+ },
+ {
+  "plant": "datum2",
+  "mutation": "datum 2 delta_{-2} (not unit; linearity)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.22059450184006554,
+   0.37622332020989874
+  ]
+ },
+ {
+  "plant": "hop2x",
+  "mutation": "hopping doubled",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.22708444617832033,
+   0.3340883153687569
+  ]
+ },
+ {
+  "plant": "t0",
+  "mutation": "time 0",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.0,
+   0.0
+  ]
+ },
+ {
+  "plant": "conj",
+  "mutation": "complex conjugate amplitude (conj u)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "im"
+  ],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "swapReIm",
+  "mutation": "Re and Im roles swapped",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "FALSE",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "oneside",
+  "mutation": "offset set {0, +1} only (backward hop missing)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "n/a (not Hermitian)",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.11310131905479083,
+   0.19289399064788515
+  ]
+ },
+ {
+  "plant": "box2",
+  "mutation": "open box {-2, -1} (Dirichlet, two sites)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.11216116153700274,
+   0.19129055456986824
+  ]
+ },
+ {
+  "plant": "ring3",
+  "mutation": "periodic ring of 3 sites {-3, -2, -1}",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.09422918763106519,
+   0.1693695551169835
+  ]
+ },
+ {
+  "plant": "box5",
+  "mutation": "open box [-4, 0] (Dirichlet, five sites)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": [
+   0.11029491699582487,
+   0.18810767960358923
+  ]
+ },
+ {
+  "plant": "box7",
+  "mutation": "open box [-5, 1] (Dirichlet, seven sites)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725370570355,
+   0.18811166485590325
+  ]
+ },
+ {
+  "plant": "box9",
+  "mutation": "open box [-6, 2] (Dirichlet, nine sites)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725091809539,
+   0.18811166010164518
+  ]
+ },
+ {
+  "plant": "ring7",
+  "mutation": "periodic ring of 7 sites [-5, 1]",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [
+   "re"
+  ],
+  "agree": true,
+  "value": [
+   0.11029740773829273,
+   0.18811158890688856
+  ]
+ },
+ {
+  "plant": "ring12",
+  "mutation": "periodic ring of 12 sites [-8, 3]",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "n/a (finite box: exact Taylor + remainder)",
+  "refuted_by": [],
+  "agree": true,
+  "value": [
+   0.11029725092003112,
+   0.1881116601049488
+  ]
+ },
+ {
+  "plant": "noradius",
+  "mutation": "endpoints at the centre P_8 with no radius (zero width)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "(claim mutation)",
+  "refuted_by": [
+   "re",
+   "im",
+   "prob"
+  ],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "inward1",
+  "mutation": "every endpoint rounded inward by 10^-9 (a true strengthening)",
+  "verdict_oracle": "TRUE",
+  "verdict_hope": "(claim mutation)",
+  "refuted_by": [],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "shift",
+  "mutation": "re interval shifted up by its width (rounding in the wrong direction at scale)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "(claim mutation)",
+  "refuted_by": [
+   "re"
+  ],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "noFact",
+  "mutation": "centre without N! (A_8/(bD)^8)",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "(claim mutation)",
+  "refuted_by": [
+   "re",
+   "im"
+  ],
+  "agree": true,
+  "value": null
+ },
+ {
+  "plant": "probnarrow",
+  "mutation": "probability interval narrowed to its midpoint +- 10^-10",
+  "verdict_oracle": "FALSE",
+  "verdict_hope": "(claim mutation)",
+  "refuted_by": [
+   "prob"
+  ],
+  "agree": true,
+  "value": null
+ }
+]

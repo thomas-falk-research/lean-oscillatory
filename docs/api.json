@@ -3353,6 +3353,31 @@
    ],
    "snippet": "example : SimEntryEightStatement := OscInt.API.simEntryEight",
    "status": "see docs/STATUS.md (row SIM-ENTRY-8)"
+  },
+  {
+   "label": "USER-SIM-1",
+   "name": "OscInt.Statements.UserSimOneStatement",
+   "proved_by": "OscInt.API.userSimOne",
+   "summary": "The owner's problem `i ψ′ = H_phys ψ`, `(H_phys ψ)_n = (1/3) ψ_n + (−1 + i/2) ψ_{n−1} + (−1 − i/2) ψ_{n+1}`, `ψ(0) = δ_{−2}`, written as `u′ = i H u` with `H = −H_phys`, has exactly one solution, and every solution satisfies at `t = 1/5` and the site `−1`: `110297178/10⁹ ≤ Re u ≤ 110297323/10⁹`, `188111587/10⁹ ≤ Im u ≤ 188111731/10⁹` and `475514366/10¹⁰ ≤ |u|² ≤ 475515229/10¹⁰`.",
+   "file": "OscInt/Statements/UserSim.lean",
+   "commitment": "f402b1d2bff541a27ef59bda5b83a38cc33c8af562270524714adbfc47412fce",
+   "stamp": "stamps/20261205T170834Z-299b747f7623",
+   "lean_statement": "def UserSimOneStatement : Prop :=\n  (∃! u : ℝ → LatticeL2 1, IsUserSimSolution u) ∧\n    ∀ u : ℝ → LatticeL2 1, IsUserSimSolution u →\n      110297178 / 1000000000 ≤ (u (1 / 5) (fun _ => -1)).re ∧\n        (u (1 / 5) (fun _ => -1)).re ≤ 110297323 / 1000000000 ∧\n        188111587 / 1000000000 ≤ (u (1 / 5) (fun _ => -1)).im ∧\n        (u (1 / 5) (fun _ => -1)).im ≤ 188111731 / 1000000000 ∧\n        475514366 / 10000000000 ≤ ‖u (1 / 5) (fun _ => -1)‖ ^ 2 ∧\n        ‖u (1 / 5) (fun _ => -1)‖ ^ 2 ≤ 475515229 / 10000000000",
+   "hypotheses": [
+    "the owner's chain on ℤ¹: i ψ′ = H_phys ψ, (H_phys ψ)_n = (1/3) ψ_n + (−1 + i/2) ψ_{n−1} + (−1 − i/2) ψ_{n+1}, written as u′ = iHu with H = −H_phys on ℓ²(ℤ) in the solution sense of FRG (IsUserSimSolution; offsets {−1, 0, +1}, hopping z ↦ −userSimPhysHopping z)",
+    "u(0) = δ₋₂; time t = 1/5; detector site −1; no other hypothesis (a closed proposition)"
+   ],
+   "conclusion": "exactly one solution; every solution satisfies 110297178/10⁹ ≤ Re u(1/5, −1) ≤ 110297323/10⁹, 188111587/10⁹ ≤ Im u(1/5, −1) ≤ 188111731/10⁹ and 475514366/10¹⁰ ≤ |u(1/5, −1)|² ≤ 475515229/10¹⁰ (the rectangle of HOP-E at N = 8 rounded outward; the |u|² ends are the sums of the squares of its corners) — this one amplitude only: the Re and Im clauses depend on the convention, and |u|² alone cannot see the physical sign, the time sign, the orientation, conjugation or a global phase; reflections of the problem and finite boxes containing [−4, 1] or rings of 8 or more sites give amplitudes inside every clause (docs/statements.md, Batch USIM, clarifications)",
+   "rate": "— (finite-time enclosure, exact rational endpoints, each width at most 10⁻⁶)",
+   "uniform_over": "— (one model, one time, one site)",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SIM-ENTRY-8",
+    "FRG-E"
+   ],
+   "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne",
+   "status": "see docs/STATUS.md (row USER-SIM-1)"
   }
  ]
 }

@@ -161,3 +161,4 @@ elab "#assert_type_is " thm:ident stmt:ident : command => do
 #assert_type_is OscInt.API.hopTail OscInt.Statements.HopTailStatement
 #assert_type_is OscInt.API.simEntryTwo OscInt.Statements.SimEntryTwoStatement
 #assert_type_is OscInt.API.simEntryEight OscInt.Statements.SimEntryEightStatement
+#assert_type_is OscInt.API.userSimOne OscInt.Statements.UserSimOneStatement

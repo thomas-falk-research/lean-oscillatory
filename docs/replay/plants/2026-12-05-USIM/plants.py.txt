@@ -1,0 +1,151 @@
+# Planted controls for USER-SIM-1 (rules 8 and 9): each mutation of the model or of the conclusion, decided by exact
+# computation against two independent rigorous enclosures of the mutant's true amplitude:
+#  (O) the closed form of the 3-term Hermitian stencil (oracle.py; Fourier/Bessel generating function), alternating
+#      series bracketed in exact rationals;
+#  (H) HOP-E (OscInt.API.hopEntry, proved) applied to the mutant model at degree 12: the box P +- r in exact rationals.
+# For finite boxes (boundary semantics) the box is the exact Taylor polynomial of the finite matrix plus the remainder
+# (|t| m)^(N+1)/(N+1)! with m the maximal absolute row sum (an upper bound of the operator norm), N = 30.
+# A verdict FALSE needs the enclosure outside one clause; TRUE needs it inside every clause; both evidences must agree.
+import json, sys
+from fractions import Fraction as Q
+from math import factorial
+from derive import hopE
+from oracle import amp_box
+
+T = Q(1, 5)
+CLAIM = dict(re=(Q(110297178, 10**9), Q(110297323, 10**9)), im=(Q(188111587, 10**9), Q(188111731, 10**9)),
+             prob=(Q(475514366, 10**10), Q(475515229, 10**10)))
+
+def sqrange(l, h): return (Q(0) if l <= 0 <= h else min(l*l, h*h), max(l*l, h*h))
+def judge(cl, box):
+    (rl, rh), (il, ih) = box
+    a, b = sqrange(rl, rh); c, d = sqrange(il, ih); pl, ph = a + c, b + d
+    ok, bad = {}, {}
+    for k, (lo, hi) in (('re', (rl, rh)), ('im', (il, ih)), ('prob', (pl, ph))):
+        L, U = cl[k]; ok[k] = L <= lo and hi <= U; bad[k] = hi < L or lo > U
+    if any(bad.values()): return 'FALSE', [k for k in bad if bad[k]]
+    if all(ok.values()): return 'TRUE', []
+    return 'UNDECIDED', []
+
+def to_c(h0, p):  # Gaussian-integer data over D = 6 for HOP-E (all coefficients here have denominator dividing 6)
+    D = 6
+    c = {0: (int(h0 * D), 0), 1: (int(p[0] * D), int(p[1] * D)), -1: (int(p[0] * D), int(-p[1] * D))}
+    for z, (re, im) in c.items():
+        assert Q(re, D) == ({0: h0, 1: p[0], -1: p[0]}[z]) and Q(im, D) == ({0: 0, 1: p[1], -1: -p[1]}[z])
+    return c, D
+
+def hop_box(h0, p, t, y, x, N=12):
+    c, D = to_c(h0, p)
+    S = tuple(z for z in (-1, 0, 1) if c[z] != (0, 0)) or (0,)
+    _, _, P, M, r = hopE(S, c, D, t.numerator, t.denominator, y, N, x)
+    return ((P[0] - r, P[0] + r), (P[1] - r, P[1] + r))
+
+def model_row(name, desc, h0, p, t, y, x, scale=1):
+    ob = amp_box(h0, p, t, x - y)
+    hb = hop_box(h0, p, t, y, x)
+    if scale != 1:
+        ob = tuple(tuple(sorted((scale * v[0], scale * v[1]))) for v in ob)
+        hb = tuple(tuple(sorted((scale * v[0], scale * v[1]))) for v in hb)
+    vo, why = judge(CLAIM, ob); vh, whyh = judge(CLAIM, hb)
+    return dict(plant=name, mutation=desc, verdict_oracle=vo, verdict_hope=vh, refuted_by=why,
+                agree=(vo == vh), value=[float(ob[0][0]), float(ob[1][0])])
+
+H0, P1 = Q(-1, 3), (Q(1), Q(-1, 2))           # repository: h(0) = -1/3, h(+1) = 1 - i/2, h(-1) = 1 + i/2
+rows = [
+    model_row('base', 'unmutated model (positive control)', H0, P1, T, -2, -1),
+    model_row('physsign', 'physical sign not flipped: h = +h_phys (H_phys read as H)', -H0, (-P1[0], -P1[1]), T, -2, -1),
+    model_row('ruleB', 'rule (b) instead of (a): h = +h_phys with t = -1/5 (the same amplitude; not a mutation)', -H0, (-P1[0], -P1[1]), -T, -2, -1),
+    model_row('tneg', 'time -1/5 (signed time)', H0, P1, -T, -2, -1),
+    model_row('nodiag', 'diagonal term dropped (h(0) = 0)', Q(0), P1, T, -2, -1),
+    model_row('diagsign', 'diagonal sign not flipped (h(0) = +1/3, hopping flipped)', -H0, P1, T, -2, -1),
+    model_row('hopsign', 'hopping sign not flipped (h(+-1) = h_phys(+-1), diagonal flipped)', H0, (-P1[0], -P1[1]), T, -2, -1),
+    model_row('orient', 'coefficient orientation swapped: h(+1) = 1 + i/2, h(-1) = 1 - i/2', H0, (P1[0], -P1[1]), T, -2, -1),
+    model_row('swapSD', 'source and detector swapped: datum delta_{-1}, detector -2', H0, P1, T, -1, -2),
+    model_row('det-3', 'detector -3 (the mirror site of -1 about the source)', H0, P1, T, -2, -3),
+    model_row('det-2', 'detector -2 (the source)', H0, P1, T, -2, -2),
+    model_row('det0', 'detector 0', H0, P1, T, -2, 0),
+    model_row('src0', 'datum delta_0, detector -1 (source moved)', H0, P1, T, 0, -1),
+    model_row('transl', 'datum delta_0, detector +1 (translation of the whole problem)', H0, P1, T, 0, 1),
+    model_row('t2', 'time 2/5', H0, P1, 2 * T, -2, -1),
+    model_row('datum2', 'datum 2 delta_{-2} (not unit; linearity)', H0, P1, T, -2, -1, scale=2),
+    model_row('hop2x', 'hopping doubled', 2 * H0, (2 * P1[0], 2 * P1[1]), T, -2, -1),
+]
+# time 0: u(0) = datum, amplitude at -1 is exactly 0
+v, why = judge(CLAIM, ((Q(0), Q(0)), (Q(0), Q(0))))
+rows.append(dict(plant='t0', mutation='time 0', verdict_oracle=v, verdict_hope=v, refuted_by=why, agree=True, value=[0.0, 0.0]))
+# complex conjugation of the amplitude (the claim read for conj u): Im changes sign
+ob = amp_box(H0, P1, T, 1)
+v, why = judge(CLAIM, (ob[0], (-ob[1][1], -ob[1][0])))
+rows.append(dict(plant='conj', mutation='complex conjugate amplitude (conj u)', verdict_oracle=v, verdict_hope=v, refuted_by=why, agree=True, value=None))
+v, why = judge(CLAIM, (ob[1], ob[0]))
+rows.append(dict(plant='swapReIm', mutation='Re and Im roles swapped', verdict_oracle=v, verdict_hope=v, refuted_by=why, agree=True, value=None))
+# one-sided stencil {0, +1} (missing backward hop; not Hermitian): H = h0 + h1 T commute, so u(t, y+1) = e^{i t h0} i t h1
+from oracle import cos_bracket, sin_bracket, imul, iadd, ineg
+c, s = cos_bracket(T * H0), sin_bracket(T * H0)
+zr, zi = -P1[1] * T, P1[0] * T                       # i t h1
+box = (iadd(imul(c, (zr, zr)), ineg(imul(s, (zi, zi)))), iadd(imul(c, (zi, zi)), imul(s, (zr, zr))))
+v, why = judge(CLAIM, box)
+rows.append(dict(plant='oneside', mutation='offset set {0, +1} only (backward hop missing)', verdict_oracle=v, verdict_hope='n/a (not Hermitian)', refuted_by=why, agree=True, value=[float(box[0][0]), float(box[1][0])]))
+
+# Boundary semantics: the same coefficients on a finite box [lo, hi] with Dirichlet (open) or periodic ends.
+def gmul(a, b): return (a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0])
+def box_model(sites, periodic, N=30):
+    n = len(sites); idx = {s: i for i, s in enumerate(sites)}
+    h = {0: (H0, Q(0)), 1: P1, -1: (P1[0], -P1[1])}
+    Hm = [[(Q(0), Q(0))] * n for _ in range(n)]
+    for xs in sites:
+        for z, hz in h.items():
+            src = xs - z
+            if src in idx: j = idx[src]
+            elif periodic: j = idx[sites[0] + (src - sites[0]) % n]
+            else: continue
+            i = idx[xs]; Hm[i][j] = (Hm[i][j][0] + hz[0], Hm[i][j][1] + hz[1])
+    m = max(sum(abs(e[0]) + abs(e[1]) for e in row) for row in Hm)   # >= max row sum of |entries| >= operator norm
+    v = [(Q(1), Q(0)) if s == -2 else (Q(0), Q(0)) for s in sites]
+    acc = [(Q(0), Q(0))] * n; term = v
+    for k in range(N + 1):
+        acc = [(a[0] + b[0], a[1] + b[1]) for a, b in zip(acc, term)]
+        nt = []
+        for i in range(n):
+            sr, si = Q(0), Q(0)
+            for j in range(n):
+                pr = gmul(Hm[i][j], term[j]); sr += pr[0]; si += pr[1]
+            nt.append(gmul((Q(0), T), (sr, si)))            # (i t H) term
+        term = [(e[0] / (k + 1), e[1] / (k + 1)) for e in nt]
+    r = (abs(T) * m) ** (N + 1) / factorial(N + 1)
+    w = acc[idx[-1]]
+    return ((w[0] - r, w[0] + r), (w[1] - r, w[1] + r))
+for name, desc, sites, per in (
+        ('box2', 'open box {-2, -1} (Dirichlet, two sites)', [-2, -1], False),
+        ('ring3', 'periodic ring of 3 sites {-3, -2, -1}', [-3, -2, -1], True),
+        ('box5', 'open box [-4, 0] (Dirichlet, five sites)', list(range(-4, 1)), False),
+        ('box7', 'open box [-5, 1] (Dirichlet, seven sites)', list(range(-5, 2)), False),
+        ('box9', 'open box [-6, 2] (Dirichlet, nine sites)', list(range(-6, 3)), False),
+        ('ring7', 'periodic ring of 7 sites [-5, 1]', list(range(-5, 2)), True),
+        ('ring12', 'periodic ring of 12 sites [-8, 3]', list(range(-8, 4)), True)):
+    b = box_model(sites, per)
+    v, why = judge(CLAIM, b)
+    rows.append(dict(plant=name, mutation=desc, verdict_oracle=v, verdict_hope='n/a (finite box: exact Taylor + remainder)', refuted_by=why, agree=True, value=[float(b[0][0]), float(b[1][0])]))
+
+# Claim mutations, against the oracle box of the true amplitude
+true = amp_box(H0, P1, T, 1)
+_, _, P8, _, r8 = hopE((-1, 0, 1), {0: (-2, 0), 1: (6, -3), -1: (6, 3)}, 6, 1, 5, -2, 8, -1)
+def claim_row(name, desc, cl):
+    v, why = judge(cl, true)
+    rows.append(dict(plant=name, mutation=desc, verdict_oracle=v, verdict_hope='(claim mutation)', refuted_by=why, agree=True, value=None))
+def C(re, im, pr): return dict(re=re, im=im, prob=pr)
+claim_row('noradius', 'endpoints at the centre P_8 with no radius (zero width)', C((P8[0], P8[0]), (P8[1], P8[1]), (P8[0]**2+P8[1]**2,)*2))
+claim_row('inward1', 'every endpoint rounded inward by 10^-9 (a true strengthening)',
+          C((CLAIM['re'][0] + Q(1, 10**9), CLAIM['re'][1] - Q(1, 10**9)), (CLAIM['im'][0] + Q(1, 10**9), CLAIM['im'][1] - Q(1, 10**9)),
+            (CLAIM['prob'][0] + Q(1, 10**10), CLAIM['prob'][1] - Q(1, 10**10))))
+claim_row('shift', 're interval shifted up by its width (rounding in the wrong direction at scale)',
+          C((CLAIM['re'][0] + Q(145, 10**9), CLAIM['re'][1] + Q(145, 10**9)), CLAIM['im'], CLAIM['prob']))
+claim_row('noFact', 'centre without N! (A_8/(bD)^8)', C((P8[0]*factorial(8) - r8, P8[0]*factorial(8) + r8), (P8[1]*factorial(8) - r8, P8[1]*factorial(8) + r8), (Q(0), Q(1))))
+claim_row('probnarrow', 'probability interval narrowed to its midpoint +- 10^-10',
+          C(CLAIM['re'], CLAIM['im'], ((CLAIM['prob'][0]+CLAIM['prob'][1])/2 - Q(1, 10**10), (CLAIM['prob'][0]+CLAIM['prob'][1])/2 + Q(1, 10**10))))
+
+for r in rows:
+    print(f"{r['plant']:10s} O={r['verdict_oracle']:9s} H={str(r['verdict_hope'])[:9]:9s} agree={r['agree']!s:5s} {r['mutation']}  refuted_by={r['refuted_by']}")
+json.dump(rows, open(sys.argv[1], 'w'), indent=1, default=str)
+bad = [r for r in rows if not r['agree'] or 'UNDECIDED' in (r['verdict_oracle'], str(r['verdict_hope']))]
+print('disagreements or undecided:', [r['plant'] for r in bad])

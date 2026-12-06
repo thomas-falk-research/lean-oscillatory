@@ -1,0 +1,69 @@
+ok      altered  F1-usim-build-incomplete-okay-first                     caught by S3
+ok      altered  F10-whole-library-kernels-not-run                       caught by S1,S2
+ok      altered  F11-lean-partial-build-12-jobs                          caught by S5
+ok      altered  F12-comparator-after-stamps                             caught by S2-
+ok      altered  F2-usim-kernel-counts-1                                 caught by S3
+ok      altered  F3-usim-lean4lean-not-checked                           caught by S1,S3
+ok      altered  F4-usersimfinal-leanchecker-timeout                     caught by S1,S2
+ok      altered  F5-usim-typeok-contradicted                             caught by S1,S2
+ok      altered  F6-usim-commitment-differs                              caught by S1,S2
+ok      altered  F7-session23-stamps                                     caught by S1,S2,S4
+ok      altered  F8-skipped-stage-incomplete-result-tab                  caught by S1,S2
+ok      altered  F9-result-first                                         caught by S2
+ok      altered  M1-toolchain-manifest-revs-path                         caught by S6
+ok      altered  M2-registration-file-hash-other                         caught by S6
+ok      altered  M3-launch-after-tokens-unbound                          caught by S8
+ok      altered  W1-foreign-lean-two-spaces-and-other-pid                caught by S9
+ok      altered  A1-drop-one-leanchecker                                 pass
+ok      altered  A10-axiom-extra                                         caught by S1,S2
+ok      altered  A11-audit-not-all-clean                                 pass
+ok      altered  A12-kernel-missing                                      caught by S2
+ok      altered  A13-stamp-dir-count                                     pass
+ok      altered  A14-statements-count                                    pass
+ok      altered  A15-gamma-control-accepted                              caught by S1,S2
+ok      altered  A16-inventory-orphan                                    pass
+ok      altered  A17-watch-foreign                                       caught by S9
+ok      altered  A18-meta-head                                           pass
+ok      altered  A19-meta-exit                                           caught by S7
+ok      altered  A2-dup-leanchecker-replaces-other                       pass
+ok      altered  A20-meta-dirty                                          caught by S7
+ok      altered  A3-comparator-wrong-stamp                               pass
+ok      altered  A4-comparator-one-missing                               caught by S3
+ok      altered  A5-type-ok-dropped                                      pass
+ok      altered  A6-commit-line-other-stamp                              caught by S1,S2
+ok      altered  A7-stage-skipped                                        caught by S1,S2
+ok      altered  A8-result-incomplete                                    caught by S1,S2
+ok      altered  A9-a-FAIL-line                                          caught by S1,S2
+ok      altered  B1-gammafree-only-one-OK-line                           pass
+ok      altered  B2-okay-moved-between-configs                           caught by S3
+ok      altered  B3-stamp-tsa-FAILED-line                                caught by S1,S4
+ok      altered  B4-stamp-manifest-mismatch                              caught by S1,S4
+ok      altered  B5-Error-capital                                        caught by S1,S2
+ok      altered  B6-kernel-line-rejects                                  caught by S1,S3
+ok      altered  B7-con-leche-zero-decls                                 caught by S3
+ok      altered  B8-watch-200-samples-deleted                            pass
+ok      altered  C1-tools-test-FAILED                                    caught by S1,S2
+ok      altered  C10-leanchecker-0s                                      pass
+ok      altered  C11-commitment-hashes-missing                           caught by S2
+ok      altered  C12-cfg-block-copy-of-previous-config                   pass
+ok      altered  C2-cfg-lean4lean-REJECTS                                caught by S1,S3
+ok      altered  C3-stamp-tsa-FAILED                                     caught by S1,S4
+ok      altered  C4-cfg-conleche-0                                       caught by S3
+ok      altered  C5-test-binary-missing                                  caught by S2
+ok      altered  C6-ots-invalid                                          caught by S1,S4
+ok      altered  C7-stamp-wrong-commit-late-time                         pass
+ok      altered  C8-cfg-export-mismatch-target-missing-l4l-0             caught by S3
+ok      altered  C9-lean-partial-build-toolchain-line-missing            caught by S1,S2,S5
+ok      altered  D1-registration-files-differ                            pass
+ok      altered  D10-head-after-other                                    caught by S7
+ok      altered  D11-duplicate-kernel-line                               pass
+ok      altered  D2-prereg-hashes-other                                  pass
+ok      altered  D3-runner-not-registered                                pass
+ok      altered  D4-replay-jobs-set                                      pass
+ok      altered  D5-only-set                                             pass
+ok      altered  D6-lean-other-binary                                    pass
+ok      altered  D7-lake-other-path                                      pass
+ok      altered  D8-makefile-other                                       pass
+ok      altered  D9-tree-other                                           pass
+ok      positive P0-positive-control                                     pass
+CALIBRATION ALL OK: 0 failed

@@ -1,0 +1,23 @@
+from fractions import Fraction as Q
+from math import floor, ceil
+from derive import hopE, S, c, D, y, x, a, b
+from oracle import amp_box
+N = 8
+num, den, P, M, r = hopE(S, c, D, a, b, y, N, x)
+E9, E10 = 10 ** 9, 10 ** 10
+fl = lambda q, e: Q(floor(q * e), e); ce = lambda q, e: Q(ceil(q * e), e)
+re_lo, re_hi = fl(P[0] - r, E9), ce(P[0] + r, E9)
+im_lo, im_hi = fl(P[1] - r, E9), ce(P[1] + r, E9)
+assert re_lo > 0 and im_lo > 0
+pr_lo, pr_hi = fl(re_lo ** 2 + im_lo ** 2, E10), ce(re_hi ** 2 + im_hi ** 2, E10)
+print('A_8 =', num, ' den =', den, ' M =', M, ' r =', r)
+print('P =', P[0], P[1])
+for name, lo, hi in (('re', re_lo, re_hi), ('im', im_lo, im_hi), ('prob', pr_lo, pr_hi)):
+    print(f'{name}: [{lo}, {hi}]  width {hi - lo} = {float(hi - lo):.4e}  <= 1e-6: {hi - lo <= Q(1, 10**6)}')
+print('outward: re', re_lo <= P[0] - r and P[0] + r <= re_hi, 'im', im_lo <= P[1] - r and P[1] + r <= im_hi,
+      'prob', pr_lo <= re_lo ** 2 + im_lo ** 2 and re_hi ** 2 + im_hi ** 2 <= pr_hi)
+(orl, orh), (oil, oih) = amp_box(Q(-1, 3), (Q(1), Q(-1, 2)), Q(1, 5), 1)
+print('oracle inside: re', re_lo <= orl and orh <= re_hi, 'im', im_lo <= oil and oih <= im_hi,
+      'prob', pr_lo <= orl ** 2 + oil ** 2 and orh ** 2 + oih ** 2 <= pr_hi)
+print('oracle distance to ends (re lo, re hi, im lo, im hi):', float(orl - re_lo), float(re_hi - orh), float(oil - im_lo), float(im_hi - oih))
+print('prob oracle', float(orl**2+oil**2), 'dist', float(orl**2+oil**2 - pr_lo), float(pr_hi - orh**2-oih**2))
