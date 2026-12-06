@@ -20,8 +20,9 @@ The blocks below this one are historical where this block differs. The authorita
     (`experiments/convention/convention_controls.py`) and an API snippet (`examples/api/Snippets.lean`). Every pushed head passed
     `make push-gate RUN=1` before its push.
   - 137 statements, all machine-checked as stated; the new one is USER-SIM-1. v0.8.0 remains the latest release.
-  - One Session 23 qualification pull request is authorised by the owner, for review and qualification only. The
-    lead does not merge it. No release, tag, publication, certificate activation, new trusted dependency or weakening
+  - The one authorised Session 23 qualification pull request is open: pull request 37, head 6116e1e, for review and
+    qualification only. Its hosted `ci` (47598702684) and `verify` (47598702741, 42 of 42 jobs, replay RESULT PASS)
+    are green and were read (log). The lead does not merge it. No release, tag, publication, certificate activation, new trusted dependency or weakening
     of the trust chain is authorised.
 - **Owner decisions in force.** `docs/decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md` (USER-SIM
   authorised and specified; R5 original intake archival only; ADOPT-T-RUST kept, `libc` not authorised; ledger
