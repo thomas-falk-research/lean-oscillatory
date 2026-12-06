@@ -1,0 +1,10 @@
+OK   S1 every line has a shape the accepted reference log has; the reference log is a regular file directly in REGDIR  0 unknown: []; reference /tmp/claude-0/s/635999928894/scratchpad/method2/calreg/ref-session22.log
+OK   S2 skeleton (stages, lines, order) equals the reference's
+OK   S3 every comparator block has the reference's line sequence; kernel counts exceed the export list, con-leche = con-ron  37 blocks; reference templates 1; problems []
+OK   S4 every stamp block has the reference's line sequence and the right pinned label  66 blocks; reference templates 1; problems []
+OK   S5 the lean stage's build reports at least as many jobs as the commit has modules  [9413] vs 363 modules
+OK   S6 meta-before bound to the commit (toolchain, lean version, manifest revisions), the PATH, every registration hash, and a launch after the tokens  launch 2026-12-05T20:10:09Z tokens ['20:10:01', '20:10:02', '20:10:02']
+OK   S7 meta-after: HEAD = commit, tree after = the commit's tree, working-tree content after = every entry of the commit's tree (and its tree id computed on disk = the commit's tree), clean status, exit 0  tree_after 435d65b22a44271575564d3eaffcf873acc7ac34; worktree 5606 entries of 5606, 0 mismatches
+OK   S8 ts.log carries exactly the lines of raw.log with a time each; the launch time of meta-before, the start of meta-after, the start in pids and the first time of ts.log agree within 5 s; ts.log times never decrease and its last time is at most 120 s before meta-after's end and 1 s after it; wall_seconds = end - start; each ISO time of meta-after and pids is its epoch time rounded down; the watcher's timed lines span the run (first within 120 s of the start, last at or after the end's second and at most 300 s later)  ts 3115 lines; last ts -0.0 s from end; wall 19769.3; watch 331 timed lines
+OK   S9 watch.log: every sample in the exact form with 0 foreign processes; the last line ends make's pid  331 lines
+STRICT ALL OK: 9 of 9

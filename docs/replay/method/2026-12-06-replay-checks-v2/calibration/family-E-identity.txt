@@ -1,0 +1,20 @@
+# Family E (plants.py version 2, 91-plant calibration) against the fresh-context auditor's 16 altered copies of 2026-12-06, 2026-12-06T11:37:44Z.
+# Files compared: raw.log, meta-before.json, watch.log byte for byte; meta-after.json as parsed JSON without the two
+# fields the version-2 base adds and the auditor's copies predate (tree_after, worktree_after).
+E1-cfg-build-incomplete-okay-first vs audit F1-usim-build-incomplete-okay-first: identical in all four files
+E2-cfg-kernel-counts-1 vs audit F2-usim-kernel-counts-1: identical in all four files
+E3-cfg-lean4lean-not-checked vs audit F3-usim-lean4lean-not-checked: identical in all four files
+E4-module-leanchecker-timeout vs audit F4-usersimfinal-leanchecker-timeout: identical in all four files
+E5-typeok-contradicted vs audit F5-usim-typeok-contradicted: identical in all four files
+E6-commitment-differs-tab vs audit F6-usim-commitment-differs: identical in all four files
+E7-stamp-blocks-unpinned-time-moved vs audit F7-session23-stamps: identical in all four files
+E8-skipped-stage-incomplete-result-tab vs audit F8-skipped-stage-incomplete-result-tab: identical in all four files
+E9-stage-table-and-result-first vs audit F9-result-first: identical in all four files
+E10-whole-library-kernels-not-run vs audit F10-whole-library-kernels-not-run: identical in all four files
+E11-partial-build-12-jobs vs audit F11-lean-partial-build-12-jobs: identical in all four files
+E12-comparator-stage-after-stamps vs audit F12-comparator-after-stamps: identical in all four files
+E13-toolchain-manifest-revs-path vs audit M1-toolchain-manifest-revs-path: identical in all four files
+E14-registration-file-hash-other vs audit M2-registration-file-hash-other: identical in all four files
+E15-launch-time-unbound vs audit M3-launch-after-tokens-unbound: identical in all four files
+E16-watch-foreign-two-spaces-other-pid vs audit W1-foreign-lean-two-spaces-and-other-pid: identical in all four files
+FAMILY E IDENTITY: 16 of 16 identical

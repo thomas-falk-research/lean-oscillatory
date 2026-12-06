@@ -1,0 +1,38 @@
+killed  S1.shapes            plants intending it 6: E10, E3, E4, E5, E6, E8
+killed  S1.reflog            plants intending it 1: J1
+killed  S2                   plants intending it 1: E9
+killed  S2-S4                plants intending it 1: E12
+killed  S3.sequence          plants intending it 1: E1
+killed  S3.counts            plants intending it 1: E2
+killed  S4.sequence          plants intending it 1: J2
+killed  S4.label             plants intending it 1: E7
+killed  S5                   plants intending it 1: E11
+killed  S6.toolchain         plants intending it 1: E13
+killed  S6.lean_version      plants intending it 1: E13
+killed  S6.manifest          plants intending it 1: E13
+killed  S6.path              plants intending it 1: E13
+killed  S6.registration      plants intending it 1: E14
+killed  S6.launch            plants intending it 1: J3
+killed  S7.head              plants intending it 1: G7
+killed  S7.tree              plants intending it 2: G1, G2
+killed  S7.entries           plants intending it 2: G4, G5
+killed  S7.mismatch_count    plants intending it 2: G3, G5
+killed  S7.mismatches        plants intending it 2: G3, G5
+killed  S7.disk_tree         plants intending it 2: G5, G6
+killed  S7.status            plants intending it 1: G8
+killed  S7.exit              plants intending it 1: G9
+killed  S8.lines             plants intending it 1: H3
+killed  S8.times             plants intending it 1: H9
+killed  S8.start5            plants intending it 2: E15, H12
+killed  S8.order             plants intending it 1: H4
+killed  S8.last              plants intending it 2: H1, H2
+killed  S8.wall              plants intending it 1: H5
+killed  S8.iso_start         plants intending it 1: H6
+killed  S8.iso_end           plants intending it 1: H7
+killed  S8.iso_pids          plants intending it 1: H8
+killed  S8.watch_first       plants intending it 1: H10
+killed  S8.watch_end         plants intending it 1: H11
+killed  S8.watch_tail        plants intending it 1: H2
+killed  S9.zero              plants intending it 1: E16
+killed  S9.last_pid          plants intending it 1: E16
+MUTATION ALL KILLED: 37 of 37 conditions

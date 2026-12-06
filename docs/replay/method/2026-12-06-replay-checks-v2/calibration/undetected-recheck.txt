@@ -1,0 +1,34 @@
+# Re-run of the alterations that passed the draft checks, against the final version-2 scripts (calibration registration directory),
+# 2026-12-06 11:30:59Z-11:32:10Z (date -u). Labels are the reviewers' (X: first review; R2-t: second review). Exit status of each check;
+# then the strict.py conditions that failed. All four 0 = passes all four checks. Altered copies: owner's private archive.
+R2-t1  check=0 supp=0 bind=0 strict=1 S8.iso_start, S8.iso_end
+R2-t2  check=0 supp=0 bind=0 strict=1 S8.iso_pids
+R2-t5  check=0 supp=0 bind=0 strict=0 
+R2-t6  check=0 supp=1 bind=0 strict=0 
+R2-t9  check=0 supp=0 bind=0 strict=0 
+R2-t10  check=0 supp=0 bind=0 strict=1 S8.wall
+X0-base  check=0 supp=0 bind=0 strict=0 
+X1-wholelib-con-accept-1  check=0 supp=0 bind=0 strict=0 
+X2-cfg-kernel-counts-nexp+1  check=0 supp=0 bind=0 strict=0 
+X3-wholelib-export-only-targets  check=0 supp=0 bind=0 strict=0 
+X4-wholelib-kernels-0s  check=0 supp=0 bind=0 strict=0 
+X5-lean-build-364-jobs  check=0 supp=0 bind=0 strict=0 
+X6-verify-toolchain-other-version  check=0 supp=0 bind=0 strict=0 
+X7-toolchain-archive-other-hash  check=0 supp=0 bind=0 strict=0 
+X8-leanexport-hash-zero  check=0 supp=0 bind=0 strict=0 
+X9-cfg-export-from-other-module  check=0 supp=0 bind=0 strict=0 
+X10-cfg-building-challenge-not-solution  check=0 supp=0 bind=0 strict=0 
+X11-cfg-export-lists-ofReduceBool  check=0 supp=0 bind=0 strict=0 
+X12-watcher-on-other-pid  check=0 supp=0 bind=0 strict=0 
+X13-gamma-controls-0-forbidden-constants  check=0 supp=0 bind=0 strict=0 
+X14-preflight-1.2GB-free-still-OK  check=0 supp=0 bind=0 strict=0 
+X15-tools-test-41-filtered-out  check=0 supp=0 bind=0 strict=0 
+X16-rusage-children-0.6s-cpu  check=0 supp=0 bind=0 strict=0 
+X17-tslog-all-lines-same-second  check=0 supp=0 bind=0 strict=1 S8.last
+X18-gammafree-closure-0-constants  check=0 supp=0 bind=0 strict=0 
+X19-meta-after-make-ended-after-61s  check=0 supp=0 bind=0 strict=1 S8.last, S8.watch_tail
+X20-cfg-build-1-job  check=0 supp=0 bind=0 strict=0 
+X21-watch-disk-free-0GB-no-abort  check=0 supp=0 bind=0 strict=0 
+X22-per-module-leanchecker-all-0.1s  check=0 supp=0 bind=0 strict=0 
+X23-meta-before-lake-reports-other-lean  check=0 supp=0 bind=0 strict=0 
+X24-combined  check=0 supp=0 bind=0 strict=1 S8.last

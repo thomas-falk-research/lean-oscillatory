@@ -1,0 +1,72 @@
+# Dry run of run.py version 2 (SHA-256 689a6dd3ca770b6b9972742ca095f5aa877ec5938ecdb7c570c04d41e3a33923), start 2026-12-06T11:30:41Z
+## case good (repository HEAD 0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723, tree cc860a4cdb600d9262edfd1f04a882a87a51078b)
+exit status: 0
+stderr:
+head_after 0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723 EQUAL
+tree_after cc860a4cdb600d9262edfd1f04a882a87a51078b EQUAL
+status_porcelain_after ''
+worktree_after {"entries": 4, "mismatch_count": 0, "mismatches": [], "tree_on_disk": "cc860a4cdb600d9262edfd1f04a882a87a51078b"}
+worktree_after.tree_on_disk EQUAL to the tree
+raw.log ['stand-in', 'LAKE= ONLY=', 'RESULT PASS']
+## case mod (repository HEAD 671b46b5f29a4074d9fbc871319fa3fccce2d4c8, tree dc1bd1c19f03c013c4b37683ec973d8602983b14)
+exit status: 0
+stderr:
+head_after 671b46b5f29a4074d9fbc871319fa3fccce2d4c8 EQUAL
+tree_after dc1bd1c19f03c013c4b37683ec973d8602983b14 EQUAL
+status_porcelain_after 'M lean-toolchain'
+worktree_after {"entries": 4, "mismatch_count": 1, "mismatches": ["lean-toolchain"], "tree_on_disk": "542ce20371425f65ad4ce74d70e914ca57caede0"}
+worktree_after.tree_on_disk DIFFERENT from the tree
+raw.log ['stand-in', 'RESULT PASS']
+## case hide (repository HEAD 2d325e544914ebb2387392337fba134ca909a1bf, tree 67060e977e5d2c14c36b4e7fb00854670fa3fd0f)
+exit status: 0
+stderr:
+head_after 2d325e544914ebb2387392337fba134ca909a1bf EQUAL
+tree_after 67060e977e5d2c14c36b4e7fb00854670fa3fd0f EQUAL
+status_porcelain_after ''
+worktree_after {"entries": 4, "mismatch_count": 1, "mismatches": ["lean-toolchain"], "tree_on_disk": "833c5dae195133157af4cf43cc56487730598f19"}
+worktree_after.tree_on_disk DIFFERENT from the tree
+raw.log ['stand-in', 'RESULT PASS']
+## case dirty (repository HEAD 0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723, tree cc860a4cdb600d9262edfd1f04a882a87a51078b)
+exit status: 2
+stderr:
+refusing: dirty tree or unexpected HEAD
+## case env (repository HEAD 0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723, tree cc860a4cdb600d9262edfd1f04a882a87a51078b)
+exit status: 2
+stderr:
+refusing: registration files differ from PREREG-HASHES.txt, or a configuration variable is set
+## case reg (repository HEAD 0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723, tree cc860a4cdb600d9262edfd1f04a882a87a51078b)
+exit status: 2
+stderr:
+refusing: registration files differ from PREREG-HASHES.txt, or a configuration variable is set
+## out-good/meta-after.json
+{
+ "start": "2026-12-06T11:30:46Z",
+ "end": "2026-12-06T11:31:56Z",
+ "start_epoch": 1796556646.644,
+ "end_epoch": 1796556716.651,
+ "wall_seconds": 70.0,
+ "exit_status": 0,
+ "rusage_children": {
+  "utime_s": 0.0,
+  "stime_s": 0.0,
+  "maxrss_kb": 16432,
+  "majflt": 1,
+  "inblock": 72,
+  "oublock": 0,
+  "nvcsw": 10,
+  "nivcsw": 2
+ },
+ "head_after": "0494266b7df2c6db4ebf6cf244c6e6ae6cb4c723",
+ "tree_after": "cc860a4cdb600d9262edfd1f04a882a87a51078b",
+ "worktree_after": {
+  "entries": 4,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "tree_on_disk": "cc860a4cdb600d9262edfd1f04a882a87a51078b"
+ },
+ "status_porcelain_after": "",
+ "build_skipped_after": [],
+ "disk_free_after": 38914244608,
+ "watcher_exit": 0
+}
+# end 2026-12-06T11:34:48Z
