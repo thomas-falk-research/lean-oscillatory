@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Addendum to docs/replay/2026-12-05-session23-USIM-verify-all.txt (the replay of a790848), session-23 lead,
+# 2026-12-06. The record and the registration are not edited; they are read with this addendum. It is written in the
+# lead's words after a fresh-context audit of the record (one agent, in a detached read-only clone at 0dc4e5e, with no
+# Lean; 2026-12-06T01:45:34Z to 01:52:40Z by its own date -u readings). The audit's verdict was that the record is
+# supported, with three MAJOR findings, three MINOR findings, and notes confirming the rest. The lead checked each
+# finding against the files before recording it; for the first, five of the 16 altered copies were re-run (below). The
+# verdict stands. What changes is how much of it the three registered checks had shown.
+#
+# 1. The three registered checks miss altered logs (MAJOR).
+#    The auditor built 16 altered copies of the run. Each shows a failed, incomplete, misconfigured or unbound replay,
+#    and each passes check.py (37 of 37), supplement.py (6 of 6) and binding.py (6 of 6). The lead re-ran five of them
+#    (F3, F4, F8, M2, W1) against the committed checks: all three checks pass each one. The 16 alterations:
+#      - In the comparator-USIM block:
+#        - the build line is deleted, and the okay line is moved before the kernels (F1);
+#        - all three kernel counts are set to 1 (F2);
+#        - a line "lean4lean kernel did not check the solution: timed out" is added (F3).
+#      - A TIMEOUT line is added for the per-module leanchecker of OscInt.Front.UserSimFinal (F4).
+#      - Lines are added that contradict the USIM statement type (F5) and the USIM commitment (F6); the commitment line
+#        uses a tab after the colon.
+#      - Three changes to the session-23 stamp blocks (F7):
+#        - a line saying that two tokens could not be verified;
+#        - the freeze stamp relabelled "unpinned";
+#        - a time-stamp time moved inside the 15-minute window.
+#      - SKIPPED and INCOMPLETE stage and result lines are added, with a tab in place of the spaces (F8).
+#      - The stage table and RESULT PASS are moved to the top of the log (F9).
+#      - Two whole-library kernel PASS lines read "not run" (F10).
+#      - The build reports 12 jobs (F11).
+#      - The comparator stage is moved after stamp-verify (F12).
+#      - In meta-before:
+#        - another toolchain file, lean version, manifest revisions and PATH (M1);
+#        - a registration file hash zeroed, with the runner's own match flag left true (M2);
+#        - another launch time (M3).
+#      - In the watcher log: a foreign-process sample written with two spaces, and an end line naming another pid (W1).
+#    None of the 51 registered plants covers these. The checks match the lines they expect. They do not reject lines
+#    of other forms, they do not check order, and they trust some fields that the runner reports about itself. The
+#    real log contains none of these alterations: the auditor and the lead each scanned it.
+#    To close the gap for this run, the lead wrote a strict structural check after the run and after the audit. It is
+#    NOT pre-registered and does not replace the registered checks:
+#    docs/replay/prereg/2026-12-05-session23-USIM-posthoc/strict.py. Every line of the log is reduced to a shape
+#    (hashes, names, paths and numbers replaced by placeholders), and the shapes are compared with those of the accepted
+#    session-22 log (raw.log SHA-256 128df112…decd). It checks:
+#      - S1: every line has a shape that the reference log has;
+#      - S2: the stages, lines and their order equal the reference's;
+#      - S3: every comparator block has the reference's block sequence, without lean4lean's informational timing lines,
+#        which vary between runs; its kernel counts exceed its export list, and con-leche equals con-ron;
+#      - S4: every stamp block has the reference's sequence, and is labelled pinned exactly when stamps/pins.txt names
+#        it;
+#      - S5: the build reports at least as many jobs as the commit has modules;
+#      - S6: meta-before is bound to the commit's toolchain file, lean version and manifest revisions, to the registered
+#        lean directory, and to every hash of PREREG-HASHES.txt, and the launch follows the tokens;
+#      - S7: HEAD after, a clean status after, and exit 0;
+#      - S8: ts.log equals raw.log line by line, and the four recorded start times agree within 5 s;
+#      - S9: every watcher line has its exact form, and the last line names make's pid.
+#    Results (outputs in the same directory):
+#      - On the real run: "STRICT ALL OK: 9 of 9".
+#      - Calibration (calibrate.py): every case is given a ts.log rebuilt consistently with its altered log, so S8 cannot
+#        catch it merely by mismatch. The unaltered copy passes. Each of the auditor's 16 copies is caught, each by a
+#        named check. Of the 51 registered plants, which the registered checks all catch, the strict check catches 27.
+#      - F12 is caught because S2 to S4 cannot find the comparator and stamp sections in their places; the other 15
+#        are caught by S1 to S9 as calibration.out names them.
+#      - So each of the 67 altered cases is caught by at least one of the four checks.
+#    The auditor's alteration script and its 16 copies are kept outside the repository, as one archive in the session
+#    scratch (forge-copies.tar, SHA-256 28f9e57f9fe6d626d92068e36a9ebc6cee145defbbfe0344a892b6a0aac01828), for the
+#    owner's private archive. Without it, calibrate.py can re-run only the positive control and the 51 plants (plants.py
+#    rebuilds those from the committed material).
+# 2. Evidence the checks need was not committed (MAJOR). Now committed: meta-before.json, meta-after.json, ts.log, pids
+#    and watch.out of the run, in docs/replay/prereg/2026-12-05-session23-USIM-results/, listed in the new
+#    SHA256SUMS-run.txt (SHA256SUMS.txt is unchanged). Each equals the hash cited in the record's header. check.py needs
+#    both meta files: 10 of its 37 obligations come from them.
+#    Where the other inputs are:
+#      - raw.log, watch.log and samples.tsv: the record, between its markers "# ---- log of the run ----",
+#        "# ---- watcher log ----" and "# ---- resource samples (runner, every 30 s) ----", and the end of the file.
+#      - The reference log of the session-22 replay (SHA-256 128df112…decd):
+#        docs/replay/2026-12-04-session22-SIM-verify-all.txt, between "# ---- log of the run ----" and
+#        "# ---- watcher log ----".
+#    Reproduced from those alone on 2026-12-06, 02:03Z to 02:05Z, in a scratch directory:
+#      - each of the eight run files and the reference log hashes to its recorded value;
+#      - check.py, supplement.py, binding.py (reference commit eb0fb79), plants.py and strict.py, run from their committed
+#        copies with the registered arguments, each exit 0;
+#      - each output is byte-identical to its committed file.
+#    Not in the repository: the push-gate log of a790848 (bdb5dd58…17c5). The checks do not read it; check.py takes
+#    its guard counts, 365 files and 4101 theorem declarations, as arguments, and the session-23 log records them. It is
+#    in the session scratch only.
+#    The session-22 scripts that these were adapted from (5c632ffc…, e4357f9e…, 054e3462…) are in the owner's private
+#    continuity archive. Each adaptation is described in the registration.
+# 3. The acceptance conditions are weaker than the records presented them (MAJOR).
+#    - Condition 2 asks that each of the lead's own 51 faults is caught. That shows that the checks catch those faults;
+#      it does not show that they catch every fault.
+#    - Condition 4 compared the tokens with a launch time the runner reports about itself. S8 now ties that time to
+#      three other records of the start, all from the same machine clock.
+#    The wording of STATUS, README, CHANGELOG and the Batch USIM prose is corrected in this commit. The status rests on
+#    four things together:
+#      - the registered checks;
+#      - the post-hoc strict check against the accepted reference log;
+#      - the auditor's and the lead's reading of the log;
+#      - the fresh-context audit.
+# 4. The tree after the run was neither recorded nor checked (MINOR). The registration says it was. run.py writes no
+#    tree into meta-after.json, check.py checks the tree only before the run, and plant D9 alters only that value. HEAD
+#    a790848 after the run and an empty `git status --porcelain` after it fix the tracked content; S7 checks both.
+# 5. dry-run.txt does not contain the three refusals (MINOR). The registration says the refusals are in it, but its
+#    second line says they are in the transcript. They are: dirty tree, OSCINT_REPLAY_JOBS=2, and a changed
+#    registration file, each answered "refusing: …" with exit 2. They are in the session transcript in the owner's
+#    continuity archive.
+# 6. Two overstatements in the record's header (MINOR).
+#    - "Exclusive with respect to Lean-family processes" holds only at the watcher's sampling: one sample every 60 s.
+#      A shorter foreign process could go unseen.
+#    - "lean4lean on the export 1154.5 s" is the time of the step `lake check --from-export --paranoid`. That line
+#      reports "6 kernels accepted". It is not the time of lean4lean alone.
+# 7. Confirmed by the audit (NOTE).
+#    - The registration hashes and the three tokens verify; the tokens precede the launch.
+#    - The embedded log, the watcher log and the samples are byte-identical to the run's files.
+#    - Every hash, count, stage time and resource figure of the header matches. The record's rounded stage times are
+#      38.5, 15.0, 2.5, 493.2, 4319.5, 554.8, 13713.0 and 631.8 s.
+#    - expect.py reproduces expected.json. The three checks and plants.py reproduce their committed outputs byte for
+#      byte. plants.py's output names neither the log nor the configuration, which is why it is byte-identical to the
+#      calibration's.
+#
+# For the next replay (a proposal, for the owner's decision; no tool or workflow is changed): register the strict
+# check with the three others, and give the runner a tree-after field.

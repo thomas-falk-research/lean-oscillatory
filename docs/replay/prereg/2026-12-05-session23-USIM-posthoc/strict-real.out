@@ -1,0 +1,10 @@
+OK   S1 every line has a shape the accepted reference log has  0 unknown: []
+OK   S2 skeleton (stages, lines, order) equals the reference's
+OK   S3 every comparator block has the reference's line sequence; kernel counts exceed the export list, con-leche = con-ron  37 blocks; reference templates 1; problems []
+OK   S4 every stamp block has the reference's line sequence and the right pinned label  66 blocks; reference templates 1; problems []
+OK   S5 the lean stage's build reports at least as many jobs as the commit has modules  [9413] vs 363 modules
+OK   S6 meta-before bound to the commit (toolchain, lean version, manifest revisions), the PATH, every registration hash, and a launch after the tokens  launch 2026-12-05T20:10:09Z tokens ['20:10:01', '20:10:02', '20:10:02']
+OK   S7 meta-after: HEAD = commit, clean status, exit 0 (HEAD and a clean status fix the tree)
+OK   S8 ts.log carries exactly the lines of raw.log; the launch time of meta-before, the start of meta-after, the start in pids and the first time of ts.log agree within 5 s
+OK   S9 watch.log: every sample in the exact form with 0 foreign processes; the last line ends make's pid  331 lines
+STRICT ALL OK: 9 of 9

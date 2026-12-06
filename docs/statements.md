@@ -3028,3 +3028,11 @@ the three replay-obligation checks, their 51 planted faults and the configuratio
 from the run's own log is caught. USER-SIM-1 is therefore machine-checked as stated, with the scope of the
 clarifications above: one amplitude, at one time and one site, on the infinite lattice, in the convention `u′ = i H u`
 with `H = −H_phys`; the probability clause alone does not see the sign, the time, the orientation or the phase.
+
+**Addendum of 2026-12-06** (`docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`): a fresh-context audit of the replay record built
+16 altered copies of the run's log and metadata, each showing a failed, incomplete or unbound replay, that the three
+registered checks also pass. The real log contains none of these alterations. A strict structural check written after
+the run and not pre-registered (`docs/replay/prereg/2026-12-05-session23-USIM-posthoc/`) compares every line, stage and
+block of the log with the accepted session-22 replay and binds the metadata to the commit and the registration. It
+passes the real run, 9 of 9, and catches each of the 16 copies. The status above therefore rests on the registered
+checks, the post-hoc strict check, the reading of the log and the audit together, not on the registered checks alone.

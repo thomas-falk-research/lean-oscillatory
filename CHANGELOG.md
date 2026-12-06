@@ -42,8 +42,12 @@ frozen on 2026-12-05; pre-proof answers stamped
 (`docs/replay/2026-12-05-session23-USIM-integration-checks.txt`); post-proof reviews answered
 (`review/2026-12-05-USIM-post-proof-answers.md`); replayed on 2026-12-05/06
 (`docs/replay/2026-12-05-session23-USIM-verify-all.txt`: RESULT PASS, six kernels, 137 of 137 statements, 37 of 37
-comparator configurations; the three registered checks pass and catch each of 51 planted faults), so the entry is
-machine-checked as stated. No existing entry changes.
+comparator configurations; the three registered checks pass and catch each of 51 planted faults). A fresh-context
+audit then built 16 altered logs that the three registered checks also pass; a strict structural check written after
+the run (`docs/replay/prereg/2026-12-05-session23-USIM-posthoc/`, not pre-registered) catches all 16 and passes the real
+run (addendum `docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`). The entry is machine-checked as
+stated on that evidence together: the registered checks, the post-hoc strict check, the reading of the log and the
+audit. No existing entry changes.
 
 ### Other changes (session 22)
 
