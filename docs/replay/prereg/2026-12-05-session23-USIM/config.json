@@ -1,0 +1,19 @@
+{
+ "lean": "/root/lean/lean-4.35.0-linux/bin/lean",
+ "lake": "/root/lean/lean-4.35.0-linux/bin/lake",
+ "lean_sha256": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38",
+ "lake_sha256": "8ba83c98f76562d03b8dbc33f1057151ba6cbb121679dde76b2260ccc90495e1",
+ "makefile_sha256": "aa6ad31899ae69b7470796b6ee8f000fb01711bf5f00fb15633cfc86f3886b90",
+ "replay_preflight_sha256": "40bfb8221dfe7b2bca73bcc8685892a4e4ff5d87f4035544b757fcbfe9499fe6",
+ "config_vars": [
+  "LAKE",
+  "ONLY",
+  "JOBS",
+  "OSCINT_REPLAY_JOBS",
+  "MAKEFLAGS",
+  "MFLAGS",
+  "MAKELEVEL",
+  "MAKEFILES",
+  "GNUMAKEFLAGS"
+ ]
+}

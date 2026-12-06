@@ -3019,3 +3019,12 @@ statement file is unchanged). These paragraphs correct and complete the prose ab
 - The plant record. In the rows `t0`, `conj` and `swapReIm`, the HOP-E column repeats the oracle's verdict; no
   separate HOP-E computation was made there when the record was written. The lead has since computed them with HOP-E
   at `N = 12`, and they agree. The record is not edited.
+
+**Replayed on 2026-12-05/06** (`docs/replay/2026-12-05-session23-USIM-verify-all.txt`): `make verify-all` on a790848,
+RESULT PASS. The registration (`docs/replay/prereg/2026-12-05-session23-USIM/`, time-stamped before the launch) fixed
+the three replay-obligation checks, their 51 planted faults and the configuration in force. All three checks pass:
+363 modules by per-module `leanchecker`, the whole-library export accepted by six kernels, 137 of 137 statements, and
+37 of 37 comparator configurations, among them `comparator-USIM.json` against the freeze stamp. Each planted fault built
+from the run's own log is caught. USER-SIM-1 is therefore machine-checked as stated, with the scope of the
+clarifications above: one amplitude, at one time and one site, on the infinite lattice, in the convention `u′ = i H u`
+with `H = −H_phys`; the probability clause alone does not see the sign, the time, the orientation or the phase.

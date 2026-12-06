@@ -1,0 +1,54 @@
+ok      P0-positive-control                                 check pass     supplement pass     binding pass
+ok      A1-drop-one-leanchecker                             check caught   supplement pass     binding pass
+ok      A2-dup-leanchecker-replaces-other                   check caught   supplement pass     binding pass
+ok      A3-comparator-wrong-stamp                           check caught   supplement pass     binding crash(exit 1)
+ok      A4-comparator-one-missing                           check caught   supplement caught   binding caught
+ok      A5-type-ok-dropped                                  check caught   supplement pass     binding pass
+ok      A6-commit-line-other-stamp                          check caught   supplement pass     binding crash(exit 1)
+ok      A7-stage-skipped                                    check caught   supplement pass     binding pass
+ok      A8-result-incomplete                                check caught   supplement pass     binding pass
+ok      A9-a-FAIL-line                                      check caught   supplement caught   binding pass
+ok      A10-axiom-extra                                     check caught   supplement caught   binding pass
+ok      A11-audit-not-all-clean                             check caught   supplement pass     binding pass
+ok      A12-kernel-missing                                  check caught   supplement caught   binding pass
+ok      A13-stamp-dir-count                                 check caught   supplement pass     binding pass
+ok      A14-statements-count                                check caught   supplement pass     binding pass
+ok      A15-gamma-control-accepted                          check caught   supplement caught   binding pass
+ok      A16-inventory-orphan                                check caught   supplement pass     binding pass
+ok      A17-watch-foreign                                   check caught   supplement pass     binding pass
+ok      A18-meta-head                                       check caught   supplement pass     binding pass
+ok      A19-meta-exit                                       check caught   supplement pass     binding pass
+ok      A20-meta-dirty                                      check caught   supplement pass     binding pass
+ok      B1-gammafree-only-one-OK-line                       check pass     supplement caught   binding pass
+ok      B2-okay-moved-between-configs                       check pass     supplement caught   binding pass
+ok      B3-stamp-tsa-FAILED-line                            check pass     supplement caught   binding caught
+ok      B4-stamp-manifest-mismatch                          check pass     supplement caught   binding caught
+ok      B5-Error-capital                                    check pass     supplement caught   binding pass
+ok      B6-kernel-line-rejects                              check pass     supplement caught   binding pass
+ok      B7-con-leche-zero-decls                             check pass     supplement caught   binding caught
+ok      B8-watch-200-samples-deleted                        check pass     supplement caught   binding pass
+ok      C1-tools-test-FAILED                                check pass     supplement caught   binding caught
+ok      C2-cfg-lean4lean-REJECTS                            check pass     supplement caught   binding pass
+ok      C3-stamp-tsa-FAILED                                 check pass     supplement caught   binding caught
+ok      C4-cfg-conleche-0                                   check pass     supplement caught   binding caught
+ok      C5-test-binary-missing                              check pass     supplement pass     binding caught
+ok      C6-ots-invalid                                      check pass     supplement pass     binding caught
+ok      C7-stamp-wrong-commit-late-time                     check pass     supplement pass     binding caught
+ok      C8-cfg-export-mismatch-target-missing-l4l-0         check pass     supplement pass     binding caught
+ok      C9-lean-partial-build-toolchain-line-missing        check pass     supplement pass     binding caught
+ok      C10-leanchecker-0s                                  check pass     supplement pass     binding caught
+ok      C11-commitment-hashes-missing                       check pass     supplement pass     binding caught
+ok      C12-cfg-block-copy-of-previous-config               check pass     supplement pass     binding caught
+ok      D1-registration-files-differ                        check caught   supplement pass     binding pass
+ok      D2-prereg-hashes-other                              check caught   supplement pass     binding pass
+ok      D3-runner-not-registered                            check caught   supplement pass     binding pass
+ok      D4-replay-jobs-set                                  check caught   supplement pass     binding pass
+ok      D5-only-set                                         check caught   supplement pass     binding pass
+ok      D6-lean-other-binary                                check caught   supplement pass     binding pass
+ok      D7-lake-other-path                                  check caught   supplement pass     binding pass
+ok      D8-makefile-other                                   check caught   supplement pass     binding pass
+ok      D9-tree-other                                       check caught   supplement pass     binding pass
+ok      D10-head-after-other                                check caught   supplement pass     binding pass
+ok      D11-duplicate-kernel-line (R1b-4)                   check caught   supplement pass     binding pass
+plants 51; caught by check 31, supplement 17, binding 15; crashes [('A3-comparator-wrong-stamp', 'binding'), ('A6-commit-line-other-stamp', 'binding')]
+PLANTS ALL OK: positive control passes all three and each of 51 plants is caught by at least one check (52 of 52 rows ok)

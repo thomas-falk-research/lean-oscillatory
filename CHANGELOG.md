@@ -40,7 +40,10 @@ frozen on 2026-12-05; pre-proof answers stamped
 `stamps/20261205T175339Z-195a9dc214b1`; proved in Lean on 2026-12-05 (route `docs/proof-USIM.md`; final theorem
 `OscInt.API.userSimOne`); comparator accepted by six kernels
 (`docs/replay/2026-12-05-session23-USIM-integration-checks.txt`); post-proof reviews answered
-(`review/2026-12-05-USIM-post-proof-answers.md`); replay pending. No existing entry changes.
+(`review/2026-12-05-USIM-post-proof-answers.md`); replayed on 2026-12-05/06
+(`docs/replay/2026-12-05-session23-USIM-verify-all.txt`: RESULT PASS, six kernels, 137 of 137 statements, 37 of 37
+comparator configurations; the three registered checks pass and catch each of 51 planted faults), so the entry is
+machine-checked as stated. No existing entry changes.
 
 ### Other changes (session 22)
 

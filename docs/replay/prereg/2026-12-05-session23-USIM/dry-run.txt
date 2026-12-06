@@ -1,0 +1,136 @@
+# Dry run of run.py (session 23), 2026-12-05, throwaway repository /tmp/claude-0/s/635999928894/scratchpad/replay4/dry/repo with a stand-in verify-all (echo, sleep 70, RESULT PASS); no Lean.
+# Refusals, each with exit 2, are in the transcript: dirty tree; OSCINT_REPLAY_JOBS=2; a registration file changed after PREREG-HASHES.txt.
+## out-good
+### raw.log
+stand-in
+LAKE= ONLY=
+RESULT PASS
+
+### watch.log
+2026-12-05T19:01:48Z 0 foreign Lean process(es); free 40287469568 bytes (37.52 GB)
+2026-12-05T19:02:48Z 0 foreign Lean process(es); free 40260169728 bytes (37.50 GB)
+2026-12-05T19:03:48Z process 27558 has ended
+
+### meta-after.json
+{
+ "start": "2026-12-05T19:01:48Z",
+ "end": "2026-12-05T19:02:58Z",
+ "start_epoch": 1796497308.146,
+ "end_epoch": 1796497378.152,
+ "wall_seconds": 70.0,
+ "exit_status": 0,
+ "rusage_children": {
+  "utime_s": 0.0,
+  "stime_s": 0.0,
+  "maxrss_kb": 16072,
+  "majflt": 0,
+  "inblock": 0,
+  "oublock": 0,
+  "nvcsw": 8,
+  "nivcsw": 2
+ },
+ "head_after": "aed4bf7aa5a4cfe2fabf7039a49e44489b52031a",
+ "status_porcelain_after": "",
+ "build_skipped_after": [],
+ "disk_free_after": 40260194304,
+ "watcher_exit": 0
+}
+### meta-before.json (configuration fields)
+{
+ "head": "aed4bf7aa5a4cfe2fabf7039a49e44489b52031a",
+ "status_porcelain": "",
+ "lean_resolved": "/root/lean/lean-4.35.0-linux/bin/lean",
+ "lean_sha256": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38",
+ "lake_resolved": "/root/lean/lean-4.35.0-linux/bin/lake",
+ "lake_sha256": "8ba83c98f76562d03b8dbc33f1057151ba6cbb121679dde76b2260ccc90495e1",
+ "config_vars": {
+  "LAKE": null,
+  "ONLY": null,
+  "JOBS": null,
+  "OSCINT_REPLAY_JOBS": null,
+  "MAKEFLAGS": null,
+  "MFLAGS": null,
+  "MAKELEVEL": null,
+  "MAKEFILES": null,
+  "GNUMAKEFLAGS": null
+ },
+ "makefile_sha256": "0ed02e400b1eb46bee1476a6c3eb6aef39fc279b0709bdf84477e039cc191911",
+ "replay_preflight_sha256": "40bfb8221dfe7b2bca73bcc8685892a4e4ff5d87f4035544b757fcbfe9499fe6",
+ "runner_sha256": "9c3bd41c21c43321febf774aab19703b079b26719841590fa1560ada186d7bf7",
+ "registration": {
+  "dir": "/tmp/claude-0/s/635999928894/scratchpad/replay4/dry/reg",
+  "prereg_hashes_sha256": "e79c313ce810104a16dd5b7a3cae049259a831b889d8ab0894e3362a4ec46aa5",
+  "files": {
+   "run.py": "9c3bd41c21c43321febf774aab19703b079b26719841590fa1560ada186d7bf7",
+   "x.txt": "389ed6887e49a315f706f6c2b931b1dcf0d797c91437124f32eb98555c669758"
+  },
+  "matches_prereg_hashes": true
+ }
+}
+## out-foreign
+### raw.log
+stand-in
+LAKE= ONLY=
+RESULT PASS
+
+### watch.log
+2026-12-05T19:04:00Z 1 foreign Lean process(es) lean:15524; free 40260173824 bytes (37.50 GB)
+2026-12-05T19:05:00Z 1 foreign Lean process(es) lean:15524; free 40260214784 bytes (37.50 GB)
+2026-12-05T19:06:00Z process 15579 has ended
+
+### meta-after.json
+{
+ "start": "2026-12-05T19:04:00Z",
+ "end": "2026-12-05T19:05:10Z",
+ "start_epoch": 1796497440.482,
+ "end_epoch": 1796497510.487,
+ "wall_seconds": 70.0,
+ "exit_status": 0,
+ "rusage_children": {
+  "utime_s": 0.0,
+  "stime_s": 0.0,
+  "maxrss_kb": 16216,
+  "majflt": 0,
+  "inblock": 0,
+  "oublock": 0,
+  "nvcsw": 8,
+  "nivcsw": 2
+ },
+ "head_after": "aed4bf7aa5a4cfe2fabf7039a49e44489b52031a",
+ "status_porcelain_after": "",
+ "build_skipped_after": [],
+ "disk_free_after": 40320282624,
+ "watcher_exit": 0
+}
+### meta-before.json (configuration fields)
+{
+ "head": "aed4bf7aa5a4cfe2fabf7039a49e44489b52031a",
+ "status_porcelain": "",
+ "lean_resolved": "/root/lean/lean-4.35.0-linux/bin/lean",
+ "lean_sha256": "bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38",
+ "lake_resolved": "/root/lean/lean-4.35.0-linux/bin/lake",
+ "lake_sha256": "8ba83c98f76562d03b8dbc33f1057151ba6cbb121679dde76b2260ccc90495e1",
+ "config_vars": {
+  "LAKE": null,
+  "ONLY": null,
+  "JOBS": null,
+  "OSCINT_REPLAY_JOBS": null,
+  "MAKEFLAGS": null,
+  "MFLAGS": null,
+  "MAKELEVEL": null,
+  "MAKEFILES": null,
+  "GNUMAKEFLAGS": null
+ },
+ "makefile_sha256": "0ed02e400b1eb46bee1476a6c3eb6aef39fc279b0709bdf84477e039cc191911",
+ "replay_preflight_sha256": "40bfb8221dfe7b2bca73bcc8685892a4e4ff5d87f4035544b757fcbfe9499fe6",
+ "runner_sha256": "9c3bd41c21c43321febf774aab19703b079b26719841590fa1560ada186d7bf7",
+ "registration": {
+  "dir": "/tmp/claude-0/s/635999928894/scratchpad/replay4/dry/reg",
+  "prereg_hashes_sha256": "e79c313ce810104a16dd5b7a3cae049259a831b889d8ab0894e3362a4ec46aa5",
+  "files": {
+   "run.py": "9c3bd41c21c43321febf774aab19703b079b26719841590fa1560ada186d7bf7",
+   "x.txt": "389ed6887e49a315f706f6c2b931b1dcf0d797c91437124f32eb98555c669758"
+  },
+  "matches_prereg_hashes": true
+ }
+}
