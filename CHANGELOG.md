@@ -49,6 +49,23 @@ run (addendum `docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt`). 
 stated on that evidence together: the registered checks, the post-hoc strict check, the reading of the log and the
 audit. No existing entry changes.
 
+### Other changes (session 23)
+
+- Replay checking method version 2 (`docs/replay/method/2026-12-06-replay-checks-v2/`), for the next acceptance
+  replay to register; owner decision `docs/decisions/2026-12-06-session23-owner-approval-and-closeout.md`.
+  - The changes:
+    - a registration verifier, run before anything else;
+    - the strict structural check registered with the three existing checks, as 37 named conditions;
+    - the tree after the run and the working-tree content on disk recorded and verified;
+    - the 67 controls kept, and 91 planted controls in all, each with its intended reason;
+    - every condition killed by mutation.
+  - Two fresh-context reviews were answered (`REVIEWS.md`).
+  - 22 alterations known to pass all four checks are recorded one by one (`KNOWN-UNDETECTED.md`, ledger row
+    EVID-BIND).
+  - Qualified at L1 on one base. Not yet used on a replay, and not exhaustive protection against manipulated
+    evidence.
+  - The session-23 registration, its results and its post-hoc check are unchanged.
+
 ### Other changes (session 22)
 
 - `tools/release_pins.py`: a git child's whole input is written before its output is awaited, so the release-pin tests

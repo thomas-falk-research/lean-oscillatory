@@ -1,0 +1,7 @@
+OK   comparator: one block per configuration, in pin order of the run, each bound to its pin, its stamped export (name and hash), its targets, positive kernel counts  37 blocks of 37 configs; problems []
+OK   stamps: one block per tracked stamp directory, manifest commit and file count equal to the directory's manifest, three TSA times within 15 min after the directory name, the two OTS lines verbatim  66 blocks of 66; problems []
+OK   lean: `lake build` of the whole default target, completed, before the axiom audit; toolchain byte-identical line present
+OK   per-module leanchecker: every module time positive  363 lines (live and summary), min 3.6
+OK   commit: one recomputed hash per statement, each equal to the commitment line of the stamp it matches  137 hashes, 137 stamp matches, problems []
+OK   tools-test: the Rust sources equal the reference commit's, and the test binaries and pass counts equal the reference replay's  14 binaries, 99 tests; reference 14
+BINDING ALL OK: 6 of 6

@@ -1,0 +1,17 @@
+# verify-reg-controls.sh run 2026-12-06 11:30:18Z-11:30:19Z (date -u), from the repository root with relative arguments; test registration (with tsa.sh and a draft of METHOD.md) stamped 11:30:18Z by freetsa, digicert and sectigo.
+ok   P0 stamped registration as made                  exit 0  BAD []  expected [none]
+ok   N1 a registered script changed                   exit 1  BAD [V1]  expected [V1]
+ok   N2 an unlisted file added                        exit 1  BAD [V1]  expected [V1]
+ok   N3 a registered file removed                     exit 1  BAD [V1]  expected [V1]
+ok   N4 reference log named is not registered         exit 1  BAD [V2]  expected [V2]
+ok   N5 reference log left out of the list            exit 1  BAD [V2,V4]  expected [V2,V4]
+ok   N6 script changed and list rewritten to match    exit 1  BAD [V4]  expected [V4]
+ok   N7 tokens of another registration                exit 1  BAD [V4]  expected [V4]
+ok   N8 one token missing                             exit 1  BAD [V4]  expected [V4]
+ok   N9 verifier run from outside the registration    exit 1  BAD [V3]  expected [V3]
+ok   N10 a subdirectory added                         exit 1  BAD [V1]  expected [V1]
+ok   N11 a registered file replaced by a link (same content) exit 1  BAD [V1]  expected [V1]
+ok   N12 an unlisted file named like a token          exit 1  BAD [V1]  expected [V1]
+ok   N13 a line of the list repeated                  exit 1  BAD [V1,V4]  expected [V1,V4]
+ok   N14 a blank line added to the list               exit 1  BAD [V1,V4]  expected [V1,V4]
+verify_reg controls: 15 of 15 ok

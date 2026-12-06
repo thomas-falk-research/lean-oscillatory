@@ -68,7 +68,8 @@ SPDX-License-Identifier = "CC-BY-4.0"
 
 # Inside docs/: generated from code, or copies of Lean code, follow the code (Apache-2.0).
 [[annotations]]
-path = ["docs/api.json", "docs/replay/plants/**", "docs/replay/prereg/**/*.py", "docs/replay/prereg/**/*.sh"]
+path = ["docs/api.json", "docs/replay/plants/**", "docs/replay/prereg/**/*.py", "docs/replay/prereg/**/*.sh",
+        "docs/replay/method/**/*.py", "docs/replay/method/**/*.sh"]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
 

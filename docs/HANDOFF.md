@@ -9,7 +9,71 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
-## Resume here (session 23, final state of 2026-12-06, branch `claude/affectionate-meitner-0vajk0`; read first)
+## Resume here (session 23, closeout of 2026-12-06 after the merge of pull request 37; read first)
+
+The blocks below this one are historical where this block differs. The authoritative ledger is
+`docs/progress/2026-12-05-session23-ledger.tsv`; the session log is `docs/progress/2026-12-05-session23-log.md`.
+
+- **Where things stand.**
+  - `main` is 6315fa9: the owner merged pull request 37 at 2026-12-06T12:33:58Z with an ordinary merge commit (parents
+    f13cf78 and ebe7b72). Its tree, 9934df03, is the reviewed head's. The post-merge hosted runs pass: `ci` 3 of 3 jobs,
+    `verify` 42 of 42 jobs, 37 of 37 comparator configurations, replay RESULT PASS (log; ledger row POSTMERGE-23).
+  - 137 statements, all machine-checked as stated; v0.8.0 remains the latest release.
+  - One follow-up pull request is open from this branch, under the owner's authorisation of 2026-12-06
+    (`docs/decisions/2026-12-06-session23-owner-approval-and-closeout.md`, point 8). It holds the post-merge record,
+    replay checking method version 2 and these records. The owner decides on its merge; the lead does not merge.
+  - Not authorised: a release, tag, publication, certificate activation, new trusted dependency, or any weakening of
+    the trust architecture. No R7 implementation and no further research in session 23.
+- **Replay checking method version 2** (`docs/replay/method/2026-12-06-replay-checks-v2/`; ledger row
+  REPLAY-CHECKS-V2).
+  - `METHOD.md` gives the method, its acceptance rule and its limits.
+  - `REVIEWS.md` gives two fresh-context reviews' findings and their dispositions.
+  - `KNOWN-UNDETECTED.md` gives the 22 alterations known to pass all four checks, each with its significance.
+  - `calibration/` holds every control's output: 91 plants caught for their intended reasons, 37 of 37 conditions
+    killed by mutation, 15 of 15 registration-verifier controls, and the runner dry runs.
+  - It is qualified at L1 on one base, and has not been used on a replay. The next acceptance replay that registers it
+    is its first real use.
+  - It is not exhaustive protection against manipulated evidence.
+- **The open evidence-binding obligation** (ledger row EVID-BIND). The 22 known undetected alterations (U1 to U22)
+  are recorded, not fixed, by the owner's instruction. Future work starts with the 11 of priority P1, which concern
+  proof-critical identity and execution integrity. A longer-term alternative is structured, content-addressed
+  execution evidence instead of more log parsing. It needs its own design and an owner decision.
+- **USER-SIM-1** (`OscInt/Statements/UserSim.lean`, `OscInt.API.userSimOne`): machine-checked as stated and now on
+  `main`. See the block below for its chain, and `docs/replay/2026-12-05-session23-USIM-verify-all-addendum.txt` for the
+  audit's findings and the post-hoc strict check.
+- **The private continuity archive.** It was delivered to the owner at closeout, outside the repository, with a
+  manifest and a separate transport receipt holding its SHA-256. It holds:
+  - the 13 subagent reports and the transcripts;
+  - the audit's and the reviewers' alterations;
+  - the gate logs, the replay directories and the post-merge evidence.
+- **Owner decisions in force.**
+  - `docs/decisions/2026-12-06-session23-owner-approval-and-closeout.md`;
+  - `docs/decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md`: R5 original intake archival only;
+    ADOPT-T-RUST kept, `libc` not authorised; ledger consolidations planning only; DOI-080 needs the version DOI, not
+    the concept DOI; the ledger verifier as option (iii), staged and advisory;
+  - the earlier decisions they name.
+- **Owner decisions needed.**
+  - The follow-up pull request: review, and merge or not.
+  - The order of the next work, after the owner reconciles the R7 research packet against this integrated baseline (the
+    owner's stated next step; R7 is not started).
+  - EVID-BIND: when, and in what order, to bind the P1 values; whether to design content-addressed execution evidence.
+  - Carried, unchanged:
+    - the R5 recovery volumes (INTAKE-23 PARTLY DONE);
+    - DOI-080 (the version DOI);
+    - PR34-NOOP;
+    - R14-DERIV and ACCEPT-R14;
+    - DEP-PRS and OWNER-OPEN.
+- **Next, when the owner sets the priorities** (one at a time; none started in session 23's closeout):
+  - LEDGER-VERIFY, advisory version (`docs/design/2026-12-05-ledger-continuity-verifier.md`);
+  - the bounded ADOPT-T-RUST comparison of isolation mechanisms;
+  - the PCW dependency and statement plan;
+  - the PKG-REMED proposal;
+  - EVID-BIND's P1 bindings.
+
+  FIN-CUT-* and the other consolidated rows are planning only. Every outstanding ledger row is carried unchanged
+  unless the log says otherwise.
+
+## Resume here (session 23, state of 2026-12-06 before the merge of pull request 37; historical where the block above differs)
 
 The blocks below this one are historical where this block differs. The authoritative ledger is
 `docs/progress/2026-12-05-session23-ledger.tsv`; the session log is `docs/progress/2026-12-05-session23-log.md`.
