@@ -1,0 +1,158 @@
+OSCINT detector placement | Maintainer research packet
+7 December 2026
+
+The planner answers a concrete lab question. Given two labelled finite-network
+models, coupling and timing tolerances, an instrument calibration and at most
+N independent launches, which source, detector and measurement window support
+a decision at a specified worst-case error? It returns the placements, shot
+allocation, model labels, integer decision threshold and both error bounds.
+When the data cannot support a distinction it reports the precise obstruction.
+Run the worked examples in REPLAY.txt. METHODS.txt gives the argument for each
+bound. DESIGN.txt records the sequence of experiments and revisions.
+
+Fresh-network results at a 5% maximum conditional error
+------------------------------------------------------
+Set                         Cases  Coarse plans  Revised plans  Budget bars  Unresolved
+First seeded networks          50             4             17           15          18
+First refinement holdout       24             5             11            8           5
+Final locked set               32             6             14            9           9
+Total generated networks      106            15             42           32          32
+
+The 106 generated cases span 4, 5, 6, 8, 12 and 16 modes. The generator uses
+five change types, including a missing nominal coupling, a site-energy defect,
+complex-conjugated loop phases, a weak perturbation and a new shortcut.
+A further ten named controls and two 24/48-mode stress requests take the
+campaign to 118. Overall, 46 received plans, 33 had a budget obstruction, 5
+had a common full-menu law, 1 was blind at every individual setting, and 33
+remained unresolved. The fixed first setting qualified in zero cases. The
+nominal-only method appeared to qualify in 72. All 46 positive rules and all
+39 affirmative impossibility assertions passed the independent rational check.
+These tests use a shared mathematical model and independently written arithmetic.
+The largest difference in selected probability endpoints was one 10^-8 tick.
+
+The initial coarse pass on the first 50 issued four plans. Local interval
+bounds qualified 16 at the full or largest even budget. Allowing a shorter
+count rule qualified one more. The final 32 cases were generated after both
+revisions from previously unused indices. They come from the same generator.
+The campaign used 20 worker processes on a machine exposing 22 logical CPUs.
+Runtime and process IDs are recorded separately from deterministic results.
+
+Two decisions an operator can follow
+------------------------------------
+In locked-14 the budget is 24. Launch all 24 at source 0 and observe detector
+5 in [0.70,0.75] inverse nominal hopping units. Declare "alternative" for two
+or more clicks. The conditional error bounds for reference and alternative
+are 3.1870% and 3.7213%, rounded upward here. Both calculations reproduce
+the integer threshold from the request.
+
+In fresh-45 use 64 launches from source 5 to detector 4 in [0.70,0.75] and
+64 from source 3 to that detector in [1.20,1.25]. Declare "reference" if
+the first click count minus the second is at least -1. The larger error
+bound is 3.7750% (rounded up). This setting combines a change of launch port
+with a change of observation time on one physical detector.
+
+The contrast control isolates the role of calibration. A three-mode network
+has a link from source 0 or from source 1 to detector 2, with 1% coupling
+uncertainty. The time window is [1.55,1.60]. Efficiency lies in [0.5,1] and
+dark probability in [0,0.6]. Each individual setting admits the same click
+law under both models. Count 120 launches per source with the detector fixed.
+Choose A if source 0 has at least as many clicks as source 1. The reported
+worst-case error bound is 1.24989%. The independent direct count sum bounds
+it by 0.67645%. With the dark upper limit varied, the first qualifying launch
+counts from an exhaustive sweep of 1..256 were as follows.
+
+Dark upper         Single count rule       Balanced two-setting rule
+0                         5                          28
+0.2                      32                          42
+0.4                    none                          74
+0.6                    none                         166
+0.8                    none                        none
+0.99                   none                        none
+
+"None" means that family's implemented upper bound did not qualify up to 256.
+For dark upper 0.2, using exactly 33 shots gives a best deterministic single
+threshold bound of 5.08372%. Stopping at 32 gives 4.38181%. The planner returns
+32 when offered 33. These crossovers belong to the stated model, window,
+calibration, risk level and rule family.
+
+Ways to get an inconclusive or misleading experiment
+----------------------------------------------------
+* Six launches against the 0.1% coupling change in tiny-defect have worst-case
+  error at least 49.9151% even with adaptive changes of setting. This lower
+  bound already holds with center models and a known clean detector.
+* In return-twin, opposite loop orientations generate identical return
+  intensities at every time. Every allowed experiment has a same-law witness.
+  Gauge, negative-conjugate, intersecting-box and detector-off controls cover
+  four other exact obstructions. An allowed shared law prevents a uniform
+  claim even when other pairs of allowed realizations are easy to distinguish.
+* In wide-window the request allows a time anywhere from 0.1 to 11. Neither
+  the upper bound nor the impossibility arguments settled the request. The
+  nominal threshold is wrong with probability essentially one on a tested
+  realization. An UNRESOLVED verdict is a limit of the current search.
+* Relax the stable-offset assumption in contrast and the paired rule can
+  fail. Fix both nonzero couplings to 1 and t=1.575. Set e=0.5, dark=0 for
+  the active source and dark=0.5 sin²(t) for the idle source, reversing the
+  assignments for model B. All four observed click probabilities then agree.
+  The two error probabilities for the issued rule are 47.4275% and 52.5725%.
+  Calibration must support stability across the two settings.
+* A second simulation code used Hermitian eigendecomposition and direct
+  count convolution for four calibration-corner patterns and 16 seeded
+  interiors per qualifying rule. None of 920 robust model-pair realizations
+  exceeded the reported bound. The largest calculated error was 2.76111%.
+  The nominal rule exceeded 5% on 120 of 1,440 realizations, spread over 15
+  of 72 cases. The synthetic checks calculate probabilities; they are not
+  physical launches or estimates of device failure frequency.
+
+Published array diagnostic
+--------------------------
+Yang et al. reported normalized classical output power in an 11-waveguide
+programmable array. The public SSH sheet has 20 configurations and one
+24 mm observation plane, with excitation at physical port 11. We fixed
+C0=84.8 per metre, used alternating C0+t and C0-t couplings, and fitted t
+on even-indexed columns on a quarter-unit grid from -80 to 80 per metre.
+We interpolated t for the odd-indexed test columns from the two neighboring
+fits. Four pairs were specified before fitting. Inspection of the sheet
+during feasibility review, and the paper's own device-derived parameters,
+make this a retrospective same-device comparison. An assumed ±2 per metre
+edge tolerance and ideal relative readout were supplied to the planner.
+These values are engineering assumptions, not measured confidence limits.
+
+Configuration pair    Chosen physical port    Measured powers        Outside / 22
+1 and 17                          8            0.37623, 0.00287           11
+3 and 15                          8            0.35235, 0.00877           10
+5 and 13                          8            0.29224, 0.03138           12
+7 and 11                     unresolved                 —                16
+
+All six selected readings fell inside their own model bounds and on the
+predicted side of the normalized count threshold. Across all outputs 49 of 88
+measured values fell outside the envelope, with a largest miss of 13.008
+percentage points. The device-level diagnostic flagged all four comparisons.
+The count error guarantee applies only under the modeled conditions. This
+workbook cannot establish that guarantee for the hardware. The discrepancies
+may include model structure, calibration, measurement and normalization
+effects. There are no replicate counts here to attribute them to one cause.
+evidence/array-residuals.png shows all 88 checks. evidence/published.json
+contains the fits, requests, reports, exact cell addresses and individual misses.
+
+Paper and measured data
+https://doi.org/10.1038/s41467-023-44185-z
+https://doi.org/10.6084/m9.figshare.24587775.v3
+
+Review and next physical experiment
+-----------------------------------
+The module accepts finite closed Hermitian propagation and a binary detector.
+The separate request parser, propagation bounds, statistical rules and
+verifier give concrete points for extension. Unequal allocations, three or
+more settings, open-system dynamics, detector memory and continuous design
+search require their own models and tests. The submitted module is a Python
+research interface. No Rust API or hardware acquisition driver is supplied
+in this packet. Lean proves conditional count and algebraic lemmas. The
+reported numerical checks and archival replay are not independent peer review.
+
+A prospective device test would first measure dark and gain drift under
+source switching, coupling uncertainty, and uncertainty of the observed
+power or counts. Reserve separate calibration and evaluation runs. Check
+full-array predictions on withheld configurations, freeze the calibrated
+request and port/threshold before acquiring independent binary launches,
+then report both directional errors with uncertainty. The current measured
+mismatches prevent transferring the synthetic 5% guarantee to the chip.

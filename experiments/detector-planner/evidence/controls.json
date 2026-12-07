@@ -1,0 +1,104 @@
+{
+  "exact_threshold_problems": 252,
+  "rejected": [
+    "shortened budget",
+    "swapped model order",
+    "changed time",
+    "changed dark upper",
+    "changed threshold",
+    "changed risk_ticks",
+    "changed shots",
+    "changed actions",
+    "changed high_model",
+    "counts [0]",
+    "counts [121, 0]",
+    "counts [-1, 0]",
+    "counts [True, 2]",
+    "invalid launches 0",
+    "invalid alpha 1/2",
+    "invalid efficiency [0, 2]",
+    "invalid windows [[2, 1]]",
+    "invalid ports [[0, 2], [0, 2]]",
+    "invalid alpha 0.05",
+    "negative coupling tolerance",
+    "lower triangular input",
+    "duplicate JSON key"
+  ],
+  "sweep": [
+    {
+      "dark_upper": "0",
+      "first_qualifying_budget": {
+        "single": 5,
+        "paired": 28
+      },
+      "qualifying_budget_count": {
+        "single": 252,
+        "paired": 229
+      }
+    },
+    {
+      "dark_upper": "1/5",
+      "first_qualifying_budget": {
+        "single": 32,
+        "paired": 42
+      },
+      "qualifying_budget_count": {
+        "single": 223,
+        "paired": 215
+      }
+    },
+    {
+      "dark_upper": "2/5",
+      "first_qualifying_budget": {
+        "single": null,
+        "paired": 74
+      },
+      "qualifying_budget_count": {
+        "single": 0,
+        "paired": 183
+      }
+    },
+    {
+      "dark_upper": "3/5",
+      "first_qualifying_budget": {
+        "single": null,
+        "paired": 166
+      },
+      "qualifying_budget_count": {
+        "single": 0,
+        "paired": 91
+      }
+    },
+    {
+      "dark_upper": "4/5",
+      "first_qualifying_budget": {
+        "single": null,
+        "paired": null
+      },
+      "qualifying_budget_count": {
+        "single": 0,
+        "paired": 0
+      }
+    },
+    {
+      "dark_upper": "99/100",
+      "first_qualifying_budget": {
+        "single": null,
+        "paired": null
+      },
+      "qualifying_budget_count": {
+        "single": 0,
+        "paired": 0
+      }
+    }
+  ],
+  "early_stop": {
+    "request_budget": 33,
+    "full_budget_risk_ticks": 50837135101,
+    "selected_launches": 32,
+    "selected_risk_ticks": 43818025958
+  },
+  "parallel_menu_replay": true,
+  "zero_time_witness": true,
+  "tie_and_neighbor_decisions": true
+}

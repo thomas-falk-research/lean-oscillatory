@@ -1,0 +1,37 @@
+Detector placement | experiment design, 7 December 2026
+Baseline 3090eb72c7c8c5e926f45e1d4a31f8be08592822.
+
+Select labelled ports and a time window under two finite complex Hermitian
+Hamiltonian hypotheses, hard calibration boxes and a fixed budget of independent
+launches. The error criterion is the larger of the two wrong-label probabilities.
+Pass/fail is relative to a declared finite action menu and risk ceiling.
+Cover physical probabilities over the entire box, including time, readout
+efficiency and dark counts. Test a shared-detector paired contrast against exact
+single-setting binomial tests. Threshold search must account for ties and tails
+in both directions. Record non-decisions and separate genuine witnesses from
+a failure of sufficient bounds. A common feasible model is a minimax obstruction.
+Use midpoint witnesses to test whether even adaptive choices could succeed.
+
+New simulations will include phases around loops, shortcut edges, defects,
+disconnected ports, gauge changes, shared calibration overlap, timing error,
+small count budgets, and a pair whose contrast cancels a stable detector offset.
+Compare with nominal decisions and a fixed-port baseline; independently enclose
+the selected observables and check count risks. Separate deterministic checks
+from seeded pseudo-experiments. Use up to 20 local CPU workers. Report CPU and
+wall measurements as execution metadata only.
+
+External check: use the published 11-waveguide SSH worksheet of DOI
+10.6084/m9.figshare.24587775 and the single physical output plane. The signal is
+normalized power, not a photon count. Infer effective dimerization on even
+column indices and interpolate between neighboring fits for odd test indices
+1,3,...,17. Compare paired weak/strong configurations using one chosen detector.
+Retain misses. This is a retrospective same-device diagnostic; worksheet
+headers and some values were inspected during feasibility review.
+
+Revision record. The first 50 seeded cases informed the local perturbation
+and four-panel refinement. 24 cases at generator indices 1000..1023 tested
+that refinement. The budget sweep subsequently exposed exact-count threshold
+discreteness. After adding early stopping, lock a final set of 32 generated
+cases, indices 3000..3031. Run all 32 with original labels, tolerances,
+budgets, 5% criterion and hypotheses. Report the entire set without tuning
+design selection against it. This is an internal same-generator test.

@@ -1,0 +1,131 @@
+Detector-placement decision contract
+7 December 2026
+
+An experimenter supplies two finite Hermitian single-excitation Hamiltonian
+families. Each family is an axis-aligned box in the diagonal and upper triangle.
+H is fixed during the experiment. A launch prepares a labelled basis state s.
+At the chosen time or propagation distance t a binary detector observes mode d.
+The ideal probability is p=|exp(-itH)[d,s]|². The observed click probability is
+q=b+(1-b)e p. The efficiency e and dark probability b lie in known closed
+intervals. For a pair they are fixed at the same detector across both settings.
+Shots are independent conditional on this setup. Each action has an unknown
+fixed time within its declared window. Block-wise drift, afterpulsing, loss
+outside this readout model, preparation error and model misidentification can
+invalidate a guarantee. A different gain or baseline may be realized under
+each hypothesis in a worst-case comparison.
+
+A PLAN bounds the larger of the two conditional wrong-label probabilities by
+alpha for every permitted realization of each model. Alpha is a design target,
+not a posterior probability after seeing counts. Both input models may be
+wrong in an actual experiment. The classifier has no goodness-of-fit guarantee.
+
+Uniform propagation
+-------------------
+Subtract the trace of the center Hamiltonian divided by dimension as a fixed
+scalar shift. It changes only a global phase. Call the shifted center H0 and
+write the allowed perturbation as D. For a panel with midpoint c, upper end u,
+and half-width h, Duhamel's identity and unitarity give the uniform amplitude
+error bound u ||D|| + h ||H0||. Upper bound the Hermitian operator norm by the
+maximum absolute row sum, using |Re|+|Im| for each entry.
+
+For an entry-specific bound let W=c |H0|*, where the star means the
+entrywise sum of absolute real and imaginary parts. An entrywise bound for the
+change in the exponent argument is E=h |H0|* + u R. R is the sum of real and
+imaginary component radii, entrywise. In the matrix power expansion, each
+product contributing to the difference contains at least one perturbation.
+Its absolute value is bounded by the corresponding nonnegative ordered
+product. Summing all walks, with factorial weights, bounds the error at [d,s]
+by [exp(W+E)-exp(W)] at that entry. This subtraction does not require
+commutation. Take the smaller of the entry and norm bounds. Use interval
+arithmetic for the center amplitude, enlarge its magnitude by the error
+radius, square the nonnegative interval, and intersect with [0,1].
+Enclose the whole window and each of four subpanels. Intersect the whole
+interval with the hull of the subpanel intervals. The reference calculation
+implements the same inequalities with rational Gaussian-integer walks, an
+explicit geometric Taylor-tail majorant, and integer square-root bounds.
+
+Statistical decisions
+---------------------
+For a single action with separated click intervals, orient the model with the
+larger lower endpoint as high. For n shots declare high for X >= k. If u is
+the upper click probability for low and l the lower click probability for
+high, the two errors are bounded by P[Bin(n,u)>=k] and P[Bin(n,l)<k]. These
+are exact integer sums at outward rational endpoints. Binary search checks both
+integers at the crossing of increasing and decreasing errors. Every labelled
+source/detector/time in the menu is eligible. Endpoint dominance safely prunes
+settings when minimizing the larger conditional error.
+
+For two distinct settings at one detector, allocate m shots per setting and
+declare high for S=X1-X2 >= k. For a fixed model E[S]/m=(1-b)e(p1-p2).
+Interval enclosure yields an upper mean L for low and lower mean H for high,
+in count units. For positive margins, summing 2m independent variables of
+unit range gives Hoeffding bounds exp(-(k-L)²/m) and exp(-(H-k+1)²/m).
+The +1 accounts for the integer tie. The two integers nearest the crossing
+suffice. The rational reference also sums the two binomial distributions,
+on an 8-by-8 partition of the shared two-parameter readout box, using the
+worst monotone probability endpoints in each cell.
+
+Each rule family searches from the largest allowed sample size down until it
+qualifies or exhausts the budget. Pairs require equal integer allocations.
+The planner chooses the lower issued error bound across the two resulting
+rules. This finds qualifying designs in the supported sufficient-bound search.
+The objective and stopping policy do not establish a minimum sample size or
+a global optimum for general multi-setting, adaptive or randomized designs.
+Nominal and first-setting baselines in the benchmark spend the full budget.
+
+Impossibility
+-------------
+1. Exact witness. Construct a shared feasible H in intersecting boxes,
+   an uninformative allowed instrument, or a shared zero-time law. A
+   diagonal unitary change of basis and scalar Hamiltonian shift preserve
+   every labelled intensity. Replacing H by -conj(H) also preserves it.
+   Transposing H preserves diagonal entries of its propagator for return-only
+   measurements. Each construction exhibits one pair of allowed realizations
+   with identical observations for all permitted settings. For any decision
+   on that common law the two error probabilities sum to one.
+2. Single-setting blindness. At center H and center t, continuous variation
+   of (b,e) between opposite corners attains a whole click-probability
+   interval. Round its lower endpoint up and upper endpoint down. Intersection
+   for each candidate gives a same-law witness for every preselected individual
+   setting. Different settings may require different nuisance values.
+3. Budget lower bound. Fix both center H, each window midpoint, and the
+   midpoint instrument. These particular realizations are allowed. For each
+   action lower bound its Bernoulli affinity sqrt(qA qB)+sqrt((1-qA)(1-qB)).
+   Call the smallest lower bound r. At every history, a policy uses the same
+   conditional action kernel under both hypotheses. Summing the conditional
+   affinities over actions multiplies the prior history affinity by at least
+   r. Induction through N launches gives history affinity >= r^N, including
+   adaptive and randomized policies on the supplied menu. A stopped experiment
+   can be padded to N observations. Cauchy-Schwarz bounds total variation
+   by sqrt(1-affinity²). Worst-case error is at least the equal-prior error
+   and hence at least (1-sqrt(1-r^(2N)))/2. The strict rational comparison
+   r^(2N)>4 alpha (1-alpha) certifies the budget obstruction. A lower bound
+   smaller than alpha can coexist with a much larger true minimax error.
+
+Numerics and trust
+------------------
+Propagation uses 160-bit Arb/Acb arithmetic via python-flint. Probabilities are
+rounded outward to 10^-8 ticks. Error upper and lower bounds are respectively
+rounded up and down to 10^-12 ticks. The digest binds a canonical serialization
+of the parsed request, including order of hypotheses, settings and labels.
+Equivalent fractions with distinct wire spelling can have distinct digests.
+There is no signature. verify.py reconstructs all supplied report fields and
+checks positive plan/obstruction assertions with separate rational arithmetic.
+An independent upper bound may exceed alpha on other inputs, in which case
+verify.py reports an inconclusive independent bound and exits nonzero.
+
+Decision.lean proves range and monotonicity of the specified Bernoulli-tail
+recurrence, the two endpoint implications, the common-law error obstruction,
+and the paired readout cancellation identity. Exported declarations were
+checked with Lean's kernel and con-leche. Translating real lab equipment into
+the JSON model, the numerical enclosure, Hoeffding and affinity applications,
+and the executable request-to-plan path remain outside these Lean theorems.
+This is a separate research interface in experiments/detector-planner.
+
+Related work
+------------
+Robust design for discriminating models predates this experiment. Dette,
+Melas and Shpilev examine T-optimal criteria and model misspecification in
+the Annals of Statistics (2013). Here the reported endpoint is the finite-shot
+wrong-label probability for a specified photonic observation model.
+https://doi.org/10.1214/13-AOS1117

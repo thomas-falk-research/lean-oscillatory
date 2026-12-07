@@ -1,0 +1,87 @@
+{
+  "alpha": "1/20",
+  "dark": [
+    0,
+    "3/5"
+  ],
+  "efficiency": [
+    "1/2",
+    1
+  ],
+  "launches": 240,
+  "models": [
+    {
+      "diagonal": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "edges": [
+        [
+          0,
+          2,
+          1,
+          0,
+          "1/100",
+          0
+        ]
+      ],
+      "label": "A"
+    },
+    {
+      "diagonal": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "edges": [
+        [
+          1,
+          2,
+          1,
+          0,
+          "1/100",
+          0
+        ]
+      ],
+      "label": "B"
+    }
+  ],
+  "policy": "single",
+  "ports": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "schema": "oscint-placement/1",
+  "unit": "inverse nominal hopping",
+  "windows": [
+    [
+      "31/20",
+      "8/5"
+    ]
+  ]
+}
