@@ -12,7 +12,7 @@ $$
  t^{1/3}\max_{i,j}|U_t(x)_{ij}|<5/3 .
 $$
 
-Equality in the first estimate occurs precisely at $(1,0)$. The second constant also works for the componentwise estimate on finitely supported data by convolution. It need not be optimal. This is a paper argument with a finite calculation. The formal statements are unchanged.
+Equality in the first estimate occurs precisely at $(1,0)$. The second constant also works for the componentwise estimate on finitely supported data by convolution. The [sharp entry calculation](ENTRY.md) improves it further. This is a paper argument with a finite calculation. The formal statements are unchanged.
 
 Run both checks from the repository root with Python 3.14 and the standard library.
 

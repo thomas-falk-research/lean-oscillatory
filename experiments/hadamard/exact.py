@@ -39,7 +39,7 @@ def check(limit=4095):
             scaled = Fraction(t*t * max(map(abs, values))**6, 1 << (3*power))
             if i == 0 and not (scaled == 1 if t == 1 else scaled < 1):
                 raise ArithmeticError(f"scalar check failed at {t}")
-            if i == 1 and 3**6 * scaled >= 5**6:
+            if i == 1 and 1000**6 * scaled >= 1623**6:
                 raise ArithmeticError(f"entry check failed at {t}")
             if scaled > peaks[i][0]:
                 peaks[i] = scaled, t

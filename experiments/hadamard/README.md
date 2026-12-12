@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Explicit bounds for the Hadamard walk
 
-The [stronger argument](SHARP.md) gives the sharp scalar constant 1 and an entry bound of $5/3$. It uses the Fourier reductions and the clipped estimate below, plus a uniform bound near the front. Both calculations are outside Lean.
+The [sharp scalar bound](SHARP.md) gives constant 1. The [optimal entry constant](ENTRY.md) lies between 1.6293167 and 1.6293168. The scalar maximum occurs at the first step. The scaled entries approach their supremum along sites near the advancing front. The arguments use the Fourier reductions and clipped estimate below and are outside Lean.
 
 ## A shorter argument with larger constants
 
