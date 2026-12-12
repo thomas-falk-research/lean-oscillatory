@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="526" viewBox="0 0 1000 526">
+<title>Opposite parity near the half-sample frequency</title>
+<desc>Even sample count cancels at the center. Odd sample count nearly doubles the continuous amplitude there. Both are one-period midpoint sums.</desc>
+<rect width="1000" height="526" fill="#ffffff"/>
+<g font-family="DejaVu Sans,sans-serif" fill="#172c3c">
+<text x="35" y="42" text-anchor="start" font-size="24" font-weight="bold" fill="#172c3c">One extra midpoint sample changes cancellation to reinforcement</text>
+<text x="35" y="73" text-anchor="start" font-size="16" font-weight="normal" fill="#172c3c">Sinusoidal phase excursion 4,096 rad    /    One centered period    /    Ideal complex signal</text>
+<text x="37" y="115" text-anchor="start" font-size="16" font-weight="bold" fill="#172c3c">Normalized magnitude</text>
+<line x1="610" y1="109" x2="639" y2="109" stroke="#154e9a" stroke-width="4"/>
+<text x="648" y="114" text-anchor="start" font-size="15" font-weight="normal" fill="#154e9a">8,166 samples</text>
+<line x1="790" y1="109" x2="819" y2="109" stroke="#b44122" stroke-width="4"/>
+<text x="828" y="114" text-anchor="start" font-size="15" font-weight="normal" fill="#b44122">8,167 samples</text>
+<line x1="80" y1="425.0" x2="950" y2="425.0" stroke="#d4dfe3" stroke-width="1"/>
+<text x="69" y="430.0" text-anchor="end" font-size="14" font-weight="normal" fill="#172c3c">0.00</text>
+<line x1="80" y1="356.0" x2="950" y2="356.0" stroke="#d4dfe3" stroke-width="1"/>
+<text x="69" y="361.0" text-anchor="end" font-size="14" font-weight="normal" fill="#172c3c">0.02</text>
+<line x1="80" y1="287.0" x2="950" y2="287.0" stroke="#d4dfe3" stroke-width="1"/>
+<text x="69" y="292.0" text-anchor="end" font-size="14" font-weight="normal" fill="#172c3c">0.04</text>
+<line x1="80" y1="218.0" x2="950" y2="218.0" stroke="#d4dfe3" stroke-width="1"/>
+<text x="69" y="223.0" text-anchor="end" font-size="14" font-weight="normal" fill="#172c3c">0.06</text>
+<line x1="80" y1="149.0" x2="950" y2="149.0" stroke="#d4dfe3" stroke-width="1"/>
+<text x="69" y="154.0" text-anchor="end" font-size="14" font-weight="normal" fill="#172c3c">0.08</text>
+<line x1="80.0" y1="132" x2="80.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="80.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">−1.5</text>
+<line x1="225.0" y1="132" x2="225.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="225.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">−1</text>
+<line x1="370.0" y1="132" x2="370.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="370.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">−0.5</text>
+<line x1="515.0" y1="132" x2="515.0" y2="425" stroke="#b2c5ce" stroke-width="1"/>
+<text x="515.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">0</text>
+<line x1="660.0" y1="132" x2="660.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="660.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">0.5</text>
+<line x1="805.0" y1="132" x2="805.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="805.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">1</text>
+<line x1="950.0" y1="132" x2="950.0" y2="425" stroke="#e2eaed" stroke-width="1"/>
+<text x="950.0" y="450" text-anchor="middle" font-size="14" font-weight="normal" fill="#172c3c">1.5</text>
+<polyline points="80.000,220.245 89.062,210.400 98.125,201.069 107.188,192.277 116.250,184.044 125.312,176.391 134.375,169.337 143.438,162.899 152.500,157.093 161.562,151.933 170.625,147.432 179.688,143.600 188.750,140.448 197.812,137.982 206.875,136.210 215.938,135.135 225.000,134.760 234.062,135.086 243.125,136.113 252.188,137.837 261.250,140.255 270.312,143.360 279.375,147.146 288.438,151.603 297.500,156.720 306.562,162.485 315.625,168.884 324.688,175.901 333.750,183.520 342.812,191.722 351.875,200.487 360.938,209.793 370.000,219.619 379.062,229.941 388.125,240.733 397.188,251.970 406.250,263.624 415.312,275.667 424.375,288.071 433.438,300.805 442.500,313.839 451.562,327.140 460.625,340.678 469.688,354.418 478.750,368.329 487.812,382.377 496.875,396.528 505.938,410.747 515.000,425.000 524.062,410.747 533.125,396.528 542.188,382.377 551.250,368.329 560.312,354.418 569.375,340.678 578.438,327.140 587.500,313.839 596.562,300.805 605.625,288.071 614.688,275.667 623.750,263.624 632.812,251.970 641.875,240.733 650.938,229.941 660.000,219.619 669.062,209.793 678.125,200.487 687.188,191.722 696.250,183.520 705.312,175.901 714.375,168.884 723.438,162.485 732.500,156.720 741.562,151.603 750.625,147.146 759.688,143.360 768.750,140.255 777.812,137.837 786.875,136.113 795.938,135.086 805.000,134.760 814.062,135.135 823.125,136.210 832.188,137.982 841.250,140.448 850.312,143.600 859.375,147.432 868.438,151.933 877.500,157.093 886.562,162.899 895.625,169.337 904.688,176.391 913.750,184.044 922.812,192.277 931.875,201.069 940.938,210.400 950.000,220.245" fill="none" stroke="#154e9a" stroke-width="3" stroke-dasharray="9 5"/>
+<circle cx="80.0" cy="220.24520168004543" r="4.3" fill="#154e9a"/>
+<circle cx="225.0" cy="134.76033709874656" r="4.3" fill="#154e9a"/>
+<circle cx="370.0" cy="219.61909383800975" r="4.3" fill="#154e9a"/>
+<circle cx="515.0" cy="425.0" r="4.3" fill="#154e9a"/>
+<circle cx="660.0" cy="219.61909383800975" r="4.3" fill="#154e9a"/>
+<circle cx="805.0" cy="134.76033709874656" r="4.3" fill="#154e9a"/>
+<circle cx="950.0" cy="220.24520168004543" r="4.3" fill="#154e9a"/>
+<polyline points="80.000,220.650 89.062,230.874 98.125,241.573 107.188,252.720 116.250,264.290 125.312,276.254 134.375,288.583 143.438,301.247 152.500,314.217 161.562,327.460 170.625,340.944 179.688,354.637 188.750,368.506 197.812,382.517 206.875,396.635 215.938,410.825 225.000,424.638 234.062,410.696 243.125,396.491 252.188,382.349 261.250,368.305 270.312,354.393 279.375,340.648 288.438,327.102 297.500,313.790 306.562,300.742 315.625,287.991 324.688,275.568 333.750,263.504 342.812,251.826 351.875,240.564 360.938,229.745 370.000,219.396 379.062,209.542 388.125,200.206 397.188,191.411 406.250,183.179 415.312,175.529 424.375,168.481 433.438,162.052 442.500,156.256 451.562,151.109 460.625,146.622 469.688,142.807 478.750,139.673 487.812,137.227 496.875,135.476 505.938,134.424 515.000,134.073 524.062,134.424 533.125,135.476 542.188,137.227 551.250,139.673 560.312,142.807 569.375,146.622 578.438,151.109 587.500,156.256 596.562,162.052 605.625,168.481 614.688,175.529 623.750,183.179 632.812,191.411 641.875,200.206 650.938,209.542 660.000,219.396 669.062,229.745 678.125,240.564 687.188,251.826 696.250,263.504 705.312,275.568 714.375,287.991 723.438,300.742 732.500,313.790 741.562,327.102 750.625,340.648 759.688,354.393 768.750,368.305 777.812,382.349 786.875,396.491 795.938,410.696 805.000,424.638 814.062,410.825 823.125,396.635 832.188,382.517 841.250,368.506 850.312,354.637 859.375,340.944 868.438,327.460 877.500,314.217 886.562,301.247 895.625,288.583 904.688,276.254 913.750,264.290 922.812,252.720 931.875,241.573 940.938,230.874 950.000,220.650" fill="none" stroke="#b44122" stroke-width="3" />
+<circle cx="80.0" cy="220.64989665575263" r="4.3" fill="#b44122"/>
+<circle cx="225.0" cy="424.63780919860386" r="4.3" fill="#b44122"/>
+<circle cx="370.0" cy="219.39625601855084" r="4.3" fill="#b44122"/>
+<circle cx="515.0" cy="134.07294116200376" r="4.3" fill="#b44122"/>
+<circle cx="660.0" cy="219.39625601855084" r="4.3" fill="#b44122"/>
+<circle cx="805.0" cy="424.63780919860386" r="4.3" fill="#b44122"/>
+<circle cx="950.0" cy="220.64989665575263" r="4.3" fill="#b44122"/>
+<text x="552" y="138" text-anchor="start" font-size="16" font-weight="bold" fill="#b44122">0.08433</text>
+<text x="515" y="382" text-anchor="middle" font-size="15" font-weight="bold" fill="#154e9a">zero</text>
+<text x="515" y="482" text-anchor="middle" font-size="17" font-weight="normal" fill="#172c3c">Offset from each record’s half-sample frequency  (cycles per period)</text>
+<text x="515" y="511" text-anchor="middle" font-size="14" font-weight="normal" fill="#4b6373">Computed values every 1/32 cycle. Dots mark values also checked by paired summation.</text>
+</g></svg>

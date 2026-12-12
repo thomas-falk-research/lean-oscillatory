@@ -163,3 +163,14 @@ path = ["experiments/sideband-fronts/inputs/*.xlsx", "experiments/sideband-front
 SPDX-FileCopyrightText = "2025 Umakanth Dammalapati, University of Strathclyde"
 SPDX-License-Identifier = "CC-BY-4.0"
 SPDX-FileComment = "Data for Control of electro-optic sideband spectrum using sequential modulators. DOI 10.15129/613fa5fb-54a5-48c9-b249-81045dc2f92f. The CSV is an excerpt."
+
+[[annotations]]
+path = ["experiments/envelope-lab/**"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["experiments/envelope-lab/*.md", "experiments/envelope-lab/review/*.md",
+        "experiments/envelope-lab/reference/LICENSE-docs"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "CC-BY-4.0"

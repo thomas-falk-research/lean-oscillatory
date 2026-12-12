@@ -1,0 +1,17 @@
+reference/previous.zip: OK
+reference/prior.sha256: OK
+Sat Dec 12 00:01:50 UTC 2026
+Sat Dec 12 00:02:12 UTC 2026
+cover equal
+gauss_cover equal
+localize equal
+tail equal
+second_tail equal
+recheck equal
+phase equal
+sampling equal
+adversary equal
+threshold equal
+97 offsets, 194 image checks, 14 direct checks
+Figure and CSV equal
+Sat Dec 12 00:02:29 UTC 2026

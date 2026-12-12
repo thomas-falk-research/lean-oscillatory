@@ -16,3 +16,23 @@ numerics/results-*.txt linguist-generated
 *.lock linguist-generated
 *.tsr binary
 *.ots binary
+
+# Original experiment sources and protocols with a final blank line in their SHA-256 snapshots.
+experiments/envelope-lab/centers.py whitespace=-blank-at-eof
+experiments/envelope-lab/cover.py whitespace=-blank-at-eof
+experiments/envelope-lab/figure.py whitespace=-blank-at-eof
+experiments/envelope-lab/gauss_cover.py whitespace=-blank-at-eof
+experiments/envelope-lab/localize.py whitespace=-blank-at-eof
+experiments/envelope-lab/miller.py whitespace=-blank-at-eof
+experiments/envelope-lab/phase.py whitespace=-blank-at-eof
+experiments/envelope-lab/recheck.py whitespace=-blank-at-eof
+experiments/envelope-lab/record.py whitespace=-blank-at-eof
+experiments/envelope-lab/review/QUESTIONS.md whitespace=-blank-at-eof
+experiments/envelope-lab/review/TIMING.md whitespace=-blank-at-eof
+experiments/envelope-lab/rivals.py whitespace=-blank-at-eof
+experiments/envelope-lab/sampling.py whitespace=-blank-at-eof
+experiments/envelope-lab/scout.py whitespace=-blank-at-eof
+experiments/envelope-lab/second_tail.py whitespace=-blank-at-eof
+experiments/envelope-lab/tail.py whitespace=-blank-at-eof
+experiments/envelope-lab/targets.py whitespace=-blank-at-eof
+experiments/envelope-lab/timings.py whitespace=-blank-at-eof
