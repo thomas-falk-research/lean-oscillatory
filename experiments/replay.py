@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 #
 # SPDX-License-Identifier: Apache-2.0
-"""Offline, single-process-at-a-time checks for four numerical studies."""
+"""Offline, single-process-at-a-time checks for the numerical studies."""
 
 import os
 from pathlib import Path
@@ -40,9 +40,11 @@ def main():
                 raise RuntimeError(f"lattice result differs from the archived {output.name}")
     for study in ("envelope-lab", "oscint-field"):
         run(ROOT / study, sys.executable, "-B", "-u", "verify.py")
+    for script in ("test_ring.py", "references.py"):
+        run(ROOT / "ring-lab", sys.executable, "-B", script)
     run(ROOT, sys.executable, "-B", "-I", "check_windows.py")
     run(ROOT, sys.executable, "-B", "test_check_windows.py", "-v")
-    print("All four numerical studies replayed. No Lean replay or new timing campaign was run.")
+    print("All numerical studies replayed. No Lean replay or new timing campaign was run.")
 
 
 if __name__ == "__main__":

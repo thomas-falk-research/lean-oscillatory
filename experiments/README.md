@@ -6,6 +6,7 @@ These are research tools and reproducibility records. The checks run independent
 |---|---|---|
 | Fit periods, compare rival curves, choose observation dates or screen measurements | [OscInt Field](oscint-field/README.md) · [Results and controls](oscint-field/notes/RESULTS.md) · [Uncertain amplitudes and a missing reading](oscint-field/notes/GAINS.md) | The three-setting result distinguishes two fixed curves under bounded errors. Both can miss the observations. |
 | Check a modulator bias sweep or evaluate a two-harmonic quantum walk | [Sidebands and fronts](sideband-fronts/README.md) · [Measured data](sideband-fronts/SOURCES.md) | Calibration assumptions matter. An inconclusive bias test cannot validate the apparatus. |
+| Enclose a signed-time line amplitude or test a Fourier sample budget | [Ring lab](ring-lab/README.md) | The ring is a quadrature grid. The returned intervals include its alias error. |
 | Bound a lattice response at a fractional frequency or an integer site | [Real lattice peak](real-lattice-peak/README.md) · [Derivation](real-lattice-peak/PROOF.md) | The integration endpoints matter between integer modes. |
 | Choose a sampling grid and evaluate finite-record effects | [Envelope lab](envelope-lab/README.md) · [Benchmark](envelope-lab/BENCHMARK.md) | The grid criterion is asymptotic. The timing comparisons came from a shared machine. |
 
@@ -31,7 +32,7 @@ To check the minimum span, the script tests the proposed triple for separation. 
 
 Run `python3.14 -B experiments/test_check_windows.py -v` for the [adversarial checks](test_check_windows.py). They compare polygon clipping with exact enumeration on 500 seeded grids, then alter copies of the archived evidence. The tests include changes of just $10^{-24}$ to reported bounds and span.
 
-## Replay the four studies
+## Replay the numerical studies
 
 Start at the repository root on Linux with Python 3.14, Bash and GNU coreutils. The sideband requirements include the other studies' numerical dependencies and the spreadsheet reader. The replay imports the local Python checker directly. The virtual environment can be provisioned from an index or a local wheel cache.
 
