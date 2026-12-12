@@ -174,3 +174,39 @@ path = ["experiments/envelope-lab/*.md", "experiments/envelope-lab/review/*.md",
         "experiments/envelope-lab/reference/LICENSE-docs"]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# OscInt Field. Upstream data and extracts retain source-specific terms.
+[[annotations]]
+path = ["experiments/oscint-field/**"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["experiments/README.md", "experiments/oscint-field/*.md", "experiments/oscint-field/notes/*.md",
+        "experiments/oscint-field/LICENSE-docs"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["experiments/oscint-field/data/raw/*.xlsx", "experiments/oscint-field/examples/optics.csv",
+        "experiments/oscint-field/evidence/lines-observed.csv"]
+SPDX-FileCopyrightText = "2025 Umakanth Dammalapati, University of Strathclyde"
+SPDX-License-Identifier = "CC-BY-4.0"
+SPDX-FileComment = "DOI 10.15129/613fa5fb-54a5-48c9-b249-81045dc2f92f. Derived CSVs split the original bias sweep."
+
+[[annotations]]
+path = ["experiments/oscint-field/data/raw/51peg.tbl", "experiments/oscint-field/examples/peg*.csv",
+        "experiments/oscint-field/evidence/measured.csv", "experiments/oscint-field/evidence/peg-*-short.csv"]
+SPDX-FileCopyrightText = "Butler et al. (2006), via NASA Exoplanet Archive"
+SPDX-License-Identifier = "LicenseRef-ScientificData"
+
+[[annotations]]
+path = ["experiments/oscint-field/data/raw/ENSO.dat", "experiments/oscint-field/examples/enso.csv"]
+SPDX-FileCopyrightText = "NIST Statistical Reference Datasets, ENSO"
+SPDX-License-Identifier = "LicenseRef-ScientificData"
+
+[[annotations]]
+path = ["experiments/oscint-field/data/stations/**", "experiments/oscint-field/data/raw/*.csv",
+        "experiments/oscint-field/data/raw/constituents.json", "experiments/oscint-field/examples/tide.csv"]
+SPDX-FileCopyrightText = "NOAA National Ocean Service, Center for Operational Oceanographic Products and Services"
+SPDX-License-Identifier = "LicenseRef-ScientificData"

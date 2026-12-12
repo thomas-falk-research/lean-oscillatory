@@ -1,0 +1,157 @@
+{
+  "optics-neighbors": {
+    "affine_at_threshold": {
+      "intercept": "10231774228128861/4000000000000000000",
+      "origin": "0",
+      "slope": "-2316535427108269/5600000000000000000"
+    },
+    "axis": [
+      "2/5",
+      "12/5",
+      "6"
+    ],
+    "contrast": [
+      "9/14",
+      "-1",
+      "5/14"
+    ],
+    "first_all_observed_min_bound": 0.01012689386319817,
+    "first_selected_observed_min_bound": 0.0012178379286961907,
+    "indices": [
+      1,
+      6,
+      15
+    ],
+    "rows": 16,
+    "second_all_observed_min_bound": 0.00979191742898973,
+    "second_selected_observed_min_bound": 0.008264891327447989,
+    "status": "separable_below_threshold",
+    "threshold": "265516419172037041/56000000000000000000",
+    "threshold_approx": 0.00474136462807209,
+    "working_rows": 5
+  },
+  "peg-literature": {
+    "affine_at_threshold": {
+      "intercept": "-16406086050677302584930313/2708392220000000000000000",
+      "origin": "2450793617199/1000000",
+      "slope": "31262989565788853/6770980550000000000"
+    },
+    "axis": [
+      "76608833261/31250",
+      "1226078889323/500000",
+      "2452159762407/1000000"
+    ],
+    "contrast": [
+      "1983761/677098055",
+      "-1",
+      "675114294/677098055"
+    ],
+    "first_all_observed_min_bound": 18.311462905547366,
+    "first_selected_observed_min_bound": 11.026285430459724,
+    "indices": [
+      10,
+      24,
+      26
+    ],
+    "rows": 46,
+    "second_all_observed_min_bound": 12.312329121426853,
+    "second_selected_observed_min_bound": 1.2682388104824867,
+    "status": "separable_below_threshold",
+    "threshold": "132143087739718242713813217/27083922200000000000000000",
+    "threshold_approx": 4.879023309988619,
+    "working_rows": 8
+  },
+  "peg-rival": {
+    "affine_at_threshold": {
+      "intercept": "9732079637194689319677/543482330000000000000",
+      "origin": "2450793617199/1000000",
+      "slope": "-3449494128993/135870582500000"
+    },
+    "axis": [
+      "2450793617199/1000000",
+      "2451130627083/1000000",
+      "490289159199/200000"
+    ],
+    "contrast": [
+      "26264076/54348233",
+      "-1",
+      "28084157/54348233"
+    ],
+    "first_all_observed_min_bound": 18.31146290554081,
+    "first_selected_observed_min_bound": 5.4599888112537664,
+    "indices": [
+      0,
+      4,
+      7
+    ],
+    "rows": 46,
+    "second_all_observed_min_bound": 81.86985511749118,
+    "second_selected_observed_min_bound": 79.32392553644704,
+    "status": "separable_below_threshold",
+    "threshold": "46078559316203427292751/1086964660000000000000",
+    "threshold_approx": 42.3919571738454,
+    "working_rows": 5
+  },
+  "tide-locked": {
+    "affine_at_threshold": {
+      "intercept": "-7734458207709557/9950000000000000000",
+      "origin": "1440",
+      "slope": "23884353633233/9950000000000000000"
+    },
+    "axis": [
+      "1573",
+      "1766",
+      "1772"
+    ],
+    "contrast": [
+      "6/199",
+      "-1",
+      "193/199"
+    ],
+    "first_all_observed_min_bound": 0.24103294964373048,
+    "first_selected_observed_min_bound": 0.00074970618556201,
+    "indices": [
+      133,
+      326,
+      332
+    ],
+    "rows": 336,
+    "second_all_observed_min_bound": 0.2366264362047834,
+    "second_selected_observed_min_bound": 0.013173831123032654,
+    "status": "separable_below_threshold",
+    "threshold": "69269598110258453/9950000000000000000",
+    "threshold_approx": 0.006961768654297332,
+    "working_rows": 8
+  },
+  "tide-no_M2": {
+    "affine_at_threshold": {
+      "intercept": "6504246440647479/740000000000000000",
+      "origin": "1440",
+      "slope": "-29331412430491/925000000000000000"
+    },
+    "axis": [
+      "1657",
+      "1688",
+      "1694"
+    ],
+    "contrast": [
+      "6/37",
+      "-1",
+      "31/37"
+    ],
+    "first_all_observed_min_bound": 0.24103294964373048,
+    "first_selected_observed_min_bound": 0.1684259097319102,
+    "indices": [
+      217,
+      248,
+      254
+    ],
+    "rows": 336,
+    "second_all_observed_min_bound": 0.7936177607649058,
+    "second_selected_observed_min_bound": 0.7636065504222396,
+    "status": "separable_below_threshold",
+    "threshold": "2202168370554218777/7400000000000000000",
+    "threshold_approx": 0.2975903203451647,
+    "working_rows": 9
+  }
+}

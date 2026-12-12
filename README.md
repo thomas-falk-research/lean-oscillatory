@@ -45,6 +45,7 @@ results without a Lean installation; they are not themselves formally verified.
 | Use OscInt in a Lean project | [Quick start](#quick-start) · [downstream guide](docs/downstream.md) · [cookbook](docs/cookbook.md) · [API index](docs/api.json) |
 | Check numerical certificates without Lean (experimental) | [Consumer guide](docs/consumer/README.md) · [Python](python/README.md) · [Rust](rust/oscint-cert/README.md) · [contract 0.1](docs/contract/certificate-v0.md) with [its 0.2 amendments](docs/contract/certificate-v0.2.md) · [contract 0.3 (opt-in strict format)](docs/contract/certificate-v0.3.md) |
 | Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md) · [applications](docs/applications.md) · [examples](examples/) |
+| Fit periods, plan measurements or replay laboratory data | [Numerical experiments](experiments/README.md) · [OscInt Field](experiments/oscint-field/README.md) · [Results and limitations](experiments/oscint-field/notes/RESULTS.md) |
 | Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked) · [status](docs/STATUS.md) · [toolchain](docs/toolchain.md) |
 | Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md) · [support](SUPPORT.md) · [security](SECURITY.md) |
 

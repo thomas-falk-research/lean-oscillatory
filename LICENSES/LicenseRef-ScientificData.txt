@@ -1,0 +1,22 @@
+LicenseRef-ScientificData
+
+These are source data used to reproduce the historical examples in
+experiments/oscint-field. The project claims no ownership of third-party
+data and grants no additional licence over them. Source rights and terms
+continue to apply to the observations, including extracts and values
+reproduced in tables alongside newly computed results.
+
+* NASA Exoplanet Archive, Butler et al. (2006), 51 Peg radial velocities.
+  See https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html
+* NIST Statistical Reference Datasets, ENSO, after Kahaner, Moler and Nash.
+  See https://www.itl.nist.gov/div898/strd/nls/data/LINKS/v-enso.shtml
+  and https://www.nist.gov/open/license
+* NOAA National Ocean Service, CO-OPS, water levels, predictions and
+  harmonic constituents. NOAA identifies government server information
+  as public domain unless specifically annotated, requests attribution
+  and supplies the material without warranties.
+  See https://tidesandcurrents.noaa.gov/disclaimers.html
+
+Exact sources and transformations are listed in experiments/oscint-field/notes/SOURCES.md
+and experiments/oscint-field/data/urls.json. Attribution does not imply
+endorsement. The optical measurements have separate CC BY 4.0 terms.

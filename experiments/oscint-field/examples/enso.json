@@ -1,0 +1,18 @@
+{
+  "axis_unit": "month",
+  "fixed_periods": [
+    "12"
+  ],
+  "gap": "1e-9",
+  "period_bands": [
+    [
+      34,
+      72
+    ],
+    [
+      19,
+      32
+    ]
+  ],
+  "value_unit": "source units"
+}

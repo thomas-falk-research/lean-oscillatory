@@ -36,3 +36,12 @@ experiments/envelope-lab/second_tail.py whitespace=-blank-at-eof
 experiments/envelope-lab/tail.py whitespace=-blank-at-eof
 experiments/envelope-lab/targets.py whitespace=-blank-at-eof
 experiments/envelope-lab/timings.py whitespace=-blank-at-eof
+
+# Preserve the original NOAA CSV headers and NIST lines exactly as hashed.
+experiments/oscint-field/data/raw/ENSO.dat whitespace=-blank-at-eol
+experiments/oscint-field/data/raw/9414290.csv whitespace=-blank-at-eol
+experiments/oscint-field/data/raw/next.csv whitespace=-blank-at-eol
+experiments/oscint-field/data/stations/???????.csv whitespace=-blank-at-eol
+experiments/oscint-field/evidence/** linguist-generated
+experiments/envelope-lab/results/** linguist-generated
+experiments/sideband-fronts/evidence/** linguist-generated

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oscint-field"
+version = "0.1.0"
+description = "Experimental harmonic regression, bounded-error discrimination and retrospective scientific workflows"
+requires-python = ">=3.14"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["oscint-cert==0.5.0", "numpy==2.5.5","scipy==1.18.1","python-flint==0.9.0"]
+
+[project.scripts]
+oscint-field = "oscint_field.__main__:main"
+oscint-design = "oscint_field.design:main"
+oscint-screen = "oscint_field.screen:main"
+oscint-tide = "oscint_field.tides:main"
+
+[tool.setuptools]
+packages = ["oscint_field"]

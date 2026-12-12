@@ -175,6 +175,13 @@ statements-check: tools
 numerics:
 	cd numerics && cargo build --release --locked --quiet && ./target/release/oscint-numerics
 
+# Opt-in offline experiments, separate from the formal acceptance replay.
+# See experiments/README.md for the pinned Python dependencies.
+.PHONY: research-check
+PYTHON ?= python3
+research-check:
+	nice -n 19 "$(PYTHON)" -B experiments/replay.py
+
 # The release tag that README pins exists and its release notes give the pinned SHA-256s (tools/check_release_pin.sh).
 release-pin:
 	tools/check_release_pin.sh --self-test && tools/check_release_pin.sh
