@@ -179,6 +179,12 @@ def div(a, b):
 def ipow(a, n: int):
     if n < 0:
         return inv(ipow(a, -n))
+    # LS-D raises a nonnegative interval to the dimension. Every product then takes its
+    # extrema at matching endpoints. Power them exactly to avoid comparing large fractions.
+    if (type(n) is int and 1 <= n <= 64 and type(a) is tuple and len(a) == 2
+            and all(type(q) is F and type(q.numerator) is int and type(q.denominator) is int for q in a)
+            and 0 <= a[0] <= a[1]):
+        return (a[0] ** n, a[1] ** n)
     r = iv(1)
     for _ in range(n):
         r = mul(r, a)

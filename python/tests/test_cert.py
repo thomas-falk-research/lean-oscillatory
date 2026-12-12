@@ -44,6 +44,34 @@ def rand_rational(lo, hi, den=1000):
 
 
 class Rational(unittest.TestCase):
+    def test_ipow_matches_repeated_interval_products(self):
+        # This operation multiplies independent interval factors, including across zero.
+        close = F(10**20, 10**20 + 1)
+        for a in ((F(0), F(0)), (F(0), close), (close, F(1)), (close, 1 / close),
+                  (F(3, 2), F(7, 3)), (F(-4), F(-1)), (F(-2), F(3))):
+            product = R.iv(1)
+            for n in range(66):
+                with self.subTest(a=a, n=n):
+                    self.assertEqual(R.ipow(a, n), product)
+                product = R.mul(product, a)
+        self.assertEqual(R.ipow((F(-2), F(3)), 2), (F(-6), F(9)))
+        self.assertEqual(R.ipow((F(1, 2), F(3)), -2), (F(1, 9), F(4)))
+        with self.assertRaises(R.Unresolved):
+            R.ipow((F(0), F(1)), -1)
+
+    def test_ipow_keeps_multiplication_for_custom_integers(self):
+        class Byte(int):
+            @property
+            def numerator(self):
+                return self
+
+            def __pow__(self, exponent):
+                return int.__pow__(self, exponent) % 256
+
+        # A Fraction can retain a numerator whose power operation wraps.
+        q = F(Byte(3))
+        self.assertEqual(R.ipow((q, q), 6), R.iv(729))
+
     def test_parse_accepts_exact_forms(self):
         self.assertEqual(R.parse_rational("7/2"), F(7, 2))
         self.assertEqual(R.parse_rational("-0.125"), F(-1, 8))
