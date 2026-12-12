@@ -174,6 +174,18 @@ class Kernels(unittest.TestCase):
             pop = kernels.population(n, t, 20)
             self.assertGreaterEqual(env[0] * env[0], pop[1], (n, t))
 
+    def test_envelope_matches_full_interval_division(self):
+        for d, t, digits in ((0, F(5), 10), (1, F(1, 10**97), 30), (1, F(3), 10),
+                             (2, F(4), 20), (3, F(31, 17), 10), (64, F(1000), 200)):
+            with self.subTest(d=d, t=t, digits=digits):
+                power = R.ipow(kernels.cstar_over_two_pi(digits), d)
+                root = R.root(R.iv((2 * t) ** d), 3, digits + 2)
+                expected = tuple(min(x, F(1)) for x in R.div(power, root))
+                # Keep failures printable even for endpoints beyond the integer string limit.
+                for signed in (t, -t):
+                    got = kernels.ls_d_envelope(d, signed, digits)
+                    self.assertTrue(got == expected, f"endpoint mismatch at t={signed}")
+
     def test_envelope_scales_and_limits(self):
         self.assertEqual(kernels.ls_d_envelope(1, F(1, 10**30)), (F(1), F(1)))
         self.assertEqual(kernels.ls_d_envelope(0, F(5)), (F(1), F(1)))
@@ -300,6 +312,19 @@ class Certificates(unittest.TestCase):
             mid = (lo + hi) / 2
             b2["lo"], b2["hi"] = R.fmt(mid), R.fmt(mid)  # a point claim: the truth is irrational or not exactly mid
             self.assertNotEqual(self.status(c2), "CERTIFIED", c["kind"])
+
+    def test_envelope_claim_at_retry_endpoint(self):
+        # At d=2 and t=4 the denominator is exactly 4. A finite dyadic rounding
+        # of the upper power can change the verdict even when its display agrees.
+        cert = C.make("lattice-envelope", {"d": 2, "t": "4"}, STATEMENTS, 10)
+        upper = kernels.cstar_over_two_pi(20)[1] ** 2 / 4
+        self.assertLess(upper, kernels.cstar_over_two_pi(10)[1] ** 2 / 4)
+        delta = F(1, 10**600)
+        for lo, hi, status in ((0, upper, "CERTIFIED"), (0, upper - delta, "UNRESOLVED"),
+                               (upper + delta, upper + delta, "REJECTED")):
+            with self.subTest(status=status):
+                cert["claim"] = {"lo": R.fmt(F(lo)), "hi": R.fmt(hi)}
+                self.assertEqual(C._check(cert, STATEMENTS, SHA, 10)["status"], status)
 
     def test_statement_tampering(self):
         for c in self.certs:
