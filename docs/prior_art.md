@@ -24,6 +24,28 @@ Chou (arXiv:2008.03698), Phys. Lett. A 386 (2021) 126986; Akramov et al. (arXiv:
 "Ikromov–Müller" without a title, in two places of the documents, may mean their 2016 book or their 2011 paper
 (J. Fourier Anal. Appl. 17(6) 1292–1332); which one was meant is not recorded.
 
+## Source check on 2026-12-11 for PA and the lattice estimates
+
+The dated searches below document what was found at the time. The negative finding for PA-T
+and PA-C is superseded by this comparison of [OscInt's strip statements](../OscInt/Statements/PeriodicAnalytic.lean)
+with the Lean sources in `google-deepmind/formal-papers` at
+`92f7e90c6cc043b89f95d6aca88b24d01484c288` (Lean v4.36.0). This was a source comparison.
+Compilation, transitive axiom checks and priority remain open.
+
+- [PeriodicAnalyticTrapezoid.lean](https://github.com/google-deepmind/formal-papers/blob/92f7e90c6cc043b89f95d6aca88b24d01484c288/PaperLib/NumericalAnalysis/Quadrature/PeriodicAnalyticTrapezoid.lean#L393-L399)
+  has the same `4πM/(exp(aN) − 1)` bound as PA-T. It requires global periodicity and explicit
+  nonnegativity of M. OscInt requires periodicity on the open strip and nonnegativity follows
+  from the bound at zero. The node sets 1 through N and 0 through N−1 give equal sums by periodicity.
+  The private lemma at line 305 has the normalized PA-C decay rate. The example at line 633
+  already treats the reciprocal of `2 + cos x` with strip width 1/2 and M = 2.
+- [BesselUniform.lean](https://github.com/google-deepmind/formal-papers/blob/92f7e90c6cc043b89f95d6aca88b24d01484c288/PaperLib/Analysis/SpecialFunctions/BesselUniform.lean#L179-L198)
+  states an existential bound for all real orders ν ≥ 1 and arguments x > 0. Its proof supplies
+  the witness `(10√(π/2) + 3)/π` (about 4.94435) for the factor multiplying ν^(−1/3).
+  The private lemma at line 92 covers x ≥ ν. The public proof uses the value at ν to cover
+  0 < x < ν as well. This gives decay in the order. The Landau bound discussed below uses
+  the argument. OscInt's T0E′ estimates the unnormalized finite integral at every real linear
+  frequency, for which the integer-order Bessel identification need not hold.
+
 ## Verdicts
 
 | Target | Verdict | Basis |
@@ -171,6 +193,10 @@ by the agent, none built or audited; the lead read its report, not the sources).
   disagree on whether it prints `cot(πθ/2)` or `≪ λ^{−1}`.
 
 **Batch PA (periodic-analytic statements). Verdict: not found formalised (PLAUSIBLE-not-formalised).**
+
+Update of 2026-12-11. The [source check above](#source-check-on-2026-12-11-for-pa-and-the-lattice-estimates)
+supersedes the historical verdict for PA-T and PA-C.
+
 - Trefethen and Weideman's Theorem 3.2, the decay `|c_k| ≤ M e^{−a|k|}` of Fourier coefficients for a function
   analytic in a strip, the aliasing identity for the trapezoidal rule, and Kapteyn's inequality: none found in Lean,
   Isabelle's AFP (titles only) or Coq. Nearest: Mathlib's `O(N^{−2})` trapezoidal error
