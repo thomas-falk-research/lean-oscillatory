@@ -42,7 +42,17 @@ def read(path, header):
     return result
 
 
+def exact_inputs(rows, gain, measured):
+    require(type(gain) in (int, F) and 0 <= gain < 1, "exact gain required")
+    require(type(measured) is bool, "boolean measurement flag required")
+    require(
+        all(type(t) in (int, F) and all(type(x) in (int, F) for x in r) for t, r in rows.items()),
+        "exact data required",
+    )
+
+
 def line(rows, witness, gain, measured=False):
+    exact_inputs(rows, gain, measured)
     require(set(witness) == {"u", "v", "origin", "intercept", "slope"}, "line fields")
     u, v, t0, p, m = (rational(witness[k]) for k in ("u", "v", "origin", "intercept", "slope"))
     require(abs(u - 1) <= gain and abs(v - 1) <= (0 if measured else gain), "gain bounds")
@@ -51,6 +61,7 @@ def line(rows, witness, gain, measured=False):
 
 
 def dual(rows, weights, gain, measured=False):
+    exact_inputs(rows, gain, measured)
     require(isinstance(weights, list) and 3 <= len(weights) <= 4, "support size")
     require(all(isinstance(pair, list) and len(pair) == 2 for pair in weights), "contrast pairs")
     c = {rational(t): rational(w) for t, w in weights}
@@ -109,7 +120,7 @@ def verify(grid, result, radius, gain, loss=False, observed=None):
         require(not o, "unexpected observations")
     if set(result) == {"no_schedule"}:
         failed = result["no_schedule"]
-        if failed == {"too_few_after_loss": True}:
+        if set(failed) == {"too_few_after_loss"} and failed["too_few_after_loss"] is True:
             require(loss and len(rows) == 3, "false shortage")
         else:
             obstruction(rows, failed, gain, loss)

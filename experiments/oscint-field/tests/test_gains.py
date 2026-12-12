@@ -184,6 +184,18 @@ class GainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact"):
             gains.test([rows[0]._replace(a=0.0), *rows[1:]], 0)
 
+    def test_helper_guards(self):
+        import check_gains
+
+        rows = [gains.Row(i, i * i, 0, 0) for i in range(4)]
+        weights = [["0", "1"], ["1", "-2"], ["2", "1"]]
+        with self.assertRaisesRegex(ValueError, "boolean"):
+            gains.schedule(rows, 0, 2)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            gains.separating(rows, 0.0, False)
+        with self.assertRaisesRegex(ValueError, "exact"):
+            check_gains.dual({r.t: r[1:] for r in rows}, weights, 0.0)
+
     def test_invalid_and_limits(self):
         from pathlib import Path
         import tempfile

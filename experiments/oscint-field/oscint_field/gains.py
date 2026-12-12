@@ -36,6 +36,10 @@ def triple(rows):
 def separating(pool, gain, measured):
     """Look for a strict dual witness among at most six settings."""
 
+    check(type(gain) in (int, Q) and 0 <= gain < 1, "exact gain required")
+    check(type(measured) is bool, "boolean measurement flag required")
+    check(all(type(x) in (int, Q) for r in pool for x in r), "exact rows required")
+
     def contrasts(rows):
         if len(rows) == 3:
             yield triple(rows)
@@ -108,6 +112,7 @@ def common(family):
 
 def cover(rows, gain, one_loss):
     """A cover of erasures, or one erasure with a primal overlap witness."""
+    check(type(one_loss) is bool, "boolean loss flag required")
     result = test(rows, gain)
     if "overlap" in result:
         return result
@@ -132,6 +137,7 @@ def cover(rows, gain, one_loss):
 
 def schedule(rows, gain, one_loss):
     """Minimize the span scheduled before any loss. Ties are arbitrary."""
+    check(type(one_loss) is bool, "boolean loss flag required")
     left = 0
     best = None
     for end in range(3 + int(one_loss), len(rows) + 1):
@@ -171,7 +177,7 @@ def observations(path, rows, gain):
     chosen = [r for r, _ in pairs]
     out = {"axis": [str(r.t) for r in chosen], "pair": test(chosen, gain)}
     for j, name in enumerate(("first", "second"), 1):
-        out[name] = test([Row(r.t, r[j], y, r.error / 2) for r, y in pairs], gain, measured=True)
+        out[name] = test([Row(r.t, r[j], y, Q(r.error) / 2) for r, y in pairs], gain, measured=True)
     return out
 
 
