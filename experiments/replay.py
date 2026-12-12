@@ -42,6 +42,7 @@ def main():
         run(ROOT / study, sys.executable, "-B", "-u", "verify.py")
     for script in ("test_ring.py", "references.py"):
         run(ROOT / "ring-lab", sys.executable, "-B", script)
+    run(ROOT / "triangular-band", sys.executable, "-B", "test_sites.py")
     run(ROOT, sys.executable, "-B", "-I", "check_windows.py")
     run(ROOT, sys.executable, "-B", "test_check_windows.py", "-v")
     print("All numerical studies replayed. No Lean replay or new timing campaign was run.")
