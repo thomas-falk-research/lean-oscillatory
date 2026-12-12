@@ -46,6 +46,8 @@ def main():
     run(ROOT / "triangular-band", sys.executable, "-B", "test_sites.py")
     run(ROOT / "hadamard", sys.executable, "-B", "-I", "exact.py")
     run(ROOT / "hadamard", sys.executable, "-B", "-I", "bounds.py")
+    for script in ("check_bound.py", "test_budget.py"):
+        run(ROOT / "filon", sys.executable, "-IBS", script)
     run(ROOT / "flat-front", sys.executable, "-B", "-I", "test_flat.py")
     run(ROOT / "flat-front", sys.executable, "-B", "-I", "check_quintic.py")
     run(ROOT / "flat-front", sys.executable, "-B", "-I", "test_quintic.py")
