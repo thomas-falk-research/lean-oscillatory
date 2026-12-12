@@ -4,6 +4,9 @@
 
 # Every target exits non-zero on failure. A target with nothing to check yet writes build/skipped/<target>;
 # verify-all then reports INCOMPLETE, never PASS.
+# Keep raw command-line data out of the environment before the first
+# $(shell ...) below. GNU Make 4.4 expands exported values for that call.
+unexport MODE JOBS
 LAKE ?= lake
 T := tools/target/release
 B := build
@@ -85,7 +88,6 @@ stamp-verify: tools
 # command line counts, and only one of the three words reaches the shell; anything else (`MODE=` too) is passed as
 # `invalid-mode`, which the tool rejects with exit status 2; MODE is not exported, so its text is never expanded
 # (tools/test_makefile_failclosed.py).
-unexport MODE
 ifeq ($(origin MODE),command line)
 INVENTORY_MODE := $(value MODE)
 else
