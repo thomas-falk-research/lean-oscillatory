@@ -15,10 +15,12 @@ PACKET = Path("experiments/oscint-field")
 PACKAGE = Path("python/oscint_cert")
 OLD = "fd1446c0551369a5b123d30e43551d9c9559edbedadacff31c19ccfe50d79584"
 CURRENT = "5bdceaa2b1d180bd1107c25730857535854df88cc651124f538f508d79d3c38d"
+OLD_KERNELS = "48e4af37e22f123bd6e2d99ad99cc084a967884031cf8051b418390a7fbff90b"
+CURRENT_KERNELS = "854c82c54cd3117ba0b43e19d12a6b87c0280e16b2feb358d6e38950d7b93766"
 ARCHIVE = "78f90bf530b90c9737432214f77daedecf92007bf9b070d584479c087119deb5"
-UPDATED = "928042f7f4d97303dea792d96cfb0cfdc99b98cc08fc73d4839e5e3d1a788f81"
+UPDATED = "881153ba0f1e0cc7955ab4e85b7f3670924fd334d8c1541c61e1d52d47b737a2"
 OLD_PINS = "03fb7ce578ab7368a8db4bde9d11a18a59715eb218a699ebf2a2a21e0e6e6848"
-NEW_PINS = "7280a2a2b0f0f2a3b1e5944c70f9568619ae7e4458e1552c823cbcfa6898b5ea"
+NEW_PINS = "2222823722edaae306dec566270eaab13119d60d1e98423d2f0f93996fafba98"
 
 
 def checked(path, expected):
@@ -34,13 +36,20 @@ def stage(source, root, *, current):
     for path in (source / PACKAGE).glob("*.py"):
         (package / path.name).write_bytes(path.read_bytes())
     arithmetic = package / "rational.py"
+    kernels = package / "kernels.py"
     data = checked(arithmetic, CURRENT)
+    source_code = checked(kernels, CURRENT_KERNELS)
     if not current:
         # Undo only the six lines added by dc06627. Both byte sequences are pinned.
         lines = data.splitlines(keepends=True)
         del lines[181:187]
         arithmetic.write_bytes(b"".join(lines))
         checked(arithmetic, OLD)
+        # Restore the single division in ls_d_envelope before c34b676.
+        lines = source_code.splitlines(keepends=True)
+        lines[63:73] = [b"    e = R.div(c, rt)\n"]
+        kernels.write_bytes(b"".join(lines))
+        checked(kernels, OLD_KERNELS)
 
     manifest = checked(source / PACKET / "SHA256SUMS", ARCHIVE)
     for line in manifest.decode().splitlines():
@@ -62,7 +71,8 @@ def stage(source, root, *, current):
 
     pins = packet / "notes/oscint.sha256"
     if current:
-        pins.write_bytes(checked(pins, OLD_PINS).replace(OLD.encode(), CURRENT.encode()))
+        updated = checked(pins, OLD_PINS).replace(OLD.encode(), CURRENT.encode())
+        pins.write_bytes(updated.replace(OLD_KERNELS.encode(), CURRENT_KERNELS.encode()))
         manifest = manifest.replace(OLD_PINS.encode(), NEW_PINS.encode())
     (packet / "SHA256SUMS").write_bytes(manifest)
     checked(packet / "SHA256SUMS", UPDATED if current else ARCHIVE)
@@ -77,7 +87,8 @@ def main():
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             stage(ROOT, root, current=current)
-            print("Field replay with rational.py", CURRENT if current else OLD, flush=True)
+            print("Field replay with rational.py", CURRENT if current else OLD,
+                  "and kernels.py", CURRENT_KERNELS if current else OLD_KERNELS, flush=True)
             env = dict(os.environ, PYTHONPATH=str(root / "python"), PYTHONNOUSERSITE="1")
             subprocess.run([sys.executable, "-B", "-u", "verify.py"],
                            cwd=root / PACKET, env=env, check=True)

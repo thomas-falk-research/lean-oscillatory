@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Mutations of disposable copies of the field replay inputs."""
 
+import hashlib
 from pathlib import Path
 import shutil
 import tempfile
@@ -29,6 +30,45 @@ class ReplayTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, reason) as error:
                     replay.stage(self.source, Path(name), current=current)
                 self.assertIn(path.name, str(error.exception))
+
+    def test_both_versions_stage(self):
+        # A driver rejecting every input would also pass the mutation tests.
+        expected = {
+            False: "78f90bf530b90c9737432214f77daedecf92007bf9b070d584479c087119deb5",
+            True: "881153ba0f1e0cc7955ab4e85b7f3670924fd334d8c1541c61e1d52d47b737a2",
+        }
+        original = self.source / replay.PACKET
+        for current, digest in expected.items():
+            with self.subTest(current=current), tempfile.TemporaryDirectory() as name:
+                root = Path(name)
+                replay.stage(self.source, root, current=current)
+                packet = root / replay.PACKET
+                manifest = (packet / "SHA256SUMS").read_bytes()
+                self.assertEqual(hashlib.sha256(manifest).hexdigest(), digest)
+                modules = []
+                for module in ("kernels.py", "rational.py"):
+                    path = replay.PACKAGE / module
+                    data = (root / path).read_bytes()
+                    self.assertEqual(data == (self.source / path).read_bytes(), current)
+                    modules.append(f"{hashlib.sha256(data).hexdigest()}  ../../{path}\n")
+                pins = (packet / "notes/oscint.sha256").read_bytes()
+                self.assertEqual(pins, "".join(modules).encode())
+                pin_line = f"{hashlib.sha256(pins).hexdigest()}  notes/oscint.sha256"
+                self.assertIn(pin_line.encode(), manifest.splitlines())
+                if not current:
+                    self.assertEqual(manifest, (original / "SHA256SUMS").read_bytes())
+                    self.assertEqual(pins, (original / "notes/oscint.sha256").read_bytes())
+
+    def test_edits_in_replaced_lines(self):
+        for module, marker in (("kernels.py", b"lo, hi = R.inv(rt)"),
+                               ("rational.py", b"return (a[0] ** n, a[1] ** n)")):
+            path = replay.PACKAGE / module
+            file = self.source / path
+            original = file.read_bytes()
+            self.assertEqual(original.count(marker), 1)
+            file.write_bytes(original.replace(marker, b"pass"))
+            self.rejected(path, "digest mismatch")
+            file.write_bytes(original)
 
     def test_digest_change(self):
         for path in (replay.PACKAGE / "rational.py", replay.PACKAGE / "kernels.py",
