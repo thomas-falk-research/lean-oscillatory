@@ -144,6 +144,46 @@ class GainTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "infeasible line"):
                     verify(changed)
 
+    def test_float_can_manufacture_a_strict_contrast(self):
+        import check_gains
+        from pathlib import Path
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as work:
+            grid = Path(work) / "grid.csv"
+            grid.write_text(
+                "axis,first,second,base,scale\n"
+                "0,10000000000000001,10000000000000003,3/4,1\n"
+                "1,0,0,3/4,1\n2,0,0,3/4,1\n"
+            )
+            # The exact contrast has magnitude 2 against allowance 3.
+            # Rounding its projections separately can produce 4.
+            report = {
+                "gain": "0",
+                "radius": "0",
+                "one_loss": False,
+                "schedule": {
+                    "axis": ["0", "1", "2"],
+                    "span": "2",
+                    "contrasts": [[["0", "1"], ["1", "-2"], ["2", "1"]]],
+                },
+                "shorter_windows": [],
+            }
+            with self.assertRaisesRegex(ValueError, "nonseparating"):
+                check_gains.verify(grid, report, 0, Q(0))
+            for r, g in ((0, 0.0), (0.0, 0), (False, 0)):
+                with self.assertRaisesRegex(ValueError, "exact"):
+                    check_gains.verify(grid, report, r, g)
+
+            with self.assertRaisesRegex(ValueError, "boolean"):
+                check_gains.verify(grid, dict(report, one_loss=2), 0, 0, 2)
+
+    def test_integer_gain_is_exact(self):
+        rows = [gains.Row(0, 10**16 + 1, 10**16, 0), gains.Row(1, 0, 0, 0), gains.Row(2, 0, 0, 0)]
+        self.assertIn("separation", gains.test(rows, 0))
+        with self.assertRaisesRegex(ValueError, "exact"):
+            gains.test([rows[0]._replace(a=0.0), *rows[1:]], 0)
+
     def test_invalid_and_limits(self):
         from pathlib import Path
         import tempfile

@@ -76,6 +76,9 @@ def obstruction(rows, result, gain, loss):
 
 
 def verify(grid, result, radius, gain, loss=False, observed=None):
+    require(type(radius) in (int, F) and type(gain) in (int, F), "exact budgets required")
+    require(type(loss) is bool, "boolean loss flag required")
+    radius, gain = F(radius), F(gain)
     result = deepcopy(result)
     raw = read(grid, "axis first second base scale")
     require(radius >= 0 and 0 <= gain < 1, "budgets")
@@ -118,6 +121,7 @@ def verify(grid, result, radius, gain, loss=False, observed=None):
     family = [dual(rows, w, gain) for w in plan["contrasts"]]
     require(1 <= len(family) <= (5 if loss else 1), "support count")
     dates = sorted(set.union(*family))
+    require(len(dates) <= 9, "too many scheduled settings")
     require(dates == list(map(rational, plan["axis"])), "scheduled dates")
     require(not loss or not set.intersection(*family), "uncovered erasure")
     span = dates[-1] - dates[0]

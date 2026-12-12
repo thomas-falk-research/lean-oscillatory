@@ -59,6 +59,12 @@ def test(rows, gain, *, measured=False):
 
     When measured is true b contains data and its multiplier is exactly one.
     """
+    gain = number(gain)
+    check(type(measured) is bool, "boolean measurement flag required")
+    check(all(type(x) in (int, Q) for r in rows for x in r), "exact rows required")
+    rows = [Row(*map(Q, row)) for row in rows]
+    check(all(r.error >= 0 for r in rows), "negative allowance")
+    check(all(r.t < s.t for r, s in zip(rows, rows[1:])), "axis order")
     check(0 <= gain < 1 and len(rows) >= 3, "need 3+ rows and 0 <= gain < 1")
     low, high = 1 - gain, 1 + gain
     lo, hi = (low, high) if measured else (low / high, high / low)
