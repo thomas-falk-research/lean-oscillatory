@@ -6,6 +6,7 @@ These are research tools and reproducibility records. The checks run independent
 |---|---|---|
 | Fit periods, compare rival curves, choose observation dates or screen measurements | [OscInt Field](oscint-field/README.md) · [Results and controls](oscint-field/notes/RESULTS.md) · [Uncertain amplitudes and a missing reading](oscint-field/notes/GAINS.md) | The three-setting result distinguishes two fixed curves under bounded errors. Both can miss the observations. |
 | Check a modulator bias sweep or evaluate a two-harmonic quantum walk | [Sidebands and fronts](sideband-fronts/README.md) · [Measured data](sideband-fronts/SOURCES.md) | Calibration assumptions matter. An inconclusive bias test cannot validate the apparatus. |
+| Evaluate an odd-order front with up to eight harmonics | [Flat fronts](flat-front/README.md) | The quadrature count is uniform in scale in the stated window. Hopping phases and detunings are restricted. |
 | Enclose a signed-time line amplitude or test a Fourier sample budget | [Ring lab](ring-lab/README.md) | The ring is a quadrature grid. The returned intervals include its alias error. |
 | Bound a discrete Hadamard walk at every time | [Hadamard walk](hadamard/README.md) | The [sharp scalar bound](hadamard/SHARP.md) and [optimal entry constant](hadamard/ENTRY.md) use a contour argument and an exact finite check. |
 | Search for a triangular lattice signal or bound its global peak | [Triangular detector band](triangular-band/README.md) | The finite enclosures and the asymptotic paper argument have separate assumptions. |
