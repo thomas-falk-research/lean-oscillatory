@@ -5,6 +5,8 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Fourier amplitudes near a flat front
 
+For the two-sine fifth-order window use the [19 to 22 pair rule](QUINTIC.md) with direct harmonic amplitudes.
+
 [flat.py](flat.py) encloses one real Fourier amplitude of an ideal lossless phase modulator or a continuous-time walk on the infinite line. Increase the leading scale from 1 to $10^{12}$ in the specified window and the sufficient number of paired samples stays bounded by the same number. For three harmonics it is at most 154, for eight at most 274. This counts retained integrand evaluations. Computing harmonics, checking the window and doing high-precision arithmetic have separate costs.
 
 The formulas below give a paper argument in exact arithmetic. The implementation uses 256-bit Arb balls, includes both analytical errors, rounds endpoints outwards and refuses unresolved widths. There is no Lean verification, instrument validation or new certificate kind.

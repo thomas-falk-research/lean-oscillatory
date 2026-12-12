@@ -47,6 +47,8 @@ def main():
     run(ROOT / "hadamard", sys.executable, "-B", "-I", "exact.py")
     run(ROOT / "hadamard", sys.executable, "-B", "-I", "bounds.py")
     run(ROOT / "flat-front", sys.executable, "-B", "-I", "test_flat.py")
+    run(ROOT / "flat-front", sys.executable, "-B", "-I", "check_quintic.py")
+    run(ROOT / "flat-front", sys.executable, "-B", "-I", "test_quintic.py")
     run(ROOT, sys.executable, "-B", "-I", "check_windows.py")
     run(ROOT, sys.executable, "-B", "test_check_windows.py", "-v")
     print("All numerical studies replayed. No Lean replay or new timing campaign was run.")
