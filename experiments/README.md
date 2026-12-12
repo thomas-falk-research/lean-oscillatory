@@ -4,7 +4,7 @@ These are research tools and reproducibility records. The checks run independent
 
 | I want to… | Start here | Keep in mind |
 |---|---|---|
-| Fit periods, compare rival curves, choose observation dates or screen measurements | [OscInt Field](oscint-field/README.md) · [Results and controls](oscint-field/notes/RESULTS.md) | The three-setting result distinguishes two fixed curves under bounded errors. Both can miss the observations. |
+| Fit periods, compare rival curves, choose observation dates or screen measurements | [OscInt Field](oscint-field/README.md) · [Results and controls](oscint-field/notes/RESULTS.md) · [Uncertain amplitudes and a missing reading](oscint-field/notes/GAINS.md) | The three-setting result distinguishes two fixed curves under bounded errors. Both can miss the observations. |
 | Check a modulator bias sweep or evaluate a two-harmonic quantum walk | [Sidebands and fronts](sideband-fronts/README.md) · [Measured data](sideband-fronts/SOURCES.md) | Calibration assumptions matter. An inconclusive bias test cannot validate the apparatus. |
 | Bound a lattice response at a fractional frequency or an integer site | [Real lattice peak](real-lattice-peak/README.md) · [Derivation](real-lattice-peak/PROOF.md) | The integration endpoints matter between integer modes. |
 | Choose a sampling grid and evaluate finite-record effects | [Envelope lab](envelope-lab/README.md) · [Benchmark](envelope-lab/BENCHMARK.md) | The grid criterion is asymptotic. The timing comparisons came from a shared machine. |
