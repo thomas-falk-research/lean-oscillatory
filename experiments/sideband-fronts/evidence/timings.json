@@ -1,0 +1,509 @@
+{
+  "samples": [
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 1041315
+    },
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 501320
+    },
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 388403
+    },
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 594436
+    },
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 610069
+    },
+    {
+      "a": 128,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 379679
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 705564
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 202922
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 175994
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 640568
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 624093
+    },
+    {
+      "a": 128,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 178770
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 1593252
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 406743
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 394611
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 1577761
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 1580247
+    },
+    {
+      "a": 512,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 440724
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 1615165
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 182428
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 156863
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 1585913
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 1568851
+    },
+    {
+      "a": 512,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 170676
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 5335313
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 419035
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 406086
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 4992625
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 5027500
+    },
+    {
+      "a": 2048,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 371406
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 5232458
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 179094
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 153864
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 5443415
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 5152046
+    },
+    {
+      "a": 2048,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 178269
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 18614141
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 412360
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 378568
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 19193490
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 18911440
+    },
+    {
+      "a": 8192,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 423052
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 19954422
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 276361
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 164143
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 19443805
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 19523174
+    },
+    {
+      "a": 8192,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 197910
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 74901404
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 422609
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 380152
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 73695894
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 74250349
+    },
+    {
+      "a": 32768,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 455969
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 75515118
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 208712
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 152509
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 73961175
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 76056385
+    },
+    {
+      "a": 32768,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 206668
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 296361110
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 0,
+      "route": "shift",
+      "elapsed_ns": 475103
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 1,
+      "route": "shift",
+      "elapsed_ns": 393027
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 293512132
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 293560897
+    },
+    {
+      "a": 131072,
+      "p": 3,
+      "trial": 2,
+      "route": "shift",
+      "elapsed_ns": 445890
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 0,
+      "route": "real",
+      "elapsed_ns": 306720475
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 0,
+      "route": "front",
+      "elapsed_ns": 285620
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 1,
+      "route": "front",
+      "elapsed_ns": 188684
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 1,
+      "route": "real",
+      "elapsed_ns": 300772312
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 2,
+      "route": "real",
+      "elapsed_ns": 328696512
+    },
+    {
+      "a": 131072,
+      "p": 5,
+      "trial": 2,
+      "route": "front",
+      "elapsed_ns": 261706
+    }
+  ],
+  "peak_kib": 125700
+}

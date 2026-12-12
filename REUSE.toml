@@ -146,3 +146,20 @@ path = [
 ]
 SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
 SPDX-License-Identifier = "Apache-2.0"
+
+# Computational experiments. The data sources retain their respective attribution.
+[[annotations]]
+path = ["experiments/real-lattice-peak/**", "experiments/sideband-fronts/**"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["experiments/real-lattice-peak/*.md", "experiments/sideband-fronts/*.md"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["experiments/sideband-fronts/inputs/*.xlsx", "experiments/sideband-fronts/examples/bias.csv"]
+SPDX-FileCopyrightText = "2025 Umakanth Dammalapati, University of Strathclyde"
+SPDX-License-Identifier = "CC-BY-4.0"
+SPDX-FileComment = "Data for Control of electro-optic sideband spectrum using sequential modulators. DOI 10.15129/613fa5fb-54a5-48c9-b249-81045dc2f92f. The CSV is an excerpt."

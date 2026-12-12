@@ -1,0 +1,13 @@
+Mutations, precision guard and invalid requests rejected
+Compact: 408 Gauss checks and 16 derivative checks
+Alternate integer mesh passed in 12 levels
+Integer witness verified, missing endpoint and off-bin integer bound rejected
+Front: 117 reflection/path checks, 17 original integrals, 27 alternate paths
+t, absolute scaled residual before and after the taper at half order
+512 [0.318065217 +/- 4.96e-10] [0.0245532678 +/- 1.46e-11]
+8000 [0.318299637 +/- 2.18e-10] [0.00406514695 +/- 1.17e-12]
+1000000 [0.318309193 +/- 4.01e-11] [0.000163705353 +/- 3.41e-14]
+1000000000 [0.318309885 +/- 1.88e-10] [1.63752666e-6 +/- 4.95e-15]
+1000000000000 [0.318309886 +/- 1.26e-10] [1.63753144e-8 +/- 1.35e-17]
+1000000000000000000 [0.318309886 +/- 1.84e-10] [1.63753e-12 +/- 3.90e-18]
+PASS
