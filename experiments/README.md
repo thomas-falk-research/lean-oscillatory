@@ -21,6 +21,16 @@ python3.14 -B -m oscint_field.design evidence/peg-rival.csv --radius 20 --shorte
 
 To generate a new grid from two verified fits see the [full workflow](oscint-field/README.md#from-two-fits-to-a-measurement-plan). Check [the error model](oscint-field/notes/MATH.md) before substituting a sensor tolerance. A standard deviation by itself cannot justify a deterministic bound.
 
+## Check the measurement plans with Python alone
+
+From the repository root, run `python3.14 -I experiments/check_windows.py`. This [standalone check](check_windows.py) reads exported predictions and observations. It checks all five full-grid thresholds against the corresponding strongest triples, then verifies four minimum spans and whether each curve can explain the selected observations. It treats the exported curves as fixed. Replay the studies below to check how those curves were fitted.
+
+The check represents an affine drift by its heights at both ends of a window. Each allowable residual cuts out a strip in this plane. It clips a polygon using exact fractions, keeping boundary points. At a positive minimum error allowance the intersection must be nonempty and have zero area. Any smaller feasible allowance would give strictly positive slack in every strip at the reported minimum, hence a region of positive area. Conversely, an interior point would allow a small decrease because there are only finitely many strips with positive scales.
+
+To check the minimum span, the script tests the proposed triple for separation. For each possible starting point it then fits a common drift to **all** rows strictly inside that span, including the starting point. Every shorter selection is contained in one of these blocks. The fitted line witnesses overlap on each such selection. This argument needs neither the planner's search nor a count of the possible triples.
+
+Run `python3.14 -B experiments/test_check_windows.py -v` for the [adversarial checks](test_check_windows.py). They compare polygon clipping with exact enumeration on 500 seeded grids, then alter copies of the archived evidence. The tests include changes of just $10^{-24}$ to reported bounds and span.
+
 ## Replay the four studies
 
 Start at the repository root on Linux with Python 3.14, Bash and GNU coreutils. The sideband requirements include the other studies' numerical dependencies and the spreadsheet reader. The replay imports the local Python checker directly. The virtual environment can be provisioned from an index or a local wheel cache.

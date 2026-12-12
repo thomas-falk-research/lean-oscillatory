@@ -40,6 +40,8 @@ def main():
                 raise RuntimeError(f"lattice result differs from the archived {output.name}")
     for study in ("envelope-lab", "oscint-field"):
         run(ROOT / study, sys.executable, "-B", "-u", "verify.py")
+    run(ROOT, sys.executable, "-B", "-I", "check_windows.py")
+    run(ROOT, sys.executable, "-B", "test_check_windows.py", "-v")
     print("All four numerical studies replayed. No Lean replay or new timing campaign was run.")
 
 
