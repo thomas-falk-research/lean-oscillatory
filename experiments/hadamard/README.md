@@ -5,6 +5,10 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Explicit bounds for the Hadamard walk
 
+The [stronger argument](SHARP.md) gives the sharp scalar constant 1 and an entry bound of $5/3$. It uses the Fourier reductions and the clipped estimate below, plus a uniform bound near the front. Both calculations are outside Lean.
+
+## A shorter argument with larger constants
+
 For the [repository conventions](../../OscInt/Statements/HadamardWalk.lean), let $U_t(x)$ be the two by two matrix taking a state at the origin to site $x$ and $K(t,x)$ the scalar kernel. For every integer $t\ge1$ and every site, the following paper argument with a finite integer check gives
 
 $$
@@ -14,7 +18,7 @@ $$
 
 Consequently the componentwise estimate on finitely supported data has constant $5/2$ with the entrywise $\ell^1$ norm. Use translation invariance and sum absolute values. The recorded HW-K bound is $7t^{-1/2}+12t^{-1/3}$ and HW-D and HW-L use $39t^{-1/3}$. Those statements and proofs are unchanged. This calculation has no Lean verification, claim of optimal constants or priority claim.
 
-Run `python3.14 -I experiments/hadamard/exact.py` from the repository root. The optional `--through 2048` extends the check. The program compares sixth powers as rational numbers. The displayed maxima are rounded. The time limit defaults to 511 and must be between 1 and 4096. Within the first 511 steps the largest scaled scalar value is 1 at step 1 and the largest scaled entry is about 1.601735 at step 497.
+Run `python3.14 -I experiments/hadamard/exact.py --through 511` from the repository root. The optional `--through 2048` extends the check. The program compares sixth powers as rational numbers. The displayed maxima are rounded. The time limit defaults to 4095 and must be between 1 and 4096. Within the first 511 steps the largest scaled scalar value is 1 at step 1 and the largest scaled entry is about 1.601735 at step 497.
 
 ## Fourier conventions and the finite check
 
@@ -24,7 +28,7 @@ Put $H_t(x)=2^{(t-1)/2}K(t,x)$. The eigenvalue sum yields
 $$
  H_{t+1}(x)=H_t(x+1)-H_t(x-1)+2H_{t-1}(x),\quad H_0=0,\quad H_1=\delta_0.
 $$
-Only $x=1-t,3-t,\ldots,t-1$ can contribute. Matrix entries vanish outside $x=-t,2-t,\ldots,t$. [The integer check](exact.py) computes $H_t$ and both columns of $2^{t/2}U_t$ separately, comparing the off-diagonal identities and the diagonal relation below. For an integer numerator $N$ and denominator $2^{p/2}$ the sixth power of the scaled magnitude is $t^2 N^6/2^{3p}$. This covers $1\le t\le511$.
+Only $x=1-t,3-t,\ldots,t-1$ can contribute. Matrix entries vanish outside $x=-t,2-t,\ldots,t$. [The integer check](exact.py) computes $H_t$ and both columns of $2^{t/2}U_t$ separately, comparing the off-diagonal identities and the diagonal relation below. For an integer numerator $N$ and denominator $2^{p/2}$ the sixth power of the scaled magnitude is $t^2 N^6/2^{3p}$. This covers $1\le t\le511$ for the shorter argument. The checker enforces the stronger inequalities even for a shorter run.
 
 For an even weight $A$ used below write
 $$

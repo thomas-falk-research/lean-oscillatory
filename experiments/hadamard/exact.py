@@ -19,7 +19,7 @@ def kernel(previous, row):
             zip(row + [0], [0] + row, [0] + previous + [0], strict=True)]
 
 
-def check(limit=511):
+def check(limit=4095):
     if type(limit) is not int or not 1 <= limit <= 4096:
         raise ValueError("use an integer time limit from 1 through 4096")
     first, second = ([1], [0]), ([0], [1])
@@ -34,11 +34,13 @@ def check(limit=511):
         if any(j * l != (t - j) * r
                for j, (l, r) in enumerate(zip(a, d, strict=True))):
             raise ArithmeticError(f"diagonal mismatch at {t}")
-        for i, (values, power, bound) in enumerate(((row, t-1, 3), (a+b+c+d, t, 5))):
+        for i, (values, power) in enumerate(((row, t-1), (a+b+c+d, t))):
             # Sixth power of t^(1/3) times the largest absolute amplitude.
             scaled = Fraction(t*t * max(map(abs, values))**6, 1 << (3*power))
-            if 64 * scaled >= bound**6:
-                raise ArithmeticError(f"bound {bound}/2 failed at {t}")
+            if i == 0 and not (scaled == 1 if t == 1 else scaled < 1):
+                raise ArithmeticError(f"scalar check failed at {t}")
+            if i == 1 and 3**6 * scaled >= 5**6:
+                raise ArithmeticError(f"entry check failed at {t}")
             if scaled > peaks[i][0]:
                 peaks[i] = scaled, t
         previous, row = row, kernel(previous, row)
@@ -47,7 +49,7 @@ def check(limit=511):
 
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--through", type=int, default=511)
+    parser.add_argument("--through", type=int, default=4095)
     args = parser.parse_args()
     peaks = check(args.through)
     print(f"Exact checks passed through t={args.through}. Approximate scaled maxima")
