@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+SPDX-License-Identifier: CC-BY-4.0
+-->
+
 # Explicit bounds for the Hadamard walk
 
 For the [repository conventions](../../OscInt/Statements/HadamardWalk.lean), let $U_t(x)$ be the two by two matrix taking a state at the origin to site $x$ and $K(t,x)$ the scalar kernel. For every integer $t\ge1$ and every site, the following paper argument with a finite integer check gives
