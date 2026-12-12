@@ -6,13 +6,15 @@ docs/contract/certificate-v0.3-fixtures.tsv with `iface` `both` through the comm
 row's expected values and against each other.
 
 Usage, from the repository root: `python3 -I python/tests/differential_v03.py <rust binary>`; exit code 0 iff every row
-agrees with its expected values in both implementations and the two agree with each other on the exit code, the
+agrees with its expected values and input digests in both implementations and the two agree with each other on the exit code, the
 status, the verdict format, the key set, the four acceptance keys, `certificate_sha256`, `statements_sha256` and
 `statements_pinned`. Fixtures are checked against SHA256SUMS; the five large ones are derived as DERIVED.txt says and
 checked against its digests. Standard library only.
 """
 import hashlib
 import json
+import math
+from pathlib import Path
 import os
 import subprocess
 import sys
@@ -93,42 +95,67 @@ def run(cmd):
     return r.returncode, r.stdout
 
 
-def expect(row, rc, out, who):
-    problems = []
-    if str(rc) != row["exit"]:
-        problems.append(f"{who}: exit {rc}, expected {row['exit']}")
-        return problems, None
+KEYS_02 = {"format", "status", "kind", "reasons", "checker", "statements_sha256", "statement",
+           "numeric_rung", "assumptions", "recomputed", "hypothesis", "certificate_sha256", "statements_pinned"}
+KEYS_03 = KEYS_02 | {"accepted", "acceptance_sha256", "acceptance_pinned", "acceptance_subject"}
+
+
+def expected_fields(row, paths):
+    """Derive bindings from the actual fixture bytes, before either implementation runs."""
     if row["exit"] == "3":
-        if out:
-            problems.append(f"{who}: output on exit 3")
-        return problems, None
-    v = json.loads(out)
-    vf = {"oscint-verdict/0.2": "0.2", "oscint-verdict/0.3": "0.3"}.get(v.get("format"))
-    if vf != row["vformat"]:
-        problems.append(f"{who}: verdict format {v.get('format')}, expected {row['vformat']}")
-    if v.get("status") != row["status"]:
-        problems.append(f"{who}: status {v.get('status')}, expected {row['status']}")
-    want = {"accepted": row["accepted"], "acceptance_pinned": row["apinned"], "acceptance_subject": row["subject"],
-            "acceptance_sha256": row["asha"]}
-    for key, w in want.items():
-        if w == "absent":
-            if key in v:
-                problems.append(f"{who}: {key} present in a 0.2 verdict")
-        elif key not in v:
-            problems.append(f"{who}: {key} missing")
-        elif w in ("true", "false"):
-            if v[key] is not (w == "true"):
-                problems.append(f"{who}: {key} = {v[key]!r}, expected {w}")
-        elif w == "null":
-            if v[key] is not None:
-                problems.append(f"{who}: {key} = {v[key]!r}, expected null")
-        elif w == "set":
-            if not isinstance(v[key], str) or not v[key]:
-                problems.append(f"{who}: {key} = {v[key]!r}, expected a value")
-    a_sha = v.get("acceptance_sha256")
-    if row["asha"] == "set" and isinstance(a_sha, str) and a_sha != a_sha.lower():
-        problems.append(f"{who}: acceptance_sha256 not lower case")
-    return problems, v
+        return {}
+    fields = {"format": "oscint-verdict/" + row["vformat"], "status": row["status"],
+              "certificate_sha256": sha(Path(paths[row["cert"]]).read_bytes()),
+              "statements_sha256": sha(Path(paths[row["list"]]).read_bytes()),
+              "statements_pinned": row["spin"] != "absent"}
+    if row["vformat"] == "0.3":
+        values = {"true": True, "false": False, "null": None}
+        fields["accepted"] = values[row["accepted"]]
+        fields["acceptance_pinned"] = values[row["apinned"]]
+        manifest = Path(paths[row["acc"]]).read_bytes() if row["acc"] != "none" else None
+        fields["acceptance_sha256"] = sha(manifest) if row["asha"] == "set" else values[row["asha"]]
+        fields["acceptance_subject"] = (json.loads(manifest)["subject_commit"]
+                                        if row["subject"] == "set" else values[row["subject"]])
+    return fields
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def finite_number(text):
+    number = float(text)
+    if not math.isfinite(number):
+        raise ValueError("nonfinite number")
+    return number
+
+
+def expect(row, rc, out, who, fields):
+    if str(rc) != row["exit"]:
+        return [f"{who}: exit {rc}, expected {row['exit']}"], None
+    if row["exit"] == "3":
+        return ([f"{who}: output on exit 3"] if out else []), None
+    try:
+        v = json.loads(out.decode("utf-8"), object_pairs_hook=unique_object,
+                       parse_constant=finite_number, parse_float=finite_number)
+    except (ValueError, RecursionError) as exc:
+        return [f"{who}: invalid verdict JSON ({exc})"], None
+    if not isinstance(v, dict):
+        return [f"{who}: verdict is not an object"], None
+    keys = KEYS_02 if row["vformat"] == "0.2" else KEYS_03
+    if set(v) != keys:
+        return [f"{who}: unexpected verdict key set, difference {sorted(keys ^ set(v))!r}"], None
+    problems = []
+    for key, want in fields.items():
+        # JSON true and 1 compare equal in Python. Require the exact type as well.
+        if type(v[key]) is not type(want) or v[key] != want:
+            problems.append(f"{who}: {key} mismatch")
+    return problems, None if problems else v
 
 
 def main(rust_bin):
@@ -144,15 +171,18 @@ def main(rust_bin):
                 continue
             rows.append(dict(zip(header, cells)))
     both = [r for r in rows if r["iface"] == "both"]
+    if len(both) != 126 or len({r["id"] for r in both}) != 126:
+        raise SystemExit("expected 126 distinct shared matrix rows")
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
         paths = fixtures(tmp)
         for row in both:
             a = argv(row, paths)
+            fields = expected_fields(row, paths)
             prc, pout = run(PY + a)
             rrc, rout = run([rust_bin] + a)
-            pp, pv = expect(row, prc, pout, "python")
-            rp, rv = expect(row, rrc, rout, "rust")
+            pp, pv = expect(row, prc, pout, "python", fields)
+            rp, rv = expect(row, rrc, rout, "rust", fields)
             cross = []
             if prc != rrc:
                 cross.append(f"exit codes differ: python {prc}, rust {rrc}")

@@ -41,7 +41,7 @@ from oscint_cert import api
 from oscint_cert import cert as C
 from oscint_cert.__main__ import main
 
-from . import _activation
+from . import _activation, differential_v03
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)                                      # python/
@@ -359,7 +359,7 @@ def row_problems(row, out, mod=oscint_cert, internal=False):
            "statements_sha256": sha(_read(fixture(row.list))),
            "checker": mod.cert.PRODUCER + (C.ACTIVATION_TEST_SUFFIX if internal else "")}
     for k, want in exp.items():
-        if v.get(k) != want:
+        if type(v.get(k)) is not type(want) or v.get(k) != want:
             p.append(f"{k}: {v.get(k)!r}, not {want!r}")
     if EXIT[v["status"]] != int(row.exit):
         p.append(f"exit {EXIT[v['status']]}, not {row.exit}")
@@ -404,6 +404,50 @@ def cli_problems(row, out, proc):
     if row.acc in MX and step == MX[row.acc][0] and MX[row.acc][1] not in err:
         p.append(f"standard error does not name the intended reason: {err[:300]}")
     return p
+
+
+class DifferentialVerdicts(unittest.TestCase):
+    """Plant defects in the responses, including identical bad responses on both sides."""
+
+    def check_verdict(self, label, changes, error):
+        row = next(r for r in ROWS if r.id == label)
+        paths = {f: fixture(f) for f in (row.cert, row.list, row.acc) if f != "none"}
+        fields = differential_v03.expected_fields(row._asdict(), paths)
+        kind, data = api_outcome(row)
+        self.assertEqual(kind, "verdict")
+        for who in ("python", "rust"):
+            def check(out):
+                return differential_v03.expect(row._asdict(), int(row.exit), out, who, fields)[0]
+
+            raw = data.encode("utf-8")
+            self.assertEqual(check(raw), [])
+            errors = check(changes(raw))
+            self.assertEqual(len(errors), 1)
+            self.assertIn(f"{who}: {error}", errors[0])
+
+    def test_bindings(self):
+        for label, key, wrong in (("L01", "statements_pinned", 1), ("L02", "statements_pinned", 0),
+                                  ("L01", "certificate_sha256", "0" * 64), ("L02", "statements_sha256", "a" * 64),
+                                  ("N03", "acceptance_subject", "c" * 40), ("N03", "acceptance_sha256", "0" * 64),
+                                  ("N03", "acceptance_pinned", 1), ("N03", "accepted", 1),
+                                  ("L01", "format", [])):
+            with self.subTest(key=key, label=label):
+                def change(raw):
+                    obj = json.loads(raw)
+                    obj[key] = wrong
+                    return json.dumps(obj).encode()
+
+                self.check_verdict(label, change, key + " mismatch")
+
+    def test_malformed(self):
+        self.check_verdict("L01", lambda b: b.replace(b'"reasons"', b'"missing"'), "unexpected verdict key set")
+        self.check_verdict("L01", lambda b: b'{"statements_pinned":false,' + b.lstrip()[1:],
+                           "invalid verdict JSON (duplicate key 'statements_pinned')")
+        self.check_verdict("L01", lambda _: b'{"x":{"a":1,"a":2}}', "invalid verdict JSON (duplicate key 'a')")
+        self.check_verdict("L01", lambda _: b'[]', "verdict is not an object")
+        for bad in (b"", b"NaN", b"1e9999", b"\xff", b'{"x":'):
+            with self.subTest(raw=bad):
+                self.check_verdict("L01", lambda _: bad, "invalid verdict JSON")
 
 
 class Matrix(unittest.TestCase):
