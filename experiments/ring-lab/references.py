@@ -39,6 +39,9 @@ def forward(x, n, *, inject=False):
 
 def bessel(t, n):
     """Diagonal −1/3 and h(1)=1−i/2. Handle both signs of site and time."""
+    check(type(t) in (arb, int) and type(n) is int, "reference inputs")
+    t = arb(t)
+    check(t.is_finite() and (t == 0 or t > 0 or t < 0), "ambiguous time")
     if t == 0:
         return acb(int(n == 0))
     p = acb(1, arb("-1/2"))
@@ -76,6 +79,7 @@ def long_times():
 
 def midpoint(t, n):
     """Independent midpoint grid, optical gauge and Taylor remainder."""
+    check(type(t) is int and type(n) is int, "midpoint inputs")
     check(abs(t) <= 2000 and abs(n) <= 1001, "midpoint regime")
     k = 31000
     total = arb(0)

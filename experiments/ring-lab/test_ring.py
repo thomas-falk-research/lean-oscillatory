@@ -13,6 +13,11 @@ import ring
 
 
 def taylor(t, n, hops, diagonal, degree=64):
+    if type(n) is not int or any(
+        type(v) not in (int, Q) for v in (t, diagonal, *(z for hop in hops for z in hop))
+    ):
+        raise ValueError("exact Taylor inputs required")
+    t = Q(t)
     # Gaussian integers with denominator d. Expand the convolution on the
     # infinite line, growing the support at every step. No cyclic folding.
     d = math.lcm(diagonal.denominator, *(x.denominator for pair in hops for x in pair))
@@ -97,6 +102,24 @@ class RingTest(unittest.TestCase):
             self.assertEqual(ans["grid"], 5231)
             with self.assertRaisesRegex(ArithmeticError, "sample cap"):
                 ring.enclose(2000 * j, -1000 * j, [(1, 0), (0, "1/4")], cap=3000)
+
+    def test_taylor_exact_inputs(self):
+        self.assertTrue(all(type(x) is Q for x in taylor(1, 1, [(1, 0)], 0)))
+        self.assertEqual(taylor(1, 1, [(1, 0)], 0), taylor(Q(1), 1, [(1, 0)], 0))
+        with self.assertRaises(ValueError):
+            taylor(1.0, 1, [(1, 0)], 0)
+
+    def test_reference_input(self):
+        import references
+
+        with ctx.workprec(220):
+            for t, n in ((1, 1), (200000, 223607)):
+                self.assertTrue(references.bessel(t, n).overlaps(references.bessel(arb(t), n)))
+            for t, n in ((1.0, 1), (1, 0.5), (arb(0, 1), 1)):
+                with self.assertRaises(ArithmeticError):
+                    references.bessel(t, n)
+            with self.assertRaises(ArithmeticError):
+                references.midpoint(1, 0.5)
 
     def test_caps(self):
         prec = ctx.prec
