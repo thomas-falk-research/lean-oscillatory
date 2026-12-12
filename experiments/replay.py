@@ -38,8 +38,9 @@ def main():
                 run(peak, sys.executable, "-B", name + ".py", stdout=stream)
             if output.read_bytes() != (peak / "results" / output.name).read_bytes():
                 raise RuntimeError(f"lattice result differs from the archived {output.name}")
-    for study in ("envelope-lab", "oscint-field"):
-        run(ROOT / study, sys.executable, "-B", "-u", "verify.py")
+    run(ROOT / "envelope-lab", sys.executable, "-B", "-u", "verify.py")
+    run(ROOT, sys.executable, "-B", "test_field_replay.py")
+    run(ROOT, sys.executable, "-B", "field_replay.py")
     for script in ("test_ring.py", "references.py"):
         run(ROOT / "ring-lab", sys.executable, "-B", script)
     run(ROOT / "triangular-band", sys.executable, "-B", "test_sites.py")
