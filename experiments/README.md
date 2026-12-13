@@ -37,6 +37,18 @@ To check the minimum span, the script tests the proposed triple for separation. 
 
 Run `python3.14 -B experiments/test_check_windows.py -v` for the [adversarial checks](test_check_windows.py). They compare polygon clipping with exact enumeration on 500 seeded grids, then alter copies of the archived evidence. The tests include changes of just $10^{-24}$ to reported bounds and span.
 
+## Budget for a missed phase reading
+
+From the repository root, try this synthetic plan for a fixed positive mixture of resonance profiles.
+
+```sh
+python3.14 -IBS experiments/phase-mean/phase.py plan 1/2 0 1 8/17
+```
+
+The arguments bound the round-trip field magnitude at 1/2, assume zero reading error, allow one immediately flagged loss and set a relative error target of 8/17. Retry a lost reading at the same phase before advancing. Two readings half a turn apart then take at most **three attempts**. The ordinary mean on an equally spaced grid needs up to **four attempts** for the same guarantee.
+
+The target holds for the exact estimate. Rounding can break it at equality. See the [worked scan](phase-mean/README.md#try-a-plan-and-a-scan) for the `ratio` command and a control that rejects incompatible readings.
+
 ## Replay the numerical studies
 
 Start at the repository root on Linux with Python 3.14, Bash and GNU coreutils. The sideband requirements include the other studies' numerical dependencies and the spreadsheet reader. The replay imports the local Python checker directly. The virtual environment can be provisioned from an index or a local wheel cache.
