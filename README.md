@@ -35,7 +35,7 @@ results without a Lean installation; they are not themselves formally verified.
 | **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
 | **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
 | **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
-| **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions), [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) (v0.7.0); see [How to cite](#how-to-cite) |
+| **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions), [10.5281/zenodo.24738728](https://doi.org/10.5281/zenodo.24738728) (v0.8.0); see [How to cite](#how-to-cite) |
 
 ## Start here
 
@@ -394,6 +394,7 @@ version DOI:
 
 | Version | DOI |
 |---|---|
+| v0.8.0 | [10.5281/zenodo.24738728](https://doi.org/10.5281/zenodo.24738728) |
 | v0.7.0 | [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) |
 | v0.6.0 | [10.5281/zenodo.24263138](https://doi.org/10.5281/zenodo.24263138) |
 | v0.5.0 | [10.5281/zenodo.24205167](https://doi.org/10.5281/zenodo.24205167) |
