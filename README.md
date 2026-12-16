@@ -4,47 +4,40 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# OscInt
+# OscInt — oscillatory integrals and dispersive estimates in Lean 4
 
-[![DOI](https://zenodo.org/badge/1447411529.svg)](https://doi.org/10.5281/zenodo.24021328)
+[![Zenodo DOI for OscInt v0.8.0](https://zenodo.org/badge/DOI/10.5281/zenodo.24738728.svg)](https://doi.org/10.5281/zenodo.24738728)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0001--9478--6061-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0001-9478-6061)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.35.0-blue)](lean-toolchain)
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-docs)
 
-**Machine-checked uniform estimates for oscillatory integrals, in Lean 4 and Mathlib.**
+OscInt is a Lean 4 and Mathlib library for bounding **oscillatory integrals**, **exponential sums** and
+**lattice Schrödinger evolution**. It covers van der Corput estimates, stationary phase, degenerate critical
+points and quantum walks. Use it to find a bound with the right hypotheses, identify which constants are
+explicit and import the corresponding theorem with `import OscInt.API`.
 
-OscInt formalises the estimates that dispersive PDE, semiclassical analysis and lattice dynamics rest on, with
-explicit constants. It is written for analysts and mathematical physicists who need such bounds with constants they
-can quote, and for Lean users who want them as reviewed statements to build on. Among the results machine-checked as
-stated: van der Corput's lemma for every derivative order, and the second-derivative bound with its sharp constant;
-decay like t^{−3/4} at cusp (A3) and t^{−2/3} at umbilic (D4) points, uniform over all linear terms of the phase,
-with the exact D4 leading term; the bound 8(1 + √7)/3 · t^{−1/3} for the 1D lattice kernel at every real ξ, and its
-d-th power on ℤ^d; the Kusmin–Landau inequality in Landau's sharp form; and, new in v0.8.0, the best
-constant of the quadratic-phase stationary-phase remainder in an interval of width 10^{−14}, and the decay rate of
-the anisotropic triangular-lattice kernel (t^{−2/3} at three couplings, t^{−3/4} at all others) with a matching lower
-bound at some site. Each statement is written, timestamped and reviewed blind before its Lean proof, and a proof is
-called machine-checked as stated only after a replay by six kernel checkers. A downstream project can check in CI that it depends on exactly the reviewed
-statements. Numerical certificate checkers in Python and Rust give experimental, exact-arithmetic access to selected
-results without a Lean installation; they are not themselves formally verified.
+For example, how small is the wave amplitude at **every** site of an infinite chain?
+[Work through a dispersive bound](docs/researcher-quickstart.md) from its equation to a numerical certificate.
+For a finite chain the boundary conditions change the problem. See the [finite-size estimates](docs/applications.md).
 
-| | |
+| Evidence | Scope |
 |---|---|
-| **Proved** | 137 pinned statements, all proved in Lean and machine-checked as stated by a full replay ([status and evidence](docs/STATUS.md)), the latest the 1 of batch USIM (an owner-specified complex Hermitian chain, one time, one site: enclosures of a single amplitude and its squared modulus), replayed 2026-12-05/06 (`docs/replay/2026-12-05-session23-USIM-verify-all.txt`) |
-| **Released** | v0.8.0 has the first 129 statements; v0.7.0 had the first 86 ([release notes](docs/release-notes/), [changelog](CHANGELOG.md)) |
-| **Use it in Lean** | `import OscInt.API`; toolchain v4.35.0, Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; pin a release or an exact reviewed commit ([quick start](#quick-start)) |
-| **Numerical checkers** | Python and Rust, version 0.5.0 (development versions), source only, experimental and unpublished. The kind `hop-entry` is implemented and its theorem is proved, but the kind stays gated: it cannot return CERTIFIED in this version |
-| **Reviewed by** | AI referees only, not yet a human expert: read [Known caveats](#known-caveats) before relying on a result |
-| **Cite** | [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328) (all versions), [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) (v0.7.0); see [How to cite](#how-to-cite) |
+| **Released** | [v0.8.0](https://github.com/thomas-falk-research/lean-oscillatory/releases/tag/v0.8.0) contains 129 statements. [Release notes and hashes](docs/release-notes/v0.8.0.md) · [Cite this version](#how-to-cite) |
+| **Proved** | This tree has 137 pinned statements, all proved in Lean and machine-checked as stated. [Evidence by statement](docs/STATUS.md) · [Statement registry](stamps/statements.json) |
+| **After v0.8.0** | Five statements on weighted propagation and its estimation (CONE), two chain calculations (SIM) and one complex hopping example (USIM). Use an exact source commit for these [eight additions](docs/README.md#beyond-v080). |
+| **Review** | Statement fidelity has been reviewed by AI referees, not yet by a human expert. Read [known caveats](#known-caveats) and [what stays trusted](#what-stays-trusted). |
+| **Numerical checkers** | Python and Rust 0.5.0 are experimental, source only and unpublished as packages. Neither is formally verified. The `hop-entry` kind remains gated even though its mathematical statement is proved. |
 
 ## Start here
 
 | Your goal | Read or run |
 |---|---|
-| Find the right mathematical result | [Which theorem?](docs/which-theorem.md) · [statements](docs/statements.md) · [constants](docs/constants.md) |
+| Find the right mathematical result | [Which theorem?](docs/which-theorem.md) · [statements](docs/statements.md) · [explicit constants](docs/which-theorem.md#6-explicit-constants) |
 | Use OscInt in a Lean project | [Quick start](#quick-start) · [downstream guide](docs/downstream.md) · [cookbook](docs/cookbook.md) · [API index](docs/api.json) |
 | Check numerical certificates without Lean (experimental) | [Consumer guide](docs/consumer/README.md) · [Python](python/README.md) · [Rust](rust/oscint-cert/README.md) · [contract 0.1](docs/contract/certificate-v0.md) with [its 0.2 amendments](docs/contract/certificate-v0.2.md) · [contract 0.3 (opt-in strict format)](docs/contract/certificate-v0.3.md) |
-| Go from a model to reusable evidence | [Researcher quickstart](docs/researcher-quickstart.md) · [applications](docs/applications.md) · [examples](examples/) |
+| Reproduce a bound and interpret an unresolved result | [Researcher quickstart](docs/researcher-quickstart.md) · [applications](docs/applications.md) · [examples](examples/) |
+| Cite the software and mathematical sources | [Versioned citation and BibTeX](#how-to-cite) · [prior art](docs/prior_art.md) · [bibliography](docs/references.bib) |
 | Reproduce the proof and evidence chain | [How it is checked](#how-it-is-checked) · [status](docs/STATUS.md) · [toolchain](docs/toolchain.md) |
 | Contribute or report a discrepancy | [Contributing](CONTRIBUTING.md) · [support](SUPPORT.md) · [security](SECURITY.md) |
 
@@ -59,43 +52,39 @@ identity. An UNRESOLVED result is not a negative answer, and a certificate produ
 
 ## What is proved
 
-Highlights:
+### Stationary phase with a sharp remainder
 
-- **van der Corput's lemma for every derivative order**, with explicit constants, and the second-derivative bound
-  with its sharp constant.
-- **Non-stationary and nondegenerate stationary phase**, and uniform decay at degenerate critical points: the fold
-  (A2, m^{−5/6}), the cusp (A3, t^{−3/4}) and the umbilics (D4, t^{−2/3}, with the exact leading term and its
-  Γ(1/3) constant).
-- **Global decay** assembled from a pointwise classification of the phase, also for vector-valued amplitudes.
-- **The free discrete (lattice) Schrödinger equation**: on ℤ, |∫_{−π}^{π} e^{i(t cos k + ξk)} dk| ≤ 8(1 + √7)/3 ·
-  t^{−1/3} for all t > 0 and real ξ (for integer ξ the kernel is 2π i^ξ J_ξ(t), a Bessel function); on ℤ^d the
-  kernel is bounded by (8(1 + √7)/3)^d t^{−d/3}; the solution group on ℓ²(ℤ^d), on a ring of N sites and on an
-  open chain.
-- **New in v0.7.0:** the sharp second-derivative van der Corput bound; the exponentially convergent trapezoidal
-  rule for periodic analytic functions, with the Fourier-coefficient bound behind it; the Kusmin–Landau inequality
-  for exponential sums in Landau's sharp form; the Schrödinger group on a ring and on an open chain, with explicit
-  finite-size bounds; the Hadamard quantum walk on the line, with an explicit t^{−1/3} bound.
-- **New in v0.8.0:** the leading term of a quadratic-phase integral with an explicit remainder,
-  `|∫ g(u) e^{iλu²/2} du − g(0) √(2π/λ) e^{iπ/4}| ≤ (7/8) ‖g‴‖₁ λ^{−3/2}`, and its best constant, the supremum of an
-  explicit kernel, located to within 10⁻¹⁴ together with the kernel's two maximisers (batches SPL, SPL-N, SPLX); the
-  singularity types and the fixed-coupling decay rates t^{−2/3} and t^{−3/4} of the anisotropic triangular lattice,
-  with a lower bound at some site, a bound uniform across its exceptional coupling, and Fourier localisation for C²
-  cutoffs (TRI, K2, A5U, LOC2); for finite-range hopping on ℓ²(ℤ^d), existence and uniqueness, norm conservation,
-  Taylor and kernel representations, propagation enclosures and the exact rational recurrence behind the
-  certificate kind `hop-entry` (FRG, PRP), Chebyshev propagation with its error bound, and half-depth walk
-  identities with a moment remainder (CHEB, SPLIT). Reviewed by AI agents of one model family; nothing is claimed
-  as new (`docs/prior_art.md`).
+For a complex amplitude $g$ on the real line with three successive derivatives everywhere, suppose $g$
+and all three derivatives are integrable. For $\lambda>0$, the quadratic-phase estimate is
 
-The bounds at degenerate points and the global bounds are uniform over all linear terms of the phase, which is what
-dispersive estimates need; stationary phase and the fold bound are uniform over compact sets of linear terms.
+$$
+\left|\int_{\mathbb{R}} g(u)e^{i\lambda u^2/2}\,du
+- g(0)\sqrt{2\pi/\lambda}\,e^{i\pi/4}\right|
+\le C\,\lVert g'''\rVert_1\,\lambda^{-3/2}.
+$$
+
+[SPL-K](OscInt/Statements/StationaryLeading.lean) gives $C=7/8$.
+[SPLX-K](OscInt/Statements/StationaryLeadingExtremum.lean) gives the tighter rational bound
+$C=36098699949901/50000000000000$. The best constant lies in
+$(0.72197399899801, 0.72197399899802]$ (SPLX-V and SPLX-B). This interval bounds the **value**.
+The two maximisers of the auxiliary kernel's modulus are opposites. SPLX-M locates the positive one
+in a separate interval of width less than $10^{-12}$.
+[Lean example](examples/consumer/ConsumerStationaryLeading.lean) · [Proof route](docs/proof-SPLX.md)
+
+### Finding an estimate
+
+The table gives selected entry points. Check the range of the parameters before applying a rate.
+For example, the local fold and nondegenerate stationary-phase estimates use compact sets of linear
+terms, while the cusp and D4 bounds allow arbitrary linear terms.
+See the [theorem guide](docs/which-theorem.md) for hypotheses and the [API index](docs/api.json) for all labels.
 
 | Area | Results (statement labels) | Entry theorems |
 |---|---|---|
-| One variable | van der Corput for k = 1, 2, 3 (constants 3, 8, 18) and for every k ≥ 2 (constant 5·2^{k−1} − 2), uniform in a linear term (S1, S1.k) | `OscInt.vanDerCorput_one/two/three`, `OscInt.API.vdCk` |
-| Sharp second-derivative bound | the bound with its sharp constant sup A (numerically 3.3643…; in Lean 3.35 < sup A ≤ 7/2), attained by the quadratic phase; 7/2 in place of 8 in the test with amplitude (VC2) | `OscInt.API.secondDerivSharp`, `secondDerivAttained`, `vdc2ProfileBound`, `secondDerivSevenHalves` |
+| One variable | van der Corput for k = 1, 2, 3 with constants 3, 8, 18 (S1). For k ≥ 2 the general bound is uniform in an added linear term with constant 5·2^{k−1} − 2 (S1.k). | `OscInt.vanDerCorput_one/two/three`, `OscInt.API.vdCk` |
+| Sharp second-derivative bound | Without amplitude, the sharp constant is sup A (numerically 3.3643…, in Lean 3.35 < sup A ≤ 7/2). With amplitude, 7/2 improves the bound 8 (VC2). | `OscInt.API.secondDerivSharp`, `secondDerivAttained`, `vdc2ProfileBound`, `secondDerivSevenHalves` |
 | Two variables, local | non-stationary phase; nondegenerate stationary phase; the fold, m^{−5/6} (S2.1, S2.2, S3) | `OscInt.nonStationary`, `OscInt.stationaryPhase`, `OscInt.fold` |
 | Cusp (A3) | t^{−3/4} for C² amplitudes supported in a small ball around the point, uniform in the linear term (S5.1, S5.1′) | `OscInt.API.cuspBound`, `OscInt.API.cuspBoundGen` |
-| Umbilics (D4) | the uniform bound t^{−2/3}; the limit t^{2/3}∫e^{itφ}A → c_C A(0) with c_C > 0 and its closed forms in Γ(1/3); the limit uniformly over amplitude families and bounded linear offsets (S4.1–S4.4, S4.2U, S4.2O) | `OscInt.d4Bound`, `d4BoundNe`, `d4Limit`, `d4ConstantPos`, `d4ConstantClosedForm`, `OscInt.API.d4LimitUniform`, `d4LimitOffset` |
+| Umbilics (D4) | Local decay t^{−2/3} for arbitrary linear terms. The [normalised D4 limit](OscInt/Statements/D4Limit.lean) uses a C⁴ phase with φ(0) = 0 and Dφ(0) = 0 and a local C² amplitude. Uniform versions cover C²-totally bounded amplitude families and bounded unscaled offsets (S4.1–S4.4, S4.2U, S4.2O). | `OscInt.d4Bound`, `d4BoundNe`, `d4Limit`, `d4ConstantPos`, `d4ConstantClosedForm`, `OscInt.API.d4LimitUniform`, `d4LimitOffset` |
 | Global decay | decay from a pointwise classification of the phase, also for amplitudes in any complex Banach space; sharpness; torus unfolding (GD-…, SH, T1) | `OscInt.API.globalDecay`, … |
 | Lattice kernels | the 2D lattice Laplacian, t^{−2/3}, sharply; the cube-root constant 8(1 + √7)/3 on ℤ and its d-th power on ℤ^d; explicit constants (T6, T6L, T0E, T6F, T6E, T0E′, T6E′, TdF, TdE′) | `OscInt.API.latticeLaplacianDecay`, `latticeKernel1CubeRoot`, `latticeLaplacianCubeRoot`, `hypercubicKernelFactor`, `hypercubicCubeRoot`, … |
 | Lattice Schrödinger group | on ℓ²(ℤ^d): existence, kernel representation, uniqueness, dispersive decay with explicit constants (LS) | `OscInt.API.latticeSchrodingerExists`, `latticeSchrodingerKernel`, `latticeSchrodingerDispersive`, `latticeSchrodingerDecay` |
@@ -103,6 +92,10 @@ dispersive estimates need; stationary phase and the fold bound are uniform over 
 | Hadamard quantum walk | amplitudes from a point state through one scalar kernel; the kernel bound 7 t^{−1/2} + 12 t^{−1/3}; decay like t^{−1/3} of every amplitude; the ℓ¹ → ℓ^∞ estimate for finitely supported states (HW) | `OscInt.API.hadamardKernelFormula`, `hadamardKernelBound`, `hadamardDecay`, `hadamardDispersive` |
 | Periodic analytic functions | Fourier coefficients of a function analytic in a strip; the N-point trapezoidal rule with error at most 4πM/(e^{aN} − 1); the light cone of the 1D lattice kernel (PA) | `OscInt.API.fourierCoeffStrip`, `trapezoidalRule`, `latticeKernel1LightCone` |
 | Exponential sums | the Kusmin–Landau inequality with Landau's sharp bound cot(πλ/2), the constant 2/π, and the textbook derivative form (KL) | `OscInt.API.kusminLandau`, `kusminLandauTwoOverPi`, `kusminLandauDeriv` |
+| Quadratic stationary phase | Leading term and sharp remainder (SPL, SPL-N, SPLX) | `OscInt.API.stationaryLeadingTight`, `OscInt.API.stationaryLeadingBestConstant` |
+| Anisotropic triangular lattice | Fixed-coupling decay above and below, plus a uniform upper bound near the exceptional nonzero couplings (TRI, K2, A5U) | `OscInt.API.triDecayUpper`, `OscInt.API.triDecayLower`, `OscInt.API.triCrossoverUpper` |
+| Finite-range hopping on ℤ^d | Evolution, Taylor enclosures, perturbation estimates and Chebyshev propagation (FRG, PRP, CHEB, SPLIT) | `OscInt.API.finiteRangeEnclosure`, `OscInt.API.finiteRangePerturbation`, `OscInt.API.chebPropagation` |
+| After v0.8.0 | Weighted tails and individual amplitudes (CONE), fixed-input enclosures (SIM, USIM) | `OscInt.API.coneTail`, `OscInt.API.simEntryEight`, `OscInt.API.userSimOne` |
 | Front ends in Mathlib's idiom | the theorems above with `ContDiff`, `iteratedFDeriv`, Hessian matrices, `Cubic.discr` and `HasCompactSupport`; conversions C1–C10; compact-family and local-smoothness forms | `OscInt.API.*` |
 
 "Machine-checked as stated" means every row of the trust chain ([below](#how-it-is-checked)) exists for that
@@ -111,14 +104,14 @@ to the endpoints, as in the source's C^k assumption. The status of each statemen
 disclosures, is in [`docs/STATUS.md`](docs/STATUS.md).
 
 <details>
-<summary><b>The same table with status, prior art and disclosures per row</b></summary>
+<summary><b>Selected results through v0.7.0 with status, prior art and disclosures</b></summary>
 
 | Statements | Lean names | Status |
 |---|---|---|
 | **One variable.** S1: van der Corput for k = 1, 2, 3 (constants 3, 8, 18). S1.k: every k ≥ 2, constant 5·2^{k−1} − 2, uniform in a linear term | `OscInt.vanDerCorput_one/two/three`, `OscInt.API.vdCk` | machine-checked as stated; S1.k AI-assisted, disclosed. S1 is ported from roos-j/lean-oscillatory (Roos–Praveen, Mathlib PR #39406), which also anticipates S1.k (`docs/prior_art.md`) |
 | **Two variables, local.** S2.1 non-stationary phase; S2.2 nondegenerate stationary phase; S3 the fold, m^{−5/6} | `OscInt.nonStationary`, `OscInt.stationaryPhase`, `OscInt.fold` | machine-checked as stated (S3: fold condition on all of K) |
 | **Cusp (A3), local.** S5.1 stable cusp and S5.1′ any A3 point: t^{−3/4} for C² amplitudes supported in a small ball around the point, uniform in the linear term | `OscInt.API.cuspBound`, `OscInt.API.cuspBoundGen` | machine-checked as stated (2026-11-13); AI-assisted proof, disclosed |
-| **Umbilics (D4).** S4.1, S4.1′ the uniform bound t^{−2/3}; S4.2 the limit t^{2/3}∫e^{itφ}A → c_C A(0); S4.3 c_C > 0 with a Gamma-free proof; S4.4 the closed forms Γ(1/3)²/(√3\|Disc\|^{1/6}) and Γ(1/3)²/Disc^{1/6} | `OscInt.d4Bound`, `d4BoundNe`, `d4Limit`, `d4ConstantPos`, `d4ConstantClosedForm` | machine-checked as stated |
+| **Umbilics (D4).** S4.1, S4.1′ the uniform bound t^{−2/3}; S4.2 the limit t^{2/3}∫e^{itφ}A → c_C A(0) under the normalisation above; S4.3 c_C > 0 with a Gamma-free proof; S4.4 the closed forms Γ(1/3)²/(√3\|Disc\|^{1/6}) and Γ(1/3)²/Disc^{1/6} | `OscInt.d4Bound`, `d4BoundNe`, `d4Limit`, `d4ConstantPos`, `d4ConstantClosedForm` | machine-checked as stated |
 | **Front ends in Mathlib's idiom.** F1, F2; conversions C1–C10, C7′ (`iteratedFDeriv`, Hessian matrices, `Cubic.discr`, kernel and rank forms of the fold condition, norms, `HasCompactSupport`); FE-S2.1, FE-S2.2, FE-S3, FE-S4.1′; compact families S2.2F, S3c; local smoothness (…L forms) | `OscInt.API.*` | machine-checked as stated (front-end batch 3 under a one-time waiver, ratified by the owner 2026-11-09) |
 | **Global decay** from a pointwise classification (GD-C, GD, GD-F, GD-N), also for amplitudes in any complex Banach space (GD-…-V); sharpness (SH); torus unfolding (T1) | `OscInt.API.globalDecay`, … | machine-checked as stated |
 | **Lattice kernels.** T6, T6L: the 2D lattice Laplacian decays like t^{−2/3}, sharply (classical and separable). T0E, T6F, T6E: explicit but weak constants (content only for t > 518 and t > 1321). T0E′, T6E′: the cube-root constant 8(1 + √7)/3, within a factor 2 of the best, useful from t ≈ 3.70 (AI-assisted, disclosed). TdF, TdE′: the d-dimensional hypercubic kernel factorises and is bounded by (8(1 + √7)/3)^d t^{−d/3} | `OscInt.API.latticeLaplacianDecay`, `latticeKernel1CubeRoot`, `latticeLaplacianCubeRoot`, `hypercubicKernelFactor`, `hypercubicCubeRoot`, … | machine-checked as stated. The rates are classical (Stefanov–Kevrekidis 2005); for lattice sites (integer ξ) a smaller explicit constant is in print (Korotyaev–Møller, from Landau's Bessel bound); T0E′ holds for every real ξ, which that bound does not cover (`docs/prior_art.md`) |
@@ -133,9 +126,9 @@ disclosures, is in [`docs/STATUS.md`](docs/STATUS.md).
 </details>
 
 <details>
-<summary><b>Replay history of the latest batches</b></summary>
+<summary><b>Replay history for v0.7.0 and earlier</b></summary>
 
-**The latest batches.** The last 21 statements, proved in
+**The 21 additions in v0.7.0**, proved in
 session 13 and machine-checked as stated since the isolated replay of fafd5b8 on 2026-11-19 (six kernels;
 `docs/replay/2026-11-19-session13-verify-all.txt`; a clean-runner run on the same commit also passed), and
 replayed again together with every other statement by the isolated replay of 2113b54 with the corrected driver
@@ -149,7 +142,7 @@ group on a ring of N sites and on an open chain of M sites with explicit finite-
 line; and batches PA and KL: the exponentially convergent trapezoidal rule with its Fourier-coefficient bound, the
 light cone of the lattice kernel, and the Kusmin–Landau inequality in Landau's sharp form. All five batches were
 frozen and blind-reviewed before their Lean proofs and post-proof reviewed after them; every referee, prover and
-the lead are AI agents of one model family, and no human has read these 21 statements. Of the earlier 65, the last two, batch D4U (S4.2U, S4.2O: the D4 limit
+the lead are AI agents of one model family, with statement fidelity reviewed by AI referees, not yet by a human expert. Of the earlier 65, the last two, batch D4U (S4.2U, S4.2O: the D4 limit
 uniformly over C²-totally bounded amplitude families and bounded linear offsets), were stated, frozen,
 blind-reviewed and proved in Lean on 2026-11-15 and are machine-checked as stated since the isolated replay of
 720363d (six kernels; `docs/replay/2026-11-15-session12-D4U-verify-all.txt`). Before them, batch LS (the free lattice
@@ -162,12 +155,12 @@ Worked examples, which also check that the hypotheses can be met (`examples/cons
 kernel, single photons on a cosine-band lattice, cold-plasma waves, phase mixing, whistler waves, matrix-valued
 amplitudes, phases given by formulas, finite rings and chains, the Hadamard walk, a stopping rule for the
 trapezoidal rule, exponential sums, and the sharp second-derivative bound. Where the results apply:
-`docs/applications.md`.
+[applications](docs/applications.md).
 
 ## Quick start
 
-Add OscInt to your Lake project and pin a release (Mathlib comes with it, at the revision OscInt was checked with;
-use the same `lean-toolchain`, `leanprover/lean4:v4.35.0`):
+Use `leanprover/lean4:v4.35.0` in `lean-toolchain`. Add the following dependency to your Lake project.
+The [manifest](lake-manifest.json) pins Mathlib to `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 
 ```toml
 # lakefile.toml
@@ -201,10 +194,10 @@ derivative data from `OscInt.API.Poly`).
 
 ## Depending on OscInt
 
-The tag in the line above is the latest published release (the release procedure moves it after each release). Each
+The example selects a release tag. For a reproducible build pin the [full release commit](docs/release-notes/v0.8.0.commit). Each
 release's notes say which statements it has: v0.6.0 the first 65, v0.7.0 the first 86, v0.8.0 the first 129 (`docs/release-notes/`). To use
-work that is not in a published release, set `rev` to a full commit hash and take the SHA-256 of
-`stamps/statements.json` at that commit as your pin; at such a commit, rely only on the statements whose row in
+work that is not in a published release, set `rev` to a full commit hash and obtain the expected SHA-256 of
+`stamps/statements.json` independently for that commit. Rely only on the statements whose row in
 `docs/STATUS.md` says "machine-checked as stated" (a row saying "replay pending" is proved in Lean but not yet
 replayed and reviewed after its proof). From v0.7.0 use the
 checker shipped with the release: an older copy of `tools/oscint_check.py` reports every statement file as edited
@@ -218,7 +211,7 @@ the stamp that froze it, and every statement file with its SHA-256. After `lake 
 lake build OscInt Blueprint   # the check replays every OscInt and Blueprint module, not only those you import
 python3 .lake/packages/oscint/tools/oscint_check.py \
   --statement OscInt.Statements.D4LimitStatement \
-  --expect-sha256 <sha256 of stamps/statements.json, from docs/release-notes/<tag>.md>
+  --expect-sha256 "${EXPECTED_SHA:?Set EXPECTED_SHA to the independently trusted registry digest}"
 ```
 
 <details>
@@ -227,8 +220,8 @@ python3 .lake/packages/oscint/tools/oscint_check.py \
 It checks that your toolchain and Mathlib are the ones OscInt was checked with, that no statement file was edited,
 that each statement constant comes from its frozen file, that the proving theorem's type is syntactically the
 statement and its axioms are only `propext`, `Classical.choice`, `Quot.sound`, it replays every OscInt module in
-Lean's kernel (`leanchecker`), and it recomputes each commitment (about 20 minutes in all; `--fast` skips the last
-two and reports PARTIAL, never PASS). Its negative controls are `tools/test_oscint_check.sh`, run in CI on
+Lean's kernel (`leanchecker`), and it recomputes each commitment. The `--fast` option omits the last
+two checks and reports PARTIAL. Its negative controls are `tools/test_oscint_check.sh`, run in CI on
 `examples/consumer/`.
 
 What it does not give you: run from inside the package, the checker and `oscint-commit-env` are the package's own,
@@ -267,16 +260,17 @@ A statement counts as machine-checked as stated only when the whole chain holds:
 6. **Recorded.** The status of each statement is derived from these records, not typed as a claim
    ([`docs/STATUS.md`](docs/STATUS.md)).
 
-To re-check everything yourself:
+For a full replay use Linux with `/proc`, the [pinned toolchain](docs/toolchain.md) and
+[system dependencies](docs/dependencies.md), including `bwrap`, `zstd`, `openssl` and `curl`.
+Run in a clean, isolated checkout with resources reserved for verification.
 
 ```bash
 lake exe cache get
 make verify-all
 ```
 
-Needs elan, Rust ≥ 1.97, `bubblewrap`, `zstd`, `openssl`, `curl`. A full run takes about three hours on four cores
-and needs the free disk space that `python3 tools/replay_preflight.py check` asks for; which commit the replay of
-record covers is in `docs/STATUS.md`.
+The resource preflight is `python3 tools/replay_preflight.py check`.
+[Status](docs/STATUS.md) identifies the commit covered by each recorded replay.
 
 <details>
 <summary><b>What <code>make verify-all</code> runs</b></summary>
@@ -348,6 +342,8 @@ Read these before relying on a row of the table; each is documented where the li
 
 ## Documents
 
+The [documentation index](docs/README.md) links the mathematical results to source files, worked examples and replay addenda.
+
 | File | Content |
 |---|---|
 | `docs/README.md` | index of all documents, with the statement labels |
@@ -381,18 +377,25 @@ Read these before relying on a row of the table; each is documented where the li
   M. Praveen. The library stands on Lean 4 and Mathlib and on the work of their developers and community, and its
   replay on the independent kernel checkers shipped with the toolchain.
 - **Availability.** Sources, statements, proofs, verification records, review answers and release notes are in this
-  repository; releases are archived at Zenodo under the concept DOI below. Nothing needed to re-run the checks
-  lives outside the repository and the pinned toolchain.
+  repository; releases are archived at Zenodo under the concept DOI below. Reproduction also requires the pinned dependencies and
+  [system tools](docs/dependencies.md).
 - **Funding and competing interests.** This work received no funding. The author declares no competing interests.
 
 ## How to cite
 
-Cite the software through its concept DOI, which always resolves to the latest version:
-[10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328). To cite the exact version you used, take its
-version DOI:
+For results obtained with **v0.8.0**, cite the archived software release.
+
+> Thomas Falk III (2026). *OscInt: uniform oscillatory-integral estimates in Lean 4 and Mathlib*
+> (Version 0.8.0) [Computer software]. Zenodo. [doi:10.5281/zenodo.24738728](https://doi.org/10.5281/zenodo.24738728)
+
+For the project as a whole use the all-versions DOI [10.5281/zenodo.24021328](https://doi.org/10.5281/zenodo.24021328).
+For unreleased work cite that DOI together with the full Git commit and a permanent link to the source.
+Record the statement label, the Lean theorem name and any numerical assumptions.
+[Worked example and evidence checklist](docs/researcher-quickstart.md#what-to-report)
 
 | Version | DOI |
 |---|---|
+| v0.8.0 | [10.5281/zenodo.24738728](https://doi.org/10.5281/zenodo.24738728) |
 | v0.7.0 | [10.5281/zenodo.24396533](https://doi.org/10.5281/zenodo.24396533) |
 | v0.6.0 | [10.5281/zenodo.24263138](https://doi.org/10.5281/zenodo.24263138) |
 | v0.5.0 | [10.5281/zenodo.24205167](https://doi.org/10.5281/zenodo.24205167) |
@@ -400,42 +403,31 @@ version DOI:
 | v0.3.0 | [10.5281/zenodo.24045231](https://doi.org/10.5281/zenodo.24045231) |
 | v0.2.0 | [10.5281/zenodo.24021329](https://doi.org/10.5281/zenodo.24021329) |
 
-GitHub's "Cite this repository" button reads `CITATION.cff`, and `codemeta.json` carries the same metadata for
-software indexes.
+GitHub reads [CITATION.cff](CITATION.cff). The [CodeMeta record](codemeta.json) also describes the release.
+For BibLaTeX use the following entry. With classic BibTeX use `@misc` and include the version and DOI in `note`
+if your bibliography style drops those fields.
 
 ```bibtex
-@software{FalkIII_OscInt,
+@software{FalkIII_OscInt_0_8_0,
   author    = {Falk III, Thomas},
   title     = {{OscInt}: uniform oscillatory-integral estimates in {Lean} 4 and {Mathlib}},
+  version   = {0.8.0},
   publisher = {Zenodo},
+  date      = {2026-12-02},
   year      = {2026},
-  doi       = {10.5281/zenodo.24021328},
-  url       = {https://github.com/thomas-falk-research/lean-oscillatory},
-  note      = {ORCID 0009-0001-9478-6061}
+  doi       = {10.5281/zenodo.24738728},
+  url       = {https://doi.org/10.5281/zenodo.24738728}
 }
 ```
-For the version you used, add its number and cite its version DOI instead, for example for v0.7.0 (published on
-Zenodo on 2026-11-20):
 
-```bibtex
-@software{FalkIII_OscInt_v0_7_0,
-  author    = {Falk III, Thomas},
-  title     = {{OscInt}: uniform oscillatory-integral estimates in {Lean} 4 and {Mathlib}},
-  version   = {0.7.0},
-  publisher = {Zenodo},
-  year      = {2026},
-  doi       = {10.5281/zenodo.24396533},
-  url       = {https://github.com/thomas-falk-research/lean-oscillatory},
-  note      = {ORCID 0009-0001-9478-6061}
-}
-```
-(`@software` is biblatex; with classic BibTeX use `@misc` and the same fields.) If you use the one-dimensional van der
-Corput results, please also cite J. Roos and M. Praveen, [`roos-j/lean-oscillatory`](https://github.com/roos-j/lean-oscillatory),
-from which they are derived.
+The [Zenodo release record](https://zenodo.org/records/24738728) identifies this version and its [relationship to the project DOI](https://api.datacite.org/dois/10.5281/zenodo.24738728).
 
-Work that is not in a release yet has no version DOI: cite the concept DOI and name the commit hash. Please also cite the mathematics a statement formalises; the works behind each statement are in
-`docs/statements.md` and `docs/prior_art.md`, and collected, with identifiers checked against Crossref and arXiv, in
-`docs/references.bib`.
+**Cite the mathematics separately.** For the one-dimensional van der Corput proofs (S1), credit Joris Roos
+and Manasa Praveen's [upstream Lean source](https://github.com/roos-j/lean-oscillatory/blob/cf564e0e100e91de222a53b85b106fa9a03a0ec5/LeanOscillatory/VanDerCorput.lean)
+and [Mathlib proposal #39406](https://github.com/leanprover-community/mathlib4/pull/39406).
+For other results, follow the [statement notes](docs/statements.md) and [prior-art review](docs/prior_art.md)
+to the [bibliography](docs/references.bib). Its annotations flag secondary citations and unchecked entries.
+The [attribution notice](NOTICE) covers redistribution.
 
 Questions, a phase that no statement covers, or a suspected error in a statement or a record: open an issue on the
 repository (there is a template for "my phase does not fit"). A way around the trust chain is a security report:
