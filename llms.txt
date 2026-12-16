@@ -1,33 +1,28 @@
 # OscInt
 
-> A Lean 4 + Mathlib library of machine-checked uniform oscillatory-integral estimates with explicit constants, for analysts and mathematical physicists who need such bounds with constants they can quote, and for Lean users who build on them: van der Corput (every derivative order, and the sharp second-derivative constant), stationary phase, fold, cusp (t^{-3/4}) and D4 umbilic (t^{-2/3}) bounds uniform over the linear terms of the phase, lattice Schrödinger kernels and groups on Z^d (the 1D kernel is at most 8(1 + √7)/3 · t^{-1/3} at every real ξ), rings and chains, the Hadamard quantum walk, the exponentially convergent trapezoidal rule, and the Kusmin–Landau inequality in Landau's sharp form. Statements are frozen and timestamped before their Lean proofs; proofs are replayed by six kernel checkers. Author: Thomas Falk III (ORCID 0009-0001-9478-6061). Cite: https://doi.org/10.5281/zenodo.24021328 (all versions; v0.7.0: https://doi.org/10.5281/zenodo.24396533). Code Apache-2.0, documentation CC BY 4.0; see NOTICE for the required attribution.
+> OscInt is a Lean 4 and Mathlib library for oscillatory integrals, exponential sums and dispersive estimates. It includes van der Corput inequalities, stationary phase, fold, cusp and D4 bounds, the discrete Schrödinger equation, quantum walks, the trapezoidal rule and the Kusmin–Landau inequality.
 
-Proofs and reviews are by AI agents directed by the author; statement fidelity has been reviewed by AI referees, not yet by a human expert. Read "Known caveats" in the README before relying on a result. All 134 pinned statements are machine-checked as stated (docs/STATUS.md, one row per statement, with its replay record under docs/replay/). Release v0.8.0 has the first 129 (the 5 of batch CONE are on the development branch, not yet in a release); v0.7.0 had the first 86. The 43 new in v0.8.0: batch SPL (the leading term of a quadratic-phase integral with remainder at most (7/8)‖g‴‖₁ λ^{-3/2}, and with the supremum of an explicit kernel, which is the best constant), batches SPL-N and SPLX (that best constant in (0.72197399, 0.721974], then in an interval of width 10⁻¹⁴, and the kernel's two maximisers), batch TRI (the singularity types A1/A2, A3 and A5 of the anisotropic triangular-lattice phase), batch K2 (the sharp fixed-coupling decay of its kernel, rate 2/3 at α ∈ {0, ±1/(2√2)} and 3/4 otherwise), batch A5U (an upper bound uniform across the exceptional couplings ±1/(2√2)), batch LOC2 (Fourier localisation for C² cutoffs with an explicit constant), batches FRG and PRP (lattice Schrödinger equations with finite-range hopping on ℓ²(Z^d): existence, uniqueness, norm conservation, Taylor bounds, enclosures and an exact recurrence), batch CHEB (Chebyshev propagation with an explicit error bound) and batch SPLIT (half-depth walk identities and a moment bound for the Taylor remainder). The certificate checkers in Python and Rust (version 0.5.0) are experimental, unpublished and not formally verified.
+Thomas Falk III ([ORCID](https://orcid.org/0009-0001-9478-6061)) directs the project. AI agents drafted proofs and reviews. The statements are machine-checked. Statement fidelity has been reviewed by AI referees, not yet by a human expert. See the [limitations](README.md#known-caveats).
 
-## Start here
+## Versions and citation
 
-- [README](README.md): what is proved, how to depend on it, known caveats, how to cite
-- [Which theorem do I need?](docs/which-theorem.md): from a problem to a theorem, with explicit constants
-- [Cookbook](docs/cookbook.md): recipes with compiled examples
-- [API index](docs/api.json): machine-readable list of statements, theorems and Lean signatures
-- [Statement registry](stamps/statements.json): every pinned statement, its proving theorem, commitment and stamp
+- [OscInt v0.8.0](https://doi.org/10.5281/zenodo.24738728) contains 129 pinned statements, including the sharp quadratic stationary-phase remainder, anisotropic triangular-lattice decay and finite-range hopping with Taylor and Chebyshev bounds.
+- [Release notes and registry digest](docs/release-notes/v0.8.0.md) and [release commit](docs/release-notes/v0.8.0.commit).
+- [This tree](docs/README.md#beyond-v080) has 137 statements. The eight additions are CONE-W, CONE-T, CONE-A, CONE-X, CONE-E, SIM-ENTRY-2, SIM-ENTRY-8 and USER-SIM-1. Cite an exact commit for these.
+- [All versions](https://doi.org/10.5281/zenodo.24021328) · [Citation instructions](README.md#how-to-cite) · [CITATION.cff](CITATION.cff) · [CodeMeta](codemeta.json) · [Zenodo metadata](.zenodo.json).
+- [Prior art](docs/prior_art.md) and [annotated bibliography](docs/references.bib). Credit Joris Roos and Manasa Praveen for the upstream one-dimensional van der Corput proofs. [NOTICE](NOTICE) covers attribution. Code Apache-2.0, documentation CC BY 4.0.
 
-## The mathematics
+## Select and use a result
 
-- [Statements](docs/statements.md): every statement in prose, with hypotheses, modelling choices and dated clarifications
-- [Prior art](docs/prior_art.md): what is classical, what was found formalised elsewhere, and the search log
-- [References](docs/references.bib): the cited works, with identifiers checked against Crossref and arXiv
-- [Applications](docs/applications.md): where the results apply
+- [Researcher quickstart](docs/researcher-quickstart.md) works through a lattice amplitude bound and an unresolved verdict.
+- [Theorem guide](docs/which-theorem.md) maps phases and observables to hypotheses, constants and statement labels.
+- [Applications](docs/applications.md) distinguishes mathematical examples from proposed physical interpretations.
+- [Statements](docs/statements.md) gives the mathematics. [Frozen Lean definitions](OscInt/Statements/) specify the exact quantifiers.
+- [Downstream use](docs/downstream.md) explains how to pin a revision and import `OscInt.API`. See the [cookbook](docs/cookbook.md) and [API index](docs/api.json).
 
-## Trust and evidence
+## Evidence and limits
 
-- [Status](docs/STATUS.md): the evidence behind each statement, row by row
-- [Policy](docs/policy.md): versions, what is stable, the downstream checker
-- [Lessons](docs/lessons.md): every error made in this project, with the rule that now prevents it
-- [Contributing](CONTRIBUTING.md): how a statement is added, end to end
-
-## Optional
-
-- [Roadmap](docs/ROADMAP.md)
-- [Changelog](CHANGELOG.md)
-- [Citation metadata](CITATION.cff), [Zenodo metadata](.zenodo.json), [CodeMeta](codemeta.json)
+- [Statement registry](stamps/statements.json) maps labels to proving theorems, commitments and stamps. [Status](docs/STATUS.md) links to the evidence.
+- [Numerical workflows](docs/consumer/README.md) use experimental Python and Rust checkers. Neither is formally verified. The `hop-entry` kind remains gated.
+- [Strict format 0.3](docs/contract/certificate-v0.3.md) requires a pinned acceptance manifest for theorem-bearing positive verdicts. [None is in force](docs/acceptance/README.md). An unresolved verdict leaves the claim undecided.
+- [Version policy](docs/policy.md) · [Contributing](CONTRIBUTING.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md).

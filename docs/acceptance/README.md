@@ -4,12 +4,21 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# Acceptance evidence (producer side; design not yet decided by the owner)
+# Acceptance evidence for numerical certificates
 
-Status, 2026-11-30: **no acceptance manifest is committed, and none is in force.** The design
-`docs/design/2026-11-29-acceptance-provenance.md` (option B, a separate manifest) awaits the owner's decision, and
-so does certificate contract 0.3, which would let a checker read a pinned manifest. Until both are decided, the kind
-`hop-entry` stays gated in both checkers, and nothing here changes a checker, the statement list or a trust rule.
+**No acceptance manifest is in force.** The [owner decision of 30 November](../decisions/2026-11-30-session20-owner-decisions.md)
+selected a separate manifest and an opt-in [strict certificate format](../contract/certificate-v0.3.md).
+The [December follow-up](../decisions/2026-12-05-session23-owner-decisions-after-reconciliation.md)
+keeps activation conditional. Approval of a design does not approve any manifest.
+
+The Python and Rust 0.5.0 checkers implement format 0.3. A theorem-bearing certificate requires both the
+pinned statement registry and a separately pinned valid manifest covering the statement to return
+`CERTIFIED`. The kind `hop-entry` remains gated in both formats. The [worked example](../researcher-quickstart.md)
+shows why the same input can produce different verdicts under the two contracts.
+
+## Historical producer experiment
+
+The following records describe the 30 November candidate. They supply no active acceptance pin.
 
 What exists:
 - `tools/acceptance.py`, a producer-side verifier and generator for manifests of format `oscint-acceptance/1`. It
@@ -42,8 +51,6 @@ acceptance is of the subject and that later commits change replay inputs (batch 
 check fails ("stamp tokens not verified"), as designed. These are self-computed values of a local run: a consumer
 must obtain any expected digest from a trusted release, never from this page.
 
-Owner decisions this waits for: the design (option B, and the manifest's path here under `docs/acceptance/` rather
-than beside the statement list, where the stamp scanner would read it as a stray stamp directory); whether a partial
-manifest (batch PRP first) may be committed before all 115 or more statements are backfilled; which review records
-an acceptance requires (pre-proof and post-proof answers, and the route-referee answers?); and contract 0.3 (strict
-mode: theorem-bearing kinds of 0.3 need `accepted = true`; the 0.2 gate kept unchanged).
+The decision permits a scoped partial manifest only after the evidence requirements for every included
+entry are met. The historical candidate above was excluded from reuse. A missing entry conveys no judgement
+about the mathematical statement. See the [consumer guide](../consumer/README.md) for the applicable rules.

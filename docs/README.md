@@ -4,24 +4,25 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# Documentation index
+# OscInt documentation — oscillatory integrals, lattice dynamics and proof evidence
 
-Start with the repository `README.md`. For a working session, read `lessons.md` (binding rules), then `HANDOFF.md`.
-What is proved is in `STATUS.md` (derived from evidence); each statement's mathematics is in `statements.md`.
+Start with the [researcher quickstart](researcher-quickstart.md) for a worked bound or the
+[Lean integration guide](downstream.md) to use the library in a proof.
+The [v0.8.0 archive](https://doi.org/10.5281/zenodo.24738728) contains 129 pinned statements.
+This tree contains those 129 plus [eight later statements](#beyond-v080).
+The statements are machine-checked. Statement fidelity has been reviewed by AI referees, not yet by a human expert.
 
 ## Where to start
 
-| You want to | Read |
+| Research task | References |
 |---|---|
-| use a theorem in your own Lean project | `which-theorem.md`, then `cookbook.md` and `downstream.md` |
-| know exactly what a statement says | `statements.md` (prose and modelling choices), then the Lean text in `OscInt/Statements/` |
-| judge how far to trust a result | `STATUS.md` (evidence per statement), then "Known caveats" in the repository `README.md` |
-| know what is classical and what was found elsewhere | `prior_art.md`, `references.bib` |
-| see where the estimates apply | `applications.md` |
-| go from a model to reusable evidence (Lean or numerical certificates) | `researcher-quickstart.md`, then `../python/README.md` or `../rust/oscint-cert/README.md` |
-| re-check everything yourself | "How it is checked" in the repository `README.md`; `toolchain.md` |
-| add a statement or change a proof | `CONTRIBUTING.md`, `lessons.md` (binding rules), `policy.md` |
-| continue a working session | `lessons.md`, then `HANDOFF.md` |
+| Choose a theorem for a phase or lattice | [Selection guide](which-theorem.md) · [Applications](applications.md) · [Explicit constants](which-theorem.md#6-explicit-constants) |
+| Check assumptions, normalisation and quantifiers | [Mathematical statements](statements.md) · [Lean definitions](../OscInt/Statements/) · [Registry](../stamps/statements.json) |
+| Use a Lean theorem | [Cookbook](cookbook.md) · [API index](api.json) · [Compiled snippets](../examples/api/Snippets.lean) |
+| Check a numerical bound or investigate a refusal | [Python and Rust workflow](consumer/README.md) · [Strict certificate format](contract/certificate-v0.3.md) · [Acceptance evidence](acceptance/README.md) |
+| Audit a proof or reproduce the checks | [Status and evidence](STATUS.md) · [Review limitations](../README.md#known-caveats) · [Toolchain](toolchain.md) |
+| Cite a result or trace its mathematical sources | [Software citation](../README.md#how-to-cite) · [Prior art](prior_art.md) · [Annotated bibliography](references.bib) |
+| Contribute or continue a working session | [Contributing](../CONTRIBUTING.md) · [Policy](policy.md) · [Rules](lessons.md) · [Handoff](HANDOFF.md) |
 
 ## Labels used throughout
 
@@ -67,17 +68,17 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
   integral against a kernel κ, the bound with the supremum of κ and with 7/8, and that the supremum is the best constant.
 - **SPL-NU, SPL-NL, SPL-NK, SPL-NC** (batch SPL-N): a cap and a lower point value of |κ|, the remainder with the
   constant 360987/500000, and no constant at most 72197399/10⁸ (the best constant lies in (0.72197399, 0.721974]).
-- **SPLX-M, SPLX-V, SPLX-K, SPLX-B** (batch SPLX): the two maximisers of |κ| in an interval of width less than 10⁻¹²,
+- **SPLX-M, SPLX-V, SPLX-K, SPLX-B** (batch SPLX): the two maximisers ±x* of |κ|, the positive one located to within 10⁻¹²,
   the maximum in an interval of width 10⁻¹⁴, the remainder with its upper end, and the best constant as |κ(x*)|.
 - **TRI-K, TRI-X, TRI-W, TRI-Q** (batch TRI): the singularity types of the anisotropic triangular lattice phase
-  cos k₁ + cos k₂ + α cos(k₁ + k₂), the A5 locus, the A5 witness, and a jet invariant.
+  cos k₁ + cos k₂ + α cos(k₁ + k₂) for α ≠ 0, the A5 locus, the A5 witness, and a jet invariant.
 - **K2-L, K2-MA, K2-ML, K2-F, K2-U, K2-D** (batch K2): the local bound of order m, monomial asymptotics and lower
   bound, Fourier localisation, and the fixed-coupling upper and lower bounds of the triangular lattice kernel (rate
   2/3 at α ∈ {0, ±1/(2√2)}, 3/4 otherwise).
 - **A5U** (batch A5U): an upper bound on the triangular lattice kernel uniform near the couplings ±1/(2√2).
   **K2-FQ** (batch LOC2): Fourier localisation for C² cutoffs with an explicit constant.
 - **FRG-E, FRG-N, FRG-T, FRG-K** (batch FRG): for u′ = iHu on ℓ²(ℤ^d) with finite-range hopping, existence and
-  uniqueness, conservation of the norm, the Taylor bound, and the kernel.
+  uniqueness. For Hermitian hopping, also conservation of the norm, the Taylor bound and the kernel representation.
 - **PROP-P, PROP-S, PROP-U, PROP-R** (batch PRP): enclosures from the Taylor polynomial, the support bound, the
   perturbation bound, and the exact Gaussian-integer recurrence; **HOP-E**: the statement of the certificate kind
   `hop-entry`.
@@ -88,8 +89,22 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 - The 43 statements of batches SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB and SPLIT are machine-checked as
   stated and new in v0.8.0.
 - **Batch labels:** **API1–API3** are the front-end batches; **GD, LE, LE2, VT, HC, A3, LS, D4U, PA, KL, FR, VC2, HW,
-  SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT** are the other batches, most named after their
+  SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT, CONE, SIM, USIM** are the other batches, most named after their
   statements.
+
+## Beyond v0.8.0
+
+These results require a later source revision. One such revision is
+[3090eb7](https://github.com/thomas-falk-research/lean-oscillatory/commit/3090eb72c7c8c5e926f45e1d4a31f8be08592822).
+Use its own statement registry. Start with the [status rows](STATUS.md) and read the addenda with their
+respective replays. The audits upheld the recorded verdicts while finding that the automated checks
+missed some altered logs.
+
+| Labels | Scope | Replay evidence |
+|---|---|---|
+| CONE-W, CONE-T, CONE-A, CONE-X, CONE-E | [Weighted propagation](../OscInt/Statements/FiniteRangeCone.lean), an exponential majorant and the statement for the proposed `hop-tail` kind | [CONE](replay/2026-12-03-session21-CONE-verify-all.txt) |
+| SIM-ENTRY-2, SIM-ENTRY-8 | [Nearest-neighbour chain](../OscInt/Statements/SimEntry.lean), one input, time 1/10, site +1 | [SIM](replay/2026-12-04-session22-SIM-verify-all.txt) · [First addendum](replay/2026-12-04-session22-SIM-verify-all-addendum.txt) · [Second addendum](replay/2026-12-04-session22-SIM-verify-all-addendum-2.txt) |
+| USER-SIM-1 | [Complex Hermitian chain](../OscInt/Statements/UserSim.lean), input at −2, time 1/5, site −1 | [USIM](replay/2026-12-05-session23-USIM-verify-all.txt) · [Addendum](replay/2026-12-05-session23-USIM-verify-all-addendum.txt) |
 
 ## Reference
 
@@ -118,8 +133,7 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 refereed; parts proved, replayed and reviewed 2026-11-14; machine-checked as stated), `proof-D4U.md`, `proof-PA.md`,
 `proof-KL.md`, `proof-FR.md`, `proof-VC2.md`, `proof-HW.md`, `proof-SPL.md`, `proof-TRI.md`, `proof-K2.md`,
 `proof-SPLN.md`, `proof-A5U.md`, `proof-LOC2.md`, `proof-FRG.md`, `proof-PRP.md`, `proof-SPLX.md`, `proof-CHEB.md`,
-`proof-SPLIT.md`, `proof-CONE.md` (route refereed; parts and final theorems compiled 2026-12-02; not yet replayed or
-reviewed after proof).
+`proof-SPLIT.md`, [CONE](proof-CONE.md), [SIM](proof-SIM.md) and [USIM](proof-USIM.md).
 
 ## Process and history
 

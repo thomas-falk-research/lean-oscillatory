@@ -7,7 +7,7 @@ SPDX-License-Identifier: CC-BY-4.0
 # Depending on OscInt: an integration guide
 
 For a project that uses OscInt's theorems and wants to know, in CI, that it depends on exactly the reviewed
-statements. Policy background: `docs/policy.md`. What the checker does not cover: README, "Depending on OscInt".
+statements. See the [version policy](policy.md) and the [limits of the downstream check](../README.md#depending-on-oscint).
 
 ## 1. Pin a release
 ```toml
@@ -26,14 +26,20 @@ with. Then `lake update oscint && lake exe cache get && lake build`.
 renamed in a patch release. `docs/which-theorem.md` says which theorem fits which phase.
 
 ## 3. Check in CI that you got the reviewed statements
+
+Set `EXPECTED_SHA` from an independently trusted copy of the [release notes](release-notes/v0.8.0.md)
+for the revision you selected. A digest computed from the downloaded registry itself cannot authenticate it.
+The 129-statement release and the 137-statement development tree require different pins.
+
 ```bash
 lake build OscInt Blueprint     # the checker replays every OscInt and Blueprint module
 python3 .lake/packages/oscint/tools/oscint_check.py \
   --statement OscInt.Statements.FoldOnStatement \
-  --expect-sha256 <SHA-256 of stamps/statements.json from docs/release-notes/<tag>.md>
-# the kernel replay and the recomputed commitments are part of the default run (about 20 minutes in all, README);
-# --fast (or --no-kernel, --no-commitments) skips them and reports PARTIAL, never PASS
+  --expect-sha256 "${EXPECTED_SHA:?Set EXPECTED_SHA to the independently trusted registry digest}"
 ```
+
+The default includes kernel replay and recomputation of commitments. Skipping either with `--no-kernel`,
+`--no-commitments` or `--fast` yields PARTIAL at best.
 It fails if the statement list changed (drift), if a statement's commitment differs from the stamped one, or if the
 kernel rejects a module. Against tampering keep your own copy of `oscint_check.py` whose SHA-256 is the one in the
 release notes, and pin the commit hash, not the tag.

@@ -4,34 +4,41 @@ SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
 SPDX-License-Identifier: CC-BY-4.0
 -->
 
-# Applications
+# Applications of oscillatory integrals and dispersive bounds
 
-What OscInt's verified decay estimates are for. Each entry is marked **demonstrated in this repo** (with the file that
-does it, compiled by `make quick` or the consumer CI job) or **proposed** (a use we expect to work but have not built;
-it says what is missing). A demonstration uses only `import OscInt.API` and Mathlib, so its hypotheses are discharged
-in Lean; numerics in `numerics/` are tooling and are never cited as evidence.
+**Demonstrated** identifies a mathematical result or a compiled example. **Proposed** identifies a step
+that still needs justification. A device interpretation also requires evidence that the measured system
+satisfies the model. The [status table](STATUS.md) records the machine checks. Statement fidelity has
+been reviewed by AI referees, not yet by a human expert.
 
-Entries marked **[v0.7.0]** use theorems of batches PA, KL, FR, VC2 and HW, which are new in release v0.7.0.
+See [which theorem to use](which-theorem.md) for assumptions and [the numerical example](researcher-quickstart.md)
+for a decision at one time. Version labels indicate the first release containing the relevant statements.
 
 ## Lattice and photonic dispersion; discrete Schrödinger and quantum walks
 - **Dispersive decay of the 2D lattice Schrödinger group**, `|K(t, x)| ≤ C t^{-2/3}` uniformly in `x ∈ ℤ²`, sharp on the
   diagonal: statements T6, T6L (`OscInt/Statements/Global.lean`), **demonstrated** (proved; `docs/STATUS.md`) with the
   ℓ¹ → ℓ^∞ estimate for finitely supported data in `examples/consumer/ConsumerLattice.lean` (free discrete Laplacian,
   `t ≥ 1`; a potential is not covered).
-  The 2D kernel factorises into two 1D Bessel kernels, so T6 and T6L are classical and do not show that the global
-  theorems reach non-separable symbols (`docs/prior_art.md`, "Lattice kernels"); a non-separable model is **proposed**
-  (session-7 batch VV).
-- **Arccos-type dispersion relations** `arccos(a cos x + b cos y)`, `|a| + |b| < 1`: non-stationary decay uniform over
-  a compact set of parameters, **demonstrated** (`examples/consumer/ConsumerLocal.lean`, FE-S2.1L). Physical models: the
+  The 2D kernel factorises into two 1D Bessel kernels.
+- **[v0.8.0] Anisotropic triangular lattice**, a nonseparable phase for nonzero coupling. **Demonstrated**
+  by [K2-U and K2-D](../OscInt/Statements/TriangularDecay.lean). At fixed coupling, the upper rate holds at
+  every site. For each sufficiently large time a site attains the matching order. The
+  [crossover estimate](../OscInt/Statements/TriangularCrossover.lean) is uniform near the two nonzero
+  exceptional couplings. These existence results alone do not set a numerical detector threshold.
+- **[v0.8.0] Finite-range lattice propagation.** **Demonstrated** by [PROP-P and PROP-U](../OscInt/Statements/FiniteRangePropagation.lean).
+  For Hermitian hopping on the infinite lattice, separate the Taylor truncation error from the perturbation
+  caused by changing time or hopping coefficients. Finite-range coupling does not impose a finite boundary.
+  The [later chain examples](README.md#beyond-v080) have fixed inputs, times and sites.
+- **Arccos-type dispersion relations** `arccos(a cos x + b cos y)`, `|a| + |b| < 1`: non-stationary decay under a gradient lower bound, uniform over
+  a compact set of parameters in that region, **demonstrated** (`examples/consumer/ConsumerLocal.lean`, FE-S2.1L). Physical models: the
   2D quantum walks of Watabe, Kobayashi, Katori and Konno (Phys. Rev. A 77, 062331 (2008), eq. (7); the Grover walk at
   p = 1/2) have `cos ω = −(p cos x + q cos y)` with `p + q = 1`, the boundary case `|a| + |b| = 1`, where the phase is not
   smooth at two points; and the 2D Yee scheme is `arccos(1 − 2S² + S²(cos x + cos y))` (`docs/prereg/2026-11-09-CENSUS-spec.md`
-  §3). For `|a| + |b| < 1` with no constant term, no physical model has been verified (an earlier version of this entry
-  named split-step walks and photonic lattices without a checked source; logged sweep
-  `review/2026-11-09-CENSUS-prior-art-sweep.md`). The global `t^{-2/3}` bound for one fixed `(a, b)` follows from GD once
-  the classification (four D4 points at `(±π/2, ±π/2)`, folds elsewhere; numerically confirmed by a grid method,
-  `numerics/results-classify-2026-11-08.txt`, which cannot see sub-grid cusps, lessons 43; re-examined by the census,
-  model M11) is discharged in Lean: **proposed**. Uniformly over `(a, b)`: needs a family D4 statement, **proposed** (open analysis).
+  §3). The [census specification](prereg/2026-11-09-CENSUS-spec.md) distinguishes those models
+  from M11, the test case `(a,b) = (1/2,3/10)` with no verified physical interpretation.
+  The [exploratory grid](../numerics/results-classify-2026-11-08.txt) cannot exclude sub-grid cusps.
+  Applying GD to M11 would require a proof of the critical-point classification. This remains
+  **proposed**. No uniform classification over `|a| + |b| < 1` follows.
 - **Single-photon transition probabilities on a cosine-band photonic lattice** (for example a synthetic orbital-angular-momentum lattice): every single-site probability is at most `min(1, b(2κt))²`, with `b` the T0E envelope divided by `2π`, nontrivial for `2κt ≥ 519` (machine-checked threshold), **demonstrated** (`examples/consumer/ConsumerPhotonLattice.lean`; the identification of the amplitude with the physical model is a paper step, `review/2026-11-10-external-followup-answers.md`). With T0E′ (batch LE2, machine-checked) the envelope becomes `(C*/(2π)) (2κt)^{−1/3}` with `C*/(2π) = 1.54730… < 1.548`, below 1 for every `2κt ≥ 4`: **demonstrated** in the same file (`amp_le_cubeRoot`, `amp_cubeRoot_lt_one`). Loss, input/output coupling and control are not covered; finite rings and chains are the next entry.
 - **[v0.7.0] Finite devices: a ring of `N` sites and an open chain of `M` sites** (batch FR, one dimension): the ring
   kernel and the chain kernel are the propagators (FR-K, FR-U, FC-K, FC-U), the ring kernel is the line kernel summed
@@ -60,10 +67,12 @@ Entries marked **[v0.7.0]** use theorems of batches PA, KL, FR, VC2 and HW, whic
   phase `−(1 + κ₁² + κ₂²)^{1/2}`, Hessian determinant `(1 + |κ|²)^{−2}` computed in Lean; the physics reduction is a paper
   step, `review/2026-11-10-external-followup-answers.md`). No damping, nonlinear, kinetic, control or explicit-constant
   claim.
-- **Phase mixing of free streaming** (the linear core of Landau damping), two-dimensional velocity: each density Fourier
-  mode decays faster than any power of `t`, uniformly over velocity profiles supported in a fixed compact set with a fixed `C^N` budget, and wave vectors
-  bounded away from 0: **demonstrated** (`examples/consumer/ConsumerPhaseMixing.lean`, FE-S2.1). Self-consistent fields
-  (Vlasov–Poisson), Landau damping rates and three-dimensional velocities are **proposed** (ROADMAP I3).
+- **Phase mixing for free streaming.** For each fixed order $N$, the density mode is bounded by
+  $C M t^{-N}$ for $t\ge1$. Here $M$ bounds the velocity profile and its derivatives through order $N$,
+  support lies in a fixed compact set in two dimensions, and the wave vector is bounded away from zero.
+  Decay faster than every power requires such control at every order. The constant may depend on $N$.
+  **Demonstrated** in [ConsumerPhaseMixing](../examples/consumer/ConsumerPhaseMixing.lean) (FE-S2.1).
+  Self-consistent fields, Landau damping rates and three-dimensional velocities remain **proposed**.
 - **Whistler waves at the inflection of the parallel branch** `ω ∝ k²/(1 + k²)` (cold plasma, frozen background): a
   packet band-limited to `ck/ω_pe ∈ [1/2, 2/3]`, which contains the inflection `1/√3`, satisfies
   `‖E(τ, ζ)‖ ≤ 18 (43740 τ/28561)^{−1/3} (|A(2/3)| + ∫|A′|)` uniformly in the position `ζ`: **demonstrated**
@@ -83,7 +92,9 @@ Entries marked **[v0.7.0]** use theorems of batches PA, KL, FR, VC2 and HW, whic
   `foldCrit_fold_bite`).
 - **Umbilic caustics (D4)**: the uniform `t^{-2/3}` bound and the exact leading term with constant
   `Γ(1/3)²/(√3 |Disc|^{1/6})` for `Disc < 0` and `Γ(1/3)²/Disc^{1/6}` for `Disc > 0`, **demonstrated** (`OscInt.API.d4LimitClosedForm`, F2; `examples/consumer/ConsumerFormula.lean`).
-  The limit also holds uniformly over C²-totally bounded families of amplitudes (S4.2U) and over linear offsets
+  The [limit](../OscInt/Statements/D4Limit.lean) assumes a C⁴ phase with value, gradient and Hessian zero at the origin,
+  a nonzero cubic discriminant and a C² amplitude supported sufficiently close to the origin.
+  It also holds uniformly over C²-totally bounded families of amplitudes (S4.2U) and over linear offsets
   `y·κ` with `‖y‖ ≤ R`, not multiplied by `t` (S4.2O); S4.2O is **demonstrated** along offsets that change with `t`
   (`examples/consumer/ConsumerD4Uniform.lean`). No rate of convergence is stated.
 - **Diffraction integrals with explicit error bars**: **proposed**; needs explicit constants (`docs/constants.md`:
@@ -91,18 +102,21 @@ Entries marked **[v0.7.0]** use theorems of batches PA, KL, FR, VC2 and HW, whic
   "Session-7 order", item 1, where it is called P6).
 
 ## Radar / SAR and seismic imaging
-- **Stationary-phase steps** in range-Doppler and migration formulas (replacing an integral by its stationary-phase
-  value with an error term): the **bounds** `O(m^{-1})` uniformly over the linear term are available (S2.2, FE-S2.2l);
-  the **leading term** with an `O(m^{-2})` remainder, which these steps actually use, is **proposed** (draft
-  `docs/design/leading-term.md`; pre-registered numerics `numerics/results-spleading-2026-11-08.txt`).
+- **Stationary phase.** The [two-dimensional bound](../OscInt/Statements/StationaryPhase.lean)
+  $O(m^{-1})$ holds uniformly for a compact set of linear terms when every corresponding critical
+  point on the specified support set is nondegenerate, under the smoothness assumptions of S2.2.
+  A two-dimensional leading term with $O(m^{-2})$ remainder is [proposed](design/leading-term.md).
+  The [quadratic leading term](which-theorem.md#quadratic-stationary-phase-with-a-leading-term)
+  in v0.8.0 is one-dimensional.
 
 ## Numerical-PDE error analysis
-- **Decay estimates for semi-discrete schemes** (dispersive decay of a finite-difference Schrödinger or wave equation
-  on a grid is exactly a lattice kernel bound like T6): proved for the free Laplacian on ℤ^d (TdE′ for the kernel,
-  batch LS for solutions on ℓ²(ℤ^d); `docs/STATUS.md`) and, since v0.7.0, on a ring or an open chain in one dimension
-  (batch FR, above); **proposed** for other symbols; each new symbol needs its
-  classification discharged (the Lean side starts from the rows "Periodic integrals over `[−π, π]²`" and "The 2D
-  lattice Laplacian" of `docs/cookbook.md`).
+
+- **Dispersion and finite-size error.** On $\mathbb Z^d$, use TdE′ for the separable kernel
+  and [LS-D](../OscInt/Statements/LatticeGroup.lean) for solutions with summable data.
+  For the triangular lattice see K2 above. On a ring or open chain,
+  [FR-P and FC-P](../OscInt/Statements/FiniteRing.lean) control the difference from the infinite-line
+  kernel. They give no general long-time decay on a fixed finite system. For example, on a one-site ring
+  the only Fourier mode is constant and the kernel has modulus one at all times.
 - **[v0.7.0] Sampling error of a periodic analytic integrand** (the trapezoidal rule, which for a periodic function is the
   rectangle rule): for `v` 2π-periodic, analytic and bounded by `M` on the strip `|Im z| < a`, the `N`-point sum
   differs from `∫_0^{2π} v` by at most `4πM / (e^{aN} − 1)` (PA-T), and `|∫_0^{2π} v(θ) e^{−ikθ} dθ| ≤ 2π M e^{−a|k|}`
@@ -125,9 +139,9 @@ Entries marked **[v0.7.0]** use theorems of batches PA, KL, FR, VC2 and HW, whic
   **demonstrated** for a linear phase (`examples/consumer/ConsumerKusminLandau.lean`). The second- and
   third-derivative tests for sums are not stated.
 
-## Verified reference targets for AI theorem provers
+## Machine-checked reference targets for AI theorem provers
 - Every statement in `stamps/statements.json` is a frozen, reviewed `Prop` with a commitment (SHA-256 of its
-  definitional closure). All 86 have a proof with the status "machine-checked as stated" in `docs/STATUS.md`, which gives
+  definitional closure). All 137 in this tree have the status "machine-checked as stated" in [the status table](STATUS.md), which gives
   each one's replay record and what it rests on (updated 2026-11-19: the four batch-LS statements, the exception
   noted here on 2026-11-13, were proved on 2026-11-14). The `Challenge/` files are the same statements with `sorry`
   proofs, accepted by `lake comparator` only for a proof whose statement matches. **Demonstrated** as a mechanism

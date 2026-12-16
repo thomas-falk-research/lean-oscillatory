@@ -6,12 +6,14 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Which theorem do I use?
 
-A decision tree for a user with a concrete oscillatory integral. Every name below is a theorem whose type is a frozen
-statement (`stamps/statements.json`, `docs/STATUS.md` for its status); `import OscInt.API` exposes all of them. The
-copy-paste recipes are in `docs/cookbook.md`; the machine-readable index is `docs/api.json`.
+Choose by the phase, domain and observable. The [registry](../stamps/statements.json) connects each label to
+its statement and proving theorem. Import `OscInt.API` and consult the [cookbook](cookbook.md),
+[API index](api.json) and [review evidence](STATUS.md).
+The [researcher example](researcher-quickstart.md) shows how a bound on an integral becomes a bound on a solution.
 
-Release note: the 21 theorems of batches PA, KL, FR, VC2 and HW, marked **[v0.7.0]** below, are new in release
-v0.7.0; a project pinned to v0.6.0 or earlier does not have them.
+The labels marked **[v0.7.0]** first appeared in that release. The quadratic remainder, triangular lattice and
+finite-range hopping results below require **v0.8.0** or later.
+See [subsequent additions](README.md#beyond-v080) for weighted tails and two specific chain models.
 
 Conventions used by every two-dimensional front end: points of the plane are `ℝ × ℝ` with Mathlib's **max norm**
 (`‖(x, y)‖ = max |x| |y|`, so `Metric.closedBall 0 r` is a square); the integral is written out,
@@ -21,10 +23,19 @@ Conventions used by every two-dimensional front end: points of the plane are `�
 amplitude with compact support). Dimension two only; `EuclideanSpace ℝ (Fin n)` is not covered yet.
 
 ## 1. One variable
-`∫_a^b e^{iλφ(x)} ψ(x) dx` with `|φ^{(k)}| ≥ 1` on `[a, b]` (k = 1 with φ′ monotone, k = 2, k = 3):
-`OscInt.vanDerCorput_one/two/three` (S1; constants 3, 8, 18). For any k ≥ 2, with a linear term `p x` added to the
-phase and the derivatives given as a chain `D₀, …, D_k`: `OscInt.API.vdCk` (S1.k; constant 5·2^{k−1} − 2, bound
-`c_k μ^{−1/k}`).
+
+For [van der Corput with amplitude](../OscInt/Statements/VanDerCorput.lean), check `AmplitudeOn`.
+The amplitude is continuous on $[a,b]$, differentiable on the interior, with integrable derivative.
+Every bound here includes the factor $V=|\psi(b)|+\int_a^b|\psi'(x)|\,dx$.
+
+- For the first derivative, S1.1 uses the derivative of the **whole phase**. Under its regularity
+  hypotheses, monotonicity and a lower bound $\nu>0$ on its absolute value give $3V/\nu$.
+  Adding a linear term may destroy that lower bound.
+- For $k\ge2$ use [S1.k](../OscInt/Statements/Cusp.lean), `OscInt.API.vdCk`.
+  With the required derivative chain and $|\phi^{(k)}|\ge\mu>0$ on $(a,b)$, the integral of
+  $e^{i(\phi(x)+px)}\psi(x)$ over $[a,b]$ is bounded in modulus by
+  $(5\cdot 2^{k-1}-2)\mu^{-1/k}V$ for every real $p$.
+  S1.2 and S1.3 give constants 8 and 18 respectively.
 
 For k = 2 there is a smaller constant (batch VC2, **[v0.7.0]**):
 - `OscInt.API.secondDerivSevenHalves` (VC2-K): as S1.2 with 7/2 in place of 8, with a linear term `p x`:
@@ -39,6 +50,22 @@ For k = 2 there is a smaller constant (batch VC2, **[v0.7.0]**):
 
 Worked example: `examples/consumer/ConsumerSecondDerivSharp.lean`.
 
+### Quadratic stationary phase with a leading term
+
+For $\int_{\mathbb R} g(u)e^{i\lambda u^2/2}\,du$ with $\lambda>0$, check
+[`SplAmplitude`](../OscInt/Statements/StationaryLeading.lean). The complex amplitude has three successive
+derivatives at every point and all four functions are integrable. Subtract
+$g(0)\sqrt{2\pi/\lambda}\,e^{i\pi/4}$. The error is at most $C\lVert g'''\rVert_1\lambda^{-3/2}$.
+
+- For a simple bound use SPL-K, `OscInt.API.stationaryLeadingSevenEighths`, with $C=7/8$.
+- For a tighter rational bound use [SPLX-K](../OscInt/Statements/StationaryLeadingExtremum.lean),
+  `OscInt.API.stationaryLeadingTight`, with $C=36098699949901/50000000000000$.
+- To discuss optimality, SPLX-B identifies the least constant over the whole amplitude class.
+  SPLX-M and SPLX-V concern the maximisers and maximum of the auxiliary kernel's modulus.
+  They do not establish that a given amplitude attains the bound.
+
+[Compiled example](../examples/consumer/ConsumerStationaryLeading.lean)
+
 ## 2. Two variables: first classify the points of the amplitude's support
 For your phase Ψ (smooth on an open set `U` containing the compact support `K` of the amplitude) and the linear terms
 `L` you need, classify each point `k ∈ K`:
@@ -50,10 +77,17 @@ For your phase Ψ (smooth on an open set `U` containing the compact support `K` 
 - **cusp (A3)**: Hessian of rank one with kernel vector `v`, `D³Ψ[v, v, v] = 0` and a nonzero reduced quartic
   (`IsA3Point Ψ k₀`; `IsStableA3Point` adds the coupling condition D³Ψ[v, v, w] ≠ 0). Only a **local** bound exists
   (row below); global assembly with A3 points is not yet available (ROADMAP I3);
-- anything else (D₅, A₄, …): **not covered**; open an issue (template "my phase doesn't fit a statement").
+- for other singularities, check the hypotheses of [K2-L](../OscInt/Statements/TriangularDecay.lean)
+  on the reduced phase. A singularity label alone does not establish those hypotheses.
 `numerics/src/bin/classify.rs` classifies the points of the lattice Laplacian and of arccos dispersion relations numerically (tooling only; a command-line classifier for user phases is open, ROADMAP §5).
 
-Then pick by what you need:
+For a [D4 leading term](../OscInt/Statements/D4Limit.lean), centre the critical point at zero.
+Require a $C^4$ phase with $\phi(0)=0$, $D\phi(0)=0$, zero Hessian and nonzero cubic discriminant,
+and a $C^2$ amplitude supported sufficiently close to zero. A constant phase shift contributes
+$e^{it\phi(0)}$ and must be removed before taking this limit. The decay bound on the modulus is
+insensitive to that shift.
+
+Choose the estimate according to which linear terms occur.
 
 | You have | You need the bound for | Use | Rate |
 |---|---|---|---|
@@ -116,6 +150,35 @@ The Hadamard walk on the line (batch HW, **[v0.7.0]**; Hadamard coin only, time 
 states). Upper bounds only; the constants are not sharp (§6). Worked example:
 `examples/consumer/ConsumerHadamardWalk.lean`.
 
+### Anisotropic triangular lattice
+
+Take $\cos k_1+\cos k_2+\alpha\cos(k_1+k_2)$ with the unnormalised integral over $[-\pi,\pi]^2$.
+The [TRI results](../OscInt/Statements/TriangularAniso.lean) classify the phase for nonzero coupling.
+For the [fixed-coupling decay estimates](../OscInt/Statements/TriangularDecay.lean), including zero,
+the rate is $2/3$ at $\alpha=0,\pm1/(2\sqrt{2})$ and $3/4$ otherwise.
+
+- K2-U, `OscInt.API.triDecayUpper`, bounds every site for every real $t\ge1$.
+- K2-D, `OscInt.API.triDecayLower`, gives a matching lower bound at **some** site for each
+  sufficiently large time. The site may depend on time. Both estimates allow constants depending on $\alpha$.
+- If the coupling varies near either **nonzero** exceptional value, use
+  [A5U](../OscInt/Statements/TriangularCrossover.lean), `OscInt.API.triCrossoverUpper`.
+  This uniform upper estimate does not supply a matching uniform lower estimate.
+
+### Finite-range hopping on an infinite lattice
+
+For $u'=iHu$ on $\ell^2(\mathbb Z^d)$, [FRG-E](../OscInt/Statements/FiniteRange.lean) gives existence
+and uniqueness for a finite set of offsets. Check Hermitian symmetry separately for FRG-N (norm conservation)
+and the error bounds below. With the convention $i u'=H_{\rm phys}u$, use $H=-H_{\rm phys}$.
+
+| Question | Choose | Scope |
+|---|---|---|
+| What can a single site read? | [PROP-P](../OscInt/Statements/FiniteRangePropagation.lean) | Taylor enclosures for the complex value, modulus and squared modulus |
+| What if time or hopping coefficients change? | PROP-U | Two Hermitian hoppings on the same offsets, with the same initial datum |
+| How accurate is polynomial propagation? | [CHEB-E](../OscInt/Statements/ChebPropagation.lean) | Error in the full $\ell^2$ norm |
+| Can a walk be split into two shorter ones? | [SPLIT-T and RES-M](../OscInt/Statements/SplitTaylor.lean) | Half-depth identity and a moment bound for a single-site Taylor remainder with unit point input |
+
+HOP-E is a theorem. The experimental `hop-entry` checker remains [gated](acceptance/README.md).
+
 ## 4. Families of phases
 Phases depending on a parameter in a compact set `S` of a normed space, smooth jointly on `V ×ˢ U`:
 `nonStationaryLocal`, `stationaryPhaseLocal`, `foldLocal`; C10 `familyCk_of_uncurry` converts joint smoothness to the
@@ -174,6 +237,9 @@ is below the trivial bound that the source names.
 The two-dimensional local and global theorems of §2 have existential constants only.
 
 ## 7. Not (yet) covered
-Dimension `n ≥ 3` (except the separable lattice kernels of §3); vector-valued (matrix) amplitudes for the local theorems (the global ones are covered: GD-C-V, GD-V, GD-F-V, GD-N-V); global decay with cusp points, and higher singularities; leading terms of nondegenerate
-stationary phase (draft: `docs/design/leading-term.md`); explicit constants for the two-dimensional local and global
-theorems (`docs/constants.md`; the explicit constants that exist are in §6).
+The general local theory here covers phases in one or two dimensions. The higher-dimensional lattice
+results have their own hypotheses. Vector-valued amplitudes are supported in the global GD theorems,
+with no corresponding general local API. The triangular-lattice results do not give a global theorem for
+arbitrary phases containing cusps or higher singularities. For general two-dimensional nondegenerate
+stationary phase, distinguish the available decay bound from a [proposed leading term](design/leading-term.md).
+[Explicit constants for S2.2 and S3](constants.md) remain exploratory.
