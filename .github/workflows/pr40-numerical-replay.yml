@@ -8,7 +8,7 @@ permissions:
   contents: read
 env:
   OPENBLAS_CORETYPE: Haswell
-  NPY_DISABLE_CPU_FEATURES: AVX512F
+  NPY_DISABLE_CPU_FEATURES: X86_V4,AVX512_ICL,AVX512_SPR
   OPENBLAS_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
@@ -28,13 +28,14 @@ jobs:
           grep -q ' avx2 ' /proc/cpuinfo
       - name: Replay on CPython 3.14.4 and Debian 13
         run: |
-          docker pull python:3.14.4-slim-trixie
+          docker pull python:3.14.4-slim-trixie@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
           docker run --rm -i -v "$PWD:/source:ro" -w /source \
             -e OPENBLAS_NUM_THREADS -e OPENBLAS_CORETYPE -e NPY_DISABLE_CPU_FEATURES \
-            -e OMP_NUM_THREADS -e PYTHONDONTWRITEBYTECODE python:3.14.4-slim-trixie bash -se <<'EOF'
+            -e OMP_NUM_THREADS -e PYTHONDONTWRITEBYTECODE python:3.14.4-slim-trixie@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 bash -se <<'EOF'
           apt-get update -qq
           apt-get install -y --no-install-recommends make
           python -m pip install --no-cache-dir -r experiments/sideband-fronts/requirements.txt
+          python -c "import numpy as np; np.show_runtime()"
           cd experiments/oscint-field
           python -B - <<'PY'
           from oscint_field.inputs import read
