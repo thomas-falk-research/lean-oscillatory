@@ -13,30 +13,6 @@ env:
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 jobs:
-  numerical:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 100
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.14.4'
-      - name: Prepare the pinned numerical dependencies
-        run: |
-          python -m pip install -r experiments/sideband-fronts/requirements.txt
-          python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
-      - name: Check processing environment
-        run: |
-          lscpu | head -20
-          python -c 'import numpy; numpy.show_runtime()'
-      - name: Replay all numerical studies and capture native library diagnostics
-        run: |
-          ulimit -s 65536
-          export PYTHONFAULTHANDLER=1 OPENBLAS_VERBOSE=2
-          make research-check PYTHON=python
   station-probe:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -52,144 +28,47 @@ jobs:
         run: |
           python -m pip install -r experiments/sideband-fronts/requirements.txt
           python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
-      - name: Compare frozen station results on AVX2 kernels
+      - name: Compare unmodified station run under x86 CPU dispatch options
         working-directory: experiments/oscint-field
+        shell: bash
         run: |
-          export PYTHONPATH="$PWD:$GITHUB_WORKSPACE/python" OPENBLAS_VERBOSE=2
-          ulimit -s 65536
-          for core in Haswell Zen; do
-            echo "$core"
-            folder="$RUNNER_TEMP/$core"
+          export PYTHONPATH="$GITHUB_WORKSPACE/python" OPENBLAS_VERBOSE=2
+          ulimit -c 0
+          lscpu | head -20
+          python -m pip install threadpoolctl
+          python -c 'import numpy; numpy.show_runtime()'
+          test_stations() {
+            local folder="$RUNNER_TEMP/$1"
+            echo "Trial $1"
+            shift
             mkdir "$folder"
-            if OPENBLAS_CORETYPE="$core" python -X faulthandler notes/frozen/stations.py "$folder"; then
-              for file in "$folder"/*; do
-                cmp "evidence/$(basename "$file")" "$file" || diff -u "evidence/$(basename "$file")" "$file" | head -12 || true
-              done
-              if cmp -s evidence/stations.json "$folder/stations.json"; then echo "matched $core"; fi
-            fi
-          done
-  controls:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - name: Release-pin recovery under restrictive umask
-        run: |
-          umask 077
-          python3 -I tools/test_release_pins.py
-  detector:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.14.4'
-      - name: Prepare the pinned numerical dependencies
-        run: |
-          python -m pip install -r experiments/sideband-fronts/requirements.txt
-          python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
-      - name: Python checker with Arb comparisons
-        if: always()
-        run: |
-          cd python
-          python -c 'import flint'
-          python -m unittest -v tests.test_cert
-      - name: Recompute detector plans, controls and reports
-        if: always()
-        working-directory: experiments/detector-planner
-        run: |
-          sha256sum -c --quiet MANIFEST.sha256
-          python campaign.py "$RUNNER_TEMP/campaign" --workers 3
-          python controls.py "$RUNNER_TEMP/campaign/controls.json"
-          for n in campaign.jsonl campaign-summary.json controls.json; do
-            cmp "evidence/$n" "$RUNNER_TEMP/campaign/$n"
-          done
-          for r in examples/*.json; do
-            python planner.py "$r" > "$RUNNER_TEMP/report.json"
-            python verify.py "$r" "$RUNNER_TEMP/report.json"
-          done
-          python planner.py examples/contrast.json --counts 60 60 > "$RUNNER_TEMP/classified.json"
-          python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["observed_label"]=="A" else 1)' "$RUNNER_TEMP/classified.json"
-          echo "FLINT_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        if: always()
-        with:
-          python-version: '3.12'
-      - name: Repeat the detector diagnostics with the original data
-        if: always()
-        working-directory: experiments/detector-planner
-        run: |
-          python -m pip install numpy==2.3.5 openpyxl==3.1.5 reportlab==4.4.9 pillow
-          sudo apt-get update -qq
-          sudo apt-get install -y poppler-utils
-          curl -fsSL --retry 3 --max-time 90 -o "$RUNNER_TEMP/book.xlsx" https://ndownloader.figshare.com/files/43196979
-          echo "b24a9063fdd7f3d8c0ae7f02def5b0b460dd2b4221c03ee16501b67cbd10b2f9  $RUNNER_TEMP/book.xlsx" | sha256sum -c -
-          python published.py "$RUNNER_TEMP/book.xlsx" "$RUNNER_TEMP/published.json" --flint-python "$FLINT_PYTHON"
-          python plot_residuals.py "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/array-residuals.png"
-          python challenge.py "$RUNNER_TEMP/campaign" --workers 3
-          cmp evidence/published.json "$RUNNER_TEMP/published.json"
-          cmp evidence/challenge.json "$RUNNER_TEMP/campaign/challenge.json"
-          python - "$RUNNER_TEMP" <<'PY'
-          from PIL import Image,ImageChops
+            if "$@" notes/frozen/stations.py "$folder" > "$folder.log"; then
+              python - "$folder" <<'PY'
           from pathlib import Path
-          import json,sys
-          e=Path('evidence')
-          i,j=[Image.open(p/'array-residuals.png').convert('RGB') for p in [e,Path(sys.argv[1])]]
-          assert i.size==j.size
-          print('Raster difference bounds',ImageChops.difference(i,j).getbbox())
-          rows=[(r,c) for r in json.loads((e/'published.json').read_text())['runs'] for c in r['indices']]
-          n=k=total=0
-          for t,(r,c) in enumerate(rows):
-              m={a['detector_one_based']:a for a in r['all_port_misses'] if a['column_index']==c}
-              for d in range(11):
-                  xy=(round(135/72*(110+54*d+4)),round(135/72*(422-303+30*t-4)))
-                  a,b=i.getpixel(xy),j.getpixel(xy)
-                  assert a==b,(a,b,t,d)
-                  assert (a!=(238,242,241))==(d+1 in m)
-                  if d+1 in m:
-                      q=m[d+1]
-                      assert (a[0]>a[2]) == (q['measured']>q['physical_ticks'][1]/1e8)
-                      n+=1
-                  k+=r.get('detector_one_based')==d+1
-                  total+=1
-          print('matching cells',total,'misses',n,'chosen',k)
-          assert (total,n,k)==(88,49,6)
+          import csv,sys
+          for path in sorted(Path(sys.argv[1]).glob("*")):
+              old=Path('evidence')/path.name
+              if old.read_bytes()==path.read_bytes():
+                  print('EXACT',path.name)
+              elif path.suffix=='.csv':
+                  a=list(csv.reader(old.open()))
+                  b=list(csv.reader(path.open()))
+                  assert len(a)==len(b) and a[0]==b[0] and all(x[0]==y[0] for x,y in zip(a,b))
+                  print(path.name, 'max abs',max(abs(float(c)-float(d)) for x,y in zip(a[1:],b[1:]) for c,d in zip(x[1:],y[1:])))
+              else: print('diff',path.name)
           PY
-          pdftoppm -v
-          sha256sum "$RUNNER_TEMP/array-residuals.png" evidence/array-residuals.png
-          if ! cmp evidence/array-residuals.png "$RUNNER_TEMP/array-residuals.png"; then
-            echo "Rechecking platform-specific rasterization with alternate font sets"
-            sudo apt-get install -y --no-install-recommends fonts-liberation fonts-liberation2 fonts-urw-base35
-            for font in /usr/share/fonts/truetype/liberation /usr/share/fonts/truetype/liberation2 /usr/share/fonts/opentype/urw-base35; do
-              echo "$font"
-              printf '<fontconfig><dir>%s</dir><cachedir>%s</cachedir></fontconfig>\n' "$font" "$RUNNER_TEMP" > "$RUNNER_TEMP/fonts.conf"
-              FONTCONFIG_FILE="$RUNNER_TEMP/fonts.conf" python plot_residuals.py "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/probe.png"
-              sha256sum "$RUNNER_TEMP/probe.png"
-              if cmp evidence/array-residuals.png "$RUNNER_TEMP/probe.png"; then echo "matched reference with $font"; break; fi
-            done
-          fi
-  detector-lean:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - uses: ./.github/actions/setup-lean
-      - name: Replay the independent detector lemmas
-        run: |
-          set -euo pipefail
-          export OSCINT_CHECKOUT="$PWD"
-          cd experiments/detector-planner
-          bash check-lean.sh "$RUNNER_TEMP/proof" 2>&1 | tee "$RUNNER_TEMP/checkers.txt"
-          grep -q '^con-leche: accepted' "$RUNNER_TEMP/checkers.txt"
-          cmp evidence/export.sha256 "$RUNNER_TEMP/proof/export.sha256"
-          cmp evidence/axioms.txt "$RUNNER_TEMP/proof/axioms.txt"
+            else
+              echo "Station trial failed"
+            fi
+          }
+          test_stations auto env -u OPENBLAS_CORETYPE python
+          test_stations AVX2 env -u NPY_DISABLE_CPU_FEATURES python
+          test_stations generic env OPENBLAS_CORETYPE=Sandybridge python
+          for factor in 10 25 50 75 100 125 150 200; do
+            test_stations factor"$factor" env OPENBLAS_BLOCK_FACTOR="$factor" python
+          done
+          test_stations memory env MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=8192 python
+          test_stations align env PYTHONMALLOC=malloc python
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-user
+          test_stations cpu env -u OPENBLAS_CORETYPE -u NPY_DISABLE_CPU_FEATURES qemu-x86_64 -cpu Haswell-v4 "$(command -v python)"
