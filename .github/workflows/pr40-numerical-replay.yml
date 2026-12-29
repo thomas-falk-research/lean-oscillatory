@@ -8,54 +8,39 @@ permissions:
   contents: read
 env:
   OPENBLAS_CORETYPE: Haswell
-  NPY_DISABLE_CPU_FEATURES: X86_V4,AVX512_ICL,AVX512_SPR
+  NPY_DISABLE_CPU_FEATURES: AVX512F
   OPENBLAS_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 jobs:
-  figure:
+  detector-full:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - name: Compare detector plot across Linux PDF rasterizers
-        working-directory: experiments/detector-planner
+      - uses: ./.github/actions/setup-lean
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.4'
+      - name: Prepare exact arithmetic
         run: |
-          python -m pip install reportlab==4.4.9 pillow
+          python -m pip install python-flint==0.9.0
+          echo "FLINT_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.16'
+      - name: Reproduce every detector file including the PNG and proof
+        run: |
+          set -euo pipefail
+          export OSCINT_CHECKOUT="$PWD" ANALYSIS_PYTHON="$(command -v python)" PLACEMENT_WORKERS=3
+          export WAVEGUIDE_BOOK="$RUNNER_TEMP/book.xlsx"
+          cd experiments/detector-planner
+          python -m pip install numpy==2.3.5 openpyxl==3.1.5 reportlab==4.4.9
           sudo apt-get update -qq
-          sudo apt-get install -y poppler-utils
-          mkdir "$RUNNER_TEMP/plot"
-          cp evidence/array-residuals.png "$RUNNER_TEMP/plot/expected.png"
-          python - <<'PY'
-          from pathlib import Path
-          import json,os,shutil
-          from unittest.mock import patch
-          import plot_residuals as p
-          from reportlab.graphics import renderPDF
-          pdf=renderPDF.drawToFile
-          def capture(fig,name):
-              pdf(fig,name)
-              shutil.copy(name,Path(os.environ['RUNNER_TEMP'])/'plot'/'graph.pdf')
-          with patch.object(renderPDF,'drawToFile',capture):
-              p.make_plot(json.loads(Path('evidence/published.json').read_text()),Path(os.environ['RUNNER_TEMP'])/'runner.png')
-          PY
-          cd "$RUNNER_TEMP"
-          for os in debian:trixie-slim ubuntu:26.04 ubuntu:24.04 ubuntu:22.04; do
-            echo "$os"
-            docker run --rm -i -v "$PWD/plot:/input:ro" -w /tmp "$os" bash -se <<'EOF'
-          export DEBIAN_FRONTEND=noninteractive
-          apt-get update -qq
-          apt-get install -y --no-install-recommends poppler-utils fonts-liberation > /tmp/install.log
-          for fonts in liberation fonts-dejavu-core fonts-urw-base35; do
-            echo "$fonts"
-            if [ "$fonts" != liberation ]; then apt-get install -y --no-install-recommends "$fonts" >> /tmp/install.log; fi
-            pdffonts -subst /input/graph.pdf
-            pdftoppm -r 135 -singlefile -png /input/graph.pdf test
-            sha256sum test.png
-            if cmp -s /input/expected.png test.png; then echo "IDENTICAL PNG"; exit 0; fi
-          done
-          EOF
-          done
+          sudo apt-get install -y --no-install-recommends poppler-utils fonts-liberation fonts-dejavu-core fonts-urw-base35
+          curl -fsSL --retry 3 --max-time 90 -o "$WAVEGUIDE_BOOK" https://ndownloader.figshare.com/files/43196979
+          echo "b24a9063fdd7f3d8c0ae7f02def5b0b460dd2b4221c03ee16501b67cbd10b2f9  $WAVEGUIDE_BOOK" | sha256sum -c -
+          bash replay.sh
