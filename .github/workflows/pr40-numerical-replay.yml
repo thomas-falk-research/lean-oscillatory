@@ -21,15 +21,41 @@ jobs:
         with:
           persist-credentials: false
           ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
-        with:
-          python-version: '3.14.4'
       - name: Verify the host supports the tested Intel dispatch
         run: |
           lscpu | head -20
           grep -q 'GenuineIntel' /proc/cpuinfo || { echo 'Need an Intel runner for this NumPy build and archived BLAS dispatch'; exit 1; }
           grep -q ' avx2 ' /proc/cpuinfo
-      - name: Install the pinned numerical dependencies
-        run: python -m pip install -r experiments/sideband-fronts/requirements.txt
-      - name: Run the full numerical replay on the compatible CPU
-        run: make research-check PYTHON=python
+      - name: Replay on CPython 3.14.4 and Debian 13
+        run: |
+          docker pull python:3.14.4-slim-trixie
+          docker run --rm -i -v "$PWD:/source:ro" -w /source \
+            -e OPENBLAS_NUM_THREADS -e OPENBLAS_CORETYPE -e NPY_DISABLE_CPU_FEATURES \
+            -e OMP_NUM_THREADS -e PYTHONDONTWRITEBYTECODE python:3.14.4-slim-trixie bash -se <<'EOF'
+          apt-get update -qq
+          apt-get install -y --no-install-recommends make
+          python -m pip install --no-cache-dir -r experiments/sideband-fronts/requirements.txt
+          cd experiments/oscint-field
+          python -B - <<'PY'
+          from oscint_field.inputs import read
+          from oscint_field.fit import arrays
+          from scipy.signal import lombscargle
+          import numpy as np
+          from pathlib import Path
+          import platform,csv,io
+          p=read("examples/peg.json","examples/peg.csv")
+          t,y,s=arrays(p.train,p.center)
+          left,h=p.bands[0]
+          u=np.linspace(float(left),float(h),6001)
+          v=lombscargle(t,y,2*np.pi*u,weights=1/s**2,floating_mean=True,normalize=True)
+          orig=Path('evidence/scan.csv')
+          f=io.StringIO()
+          wr=csv.writer(f,lineterminator='\n')
+          wr.writerow(["cycles_per_day","explained_fraction"])
+          wr.writerows(zip(u,v))
+          x,w=np.loadtxt(orig,delimiter=',',skiprows=1).T
+          print('SCAN',platform.libc_ver(),np.__version__,'byte match',f.getvalue().encode()==orig.read_bytes(), 'grid',np.array_equal(x,u), 'count and largest residual',np.count_nonzero(w!=v),np.max(abs(w-v)), 'peaks',np.argmax(w),np.argmax(v))
+          PY
+          cd ../..
+          make research-check PYTHON=python
+          EOF
