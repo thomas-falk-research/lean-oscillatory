@@ -1,0 +1,1759 @@
+{
+  "summary": {
+    "design": {
+      "cases": 46,
+      "case_failures": 0,
+      "realized_pairs": 920,
+      "realized_failures": 0,
+      "worst_case": "locked-14",
+      "worst": 0.027611039510203782
+    },
+    "nominal_baseline": {
+      "cases": 72,
+      "case_failures": 15,
+      "realized_pairs": 1440,
+      "realized_failures": 120,
+      "worst_case": "wide-window",
+      "worst": 1.0
+    }
+  },
+  "drift": {
+    "id": "contrast",
+    "time": 1.5750000000000002,
+    "efficiency": 0.5,
+    "active_dark": 0.0,
+    "idle_dark": 0.49999116461783544,
+    "both_click_probabilities": 0.49999116461783544,
+    "errors": [
+      0.4742751970812872,
+      0.5257248029187128
+    ],
+    "setting_dependent_offset": true
+  },
+  "cases": [
+    {
+      "id": "contrast",
+      "rules": {
+        "design": {
+          "worst": 0.0003852048151501694,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            0.000227606557370547,
+            0.0003852048151501694
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.9920815639890831,
+          "violations": 9,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.9920815639890831,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "contrast-single",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.9920815639890831,
+          "violations": 7,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.9920815639890831,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "switch",
+      "rules": {
+        "design": {
+          "worst": 4.949004731445344e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            1.0271177636381967e-10,
+            4.949004731445344e-07
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 7.46970828170917e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.3708042441465533e-19,
+            7.46970828170917e-08
+          ]
+        }
+      }
+    },
+    {
+      "id": "return-twin",
+      "rules": {}
+    },
+    {
+      "id": "gauge",
+      "rules": {}
+    },
+    {
+      "id": "antiunitary",
+      "rules": {}
+    },
+    {
+      "id": "common-H",
+      "rules": {}
+    },
+    {
+      "id": "tiny-defect",
+      "rules": {}
+    },
+    {
+      "id": "wide-window",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 1.0,
+          "violations": 16,
+          "realized_pairs": 20,
+          "worst_draw": 7,
+          "errors": [
+            1.620008313663516e-31,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "id": "detector-off",
+      "rules": {}
+    },
+    {
+      "id": "fresh-00",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.05351429656620899,
+          "violations": 2,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            0.0039568053195983485,
+            0.05351429656620899
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-01",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.2487199271877658,
+          "violations": 12,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.2487199271877658,
+            0.0014073555501931125
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-02",
+      "rules": {
+        "design": {
+          "worst": 2.64489103519932e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 19,
+          "errors": [
+            1.135914212294566e-06,
+            2.64489103519932e-05
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 2.7749745635687333e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            5.102342895823899e-10,
+            2.7749745635687333e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-03",
+      "rules": {}
+    },
+    {
+      "id": "fresh-04",
+      "rules": {
+        "design": {
+          "worst": 0.0003295589287533733,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0003295589287533733,
+            1.004917835101005e-10
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 6.542196574592559e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            6.542196574592559e-06,
+            3.6498690098039907e-09
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-05",
+      "rules": {}
+    },
+    {
+      "id": "fresh-06",
+      "rules": {}
+    },
+    {
+      "id": "fresh-07",
+      "rules": {
+        "design": {
+          "worst": 2.7682552038613656e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 4,
+          "errors": [
+            9.123669177568466e-08,
+            2.7682552038613656e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 8.357806108526512e-10,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            2.985419914969098e-14,
+            8.357806108526512e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-08",
+      "rules": {}
+    },
+    {
+      "id": "fresh-09",
+      "rules": {}
+    },
+    {
+      "id": "fresh-10",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.009379729179840379,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            0.009379729179840379,
+            0.000568060538534577
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-11",
+      "rules": {
+        "design": {
+          "worst": 9.187311511189982e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            9.187311511189982e-09,
+            1.656040486349976e-10
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 5.687847335735869e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            5.687847335735869e-08,
+            3.590050725508219e-11
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-12",
+      "rules": {
+        "design": {
+          "worst": 1.5464137826280702e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            7.425433980702439e-09,
+            1.5464137826280702e-07
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 2.2344393612480226e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 11,
+          "errors": [
+            2.2344393612480226e-07,
+            9.687351493240789e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-13",
+      "rules": {}
+    },
+    {
+      "id": "fresh-14",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.05006925113428623,
+          "violations": 1,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.003115282117801916,
+            0.05006925113428623
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-15",
+      "rules": {
+        "design": {
+          "worst": 5.992813218555363e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            5.17081598533806e-19,
+            5.992813218555363e-08
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 3.4483869197825923e-10,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            4.308938809606811e-17,
+            3.4483869197825923e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-16",
+      "rules": {
+        "design": {
+          "worst": 1.764215625921634e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.764215625921634e-06,
+            7.039091971743644e-11
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 5.70786117027029e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            5.70786117027029e-07,
+            2.409540525877636e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-17",
+      "rules": {}
+    },
+    {
+      "id": "fresh-18",
+      "rules": {}
+    },
+    {
+      "id": "fresh-19",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.018334760097426326,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.018334760097426326,
+            0.000615172679261113
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-20",
+      "rules": {
+        "design": {
+          "worst": 5.686913127207686e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.9479552283946526e-08,
+            5.686913127207686e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.2166071648897044e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            3.9001353778756557e-14,
+            1.2166071648897044e-07
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-21",
+      "rules": {}
+    },
+    {
+      "id": "fresh-22",
+      "rules": {
+        "design": {
+          "worst": 0.0005254417662078521,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            3.8544953803746165e-05,
+            0.0005254417662078521
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0005254417662078521,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            3.8544953803746165e-05,
+            0.0005254417662078521
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-23",
+      "rules": {}
+    },
+    {
+      "id": "fresh-24",
+      "rules": {
+        "design": {
+          "worst": 2.2411914753340586e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            2.2411914753340586e-08,
+            1.5905573667018127e-14
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 4.13201991475463e-10,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            6.753840070193402e-12,
+            4.13201991475463e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-25",
+      "rules": {}
+    },
+    {
+      "id": "fresh-26",
+      "rules": {
+        "design": {
+          "worst": 0.002193095779441719,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.002193095779441719,
+            0.00017358533195712355
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0037719584867890173,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            0.0037719584867890173,
+            3.922675561059196e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-27",
+      "rules": {
+        "design": {
+          "worst": 1.3826853532263579e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 5,
+          "errors": [
+            1.3826853532263579e-05,
+            6.336613868447107e-07
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.3826853532263579e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 5,
+          "errors": [
+            1.3826853532263579e-05,
+            6.336613868447107e-07
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-28",
+      "rules": {}
+    },
+    {
+      "id": "fresh-29",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.25665069423670916,
+          "violations": 8,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.25665069423670916,
+            1.5117783432671345e-08
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-30",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.12788866025448176,
+          "violations": 6,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0002970529940101941,
+            0.12788866025448176
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-31",
+      "rules": {
+        "design": {
+          "worst": 0.00014272158047656783,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.00014272158047656783,
+            4.774644937401629e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.00014272158047656783,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.00014272158047656783,
+            4.774644937401629e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-32",
+      "rules": {
+        "design": {
+          "worst": 3.9777386232434735e-12,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            3.9777386232434735e-12,
+            1.2463474825899851e-22
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 2.2572075793642013e-12,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            1.7587301957834777e-16,
+            2.2572075793642013e-12
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-33",
+      "rules": {}
+    },
+    {
+      "id": "fresh-34",
+      "rules": {}
+    },
+    {
+      "id": "fresh-35",
+      "rules": {
+        "design": {
+          "worst": 0.0017421209245164768,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.0017421209245164768,
+            2.2849155568578867e-05
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0003796239116132062,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.2999677587081225e-05,
+            0.0003796239116132062
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-36",
+      "rules": {
+        "design": {
+          "worst": 6.812759773574302e-14,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 7,
+          "errors": [
+            6.812759773574302e-14,
+            7.602904621632465e-16
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 6.812759773574302e-14,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 7,
+          "errors": [
+            6.812759773574302e-14,
+            7.602904621632465e-16
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-37",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.8114668107908254,
+          "violations": 18,
+          "realized_pairs": 20,
+          "worst_draw": 18,
+          "errors": [
+            1.816757336332543e-05,
+            0.8114668107908254
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-38",
+      "rules": {}
+    },
+    {
+      "id": "fresh-39",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.024925100224364796,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.024925100224364796,
+            0.0032057597850894976
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-40",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.002829991181764274,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            1.1285157761745533e-07,
+            0.002829991181764274
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-41",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.216020845211979,
+          "violations": 4,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.216020845211979,
+            4.742629576747651e-09
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-42",
+      "rules": {}
+    },
+    {
+      "id": "fresh-43",
+      "rules": {}
+    },
+    {
+      "id": "fresh-44",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.027997763244668586,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            8.174926343196837e-05,
+            0.027997763244668586
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-45",
+      "rules": {
+        "design": {
+          "worst": 9.031694913399442e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            3.0299731977765888e-05,
+            9.031694913399442e-05
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0018302047766843817,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0018302047766843817,
+            1.1781005306218147e-15
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-46",
+      "rules": {}
+    },
+    {
+      "id": "fresh-47",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.0019469418364611453,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            9.237681205880698e-05,
+            0.0019469418364611453
+          ]
+        }
+      }
+    },
+    {
+      "id": "fresh-48",
+      "rules": {}
+    },
+    {
+      "id": "fresh-49",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.08772266952938743,
+          "violations": 3,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            5.192133141812106e-08,
+            0.08772266952938743
+          ]
+        }
+      }
+    },
+    {
+      "id": "stress-24",
+      "rules": {
+        "design": {
+          "worst": 9.759282600183007e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.502144967018722e-08,
+            9.759282600183007e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 9.759282600183007e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.502144967018722e-08,
+            9.759282600183007e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "stress-48",
+      "rules": {
+        "design": {
+          "worst": 9.759282600183097e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.50214496701887e-08,
+            9.759282600183097e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 9.759282600183097e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.50214496701887e-08,
+            9.759282600183097e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-00",
+      "rules": {}
+    },
+    {
+      "id": "holdout-01",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.2557066374962249,
+          "violations": 11,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.00014133304569301108,
+            0.2557066374962249
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-02",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.004133897317395835,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 16,
+          "errors": [
+            0.00017878462191791856,
+            0.004133897317395835
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-03",
+      "rules": {}
+    },
+    {
+      "id": "holdout-04",
+      "rules": {
+        "design": {
+          "worst": 0.0007082582667792367,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0007082582667792367,
+            9.187012426850717e-08
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.8326438045145313e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            3.663362080342997e-10,
+            1.8326438045145313e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-05",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.24428396901633537,
+          "violations": 10,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0003109256976359784,
+            0.24428396901633537
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-06",
+      "rules": {
+        "design": {
+          "worst": 6.176037843862584e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 4,
+          "errors": [
+            3.1396819637694046e-06,
+            6.176037843862584e-06
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 6.176037843862584e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 4,
+          "errors": [
+            3.1396819637694046e-06,
+            6.176037843862584e-06
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-07",
+      "rules": {
+        "design": {
+          "worst": 3.181131387856631e-15,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 15,
+          "errors": [
+            3.181131387856631e-15,
+            3.1833238172399145e-17
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 3.181131387856631e-15,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 15,
+          "errors": [
+            3.181131387856631e-15,
+            3.1833238172399145e-17
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-08",
+      "rules": {}
+    },
+    {
+      "id": "holdout-09",
+      "rules": {}
+    },
+    {
+      "id": "holdout-10",
+      "rules": {
+        "design": {
+          "worst": 0.0030665821227907563,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.529537242815255e-05,
+            0.0030665821227907563
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0016660683502887966,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0016660683502887966,
+            0.00010238036644922256
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-11",
+      "rules": {
+        "design": {
+          "worst": 4.855699283037086e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            4.855699283037086e-08,
+            2.6595524396245505e-10
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 4.855699283037086e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            4.855699283037086e-08,
+            2.6595524396245505e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-12",
+      "rules": {
+        "design": {
+          "worst": 8.708744174957669e-18,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 16,
+          "errors": [
+            8.708744174957669e-18,
+            3.1374097008166337e-25
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 5.4660451112159874e-18,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            2.3514964019105175e-23,
+            5.4660451112159874e-18
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-13",
+      "rules": {}
+    },
+    {
+      "id": "holdout-14",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.0067928301582828995,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.003070794152857341,
+            0.0067928301582828995
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-15",
+      "rules": {
+        "design": {
+          "worst": 2.72611942294733e-10,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            5.750098396482733e-17,
+            2.72611942294733e-10
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 7.597325232202835e-11,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            7.597325232202835e-11,
+            9.150733328352377e-18
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-16",
+      "rules": {
+        "design": {
+          "worst": 3.560901237063373e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            3.560901237063373e-09,
+            1.6130122403027657e-13
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.4436667528116093e-10,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            2.2131951707575667e-12,
+            1.4436667528116093e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-17",
+      "rules": {}
+    },
+    {
+      "id": "holdout-18",
+      "rules": {}
+    },
+    {
+      "id": "holdout-19",
+      "rules": {
+        "design": {
+          "worst": 0.012373563910211107,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.012373563910211107,
+            0.00011842146516211175
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.003361950379835668,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            4.381979359721471e-70,
+            0.003361950379835668
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-20",
+      "rules": {
+        "design": {
+          "worst": 5.0804247496538245e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            6.651130277627042e-14,
+            5.0804247496538245e-09
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.3167186795630072e-13,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            2.974859957475116e-23,
+            1.3167186795630072e-13
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-21",
+      "rules": {}
+    },
+    {
+      "id": "holdout-22",
+      "rules": {
+        "design": {
+          "worst": 1.5113943443176378e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            1.5113943443176378e-05,
+            1.2616786903976927e-13
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 7.535487307818191e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            1.3682575372573574e-09,
+            7.535487307818191e-07
+          ]
+        }
+      }
+    },
+    {
+      "id": "holdout-23",
+      "rules": {}
+    },
+    {
+      "id": "locked-00",
+      "rules": {}
+    },
+    {
+      "id": "locked-01",
+      "rules": {}
+    },
+    {
+      "id": "locked-02",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.0024168397810009454,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.0024168397810009454,
+            0.001407263253640423
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-03",
+      "rules": {}
+    },
+    {
+      "id": "locked-04",
+      "rules": {
+        "design": {
+          "worst": 4.9343264973470044e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            4.9343264973470044e-05,
+            3.404154947391212e-11
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 8.320331397398592e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            8.320331397398592e-08,
+            6.131424261637769e-10
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-05",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.13938689371020896,
+          "violations": 7,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.13938689371020896,
+            3.934427550696876e-08
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-06",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.004830533800214712,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.004830533800214712,
+            0.00012241835598403287
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-07",
+      "rules": {
+        "design": {
+          "worst": 9.619080506195332e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            9.619080506195332e-08,
+            5.689143926844221e-12
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 2.63747000986048e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            5.444533109428262e-10,
+            2.63747000986048e-07
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-08",
+      "rules": {}
+    },
+    {
+      "id": "locked-09",
+      "rules": {}
+    },
+    {
+      "id": "locked-10",
+      "rules": {
+        "design": {
+          "worst": 2.359607211402625e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.6483588820686042e-08,
+            2.359607211402625e-05
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 3.319103341277785e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.3442805608156017e-11,
+            3.319103341277785e-08
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-11",
+      "rules": {
+        "design": {
+          "worst": 9.41834484030818e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            4.957488955414953e-11,
+            9.41834484030818e-08
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 3.1990019104401708e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            3.1990019104401708e-09,
+            9.912147617177614e-11
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-12",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 3.82204432659947e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            3.82204432659947e-08,
+            1.0631032986716868e-14
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-13",
+      "rules": {}
+    },
+    {
+      "id": "locked-14",
+      "rules": {
+        "design": {
+          "worst": 0.027611039510203782,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.027611039510203782,
+            0.0013225963501520333
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.00385332167031727,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.00385332167031727,
+            0.0003467098110668987
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-15",
+      "rules": {
+        "design": {
+          "worst": 8.080769105964319e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.889847843745638e-11,
+            8.080769105964319e-07
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.6934525909694673e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            1.6934525909694673e-07,
+            5.45410803426686e-12
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-16",
+      "rules": {
+        "design": {
+          "worst": 1.577913099374079e-12,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 10,
+          "errors": [
+            1.577913099374079e-12,
+            5.7594775779548086e-15
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.577913099374079e-12,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 10,
+          "errors": [
+            1.577913099374079e-12,
+            5.7594775779548086e-15
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-17",
+      "rules": {}
+    },
+    {
+      "id": "locked-18",
+      "rules": {}
+    },
+    {
+      "id": "locked-19",
+      "rules": {
+        "design": {
+          "worst": 0.014021471399783133,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.014021471399783133,
+            0.00025014125297035907
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.003836345825905596,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            8.405120713445614e-08,
+            0.003836345825905596
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-20",
+      "rules": {
+        "design": {
+          "worst": 3.843359941393113e-15,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.0564590271843002e-24,
+            3.843359941393113e-15
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 4.73107038346633e-12,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 10,
+          "errors": [
+            7.969533355010631e-14,
+            4.73107038346633e-12
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-21",
+      "rules": {}
+    },
+    {
+      "id": "locked-22",
+      "rules": {
+        "design": {
+          "worst": 0.0017135889025278615,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            0.00018120171309095995,
+            0.0017135889025278615
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 0.0017135889025278615,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            0.00018120171309095995,
+            0.0017135889025278615
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-23",
+      "rules": {}
+    },
+    {
+      "id": "locked-24",
+      "rules": {
+        "design": {
+          "worst": 7.939496267810352e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            7.939496267810352e-06,
+            5.88398002937349e-09
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 2.258286697700786e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 4,
+          "errors": [
+            5.492676908027946e-12,
+            2.258286697700786e-09
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-25",
+      "rules": {}
+    },
+    {
+      "id": "locked-26",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.04157502908845839,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.04157502908845839,
+            0.0024232351864879264
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-27",
+      "rules": {
+        "design": {
+          "worst": 1.2018390906897956e-07,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 2,
+          "errors": [
+            1.2018390906897956e-07,
+            6.769691859448085e-13
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 5.7081098929545164e-09,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            1.0800257125061967e-09,
+            5.7081098929545164e-09
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-28",
+      "rules": {}
+    },
+    {
+      "id": "locked-29",
+      "rules": {
+        "nominal_baseline": {
+          "worst": 0.1400612931718812,
+          "violations": 6,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            0.1400612931718812,
+            2.7866915842116317e-11
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-30",
+      "rules": {
+        "design": {
+          "worst": 0.003581700708472198,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 0,
+          "errors": [
+            0.003581700708472198,
+            1.2515122485722057e-05
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 6.18065639109594e-05,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 1,
+          "errors": [
+            6.866587320880149e-07,
+            6.18065639109594e-05
+          ]
+        }
+      }
+    },
+    {
+      "id": "locked-31",
+      "rules": {
+        "design": {
+          "worst": 6.522635659729833e-06,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            6.522635659729833e-06,
+            4.662488776711315e-09
+          ]
+        },
+        "nominal_baseline": {
+          "worst": 1.306733247794783e-08,
+          "violations": 0,
+          "realized_pairs": 20,
+          "worst_draw": 3,
+          "errors": [
+            1.306733247794783e-08,
+            3.0882806744377145e-12
+          ]
+        }
+      }
+    }
+  ]
+}

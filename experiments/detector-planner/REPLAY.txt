@@ -1,0 +1,98 @@
+Run or review the detector-placement experiment
+
+From this directory, start with one of the complete requests.
+
+  python3 planner.py examples/locked-14.json --workers 4 --audit > plan.json
+  python3 verify.py examples/locked-14.json plan.json
+  python3 planner.py examples/locked-14.json --counts 2
+  python3 planner.py examples/contrast.json --counts 60 60
+  python3 planner.py examples/return-twin.json
+  python3 planner.py examples/tiny-defect.json
+
+The first two commands produce a request-bound report and then recompute it.
+The third command recomputes the plan and declares the model corresponding to
+two observed clicks. The fourth demonstrates an exact tie. --counts takes
+observed click totals in returned setting order. Collect exactly the indicated
+number of launches for each setting. Plan-only reports feed verify.py.
+A planning status including UNRESOLVED exits zero for a valid request.
+Malformed requests and mismatched reports exit nonzero. The verifier also
+exits nonzero if its independent bound cannot settle a claimed result.
+
+Request schema oscint-placement/1
+---------------------------------
+models       Two named Hermitian families in the same labelled basis.
+diagonal     Per mode [center,radius], both real. Radius >= 0.
+edges        [i,j,real,imag,real_radius,imag_radius], i<j. The conjugate
+             entry is implicit. Omitted entries are exactly zero.
+ports        Ordered list of eligible [source,detector] pairs, zero-based.
+windows      Ordered list of [low,high] observation times or distances, in
+             the named unit. Both endpoints included. All ports are crossed
+             with all windows. A singleton is a fixed observation plane.
+unit         Units for the windows. Supply H in the inverse of these units.
+efficiency   [low,high] subset of [0,1].
+dark         [low,high] per-launch dark probability.
+launches     Budget 1..256.
+alpha        Required maximum conditional wrong-label probability, 0<alpha<0.5.
+policy       "single" or "single_or_pair".
+schema       "oscint-placement/1".
+
+For exact quantities use a JSON integer or a quoted rational such as "3/20"
+or "0.15". A JSON floating-point literal is rejected. The prototype permits
+up to 64 modes, 64 windows, 2,400 candidate settings, and a declared
+operator-times-window bound of 128. See models.py for input checks.
+
+Read design.settings, shots, threshold, high_model and error_ticks for a PLAN.
+Use the single count or the first count minus the second, as indicated by
+design.kind. A value >= threshold selects high_model (zero-based index into
+model_labels). Other values select the other model. The ticks divide by the
+probability_scale or risk_scale in the report. --audit includes all evaluated
+menu entries outside the structural-witness fast path. The names best_single
+and best_paired refer to the family search described in METHODS.txt.
+first_setting_baseline and nominal_baseline always spend the full budget.
+
+Evidence and full replay
+------------------------
+Baseline repository 3090eb72c7c8c5e926f45e1d4a31f8be08592822
+Mathlib revision 56a005855ea17e0b0958f73ec801ae140b0a1679
+Lean 4.35.0, leanchecker, leanexport, con-leche (--verified)
+Planner/replay Python 3.14.4 and python-flint 0.9.0
+Diagnostic Python 3.12.16, NumPy 2.3.5, openpyxl 3.1.5, ReportLab 4.4.9
+Plot rasterization uses Poppler pdftoppm. Runtime host IDs and timings vary.
+Exact byte comparison of the floating diagnostic and plot uses the same
+software stack. On another platform compare their values and cell checks.
+
+The workbook is available from the Figshare record. The experiment verifies
+its SHA-256 before reading it. The raw external workbook is distributed by
+the data publisher. The evidence includes derived fits and selected readings.
+https://doi.org/10.6084/m9.figshare.24587775.v3
+https://ndownloader.figshare.com/files/43196979
+SHA-256 b24a9063fdd7f3d8c0ae7f02def5b0b460dd2b4221c03ee16501b67cbd10b2f9
+
+From the experiment directory, supply local paths to the published workbook,
+the built OSCINT checkout with the pinned Lean/Mathlib versions above, and
+the two Python environments. The same interpreter can serve both roles when
+all of the Python dependencies listed above are installed. For example,
+
+  export OSCINT_CHECKOUT=/path/to/built/lean-oscillatory
+  export FLINT_PYTHON=/path/to/flint-environment/bin/python
+  export ANALYSIS_PYTHON=/path/to/analysis-environment/bin/python
+  export WAVEGUIDE_BOOK=/path/to/raw_data.xlsx
+  bash replay.sh
+
+Put lean, lake, leanchecker, leanexport and con-leche on PATH. Set
+PLACEMENT_WORKERS to the local CPU limit. Each worker uses a single FLINT
+or BLAS thread. The script checks the manifest, compares the deterministic
+benchmark outputs and figure, verifies worked requests, rebuilds the proof
+export and compares its uncompressed SHA-256 with evidence/export.sha256.
+Temporary output is removed after replay. evidence/runtime.json records the
+original campaign's timings.
+
+To retain the proof export for independent inspection, run
+
+  bash check-lean.sh /path/to/proof-output
+  cmp evidence/export.sha256 /path/to/proof-output/export.sha256
+
+The script compiles Decision.lean and submits the regenerated declarations
+to leanchecker and con-leche --verified. The output directory retains
+export.ndjson.gz and axioms.txt. The expected uncompressed export digest
+in this source distribution matches the original research packet.

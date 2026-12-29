@@ -1,0 +1,73 @@
+{
+  "all": {
+    "statuses": {
+      "PLAN": 46,
+      "SINGLE_SETTING_BLIND": 1,
+      "INDISTINGUISHABLE": 5,
+      "BUDGET_IMPOSSIBLE": 33,
+      "UNRESOLVED": 33
+    },
+    "coarse_statuses": {
+      "PLAN": 19,
+      "SINGLE_SETTING_BLIND": 1,
+      "INDISTINGUISHABLE": 5,
+      "BUDGET_IMPOSSIBLE": 33,
+      "UNRESOLVED": 60
+    },
+    "nominal_qualifies": 72,
+    "first_robust_qualifies": 0,
+    "any_single_qualifies": 44,
+    "paired_selected": 2
+  },
+  "fresh": {
+    "statuses": {
+      "UNRESOLVED": 18,
+      "PLAN": 17,
+      "BUDGET_IMPOSSIBLE": 15
+    },
+    "coarse_statuses": {
+      "UNRESOLVED": 31,
+      "PLAN": 4,
+      "BUDGET_IMPOSSIBLE": 15
+    },
+    "nominal_qualifies": 31,
+    "first_robust_qualifies": 0,
+    "any_single_qualifies": 16,
+    "paired_selected": 1
+  },
+  "holdout": {
+    "statuses": {
+      "BUDGET_IMPOSSIBLE": 8,
+      "UNRESOLVED": 5,
+      "PLAN": 11
+    },
+    "coarse_statuses": {
+      "BUDGET_IMPOSSIBLE": 8,
+      "UNRESOLVED": 11,
+      "PLAN": 5
+    },
+    "nominal_qualifies": 15,
+    "first_robust_qualifies": 0,
+    "any_single_qualifies": 11,
+    "paired_selected": 0
+  },
+  "locked": {
+    "statuses": {
+      "UNRESOLVED": 9,
+      "BUDGET_IMPOSSIBLE": 9,
+      "PLAN": 14
+    },
+    "coarse_statuses": {
+      "UNRESOLVED": 17,
+      "BUDGET_IMPOSSIBLE": 9,
+      "PLAN": 6
+    },
+    "nominal_qualifies": 20,
+    "first_robust_qualifies": 0,
+    "any_single_qualifies": 14,
+    "paired_selected": 0
+  },
+  "independent_rules_confirmed": 46,
+  "independent_obstructions_confirmed": 39,
+  "max_independent_rounding_ticks": 1
+}

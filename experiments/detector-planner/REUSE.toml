@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: CC-BY-4.0
+
+version = 1
+
+# Keep the Lean source from the checked research packet byte-identical.
+# Record licences out of band for the generated evidence and input fixtures.
+[[annotations]]
+path = ["Decision.lean", "MANIFEST.sha256", "examples/*.json", "evidence/*.json", "evidence/*.jsonl", "evidence/*.sha256", "evidence/axioms.txt"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["DESIGN.txt", "METHODS.txt", "FINDINGS.txt", "REPLAY.txt", "evidence/array-residuals.png"]
+SPDX-FileCopyrightText = "2026 Thomas Falk III <research@thomas-falk-research.com>"
+SPDX-License-Identifier = "CC-BY-4.0"
