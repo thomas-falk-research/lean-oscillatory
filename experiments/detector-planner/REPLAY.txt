@@ -42,7 +42,8 @@ This checks the request digests and the separate rational decisions. It does
 not rerun the search, reconstruct measured readings or check the Lean export.
 
 For exact quantities use a JSON integer or a quoted rational such as "3/20"
-or "0.15". Quoted decimal exponents may have up to three digits. A JSON floating-point literal is rejected. The prototype permits
+or "0.15". Quoted decimal exponents may have up to three digits. A JSON
+floating-point literal is rejected. The prototype permits
 up to 64 modes, 64 windows, 2,400 candidate settings, and a declared
 operator-times-window bound of 128. See models.py for input checks.
 
@@ -65,6 +66,13 @@ Diagnostic Python 3.12.16, NumPy 2.3.5, openpyxl 3.1.5, ReportLab 4.4.9
 Plot rasterization uses Poppler pdftoppm. Runtime host IDs and timings vary.
 Exact byte comparison of the floating diagnostic and plot uses the same
 software stack. On another platform compare their values and cell checks.
+
+On x86-64 machines with AVX2 and FMA that also support AVX-512, the
+following settings reproduced challenge.json with the pinned NumPy build.
+Apply them before starting Python. Keep both comparisons in replay.sh.
+
+  export OPENBLAS_CORETYPE=Haswell
+  export NPY_DISABLE_CPU_FEATURES=AVX512F
 
 The workbook is available from the Figshare record. The experiment verifies
 its SHA-256 before reading it. The raw external workbook is distributed by
@@ -98,6 +106,8 @@ To retain the proof export for independent inspection, run
   cmp evidence/export.sha256 /path/to/proof-output/export.sha256
 
 The script compiles Decision.lean and submits the regenerated declarations
-to leanchecker and con-leche --verified. The output directory retains
+to leanchecker and con-leche --verified. It requires both pinned export
+acceptance messages, including the verified count of 6,853 declarations.
+The output directory retains
 export.ndjson.gz and axioms.txt. The expected uncompressed export digest
 in this source distribution matches the original research packet.

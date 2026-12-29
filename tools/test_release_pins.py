@@ -66,7 +66,10 @@ def record(name, ok, detail=""):
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], env=ENV, check=True, capture_output=True).stdout
+    # A fixture commit can be followed immediately by a snapshot of every
+    # file under .git. Finish any automatic maintenance before returning.
+    return subprocess.run(["git", "-C", repo, "-c", "maintenance.autoDetach=false",
+                           "-c", "gc.autoDetach=false", *args], env=ENV, check=True, capture_output=True).stdout
 
 
 def commit_all(repo, msg="fixture"):
@@ -2663,12 +2666,13 @@ def case_txn_exact_bytes():
         mid = snapshot(d)
         rc1, out1 = cli("recover", d)
         if move:
+            after = snapshot(d)
             record("after a killed rewrite and a commit of the replaced file (HEAD moved), recover refuses: the "
                    "journal is kept, the committed file and the index are not touched, the way back is named",
                    rc == -9 and j["head"] == before["head"] and j["ref"] == "refs/heads/main" and rc1 == 1
                    and f"git reset --soft {before['head']}" in out1 and read(d, path) == new
-                   and not unchanged(mid, snapshot(d), SAME) and os.path.isdir(os.path.join(d, JOURNAL)),
-                   (rc, rc1, out1))
+                   and not unchanged(mid, after, SAME) and os.path.isdir(os.path.join(d, JOURNAL)),
+                   (rc, rc1, out1, j["ref"], j["head"], before["head"], changes(mid, after, SAME)))
         else:
             record("after a killed rewrite with HEAD where it was, recover restores the exact state",
                    rc == -9 and rc1 == 0 and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [],
