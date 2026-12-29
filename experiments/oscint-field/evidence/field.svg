@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="526" viewBox="0 0 1000 526" role="img"><title>51 Peg model discrimination</title><desc>Three observations attain the extreme residuals after removing linear drift. The threshold for these two curves is 42.39 metres per second.</desc><rect width="1000" height="526" fill="white"/><g font-family="DejaVu Sans, sans-serif">
+<text x="34" y="35" text-anchor="start" font-size="23" fill="#172c3c" font-weight="700">51 Peg  /  Three dates preserve the full grid’s separation threshold</text>
+<text x="34" y="62" text-anchor="start" font-size="16" fill="#445f72" font-weight="400">Difference between the 4.2310 d and 4.2906 d fits after removing the best affine drift, in m/s</text>
+<line x1="83.00" x2="942.00" y1="300.00" y2="300.00" stroke="#dce4e8" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="305.0" text-anchor="end" font-size="13" fill="#445f72" font-weight="400">-80</text>
+<line x1="83.00" x2="942.00" y1="256.00" y2="256.00" stroke="#dce4e8" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="261.0" text-anchor="end" font-size="13" fill="#445f72" font-weight="400">-40</text>
+<line x1="83.00" x2="942.00" y1="212.00" y2="212.00" stroke="#445f72" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="217.0" text-anchor="end" font-size="13" fill="#445f72" font-weight="400">0</text>
+<line x1="83.00" x2="942.00" y1="168.00" y2="168.00" stroke="#dce4e8" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="173.0" text-anchor="end" font-size="13" fill="#445f72" font-weight="400">40</text>
+<line x1="83.00" x2="942.00" y1="124.00" y2="124.00" stroke="#dce4e8" stroke-width="1" stroke-dasharray="none"/>
+<text x="68" y="129.0" text-anchor="end" font-size="13" fill="#445f72" font-weight="400">80</text>
+<text x="112.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">800</text>
+<text x="226.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">1000</text>
+<text x="340.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">1200</text>
+<text x="454.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">1400</text>
+<text x="568.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">1600</text>
+<text x="682.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">1800</text>
+<text x="796.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">2000</text>
+<text x="910.5" y="345" text-anchor="middle" font-size="13" fill="#445f72" font-weight="400">2200</text>
+<line x1="83.00" x2="942.00" y1="305.26" y2="305.26" stroke="#006c70" stroke-width="1.4" stroke-dasharray="5 5"/>
+<line x1="83.00" x2="942.00" y1="118.74" y2="118.74" stroke="#006c70" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="940" y="103" text-anchor="end" font-size="14" fill="#006c70" font-weight="700">±84.78 m/s</text>
+<circle cx="235.02" cy="199.17" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="241.30" cy="295.64" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="254.37" cy="208.45" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="464.15" cy="276.64" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="480.05" cy="185.44" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="481.70" cy="136.91" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="482.33" cy="153.29" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="501.62" cy="153.14" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="530.64" cy="197.40" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="530.71" cy="199.29" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="668.17" cy="165.38" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="691.48" cy="194.44" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="691.49" cy="192.86" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="697.71" cy="220.88" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="697.73" cy="221.81" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="702.26" cy="202.15" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="702.28" cy="203.01" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="705.12" cy="215.51" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="722.17" cy="186.03" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="722.19" cy="184.93" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="865.39" cy="161.41" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="886.43" cy="189.00" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="887.01" cy="188.10" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="887.56" cy="198.50" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="888.17" cy="198.69" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="892.11" cy="199.49" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="892.13" cy="200.13" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="892.69" cy="208.53" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="892.71" cy="208.25" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="893.28" cy="186.31" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="893.30" cy="185.54" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="893.85" cy="174.25" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="893.86" cy="174.47" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="894.40" cy="195.88" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="894.42" cy="196.78" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="894.99" cy="214.13" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="895.00" cy="214.03" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="895.54" cy="193.03" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="895.55" cy="191.99" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="901.81" cy="212.00" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="901.82" cy="213.31" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="904.62" cy="233.02" r="3.5" fill="#445f72" opacity="0.76"/>
+<circle cx="904.63" cy="232.95" r="3.5" fill="#445f72" opacity="0.76"/>
+<path d="M 108.86 298.26 l 7 7 -7 7 -7 -7 Z" fill="#b04318"/>
+<text x="108.86180342998355" y="326.2623057824709" text-anchor="middle" font-size="13" fill="#b04318" font-weight="700">793.6</text>
+<path d="M 300.96 111.74 l 7 7 -7 7 -7 -7 Z" fill="#b04318"/>
+<text x="300.9574373098835" y="105.73769421752911" text-anchor="middle" font-size="13" fill="#b04318" font-weight="700">1130.6</text>
+<path d="M 480.60 298.26 l 7 7 -7 7 -7 -7 Z" fill="#b04318"/>
+<text x="480.60371714989657" y="326.2623057824709" text-anchor="middle" font-size="13" fill="#b04318" font-weight="700">1445.8</text>
+<text x="512" y="370" text-anchor="middle" font-size="14" fill="#445f72" font-weight="400">Julian date minus 2,450,000   ·   Diamonds mark the selected dates</text>
+<line x1="34.00" x2="966.00" y1="390.00" y2="390.00" stroke="#dce4e8" stroke-width="1" stroke-dasharray="none"/>
+<text x="34" y="419" text-anchor="start" font-size="15" fill="#445f72" font-weight="700">Individual error threshold</text>
+<text x="34" y="454" text-anchor="start" font-size="25" fill="#006c70" font-weight="700">42.39 m/s</text>
+<text x="360" y="419" text-anchor="start" font-size="15" fill="#445f72" font-weight="700">Minimum allowance for the three measured velocities</text>
+<text x="360" y="454" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">5.46 m/s   ·   4.2310 d</text>
+<text x="667" y="454" text-anchor="start" font-size="19" fill="#172c3c" font-weight="700">79.32 m/s   ·   4.2906 d</text>
+<text x="34" y="497" text-anchor="start" font-size="15" fill="#445f72" font-weight="400">Retrospective test on 46 candidate dates. Each curve may absorb its own offset and slope.</text>
+</g></svg>

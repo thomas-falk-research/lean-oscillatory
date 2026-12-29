@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="678" viewBox="0 0 1000 678">
+<title>PM voltage sweep at an MZM index of 0.98 rad</title>
+<rect width="1000" height="678" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#192839">
+<text x="35" y="40" text-anchor="start" font-size="25" font-weight="bold" fill="#192839">The same drive maximizes measured and predicted +1 power</text>
+<text x="36" y="71" text-anchor="start" font-size="16" font-weight="normal" fill="#192839">Strathclyde, Fig. 5a    /    Input power corrected for insertion loss    /    Dots are measurements</text>
+<text x="36" y="110" text-anchor="start" font-size="16" font-weight="bold" fill="#192839">Power (%)</text>
+<path d="M322.00 104.00 L348.00 104.00" stroke="#2654a1" stroke-width="3"/>
+<text x="355" y="110" text-anchor="start" font-size="16" font-weight="normal" fill="#2654a1">Carrier</text>
+<path d="M452.00 104.00 L478.00 104.00" stroke="#00776a" stroke-width="3"/>
+<text x="485" y="110" text-anchor="start" font-size="16" font-weight="normal" fill="#00776a">+1</text>
+<path d="M582.00 104.00 L608.00 104.00" stroke="#af420c" stroke-width="3"/>
+<text x="615" y="110" text-anchor="start" font-size="16" font-weight="normal" fill="#af420c">−1</text>
+<path d="M712.00 104.00 L738.00 104.00" stroke="#9c3488" stroke-width="3"/>
+<text x="745" y="110" text-anchor="start" font-size="16" font-weight="normal" fill="#9c3488">+2</text>
+<path d="M842.00 104.00 L868.00 104.00" stroke="#555660" stroke-width="3"/>
+<text x="875" y="110" text-anchor="start" font-size="16" font-weight="normal" fill="#555660">−2</text>
+<path d="M92.00 370.00 L954.00 370.00" stroke="#e2e8ec" stroke-width="1"/>
+<text x="79" y="375.0" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">0</text>
+<path d="M92.00 312.00 L954.00 312.00" stroke="#e2e8ec" stroke-width="1"/>
+<text x="79" y="317.0" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">10</text>
+<path d="M92.00 254.00 L954.00 254.00" stroke="#e2e8ec" stroke-width="1"/>
+<text x="79" y="259.0" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">20</text>
+<path d="M92.00 196.00 L954.00 196.00" stroke="#e2e8ec" stroke-width="1"/>
+<text x="79" y="201.0" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">30</text>
+<path d="M92.00 138.00 L954.00 138.00" stroke="#e2e8ec" stroke-width="1"/>
+<text x="79" y="143.0" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">40</text>
+<text x="36" y="412" text-anchor="start" font-size="16" font-weight="bold" fill="#192839">Prediction minus measurement (percentage points)</text>
+<path d="M92.00 559.00 L954.00 559.00" stroke="#eab9ab" stroke-width="1"/>
+<text x="79" y="564" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">-3</text>
+<path d="M92.00 508.00 L954.00 508.00" stroke="#8995a2" stroke-width="1"/>
+<text x="79" y="513" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">0</text>
+<path d="M92.00 457.00 L954.00 457.00" stroke="#eab9ab" stroke-width="1"/>
+<text x="79" y="462" text-anchor="end" font-size="15" font-weight="normal" fill="#192839">+3</text>
+<path d="M836.76 138.00 L836.76 370.00" stroke="#769991" stroke-width="1.5"/>
+<path d="M836.76 436.00 L836.76 583.00" stroke="#769991" stroke-width="1.5"/>
+<text x="824" y="170" text-anchor="end" font-size="15" font-weight="bold" fill="#00776a">0.36688 Vπ</text>
+<circle cx="183.38" cy="170.77" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.045016 Vπ, measured 0.343494, model 0.382041</title></circle>
+<circle cx="183.38" cy="442.47" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.045016 Vπ, measured 0.343494, model 0.382041</title></circle>
+<path d="M183.38 148.42 L274.76 162.32" stroke="#2654a1" stroke-width="2"/>
+<circle cx="274.76" cy="171.80" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.090032 Vπ, measured 0.341731, model 0.358062</title></circle>
+<circle cx="274.76" cy="480.24" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.090032 Vπ, measured 0.341731, model 0.358062</title></circle>
+<path d="M274.76 162.32 L375.28 186.60" stroke="#2654a1" stroke-width="2"/>
+<circle cx="375.28" cy="190.55" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.139549 Vπ, measured 0.309401, model 0.316214</title></circle>
+<circle cx="375.28" cy="496.42" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.139549 Vπ, measured 0.309401, model 0.316214</title></circle>
+<path d="M375.28 186.60 L480.37 219.17" stroke="#2654a1" stroke-width="2"/>
+<circle cx="480.37" cy="214.49" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.191317 Vπ, measured 0.268113, model 0.260054</title></circle>
+<circle cx="480.37" cy="521.70" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.191317 Vπ, measured 0.268113, model 0.260054</title></circle>
+<path d="M480.37 219.17 L544.34 241.01" stroke="#2654a1" stroke-width="2"/>
+<circle cx="544.34" cy="233.30" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.222828 Vπ, measured 0.235687, model 0.222394</title></circle>
+<circle cx="544.34" cy="530.60" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.222828 Vπ, measured 0.235687, model 0.222394</title></circle>
+<path d="M544.34 241.01 L608.31 263.26" stroke="#2654a1" stroke-width="2"/>
+<circle cx="608.31" cy="252.10" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.254339 Vπ, measured 0.203269, model 0.184027</title></circle>
+<circle cx="608.31" cy="540.71" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.254339 Vπ, measured 0.203269, model 0.184027</title></circle>
+<path d="M608.31 263.26 L640.29 274.26" stroke="#2654a1" stroke-width="2"/>
+<circle cx="640.29" cy="260.45" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.270095 Vπ, measured 0.188881, model 0.165071</title></circle>
+<circle cx="640.29" cy="548.48" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.270095 Vπ, measured 0.188881, model 0.165071</title></circle>
+<path d="M640.29 274.26 L727.11 302.63" stroke="#2654a1" stroke-width="2"/>
+<circle cx="727.11" cy="287.24" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.312860 Vπ, measured 0.142685, model 0.116153</title></circle>
+<circle cx="727.11" cy="553.10" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.312860 Vπ, measured 0.142685, model 0.116153</title></circle>
+<path d="M727.11 302.63 L836.76 333.09" stroke="#2654a1" stroke-width="2"/>
+<circle cx="836.76" cy="318.06" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.366879 Vπ, measured 0.089550, model 0.063629</title></circle>
+<circle cx="836.76" cy="552.07" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.366879 Vπ, measured 0.089550, model 0.063629</title></circle>
+<path d="M836.76 333.09 L877.89 342.42" stroke="#2654a1" stroke-width="2"/>
+<circle cx="877.89" cy="327.62" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.387136 Vπ, measured 0.073077, model 0.047546</title></circle>
+<circle cx="877.89" cy="551.40" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.387136 Vπ, measured 0.073077, model 0.047546</title></circle>
+<path d="M877.89 342.42 L914.44 349.62" stroke="#2654a1" stroke-width="2"/>
+<circle cx="914.44" cy="335.24" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.405142 Vπ, measured 0.059923, model 0.035140</title></circle>
+<circle cx="914.44" cy="550.13" r="5" stroke="white" fill="#2654a1"><title>Carrier, 0.405142 Vπ, measured 0.059923, model 0.035140</title></circle>
+<circle cx="183.38" cy="313.97" r="5" stroke="white" fill="#00776a"><title>+1, 0.045016 Vπ, measured 0.096609, model 0.087392</title></circle>
+<circle cx="183.38" cy="523.67" r="5" stroke="white" fill="#00776a"><title>+1, 0.045016 Vπ, measured 0.096609, model 0.087392</title></circle>
+<path d="M183.38 319.31 L274.76 296.36" stroke="#00776a" stroke-width="2"/>
+<circle cx="274.76" cy="297.76" r="5" stroke="white" fill="#00776a"><title>+1, 0.090032 Vπ, measured 0.124547, model 0.126958</title></circle>
+<circle cx="274.76" cy="503.90" r="5" stroke="white" fill="#00776a"><title>+1, 0.090032 Vπ, measured 0.124547, model 0.126958</title></circle>
+<path d="M274.76 296.36 L375.28 269.72" stroke="#00776a" stroke-width="2"/>
+<circle cx="375.28" cy="273.33" r="5" stroke="white" fill="#00776a"><title>+1, 0.139549 Vπ, measured 0.166664, model 0.172898</title></circle>
+<circle cx="375.28" cy="497.40" r="5" stroke="white" fill="#00776a"><title>+1, 0.139549 Vπ, measured 0.166664, model 0.172898</title></circle>
+<path d="M375.28 269.72 L480.37 243.23" stroke="#00776a" stroke-width="2"/>
+<circle cx="480.37" cy="250.48" r="5" stroke="white" fill="#00776a"><title>+1, 0.191317 Vπ, measured 0.206069, model 0.218572</title></circle>
+<circle cx="480.37" cy="486.75" r="5" stroke="white" fill="#00776a"><title>+1, 0.191317 Vπ, measured 0.206069, model 0.218572</title></circle>
+<path d="M480.37 243.23 L544.34 229.14" stroke="#00776a" stroke-width="2"/>
+<circle cx="544.34" cy="237.20" r="5" stroke="white" fill="#00776a"><title>+1, 0.222828 Vπ, measured 0.228971, model 0.242868</title></circle>
+<circle cx="544.34" cy="484.38" r="5" stroke="white" fill="#00776a"><title>+1, 0.222828 Vπ, measured 0.228971, model 0.242868</title></circle>
+<path d="M544.34 229.14 L608.31 217.39" stroke="#00776a" stroke-width="2"/>
+<circle cx="608.31" cy="228.15" r="5" stroke="white" fill="#00776a"><title>+1, 0.254339 Vπ, measured 0.244562, model 0.263116</title></circle>
+<circle cx="608.31" cy="476.46" r="5" stroke="white" fill="#00776a"><title>+1, 0.254339 Vπ, measured 0.244562, model 0.263116</title></circle>
+<path d="M608.31 217.39 L640.29 212.58" stroke="#00776a" stroke-width="2"/>
+<circle cx="640.29" cy="223.00" r="5" stroke="white" fill="#00776a"><title>+1, 0.270095 Vπ, measured 0.253441, model 0.271414</title></circle>
+<circle cx="640.29" cy="477.45" r="5" stroke="white" fill="#00776a"><title>+1, 0.270095 Vπ, measured 0.253441, model 0.271414</title></circle>
+<path d="M640.29 212.58 L727.11 203.61" stroke="#00776a" stroke-width="2"/>
+<circle cx="727.11" cy="212.10" r="5" stroke="white" fill="#00776a"><title>+1, 0.312860 Vπ, measured 0.272237, model 0.286875</title></circle>
+<circle cx="727.11" cy="483.12" r="5" stroke="white" fill="#00776a"><title>+1, 0.312860 Vπ, measured 0.272237, model 0.286875</title></circle>
+<path d="M727.11 203.61 L836.76 201.70" stroke="#00776a" stroke-width="2"/>
+<circle cx="836.76" cy="205.68" r="5" stroke="white" fill="#00776a"><title>+1, 0.366879 Vπ, measured 0.283311, model 0.290180</title></circle>
+<circle cx="836.76" cy="496.32" r="5" stroke="white" fill="#00776a"><title>+1, 0.366879 Vπ, measured 0.283311, model 0.290180</title></circle>
+<path d="M836.76 201.70 L877.89 203.77" stroke="#00776a" stroke-width="2"/>
+<circle cx="877.89" cy="209.04" r="5" stroke="white" fill="#00776a"><title>+1, 0.387136 Vπ, measured 0.277525, model 0.286604</title></circle>
+<circle cx="877.89" cy="492.57" r="5" stroke="white" fill="#00776a"><title>+1, 0.387136 Vπ, measured 0.277525, model 0.286604</title></circle>
+<path d="M877.89 203.77 L914.44 206.86" stroke="#00776a" stroke-width="2"/>
+<circle cx="914.44" cy="210.14" r="5" stroke="white" fill="#00776a"><title>+1, 0.405142 Vπ, measured 0.275624, model 0.281278</title></circle>
+<circle cx="914.44" cy="498.39" r="5" stroke="white" fill="#00776a"><title>+1, 0.405142 Vπ, measured 0.275624, model 0.281278</title></circle>
+<circle cx="183.38" cy="341.97" r="5" stroke="white" fill="#af420c"><title>−1, 0.045016 Vπ, measured 0.048323, model 0.026634</title></circle>
+<circle cx="183.38" cy="544.87" r="5" stroke="white" fill="#af420c"><title>−1, 0.045016 Vπ, measured 0.048323, model 0.026634</title></circle>
+<path d="M183.38 354.55 L274.76 364.71" stroke="#af420c" stroke-width="2"/>
+<circle cx="274.76" cy="357.58" r="5" stroke="white" fill="#af420c"><title>−1, 0.090032 Vπ, measured 0.021410, model 0.009122</title></circle>
+<circle cx="274.76" cy="528.89" r="5" stroke="white" fill="#af420c"><title>−1, 0.090032 Vπ, measured 0.021410, model 0.009122</title></circle>
+<path d="M274.76 364.71 L375.28 369.69" stroke="#af420c" stroke-width="2"/>
+<circle cx="375.28" cy="365.53" r="5" stroke="white" fill="#af420c"><title>−1, 0.139549 Vπ, measured 0.007706, model 0.000534</title></circle>
+<circle cx="375.28" cy="520.19" r="5" stroke="white" fill="#af420c"><title>−1, 0.139549 Vπ, measured 0.007706, model 0.000534</title></circle>
+<path d="M375.28 369.69 L480.37 368.69" stroke="#af420c" stroke-width="2"/>
+<circle cx="480.37" cy="368.46" r="5" stroke="white" fill="#af420c"><title>−1, 0.191317 Vπ, measured 0.002653, model 0.002264</title></circle>
+<circle cx="480.37" cy="508.66" r="5" stroke="white" fill="#af420c"><title>−1, 0.191317 Vπ, measured 0.002653, model 0.002264</title></circle>
+<path d="M480.37 368.69 L544.34 365.61" stroke="#af420c" stroke-width="2"/>
+<circle cx="544.34" cy="368.36" r="5" stroke="white" fill="#af420c"><title>−1, 0.222828 Vπ, measured 0.002819, model 0.007565</title></circle>
+<circle cx="544.34" cy="499.93" r="5" stroke="white" fill="#af420c"><title>−1, 0.222828 Vπ, measured 0.002819, model 0.007565</title></circle>
+<path d="M544.34 365.61 L608.31 361.23" stroke="#af420c" stroke-width="2"/>
+<circle cx="608.31" cy="364.02" r="5" stroke="white" fill="#af420c"><title>−1, 0.254339 Vπ, measured 0.010314, model 0.015123</title></circle>
+<circle cx="608.31" cy="499.83" r="5" stroke="white" fill="#af420c"><title>−1, 0.254339 Vπ, measured 0.010314, model 0.015123</title></circle>
+<path d="M608.31 361.23 L640.29 358.71" stroke="#af420c" stroke-width="2"/>
+<circle cx="640.29" cy="362.45" r="5" stroke="white" fill="#af420c"><title>−1, 0.270095 Vπ, measured 0.013017, model 0.019473</title></circle>
+<circle cx="640.29" cy="497.03" r="5" stroke="white" fill="#af420c"><title>−1, 0.270095 Vπ, measured 0.013017, model 0.019473</title></circle>
+<path d="M640.29 358.71 L727.11 351.37" stroke="#af420c" stroke-width="2"/>
+<circle cx="727.11" cy="354.33" r="5" stroke="white" fill="#af420c"><title>−1, 0.312860 Vπ, measured 0.027018, model 0.032125</title></circle>
+<circle cx="727.11" cy="499.32" r="5" stroke="white" fill="#af420c"><title>−1, 0.312860 Vπ, measured 0.027018, model 0.032125</title></circle>
+<path d="M727.11 351.37 L836.76 342.61" stroke="#af420c" stroke-width="2"/>
+<circle cx="836.76" cy="346.20" r="5" stroke="white" fill="#af420c"><title>−1, 0.366879 Vπ, measured 0.041033, model 0.047217</title></circle>
+<circle cx="836.76" cy="497.49" r="5" stroke="white" fill="#af420c"><title>−1, 0.366879 Vπ, measured 0.041033, model 0.047217</title></circle>
+<path d="M836.76 342.61 L877.89 339.89" stroke="#af420c" stroke-width="2"/>
+<circle cx="877.89" cy="344.03" r="5" stroke="white" fill="#af420c"><title>−1, 0.387136 Vπ, measured 0.044781, model 0.051922</title></circle>
+<circle cx="877.89" cy="495.86" r="5" stroke="white" fill="#af420c"><title>−1, 0.387136 Vπ, measured 0.044781, model 0.051922</title></circle>
+<path d="M877.89 339.89 L914.44 337.83" stroke="#af420c" stroke-width="2"/>
+<circle cx="914.44" cy="341.24" r="5" stroke="white" fill="#af420c"><title>−1, 0.405142 Vπ, measured 0.049581, model 0.055466</title></circle>
+<circle cx="914.44" cy="498.00" r="5" stroke="white" fill="#af420c"><title>−1, 0.405142 Vπ, measured 0.049581, model 0.055466</title></circle>
+<circle cx="183.38" cy="369.31" r="5" stroke="white" fill="#9c3488"><title>+2, 0.045016 Vπ, measured 0.001188, model 0.000190</title></circle>
+<circle cx="183.38" cy="509.70" r="5" stroke="white" fill="#9c3488"><title>+2, 0.045016 Vπ, measured 0.001188, model 0.000190</title></circle>
+<path d="M183.38 369.89 L274.76 369.78" stroke="#9c3488" stroke-width="2"/>
+<circle cx="274.76" cy="368.86" r="5" stroke="white" fill="#9c3488"><title>+2, 0.090032 Vπ, measured 0.001960, model 0.000385</title></circle>
+<circle cx="274.76" cy="510.68" r="5" stroke="white" fill="#9c3488"><title>+2, 0.090032 Vπ, measured 0.001960, model 0.000385</title></circle>
+<path d="M274.76 369.78 L375.28 367.72" stroke="#9c3488" stroke-width="2"/>
+<circle cx="375.28" cy="367.76" r="5" stroke="white" fill="#9c3488"><title>+2, 0.139549 Vπ, measured 0.003861, model 0.003938</title></circle>
+<circle cx="375.28" cy="507.87" r="5" stroke="white" fill="#9c3488"><title>+2, 0.139549 Vπ, measured 0.003861, model 0.003938</title></circle>
+<path d="M375.28 367.72 L480.37 362.54" stroke="#9c3488" stroke-width="2"/>
+<circle cx="480.37" cy="363.43" r="5" stroke="white" fill="#9c3488"><title>+2, 0.191317 Vπ, measured 0.011332, model 0.012865</title></circle>
+<circle cx="480.37" cy="505.40" r="5" stroke="white" fill="#9c3488"><title>+2, 0.191317 Vπ, measured 0.011332, model 0.012865</title></circle>
+<path d="M480.37 362.54 L544.34 357.60" stroke="#9c3488" stroke-width="2"/>
+<circle cx="544.34" cy="360.52" r="5" stroke="white" fill="#9c3488"><title>+2, 0.222828 Vπ, measured 0.016336, model 0.021381</title></circle>
+<circle cx="544.34" cy="499.42" r="5" stroke="white" fill="#9c3488"><title>+2, 0.222828 Vπ, measured 0.016336, model 0.021381</title></circle>
+<path d="M544.34 357.60 L608.31 351.23" stroke="#9c3488" stroke-width="2"/>
+<circle cx="608.31" cy="356.06" r="5" stroke="white" fill="#9c3488"><title>+2, 0.254339 Vπ, measured 0.024038, model 0.032362</title></circle>
+<circle cx="608.31" cy="493.85" r="5" stroke="white" fill="#9c3488"><title>+2, 0.254339 Vπ, measured 0.024038, model 0.032362</title></circle>
+<path d="M608.31 351.23 L640.29 347.52" stroke="#9c3488" stroke-width="2"/>
+<circle cx="640.29" cy="352.64" r="5" stroke="white" fill="#9c3488"><title>+2, 0.270095 Vπ, measured 0.029935, model 0.038767</title></circle>
+<circle cx="640.29" cy="492.99" r="5" stroke="white" fill="#9c3488"><title>+2, 0.270095 Vπ, measured 0.029935, model 0.038767</title></circle>
+<path d="M640.29 347.52 L727.11 335.77" stroke="#9c3488" stroke-width="2"/>
+<circle cx="727.11" cy="343.42" r="5" stroke="white" fill="#9c3488"><title>+2, 0.312860 Vπ, measured 0.045830, model 0.059013</title></circle>
+<circle cx="727.11" cy="485.59" r="5" stroke="white" fill="#9c3488"><title>+2, 0.312860 Vπ, measured 0.045830, model 0.059013</title></circle>
+<path d="M727.11 335.77 L836.76 318.11" stroke="#9c3488" stroke-width="2"/>
+<circle cx="836.76" cy="328.15" r="5" stroke="white" fill="#9c3488"><title>+2, 0.366879 Vπ, measured 0.072157, model 0.089468</title></circle>
+<circle cx="836.76" cy="478.57" r="5" stroke="white" fill="#9c3488"><title>+2, 0.366879 Vπ, measured 0.072157, model 0.089468</title></circle>
+<path d="M836.76 318.11 L877.89 310.94" stroke="#9c3488" stroke-width="2"/>
+<circle cx="877.89" cy="323.40" r="5" stroke="white" fill="#9c3488"><title>+2, 0.387136 Vπ, measured 0.080349, model 0.101826</title></circle>
+<circle cx="877.89" cy="471.49" r="5" stroke="white" fill="#9c3488"><title>+2, 0.387136 Vπ, measured 0.080349, model 0.101826</title></circle>
+<path d="M877.89 310.94 L914.44 304.45" stroke="#9c3488" stroke-width="2"/>
+<circle cx="914.44" cy="317.32" r="5" stroke="white" fill="#9c3488"><title>+2, 0.405142 Vπ, measured 0.090833, model 0.113025</title></circle>
+<circle cx="914.44" cy="470.27" r="5" stroke="white" fill="#9c3488"><title>+2, 0.405142 Vπ, measured 0.090833, model 0.113025</title></circle>
+<circle cx="183.38" cy="366.59" r="5" stroke="white" fill="#555660"><title>−2, 0.045016 Vπ, measured 0.005875, model 0.003685</title></circle>
+<circle cx="183.38" cy="511.72" r="5" stroke="white" fill="#555660"><title>−2, 0.045016 Vπ, measured 0.005875, model 0.003685</title></circle>
+<path d="M183.38 367.86 L274.76 366.89" stroke="#555660" stroke-width="2"/>
+<circle cx="274.76" cy="363.83" r="5" stroke="white" fill="#555660"><title>−2, 0.090032 Vπ, measured 0.010634, model 0.005367</title></circle>
+<circle cx="274.76" cy="516.95" r="5" stroke="white" fill="#555660"><title>−2, 0.090032 Vπ, measured 0.010634, model 0.005367</title></circle>
+<path d="M274.76 366.89 L375.28 366.43" stroke="#555660" stroke-width="2"/>
+<circle cx="375.28" cy="364.20" r="5" stroke="white" fill="#555660"><title>−2, 0.139549 Vπ, measured 0.010004, model 0.006162</title></circle>
+<circle cx="375.28" cy="514.53" r="5" stroke="white" fill="#555660"><title>−2, 0.139549 Vπ, measured 0.010004, model 0.006162</title></circle>
+<path d="M375.28 366.43 L480.37 366.76" stroke="#555660" stroke-width="2"/>
+<circle cx="480.37" cy="363.48" r="5" stroke="white" fill="#555660"><title>−2, 0.191317 Vπ, measured 0.011240, model 0.005584</title></circle>
+<circle cx="480.37" cy="517.61" r="5" stroke="white" fill="#555660"><title>−2, 0.191317 Vπ, measured 0.011240, model 0.005584</title></circle>
+<path d="M480.37 366.76 L544.34 367.31" stroke="#555660" stroke-width="2"/>
+<circle cx="544.34" cy="367.76" r="5" stroke="white" fill="#555660"><title>−2, 0.222828 Vπ, measured 0.003864, model 0.004641</title></circle>
+<circle cx="544.34" cy="506.68" r="5" stroke="white" fill="#555660"><title>−2, 0.222828 Vπ, measured 0.003864, model 0.004641</title></circle>
+<path d="M544.34 367.31 L608.31 368.01" stroke="#555660" stroke-width="2"/>
+<circle cx="608.31" cy="367.84" r="5" stroke="white" fill="#555660"><title>−2, 0.254339 Vπ, measured 0.003724, model 0.003432</title></circle>
+<circle cx="608.31" cy="508.50" r="5" stroke="white" fill="#555660"><title>−2, 0.254339 Vπ, measured 0.003724, model 0.003432</title></circle>
+<path d="M608.31 368.01 L640.29 368.38" stroke="#555660" stroke-width="2"/>
+<circle cx="640.29" cy="365.50" r="5" stroke="white" fill="#555660"><title>−2, 0.270095 Vπ, measured 0.007760, model 0.002787</title></circle>
+<circle cx="640.29" cy="516.45" r="5" stroke="white" fill="#555660"><title>−2, 0.270095 Vπ, measured 0.007760, model 0.002787</title></circle>
+<path d="M640.29 368.38 L727.11 369.32" stroke="#555660" stroke-width="2"/>
+<circle cx="727.11" cy="368.22" r="5" stroke="white" fill="#555660"><title>−2, 0.312860 Vπ, measured 0.003063, model 0.001164</title></circle>
+<circle cx="727.11" cy="511.23" r="5" stroke="white" fill="#555660"><title>−2, 0.312860 Vπ, measured 0.003063, model 0.001164</title></circle>
+<path d="M727.11 369.32 L836.76 369.98" stroke="#555660" stroke-width="2"/>
+<circle cx="836.76" cy="368.96" r="5" stroke="white" fill="#555660"><title>−2, 0.366879 Vπ, measured 0.001790, model 0.000031</title></circle>
+<circle cx="836.76" cy="510.99" r="5" stroke="white" fill="#555660"><title>−2, 0.366879 Vπ, measured 0.001790, model 0.000031</title></circle>
+<path d="M836.76 369.98 L877.89 369.98" stroke="#555660" stroke-width="2"/>
+<circle cx="877.89" cy="368.37" r="5" stroke="white" fill="#555660"><title>−2, 0.387136 Vπ, measured 0.002803, model 0.000038</title></circle>
+<circle cx="877.89" cy="512.70" r="5" stroke="white" fill="#555660"><title>−2, 0.387136 Vπ, measured 0.002803, model 0.000038</title></circle>
+<path d="M877.89 369.98 L914.44 369.83" stroke="#555660" stroke-width="2"/>
+<circle cx="914.44" cy="368.58" r="5" stroke="white" fill="#555660"><title>−2, 0.405142 Vπ, measured 0.002452, model 0.000288</title></circle>
+<circle cx="914.44" cy="511.68" r="5" stroke="white" fill="#555660"><title>−2, 0.405142 Vπ, measured 0.002452, model 0.000288</title></circle>
+<text x="201" y="446" text-anchor="start" font-size="14" font-weight="bold" fill="#2654a1">+3.85</text>
+<text x="193.5" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.05</text>
+<text x="295.0" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.10</text>
+<text x="396.50000000000006" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.15</text>
+<text x="498.0" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.20</text>
+<text x="599.5" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.25</text>
+<text x="701.0000000000001" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.30</text>
+<text x="802.5000000000001" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.35</text>
+<text x="904.0" y="609" text-anchor="middle" font-size="15" font-weight="normal" fill="#192839">0.40</text>
+<text x="520" y="637" text-anchor="middle" font-size="16" font-weight="normal" fill="#192839">PM drive (rms voltage / Vπ)</text>
+<text x="35" y="664" text-anchor="start" font-size="12" font-weight="normal" fill="#192839">U. Dammalapati (2025)  ·  10.15129/613fa5fb-54a5-48c9-b249-81045dc2f92f  ·  CC BY 4.0  ·  Model lines join computed grid points.</text>
+</g></svg>

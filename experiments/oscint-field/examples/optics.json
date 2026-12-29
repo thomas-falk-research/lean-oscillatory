@@ -1,0 +1,12 @@
+{
+  "axis_unit": "V",
+  "fixed_periods": [],
+  "gap": "1e-9",
+  "period_bands": [
+    [
+      4,
+      10
+    ]
+  ],
+  "value_unit": "power fraction"
+}

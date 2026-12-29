@@ -1,0 +1,17 @@
+{
+  "raw/51peg.tbl": "https://exoplanetarchive.ipac.caltech.edu/data/ExoData/0113/0113357/data/UID_0113357_RVC_001.tbl",
+  "raw/9414290.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height&application=OscIntResearch&begin_date=20250601&end_date=20250813&datum=MLLW&station=9414290&time_zone=gmt&units=metric&format=csv",
+  "raw/constituents.json": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/harcon.json?units=metric",
+  "raw/ENSO.dat": "https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/ENSO.dat",
+  "raw/next.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height&application=OscIntResearch&begin_date=20250814&end_date=20250910&datum=MLLW&station=9414290&time_zone=gmt&units=metric&format=csv",
+  "raw/dataset_fig3a_231002.xlsx": "https://pure.strath.ac.uk/ws/portalfiles/portal/234808667/dataset_fig3a_231002.xlsx",
+  "stations/9414290.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=9414290&time_zone=gmt&units=metric&format=csv",
+  "stations/9414290-noaa.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=h&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=9414290&time_zone=gmt&units=metric&format=csv",
+  "stations/9447130.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=9447130&time_zone=gmt&units=metric&format=csv",
+  "stations/9447130-noaa.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=h&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=9447130&time_zone=gmt&units=metric&format=csv",
+  "stations/9447130.json": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9447130/harcon.json?units=metric",
+  "stations/8518750.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=hourly_height&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=csv",
+  "stations/8518750-noaa.csv": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&interval=h&application=OscIntResearch&begin_date=20250713&end_date=20251008&datum=MLLW&station=8518750&time_zone=gmt&units=metric&format=csv",
+  "stations/8518750.json": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/harcon.json?units=metric",
+  "stations/9414290.json": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/harcon.json?units=metric"
+}

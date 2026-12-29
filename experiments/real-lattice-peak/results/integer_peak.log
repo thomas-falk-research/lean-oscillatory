@@ -1,0 +1,14 @@
+denominator, tested, excluded, inner, split
+4 1975 1817 0 158
+8 316 310 0 6
+16 12 6 0 6
+32 12 6 0 6
+64 12 6 0 6
+128 12 6 0 6
+256 12 6 0 6
+512 12 6 0 6
+1024 12 5 1 6
+2048 12 8 1 3
+4096 6 4 1 1
+8192 2 2 0 0
+Integer target passed. See INTEGER.md.

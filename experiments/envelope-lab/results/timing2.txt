@@ -1,0 +1,44 @@
+{'arch': 'x86_64', 'flint': '0.9.0', 'lib': '3.6.0', 'python': '3.14.4', 'threads': 1, 'utc': '2026-12-12T00:01:50Z'}
+4096 cold new wall 4.1209 [4.0574,5.9045] ratio 1.000 wins 0/9 cpu 4.1200 [4.0564,5.9000] ratio 1.000 wins 0/9
+4096 cold previous wall 25.1000 [23.9667,26.3346] ratio 6.167 wins 9/9 cpu 25.0990 [23.9658,26.3306] ratio 6.169 wins 9/9
+4096 cold reduced wall 23.9565 [23.5810,25.4457] ratio 5.780 wins 9/9 cpu 23.9424 [23.5801,25.4428] ratio 5.781 wins 9/9
+4096 warm new wall 0.8168 [0.7945,2.0019] ratio 1.000 wins 0/9 cpu 0.8158 [0.7934,1.9970] ratio 1.000 wins 0/9
+4096 warm previous wall 24.3588 [22.1552,32.0733] ratio 29.177 wins 9/9 cpu 24.3518 [22.1543,32.0515] ratio 29.204 wins 9/9
+4096 warm reduced wall 21.8554 [21.5304,22.9662] ratio 26.380 wins 9/9 cpu 21.8542 [21.5289,22.9617] ratio 26.389 wins 9/9
+1000000 cold new wall 0.9144 [0.8772,2.3638] ratio 1.000 wins 0/9 cpu 0.9128 [0.8759,2.3587] ratio 1.000 wins 0/9
+1000000 cold previous wall 24.5108 [23.3349,28.0360] ratio 26.520 wins 9/9 cpu 24.5097 [23.3335,28.0281] ratio 26.547 wins 9/9
+1000000 cold reduced wall 3.3869 [3.1912,5.2376] ratio 3.694 wins 9/9 cpu 3.3859 [3.1898,5.2329] ratio 3.697 wins 9/9
+1000000 warm new wall 0.6073 [0.5777,1.6193] ratio 1.000 wins 0/9 cpu 0.6062 [0.5768,1.6143] ratio 1.000 wins 0/9
+1000000 warm previous wall 22.2824 [21.8711,24.1230] ratio 37.013 wins 9/9 cpu 22.2757 [21.8695,24.1119] ratio 37.073 wins 9/9
+1000000 warm reduced wall 3.2685 [3.1733,5.5619] ratio 5.445 wins 9/9 cpu 3.2674 [3.1720,5.5495] ratio 5.452 wins 9/9
+1000000000000 cold new wall 0.6759 [0.6515,1.8033] ratio 1.000 wins 0/9 cpu 0.6750 [0.6504,1.7996] ratio 1.000 wins 0/9
+1000000000000 cold previous wall 4.0085 [2.8997,5.0662] ratio 5.981 wins 9/9 cpu 4.0063 [2.8987,5.0390] ratio 5.963 wins 9/9
+1000000000000 cold reduced wall 2.0221 [2.0006,3.7096] ratio 3.030 wins 9/9 cpu 2.0212 [1.9997,3.7071] ratio 3.029 wins 9/9
+1000000000000 warm new wall 1.0421 [0.5018,1.5280] ratio 1.000 wins 0/9 cpu 1.0391 [0.4999,1.5240] ratio 1.000 wins 0/9
+1000000000000 warm previous wall 3.6444 [2.8343,4.3174] ratio 2.837 wins 9/9 cpu 3.6428 [2.8333,4.3142] ratio 2.842 wins 9/9
+1000000000000 warm reduced wall 1.9996 [1.9793,2.9126] ratio 2.205 wins 9/9 cpu 1.9986 [1.9784,2.9104] ratio 2.209 wins 9/9
+1000000000000000000 cold new wall 0.6623 [0.6473,1.9321] ratio 1.000 wins 0/9 cpu 0.6614 [0.6464,1.9275] ratio 1.000 wins 0/9
+1000000000000000000 cold previous wall 2.6213 [2.2824,4.4777] ratio 3.588 wins 9/9 cpu 2.6183 [2.2816,4.4751] ratio 3.592 wins 9/9
+1000000000000000000 cold reduced wall 2.4000 [2.1322,3.7756] ratio 3.338 wins 9/9 cpu 2.3982 [2.1314,3.7732] ratio 3.341 wins 9/9
+1000000000000000000 warm new wall 0.5900 [0.5231,1.4612] ratio 1.000 wins 0/9 cpu 0.5891 [0.5221,1.4567] ratio 1.000 wins 0/9
+1000000000000000000 warm previous wall 2.4301 [2.2703,4.4957] ratio 4.071 wins 9/9 cpu 2.4291 [2.2685,4.4920] ratio 4.076 wins 9/9
+1000000000000000000 warm reduced wall 2.1314 [2.1117,3.6899] ratio 3.909 wins 9/9 cpu 2.1305 [2.1108,3.6865] ratio 3.914 wins 9/9
+M8167 cold direct wall 13.8757 [12.4262,15.6013] ratio 4.271 wins 9/9 cpu 13.8718 [12.4255,15.5769] ratio 4.272 wins 9/9
+M8167 cold geometric wall 5.8071 [5.7084,7.9607] ratio 1.804 wins 9/9 cpu 5.8063 [5.7075,7.9564] ratio 1.804 wins 9/9
+M8167 cold new wall 3.2485 [3.1018,4.9867] ratio 1.000 wins 0/9 cpu 3.2475 [3.1008,4.9827] ratio 1.000 wins 0/9
+M8167 cold paired wall 7.3717 [7.0794,9.1493] ratio 2.256 wins 9/9 cpu 7.3710 [7.0784,9.1448] ratio 2.257 wins 9/9
+M8167 warm direct wall 12.7882 [12.4049,13.2659] ratio 15.968 wins 9/9 cpu 12.7876 [12.4040,13.2646] ratio 15.986 wins 9/9
+M8167 warm geometric wall 2.7468 [2.6785,4.1387] ratio 3.444 wins 9/9 cpu 2.7460 [2.6776,4.1310] ratio 3.447 wins 9/9
+M8167 warm new wall 0.7941 [0.7401,2.1481] ratio 1.000 wins 0/9 cpu 0.7932 [0.7393,2.1433] ratio 1.000 wins 0/9
+M8167 warm paired wall 8.0032 [7.1868,10.4044] ratio 10.158 wins 9/9 cpu 7.9890 [7.1861,10.3999] ratio 10.168 wins 9/9
+M12288 cold direct wall 19.3424 [18.7060,20.1309] ratio 6.392 wins 9/9 cpu 19.3384 [18.7053,20.1302] ratio 6.395 wins 9/9
+M12288 cold geometric wall 5.7215 [5.2934,7.1274] ratio 1.862 wins 8/9 cpu 5.7205 [5.2926,7.1231] ratio 1.863 wins 8/9
+M12288 cold new wall 2.9626 [2.8485,5.4012] ratio 1.000 wins 0/9 cpu 2.9612 [2.8476,5.3972] ratio 1.000 wins 0/9
+M12288 cold paired wall 13.0112 [12.8912,14.7412] ratio 4.351 wins 9/9 cpu 13.0105 [12.8887,14.7371] ratio 4.353 wins 9/9
+M12288 warm direct wall 19.3905 [18.6963,20.3394] ratio 39.016 wins 9/9 cpu 19.3812 [18.6925,20.3351] ratio 39.064 wins 9/9
+M12288 warm geometric wall 2.4411 [2.3303,3.6216] ratio 5.000 wins 9/9 cpu 2.4397 [2.3291,3.6166] ratio 5.007 wins 9/9
+M12288 warm new wall 0.4970 [0.4253,1.1150] ratio 1.000 wins 0/9 cpu 0.4961 [0.4222,1.1098] ratio 1.000 wins 0/9
+M12288 warm paired wall 13.1810 [12.6786,14.8811] ratio 28.583 wins 9/9 cpu 13.1802 [12.6778,14.8772] ratio 28.635 wins 9/9
+load1 0.40234375 0.41455078125 0.47607421875
+start_c 49.0 71.0 110.0
+end_c 49.0 97.0 110.0

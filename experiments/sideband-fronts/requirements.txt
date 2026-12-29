@@ -1,0 +1,6 @@
+# Runtime for lab.py
+python-flint==0.9.0
+# Full replay and independent checks
+numpy==2.5.5
+scipy==1.18.1
+openpyxl==3.1.5

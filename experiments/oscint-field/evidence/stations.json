@@ -1,0 +1,212 @@
+{
+  "8518750": {
+    "days": 28,
+    "lines": 32,
+    "methods": {
+      "all": {
+        "bias": 0.0005287345440283584,
+        "days_better_than_adjusted_regularized": 16,
+        "mae": 0.07564579960363808,
+        "rmse": 0.09700851156112948,
+        "worst": 0.38033867653885445
+      },
+      "all_adjusted": {
+        "bias": 0.008570117276888027,
+        "days_better_than_adjusted_regularized": 18,
+        "mae": 0.07526096922056685,
+        "rmse": 0.10050895797814276,
+        "worst": 0.4535637378081816
+      },
+      "five": {
+        "bias": 0.0003202653811320434,
+        "days_better_than_adjusted_regularized": 7,
+        "mae": 0.09160880726543003,
+        "rmse": 0.1139597162850293,
+        "worst": 0.35450891164260523
+      },
+      "five_adjusted": {
+        "bias": 0.0086922719079982,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.09033878937055927,
+        "rmse": 0.11644244874610886,
+        "worst": 0.42685096794797317
+      },
+      "noaa": {
+        "bias": -0.16632886904761904,
+        "days_better_than_adjusted_regularized": 3,
+        "mae": 0.1671532738095238,
+        "rmse": 0.18874964128001234,
+        "worst": 0.513
+      },
+      "noaa_adjusted": {
+        "bias": 0.0083125,
+        "days_better_than_adjusted_regularized": 23,
+        "mae": 0.07167869543650796,
+        "rmse": 0.09647634017617834,
+        "worst": 0.41437500000000005
+      },
+      "regularized": {
+        "bias": 0.0004072762578909322,
+        "days_better_than_adjusted_regularized": 16,
+        "mae": 0.07831582049826238,
+        "rmse": 0.09925588441981172,
+        "worst": 0.3761363132789163
+      },
+      "regularized_adjusted": {
+        "bias": 0.008754613773674393,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.0778254389233163,
+        "rmse": 0.1022437584261356,
+        "worst": 0.44914167937827665
+      },
+      "yesterday": {
+        "bias": 0.009302083333333332,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.19442113095238098,
+        "rmse": 0.23110195711705545,
+        "worst": 0.5880000000000001
+      }
+    },
+    "skipped_day_start_hours": []
+  },
+  "9414290": {
+    "days": 28,
+    "lines": 30,
+    "methods": {
+      "all": {
+        "bias": -0.04457387963585994,
+        "days_better_than_adjusted_regularized": 9,
+        "mae": 0.0509821847136829,
+        "rmse": 0.060648102763488886,
+        "worst": 0.18248196840015013
+      },
+      "all_adjusted": {
+        "bias": -0.00221782056486198,
+        "days_better_than_adjusted_regularized": 27,
+        "mae": 0.028318390238084024,
+        "rmse": 0.035064865594968034,
+        "worst": 0.12860987372629462
+      },
+      "five": {
+        "bias": -0.045084293084389264,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.10011560789787463,
+        "rmse": 0.12242237260036042,
+        "worst": 0.3418135103734009
+      },
+      "five_adjusted": {
+        "bias": -0.002213129444597219,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.09179914231232697,
+        "rmse": 0.11150357620526705,
+        "worst": 0.28561603557996484
+      },
+      "noaa": {
+        "bias": -0.09071726190476191,
+        "days_better_than_adjusted_regularized": 1,
+        "mae": 0.09101488095238096,
+        "rmse": 0.10013380928490019,
+        "worst": 0.19500000000000006
+      },
+      "noaa_adjusted": {
+        "bias": -0.002519345238095224,
+        "days_better_than_adjusted_regularized": 28,
+        "mae": 0.028553571428571418,
+        "rmse": 0.035321272965575995,
+        "worst": 0.10491666666666677
+      },
+      "regularized": {
+        "bias": -0.04476313448246789,
+        "days_better_than_adjusted_regularized": 5,
+        "mae": 0.05582293154828196,
+        "rmse": 0.06822541561709046,
+        "worst": 0.171303728621785
+      },
+      "regularized_adjusted": {
+        "bias": -0.0021475555217573433,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.038286504591398894,
+        "rmse": 0.04652413825374731,
+        "worst": 0.15188764693112855
+      },
+      "yesterday": {
+        "bias": -0.0025997023809523796,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.1658080357142857,
+        "rmse": 0.19812471646366972,
+        "worst": 0.5130000000000001
+      }
+    },
+    "skipped_day_start_hours": []
+  },
+  "9447130": {
+    "days": 28,
+    "lines": 31,
+    "methods": {
+      "all": {
+        "bias": -0.0237439579828015,
+        "days_better_than_adjusted_regularized": 14,
+        "mae": 0.06911547990714204,
+        "rmse": 0.08920465526988772,
+        "worst": 0.2543851271295643
+      },
+      "all_adjusted": {
+        "bias": -0.00222470659618405,
+        "days_better_than_adjusted_regularized": 17,
+        "mae": 0.05719418515452015,
+        "rmse": 0.07155461052754841,
+        "worst": 0.21928206407470197
+      },
+      "five": {
+        "bias": -0.024696970107295917,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.1962391214193102,
+        "rmse": 0.2369433602692038,
+        "worst": 0.6113725070569771
+      },
+      "five_adjusted": {
+        "bias": -0.0017569322600228987,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.1893793927977205,
+        "rmse": 0.2312234242907937,
+        "worst": 0.5822015210514535
+      },
+      "noaa": {
+        "bias": -0.0936279761904762,
+        "days_better_than_adjusted_regularized": 7,
+        "mae": 0.10409226190476191,
+        "rmse": 0.12739552208621405,
+        "worst": 0.3420000000000001
+      },
+      "noaa_adjusted": {
+        "bias": -0.0010193452380952224,
+        "days_better_than_adjusted_regularized": 12,
+        "mae": 0.06250223214285715,
+        "rmse": 0.07661270381867964,
+        "worst": 0.2143750000000001
+      },
+      "regularized": {
+        "bias": -0.023961044737443326,
+        "days_better_than_adjusted_regularized": 10,
+        "mae": 0.07323740993737382,
+        "rmse": 0.09281101568510286,
+        "worst": 0.279032883345137
+      },
+      "regularized_adjusted": {
+        "bias": -0.002023704436208678,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.06079315438708096,
+        "rmse": 0.07605456324376957,
+        "worst": 0.20452877287200089
+      },
+      "yesterday": {
+        "bias": -0.0013839285714285718,
+        "days_better_than_adjusted_regularized": 0,
+        "mae": 0.30765178571428575,
+        "rmse": 0.37302479012475703,
+        "worst": 0.9600000000000002
+      }
+    },
+    "skipped_day_start_hours": []
+  }
+}

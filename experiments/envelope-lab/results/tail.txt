@@ -1,0 +1,5 @@
+d [-0.8086165174655018141140133811161393056908656590 +/- 3.10e-47] b [0.6748850964304774965201770417898935707090343805 +/- 8.12e-49]
+Cubic remainder coefficient [0.7696123285 +/- 8.62e-12] plus <0.002 tails
+Upper bound, all t >= 125, within two scaled radii [0.405854749887 +/- 5.92e-15]
+Localization inequalities passed
+Tail inequalities passed
