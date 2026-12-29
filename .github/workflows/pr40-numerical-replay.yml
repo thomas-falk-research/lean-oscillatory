@@ -13,50 +13,49 @@ env:
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 jobs:
-  numerical:
+  figure:
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - name: Verify the host supports the tested Intel dispatch
+      - name: Compare detector plot across Linux PDF rasterizers
+        working-directory: experiments/detector-planner
         run: |
-          lscpu | head -20
-          grep -q 'GenuineIntel' /proc/cpuinfo || { echo 'Need an Intel runner for this NumPy build and archived BLAS dispatch'; exit 1; }
-          grep -q ' avx2 ' /proc/cpuinfo
-      - name: Replay on CPython 3.14.4 and Debian 13
-        run: |
-          docker pull python:3.14.4-slim-trixie@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727
-          docker run --rm -i -v "$PWD:/source:ro" -w /source \
-            -e OPENBLAS_NUM_THREADS -e OPENBLAS_CORETYPE -e NPY_DISABLE_CPU_FEATURES \
-            -e OMP_NUM_THREADS -e PYTHONDONTWRITEBYTECODE python:3.14.4-slim-trixie@sha256:2ca02f32b4d9d893863367ce07ec1972819f476dd38d8612f2a9cb6a41cbb727 bash -se <<'EOF'
-          apt-get update -qq
-          apt-get install -y --no-install-recommends make
-          python -m pip install --no-cache-dir -r experiments/sideband-fronts/requirements.txt
-          python -c "import numpy as np; np.show_runtime()"
-          cd experiments/oscint-field
-          python -B - <<'PY'
-          from oscint_field.inputs import read
-          from oscint_field.fit import arrays
-          from scipy.signal import lombscargle
-          import numpy as np
+          python -m pip install reportlab==4.4.9 pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          mkdir "$RUNNER_TEMP/plot"
+          cp evidence/array-residuals.png "$RUNNER_TEMP/plot/expected.png"
+          python - <<'PY'
           from pathlib import Path
-          import platform,csv,io
-          p=read("examples/peg.json","examples/peg.csv")
-          t,y,s=arrays(p.train,p.center)
-          left,h=p.bands[0]
-          u=np.linspace(float(left),float(h),6001)
-          v=lombscargle(t,y,2*np.pi*u,weights=1/s**2,floating_mean=True,normalize=True)
-          orig=Path('evidence/scan.csv')
-          f=io.StringIO()
-          wr=csv.writer(f,lineterminator='\n')
-          wr.writerow(["cycles_per_day","explained_fraction"])
-          wr.writerows(zip(u,v))
-          x,w=np.loadtxt(orig,delimiter=',',skiprows=1).T
-          print('SCAN',platform.libc_ver(),np.__version__,'byte match',f.getvalue().encode()==orig.read_bytes(), 'grid',np.array_equal(x,u), 'count and largest residual',np.count_nonzero(w!=v),np.max(abs(w-v)), 'peaks',np.argmax(w),np.argmax(v))
+          import json,os,shutil
+          from unittest.mock import patch
+          import plot_residuals as p
+          from reportlab.graphics import renderPDF
+          pdf=renderPDF.drawToFile
+          def capture(fig,name):
+              pdf(fig,name)
+              shutil.copy(name,Path(os.environ['RUNNER_TEMP'])/'plot'/'graph.pdf')
+          with patch.object(renderPDF,'drawToFile',capture):
+              p.make_plot(json.loads(Path('evidence/published.json').read_text()),Path(os.environ['RUNNER_TEMP'])/'runner.png')
           PY
-          cd ../..
-          make research-check PYTHON=python
+          cd "$RUNNER_TEMP"
+          for os in debian:trixie-slim ubuntu:26.04 ubuntu:24.04 ubuntu:22.04; do
+            echo "$os"
+            docker run --rm -i -v "$PWD/plot:/input:ro" -w /tmp "$os" bash -se <<'EOF'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          apt-get install -y --no-install-recommends poppler-utils fonts-liberation > /tmp/install.log
+          for fonts in liberation fonts-dejavu-core fonts-urw-base35; do
+            echo "$fonts"
+            if [ "$fonts" != liberation ]; then apt-get install -y --no-install-recommends "$fonts" >> /tmp/install.log; fi
+            pdffonts -subst /input/graph.pdf
+            pdftoppm -r 135 -singlefile -png /input/graph.pdf test
+            sha256sum test.png
+            if cmp -s /input/expected.png test.png; then echo "IDENTICAL PNG"; exit 0; fi
+          done
           EOF
+          done
