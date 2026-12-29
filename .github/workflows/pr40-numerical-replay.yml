@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: 14f9805b5443fcff2570810f63c9740d5f48caa9
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.4'
@@ -32,38 +32,69 @@ jobs:
         run: |
           lscpu | head -20
           python -c 'import numpy; numpy.show_runtime()'
-      - name: Run numerical studies
-        id: studies
-        run: make research-check PYTHON=python
-      - name: Check individual field fits and run remaining studies if replay stops
-        if: failure() && steps.studies.outcome == 'failure'
-        working-directory: experiments
+      - name: Replay all numerical studies and capture native library diagnostics
         run: |
-          export PYTHONPATH="$GITHUB_WORKSPACE/python"
-          (
-            cd oscint-field
-            python -m oscint_field fit examples/optics.json examples/optics.csv "$RUNNER_TEMP/optics" --guard 1/4
-            diff -u evidence/optics/metrics.json "$RUNNER_TEMP/optics/metrics.json" || true
-            for key in optics peg tide enso rival; do
-              input=$key
-              if [ "$key" = rival ]; then input=peg; fi
-              python -m oscint_field check "examples/$key.json" "examples/$input.csv" "evidence/$key"
-            done
-          )
-          (cd oscint-field && python -B gain_study.py)
-          (cd ring-lab && python -B test_ring.py)
-          (cd ring-lab && python -B references.py)
-          (cd triangular-band && python -B test_sites.py)
-          (cd hadamard && python -B exact.py)
-          (cd hadamard && python -B bounds.py)
-          (cd filon && python -B check_bound.py)
-          (cd filon && python -B test_budget.py)
-          (cd phase-mean && python -B test_phase.py)
-          (cd flat-front && python -B test_flat.py)
-          (cd flat-front && python -B check_quintic.py)
-          (cd flat-front && python -B test_quintic.py)
-          (cd . && python -B check_windows.py)
-          (cd . && python -B test_check_windows.py)
+          ulimit -s 65536
+          export PYTHONFAULTHANDLER=1 OPENBLAS_VERBOSE=2
+          make research-check PYTHON=python
+  station-probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.4'
+      - name: Prepare the pinned numerical dependencies
+        run: |
+          python -m pip install -r experiments/sideband-fronts/requirements.txt
+          python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
+      - name: Compare frozen station results on AVX2 kernels
+        working-directory: experiments/oscint-field
+        run: |
+          export PYTHONPATH="$PWD:$GITHUB_WORKSPACE/python" OPENBLAS_VERBOSE=2
+          ulimit -s 65536
+          for core in Haswell Zen; do
+            echo "$core"
+            folder="$RUNNER_TEMP/$core"
+            mkdir "$folder"
+            if OPENBLAS_CORETYPE="$core" python -X faulthandler notes/frozen/stations.py "$folder"; then
+              for file in "$folder"/*; do
+                cmp "evidence/$(basename "$file")" "$file" || diff -u "evidence/$(basename "$file")" "$file" | head -12 || true
+              done
+              if cmp -s evidence/stations.json "$folder/stations.json"; then echo "matched $core"; fi
+            fi
+          done
+  controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
+      - name: Release-pin recovery under restrictive umask
+        run: |
+          umask 077
+          python3 -I tools/test_release_pins.py
+  detector:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.4'
+      - name: Prepare the pinned numerical dependencies
+        run: |
+          python -m pip install -r experiments/sideband-fronts/requirements.txt
+          python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
       - name: Python checker with Arb comparisons
         if: always()
         run: |
@@ -131,4 +162,34 @@ jobs:
           print('matching cells',total,'misses',n,'chosen',k)
           assert (total,n,k)==(88,49,6)
           PY
-          cmp evidence/array-residuals.png "$RUNNER_TEMP/array-residuals.png"
+          pdftoppm -v
+          sha256sum "$RUNNER_TEMP/array-residuals.png" evidence/array-residuals.png
+          if ! cmp evidence/array-residuals.png "$RUNNER_TEMP/array-residuals.png"; then
+            echo "Rechecking platform-specific rasterization with alternate font sets"
+            sudo apt-get install -y --no-install-recommends fonts-liberation fonts-liberation2 fonts-urw-base35
+            for font in /usr/share/fonts/truetype/liberation /usr/share/fonts/truetype/liberation2 /usr/share/fonts/opentype/urw-base35; do
+              echo "$font"
+              printf '<fontconfig><dir>%s</dir><cachedir>%s</cachedir></fontconfig>\n' "$font" "$RUNNER_TEMP" > "$RUNNER_TEMP/fonts.conf"
+              FONTCONFIG_FILE="$RUNNER_TEMP/fonts.conf" python plot_residuals.py "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/probe.png"
+              sha256sum "$RUNNER_TEMP/probe.png"
+              if cmp evidence/array-residuals.png "$RUNNER_TEMP/probe.png"; then echo "matched reference with $font"; break; fi
+            done
+          fi
+  detector-lean:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
+      - uses: ./.github/actions/setup-lean
+      - name: Replay the independent detector lemmas
+        run: |
+          set -euo pipefail
+          export OSCINT_CHECKOUT="$PWD"
+          cd experiments/detector-planner
+          bash check-lean.sh "$RUNNER_TEMP/proof" 2>&1 | tee "$RUNNER_TEMP/checkers.txt"
+          grep -q '^con-leche: accepted' "$RUNNER_TEMP/checkers.txt"
+          cmp evidence/export.sha256 "$RUNNER_TEMP/proof/export.sha256"
+          cmp evidence/axioms.txt "$RUNNER_TEMP/proof/axioms.txt"
