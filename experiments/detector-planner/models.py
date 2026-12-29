@@ -4,6 +4,7 @@
 """Exact Hermitian models, instrument calibration, and observational witnesses."""
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -19,7 +20,14 @@ def require(condition, message):
 
 def exact(x):
     require(type(x) in (int, str) and len(str(x)) <= 100, "expected bounded exact rational")
-    q = Q(x)
+    # Bound the decimal exponent before Fraction constructs a power of ten.
+    if type(x) is str:
+        require(re.fullmatch(r"[+-]?(?:[0-9]+/[0-9]+|(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]{1,3})?)", x),
+                "expected integer, fraction or bounded decimal")
+    try:
+        q = Q(x)
+    except ZeroDivisionError as exc:
+        raise ValueError("zero denominator") from exc
     require(max(q.numerator.bit_length(), q.denominator.bit_length()) <= 128, "rational too large")
     return q
 

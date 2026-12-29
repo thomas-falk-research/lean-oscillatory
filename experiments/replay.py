@@ -28,6 +28,7 @@ def main():
         print(f"{folder.name} · {' '.join(cmd)}", flush=True)
         return subprocess.run(cmd, check=True, cwd=folder, env=env, **kwargs)
 
+    run(ROOT / "detector-planner", sys.executable, "-B", "test_archive.py")
     run(ROOT / "sideband-fronts", "bash", "replay.sh")
     peak = ROOT / "real-lattice-peak"
     run(peak, "sha256sum", "--quiet", "--check", "SHA256SUMS")
@@ -41,6 +42,7 @@ def main():
     run(ROOT / "envelope-lab", sys.executable, "-B", "-u", "verify.py")
     run(ROOT, sys.executable, "-B", "test_field_replay.py")
     run(ROOT, sys.executable, "-B", "field_replay.py")
+    run(ROOT / "oscint-field", sys.executable, "-B", "gain_study.py")
     for script in ("test_ring.py", "references.py"):
         run(ROOT / "ring-lab", sys.executable, "-B", script)
     run(ROOT / "triangular-band", sys.executable, "-B", "test_sites.py")

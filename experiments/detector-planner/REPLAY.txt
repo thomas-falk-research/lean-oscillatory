@@ -36,8 +36,13 @@ alpha        Required maximum conditional wrong-label probability, 0<alpha<0.5.
 policy       "single" or "single_or_pair".
 schema       "oscint-placement/1".
 
+For a standard-library audit of the archived campaign run
+  python3 -B test_archive.py
+This checks the request digests and the separate rational decisions. It does
+not rerun the search, reconstruct measured readings or check the Lean export.
+
 For exact quantities use a JSON integer or a quoted rational such as "3/20"
-or "0.15". A JSON floating-point literal is rejected. The prototype permits
+or "0.15". Quoted decimal exponents may have up to three digits. A JSON floating-point literal is rejected. The prototype permits
 up to 64 modes, 64 windows, 2,400 candidate settings, and a declared
 operator-times-window bound of 128. See models.py for input checks.
 

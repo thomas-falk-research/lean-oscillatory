@@ -4,6 +4,7 @@ These are research tools and reproducibility records. The checks run independent
 
 | I want to… | Start here | Keep in mind |
 |---|---|---|
+| Choose detector settings under uncertain calibration | [Detector planner](detector-planner/README.md) · [Independent checks](detector-planner/REPLAY.txt) | The conditional error bounds assume a fixed instrument. The published waveguide data violate some model envelopes. |
 | Fit periods, compare rival curves, choose observation dates or screen measurements | [OscInt Field](oscint-field/README.md) · [Results and controls](oscint-field/notes/RESULTS.md) · [Uncertain amplitudes and a missing reading](oscint-field/notes/GAINS.md) | The three-setting result distinguishes two fixed curves under bounded errors. Both can miss the observations. |
 | Check a modulator bias sweep or evaluate a two-harmonic quantum walk | [Sidebands and fronts](sideband-fronts/README.md) · [Measured data](sideband-fronts/SOURCES.md) | Calibration assumptions matter. An inconclusive bias test cannot validate the apparatus. |
 | Plan a phase average with retries or check a resonance scan | [Phase mean](phase-mean/README.md) · [Error and consistency tests](phase-mean/BOUND.md) | The power mixture and phase grid must stay fixed. A nonempty interval alone cannot validate a scan. |
@@ -65,5 +66,7 @@ The target runs offline, sequentially and at low priority. It checks hashes, exe
 For the field study alone, run `python -B experiments/field_replay.py` from the repository root. The [driver](field_replay.py) stages two temporary copies. In the first it restores the original `rational.py` and `kernels.py` by undoing the interval power change in `dc06627` and the LS-D division change in `c34b676`. It checks both source hashes before and after restoration. The second copy uses the current sources and updates both module digests and the enclosing checksum in that copy. Both manifest roots are pinned.
 
 The same verifier must reproduce the archived outputs twice. Running `oscint-field/verify.py` directly still requires the original modules and rejects this checkout. Field fits exercise the Bessel kernel. The interval power and LS-D division optimizations have separate checker tests.
+
+The replay includes the gain sweep and the independent rational checks of the archived detector decisions. The [full detector replay](detector-planner/REPLAY.txt) additionally needs the original workbook, plotting software and Lean tools. Run it separately to regenerate the campaign, measured comparison and proof export.
 
 The existing [quantum walk study](ctqw-chain/), [convention checks](convention/) and [positive-comparison drafts](pcw/) have their own scope and are outside this target.

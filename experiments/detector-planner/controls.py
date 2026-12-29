@@ -18,6 +18,11 @@ from planner import plan, decide
 from verify import verify
 
 
+def ensure(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
 def exhaustive():
     checks=0
     ticks=[0,1,D//4,D//2,3*D//4,D-1,D]
@@ -26,15 +31,15 @@ def exhaustive():
         for v in ticks:
             masses=[comb(n,i)*v**i*(D-v)**(n-i) for i in range(n+1)]
             direct[v]=[sum(masses[k:]) for k in range(n+2)]
-            assert list(tails(n,v))==direct[v]
+            ensure(list(tails(n,v))==direct[v], "tail recurrence")
         for lo,hi in product(ticks,ticks):
             if lo>=hi:
                 continue
             k,fp,fn=threshold(n,lo,hi)
             den=D**n
             optimum=min(max(direct[lo][j],den-direct[hi][j]) for j in range(n+2))
-            assert max(direct[lo][k],den-direct[hi][k])==optimum
-            assert (fp,fn)==tuple((p*RISK_SCALE+den-1)//den for p in (direct[lo][k],den-direct[hi][k]))
+            ensure(max(direct[lo][k],den-direct[hi][k])==optimum, "threshold optimum")
+            ensure((fp,fn)==tuple((p*RISK_SCALE+den-1)//den for p in (direct[lo][k],den-direct[hi][k])), "risk rounding")
             checks+=1
     return checks
 
@@ -51,8 +56,8 @@ def rejects(name,fn,bad):
 def controls():
     q=named()["contrast"]
     report=plan(q)
-    assert decide(report,[0,0])=="A" and decide(report,[0,1])=="B"
-    assert verify(q,report)["status"]=="REPLAY_MATCH"
+    ensure(decide(report,[0,0])=="A" and decide(report,[0,1])=="B", "tie and neighbor decisions")
+    ensure(verify(q,report)["status"]=="REPLAY_MATCH", "paired plan replay")
     bad=[]
     for name,field,value in [("shortened budget","launches",239),("swapped model order","models",q["models"][::-1]),
                             ("changed time","windows",[["7/5","8/5"]]),("changed dark upper","dark",[0,"1/2"])]:
@@ -76,9 +81,9 @@ def controls():
         f.write_text('{"launches":10,"launches":11}')
         rejects("duplicate JSON key",lambda:read_request(f),bad)
     one=fresh(2)
-    assert plan(one,1,audit=True)==plan(one,20,audit=True)
+    ensure(plan(one,1,audit=True)==plan(one,20,audit=True), "worker count changed the menu")
     collision=plan(dict(q,windows=[[0,0]]))
-    assert collision["witness"]["kind"]=="zero_time"
+    ensure(collision["witness"]["kind"]=="zero_time", "zero time witness")
     return bad
 
 
@@ -107,8 +112,8 @@ def stop_early():
     r=plan(q,audit=True)
     fixed=single(r["menu"],33)
     rule=r["design"]
-    assert fixed["risk_ticks"]>5*10**10 and rule["shots"]==[32]
-    assert verify(q,r)["status"]=="REPLAY_MATCH"
+    ensure(fixed["risk_ticks"]>5*10**10 and rule["shots"]==[32], "early stopping")
+    ensure(verify(q,r)["status"]=="REPLAY_MATCH", "short plan replay")
     return dict(request_budget=33,full_budget_risk_ticks=fixed["risk_ticks"],
                 selected_launches=32,selected_risk_ticks=rule["risk_ticks"])
 

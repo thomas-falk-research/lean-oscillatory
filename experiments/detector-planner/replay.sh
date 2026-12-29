@@ -10,6 +10,7 @@ book=${WAVEGUIDE_BOOK:?supply the Figshare v3 raw_data.xlsx}
 workers=${PLACEMENT_WORKERS:-20}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
 sha256sum --quiet -c MANIFEST.sha256
+"$flint_py" -B test_archive.py
 dest=$(mktemp -d)
 trap 'rm -rf -- "$dest"' EXIT
 "$flint_py" campaign.py "$dest" --workers "$workers"
@@ -25,7 +26,7 @@ for request in examples/*.json; do
     "$flint_py" verify.py "$request" "$dest/report.json" > "$dest/verified.json"
 done
 "$flint_py" planner.py examples/contrast.json --counts 60 60 > "$dest/classified.json"
-"$flint_py" -c 'import json,sys; assert json.load(open(sys.argv[1]))["observed_label"]=="A"' "$dest/classified.json"
+"$flint_py" -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["observed_label"]=="A" else 1)' "$dest/classified.json"
 bash check-lean.sh "$dest/proof"
 for name in axioms.txt export.sha256; do
     cmp "evidence/$name" "$dest/proof/$name"

@@ -103,7 +103,8 @@ def drifting_detector(row):
     # For the active source, coupling 1 exactly and dark 0. For the idle
     # source, set dark to half the active transfer. Reverse roles in model B.
     common_click = .5*np.sin(t)**2
-    assert value(req["dark"][0]) <= common_click <= value(req["dark"][1])
+    if not value(req["dark"][0]) <= common_click <= value(req["dark"][1]):
+        raise ArithmeticError("drifting detector outside calibration")
     below, above = click_tail(rule,[common_click,common_click])
     return dict(id=row["id"],time=t,efficiency=.5,active_dark=0.,idle_dark=common_click,
                 both_click_probabilities=common_click,errors=[below,above] if rule["high_model"]==0 else [above,below],
