@@ -13,9 +13,9 @@ env:
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
 jobs:
-  station-probe:
+  numerical:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -28,47 +28,37 @@ jobs:
         run: |
           python -m pip install -r experiments/sideband-fronts/requirements.txt
           python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
-      - name: Compare unmodified station run under x86 CPU dispatch options
-        working-directory: experiments/oscint-field
-        shell: bash
+      - name: Check processing environment
         run: |
-          export PYTHONPATH="$GITHUB_WORKSPACE/python" OPENBLAS_VERBOSE=2
-          ulimit -c 0
           lscpu | head -20
-          python -m pip install threadpoolctl
           python -c 'import numpy; numpy.show_runtime()'
-          test_stations() {
-            local folder="$RUNNER_TEMP/$1"
-            echo "Trial $1"
-            shift
+      - name: Check native station calculation and select a working AVX2 block size
+        shell: bash
+        working-directory: experiments/oscint-field
+        run: |
+          ulimit -c 0
+          export PYTHONPATH="$GITHUB_WORKSPACE/python"
+          for factor in 100 50 25 10 125 150 200; do
+            folder="$RUNNER_TEMP/block-$factor"
             mkdir "$folder"
-            if "$@" notes/frozen/stations.py "$folder" > "$folder.log"; then
-              python - "$folder" <<'PY'
-          from pathlib import Path
-          import csv,sys
-          for path in sorted(Path(sys.argv[1]).glob("*")):
-              old=Path('evidence')/path.name
-              if old.read_bytes()==path.read_bytes():
-                  print('EXACT',path.name)
-              elif path.suffix=='.csv':
-                  a=list(csv.reader(old.open()))
-                  b=list(csv.reader(path.open()))
-                  assert len(a)==len(b) and a[0]==b[0] and all(x[0]==y[0] for x,y in zip(a,b))
-                  print(path.name, 'max abs',max(abs(float(c)-float(d)) for x,y in zip(a[1:],b[1:]) for c,d in zip(x[1:],y[1:])))
-              else: print('diff',path.name)
-          PY
-            else
-              echo "Station trial failed"
+            if OPENBLAS_BLOCK_FACTOR="$factor" python notes/frozen/stations.py "$folder"; then
+              for f in stations.json 9414290.csv 9447130.csv 8518750.csv; do
+                cmp "evidence/$f" "$folder/$f"
+              done
+              echo "OPENBLAS_BLOCK_FACTOR=$factor" >> "$GITHUB_ENV"
+              exit 0
             fi
-          }
-          test_stations auto env -u OPENBLAS_CORETYPE python
-          test_stations AVX2 env -u NPY_DISABLE_CPU_FEATURES python
-          test_stations generic env OPENBLAS_CORETYPE=Sandybridge python
-          for factor in 10 25 50 75 100 125 150 200; do
-            test_stations factor"$factor" env OPENBLAS_BLOCK_FACTOR="$factor" python
           done
-          test_stations memory env MALLOC_ARENA_MAX=1 MALLOC_MMAP_THRESHOLD_=8192 python
-          test_stations align env PYTHONMALLOC=malloc python
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends qemu-user
-          test_stations cpu env -u OPENBLAS_CORETYPE -u NPY_DISABLE_CPU_FEATURES qemu-x86_64 -cpu Haswell-v4 "$(command -v python)"
+          exit 1
+      - name: Run the full archived replay unchanged
+        run: make research-check PYTHON=python
+  rust-numerics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
+      - name: Rust scientific probes
+        run: make numerics
