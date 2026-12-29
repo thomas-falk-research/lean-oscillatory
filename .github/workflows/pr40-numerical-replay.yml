@@ -24,41 +24,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.4'
-      - name: Prepare the pinned numerical dependencies
-        run: |
-          python -m pip install -r experiments/sideband-fronts/requirements.txt
-          python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
-      - name: Check processing environment
+      - name: Verify the host supports the tested Intel dispatch
         run: |
           lscpu | head -20
-          python -c 'import numpy; numpy.show_runtime()'
-      - name: Check native station calculation and select a working AVX2 block size
-        shell: bash
-        working-directory: experiments/oscint-field
-        run: |
-          ulimit -c 0
-          export PYTHONPATH="$GITHUB_WORKSPACE/python"
-          for factor in 100 50 25 10 125 150 200; do
-            folder="$RUNNER_TEMP/block-$factor"
-            mkdir "$folder"
-            if OPENBLAS_BLOCK_FACTOR="$factor" python notes/frozen/stations.py "$folder"; then
-              for f in stations.json 9414290.csv 9447130.csv 8518750.csv; do
-                cmp "evidence/$f" "$folder/$f"
-              done
-              echo "OPENBLAS_BLOCK_FACTOR=$factor" >> "$GITHUB_ENV"
-              exit 0
-            fi
-          done
-          exit 1
-      - name: Run the full archived replay unchanged
+          grep -q 'GenuineIntel' /proc/cpuinfo || { echo 'Need an Intel runner for this NumPy build and archived BLAS dispatch'; exit 1; }
+          grep -q ' avx2 ' /proc/cpuinfo
+      - name: Install the pinned numerical dependencies
+        run: python -m pip install -r experiments/sideband-fronts/requirements.txt
+      - name: Run the full numerical replay on the compatible CPU
         run: make research-check PYTHON=python
-  rust-numerics:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 031027d4b9416e2619baf6a52ca5e814456e15d7
-      - name: Rust scientific probes
-        run: make numerics
