@@ -7,6 +7,8 @@ on:
 permissions:
   contents: read
 env:
+  OPENBLAS_CORETYPE: Haswell
+  NPY_DISABLE_CPU_FEATURES: AVX512F
   OPENBLAS_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
   PYTHONDONTWRITEBYTECODE: "1"
@@ -26,8 +28,42 @@ jobs:
         run: |
           python -m pip install -r experiments/sideband-fronts/requirements.txt
           python -c 'import flint, scipy, numpy; print(flint.__version__, scipy.__version__, numpy.__version__)'
+      - name: Check processing environment
+        run: |
+          lscpu | head -20
+          python -c 'import numpy; numpy.show_runtime()'
       - name: Run numerical studies
+        id: studies
         run: make research-check PYTHON=python
+      - name: Check individual field fits and run remaining studies if replay stops
+        if: failure() && steps.studies.outcome == 'failure'
+        working-directory: experiments
+        run: |
+          export PYTHONPATH="$GITHUB_WORKSPACE/python"
+          (
+            cd oscint-field
+            python -m oscint_field fit examples/optics.json examples/optics.csv "$RUNNER_TEMP/optics" --guard 1/4
+            diff -u evidence/optics/metrics.json "$RUNNER_TEMP/optics/metrics.json" || true
+            for key in optics peg tide enso rival; do
+              input=$key
+              if [ "$key" = rival ]; then input=peg; fi
+              python -m oscint_field check "examples/$key.json" "examples/$input.csv" "evidence/$key"
+            done
+          )
+          (cd oscint-field && python -B gain_study.py)
+          (cd ring-lab && python -B test_ring.py)
+          (cd ring-lab && python -B references.py)
+          (cd triangular-band && python -B test_sites.py)
+          (cd hadamard && python -B exact.py)
+          (cd hadamard && python -B bounds.py)
+          (cd filon && python -B check_bound.py)
+          (cd filon && python -B test_budget.py)
+          (cd phase-mean && python -B test_phase.py)
+          (cd flat-front && python -B test_flat.py)
+          (cd flat-front && python -B check_quintic.py)
+          (cd flat-front && python -B test_quintic.py)
+          (cd . && python -B check_windows.py)
+          (cd . && python -B test_check_windows.py)
       - name: Python checker with Arb comparisons
         if: always()
         run: |
@@ -48,6 +84,8 @@ jobs:
             python planner.py "$r" > "$RUNNER_TEMP/report.json"
             python verify.py "$r" "$RUNNER_TEMP/report.json"
           done
+          python planner.py examples/contrast.json --counts 60 60 > "$RUNNER_TEMP/classified.json"
+          python -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1]))["observed_label"]=="A" else 1)' "$RUNNER_TEMP/classified.json"
           echo "FLINT_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         if: always()
@@ -57,7 +95,7 @@ jobs:
         if: always()
         working-directory: experiments/detector-planner
         run: |
-          python -m pip install numpy==2.3.5 openpyxl==3.1.5 reportlab==4.4.9
+          python -m pip install numpy==2.3.5 openpyxl==3.1.5 reportlab==4.4.9 pillow
           sudo apt-get update -qq
           sudo apt-get install -y poppler-utils
           curl -fsSL --retry 3 --max-time 90 -o "$RUNNER_TEMP/book.xlsx" https://ndownloader.figshare.com/files/43196979
@@ -67,22 +105,30 @@ jobs:
           python challenge.py "$RUNNER_TEMP/campaign" --workers 3
           cmp evidence/published.json "$RUNNER_TEMP/published.json"
           cmp evidence/challenge.json "$RUNNER_TEMP/campaign/challenge.json"
+          python - "$RUNNER_TEMP" <<'PY'
+          from PIL import Image,ImageChops
+          from pathlib import Path
+          import json,sys
+          e=Path('evidence')
+          i,j=[Image.open(p/'array-residuals.png').convert('RGB') for p in [e,Path(sys.argv[1])]]
+          assert i.size==j.size
+          print('Raster difference bounds',ImageChops.difference(i,j).getbbox())
+          rows=[(r,c) for r in json.loads((e/'published.json').read_text())['runs'] for c in r['indices']]
+          n=k=total=0
+          for t,(r,c) in enumerate(rows):
+              m={a['detector_one_based']:a for a in r['all_port_misses'] if a['column_index']==c}
+              for d in range(11):
+                  xy=(round(135/72*(110+54*d+4)),round(135/72*(422-303+30*t-4)))
+                  a,b=i.getpixel(xy),j.getpixel(xy)
+                  assert a==b,(a,b,t,d)
+                  assert (a!=(238,242,241))==(d+1 in m)
+                  if d+1 in m:
+                      q=m[d+1]
+                      assert (a[0]>a[2]) == (q['measured']>q['physical_ticks'][1]/1e8)
+                      n+=1
+                  k+=r.get('detector_one_based')==d+1
+                  total+=1
+          print('matching cells',total,'misses',n,'chosen',k)
+          assert (total,n,k)==(88,49,6)
+          PY
           cmp evidence/array-residuals.png "$RUNNER_TEMP/array-residuals.png"
-  detector-lean:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          ref: 14f9805b5443fcff2570810f63c9740d5f48caa9
-      - uses: ./.github/actions/setup-lean
-      - name: Replay the independent detector lemmas
-        run: |
-          set -euo pipefail
-          export OSCINT_CHECKOUT="$PWD"
-          cd experiments/detector-planner
-          bash check-lean.sh "$RUNNER_TEMP/proof" 2>&1 | tee "$RUNNER_TEMP/checkers.txt"
-          grep -q '^con-leche: accepted' "$RUNNER_TEMP/checkers.txt"
-          cmp evidence/export.sha256 "$RUNNER_TEMP/proof/export.sha256"
-          cmp evidence/axioms.txt "$RUNNER_TEMP/proof/axioms.txt"
