@@ -73,3 +73,58 @@ $$
 $$
 
 This decreases with $k$ at fixed $(a,b)$ and is invariant under $(a,b)\mapsto(2ra-b,a)$. Each defect adds at most $D$ in this seminorm, so for errors $e_k=c_k-J_k(x)$ one has $N_k(e_{k+1},e_k)\le(\sqrt2+k)D$. Completing the square gives $N_k^2\ge(1-r)e_{k+1}^2$. The code uses the looser $2(n+2)D/\sqrt{1-(n-1)/x}$ when the gap is strictly positive. Also $|e_{k+1}-e_k|\le\sqrt2 N_k$. Summing from the known seed error gives the nonsingular $(n+1)^2D$ bound through $x=n-1$. The argument stops there. The code checks the range, encloses the residual using the entire argument ball and tests an injected center error.
+
+## Sparse hopping series on the infinite lattice
+
+[sparse_series.py](sparse_series.py) computes an amplitude and a probability on the infinite lattice in one to three dimensions. It is useful when the hopping directions are independent or have only one linear relation. It uses exact integer and rational arithmetic. This AI-assisted experiment has no Lean proof and cannot issue a certificate.
+
+### Run and replay a request
+
+With Python 3.11 or newer, from this directory run the following example. The solver and its [unit tests](test_sparse_series.py) need only the standard library.
+
+```sh
+python3 -IBS -m unittest discover -s . -p 'test_sparse_series.py'
+work=$(mktemp -d)
+cat > "$work/request.json" <<'JSON'
+{"domain":"infinite-Z^d","convention":"physical","source":[-2],"detector":[-1],"time":"1/5","diagonal":"1/3","pairs":[[[1],-1,"1/2"]],"digits":10}
+JSON
+python3 -IBS sparse_series.py solve "$work/request.json" > "$work/result.json"
+python3 -IBS sparse_series.py check "$work/request.json" "$work/result.json"
+```
+
+Keep the original request separately. Replay checks that the record belongs to that request, reconstructs the retained orders and recomputes the output. `REPLAY_MATCH` means those checks agreed. Generation and replay share the model parser and coefficient evaluator. A common error can survive replay.
+
+Divide each inclusive pair of endpoints by `scale` to obtain the real part, imaginary part or probability interval. Each full width must be at most $10^{-\mathrm{digits}}$ after outward rounding. For this [USER-SIM-1](../../OscInt/Statements/UserSim.lean) example the probability lies between 0.04755148022795 and 0.04755148022796. Check the complex amplitude too. Reversing time in this example changes the amplitude while preserving the probability.
+
+Use an output only on exit 0. Exit 2 reports malformed input or a mismatched record. Exit 3 leaves the problem unresolved within the method's limits. All other failures give no result.
+
+### Model and limits
+
+The initial state is a unit impulse at `source`. Take $(Hf)(x)=\sum_z h_z f(x-z)$ in dimensionless units. The evolution is $\exp(iTH)$ with $T=$ `time` for `repository` and $T=-$ `time` for `physical`. Give a real diagonal and one orientation of each nonzero pair as `[offset, real, imaginary]`. The reverse coefficient is the complex conjugate. There are no finite boundaries, calibration errors or uncertain parameters in this model.
+
+* Use integer coordinates of absolute value at most 128 for the source and detector, and at most 8 for each of up to four nonzero offsets.
+* Supply time and coefficients as integers or rational strings such as `"-1/3"`. Reduced numerators have absolute value at most a million and positive denominators are at most a million. Each scaled pair obeys $|\Re(Th_z)|+|\Im(Th_z)|\le16$ and $|Th_0|\le16$.
+* Request 1–18 digits. The maximum free-order cutoff is 96 and each retained order has absolute value at most 256. The evaluator tests up to 192 candidate remainders per factor. The CLI reads up to 64 KiB per ASCII JSON document and rejects duplicate keys and floating-point numbers.
+
+### Derivation and checks
+
+Put the offset vectors in the columns of $Z$ and let $d$ be detector minus source. All translations commute. Expand the two exponentials for each conjugate pair and collect terms by the difference $n$ of their indices. Absolute convergence follows by bounding the product of absolute sums by $\exp(2\sum_z |Th_z|)$ over the listed orientations. Multiply by the diagonal phase and sum products over integer tuples satisfying $Zn=d$. For $w=Th_z$ each factor is
+
+$$
+ (i w_{\rm dir})^p\sum_{j\ge0}\frac{(-|w|^2)^j}{j!(p+j)!},
+ \qquad p=|n|,
+$$
+
+where $w_{\rm dir}$ is $w$ for nonnegative $n$ and its conjugate otherwise. The coefficient is a Fourier mean of a function of modulus one, so its modulus is at most one. It is also at most $|w|^p/p!$ by the [Poisson integral for Bessel J](https://dlmf.nist.gov/10.9.E4), bounding the oscillating factor by one and evaluating the beta integral.
+
+With independent columns there is at most one tuple. With one free order each integer assigned to it determines at most one tuple. Write $x=|\Re w|+|\Im w|$ for that column. Beyond $|n|\le N$, the ratios in the factorial majorant are bounded by $x/(N+2)$. For $x<N+2$ the omitted absolute sum is therefore at most
+
+$$
+ \frac{2x^{N+1}}{(N+1)!\,(1-x/(N+2))}.
+$$
+
+An empty retained list can still have a nonzero tail. Generation uses fraction-free elimination, pivoting larger rates first. Replay checks a nonsingular minor, span of the free column, divisibility and every original equation. It compares the entire ordered list and rounds the tail bound up to ticks of $1/g$, where $g=10^{\mathrm{digits}+14}$.
+
+For each pair the first omitted decreasing alternating term bounds the remainder. For the phase the Taylor integral remainder has the same first-omitted-term bound because the derivatives of the complex exponential along the real phase have modulus one. Stop at error at most $1/g$ and floor both components, adding less than $2/g$ in complex modulus. Expanding a product of exact factors plus their errors gives radius $L((1+3/g)^{m+1}-1)$ for $L$ retained tuples and $m$ pairs including one further factor for rotation. Add the omitted tail, square the component intervals allowing for zero crossings and intersect probability with $[0,1]$ by unitarity.
+
+The tests compare to direct lattice walks with a separate Taylor remainder. For a degree $j$ approximation, unitarity bounds the remainder by $M^{j+1}/(j+1)!$ with $M$ the sum of absolute real and imaginary parts of **all** scaled hops, including the diagonal and reverse hops. For amplitude error $e$ the probability error is at most $e(2+e)$. The tests also enumerate bounded cubes of orders and alter replay records. The repository's [numerical replay](../README.md#replay-the-numerical-studies) runs those tests and [512-bit Arb comparisons](references.py) at small and large orders.

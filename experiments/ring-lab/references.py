@@ -5,6 +5,7 @@
 from flint import acb, arb, ctx
 
 from ring import enclose
+from sparse_series import factor
 
 
 def check(ok, reason):
@@ -122,8 +123,33 @@ def controls():
     print("turning, defect and refusal controls passed")
 
 
+def sparse_controls():
+    """Compare integer recurrences to Arb, including cancellation near the rate limit."""
+    rates = [(16, 0, 1), (-16, 0, 1), (0, 16, 1), (0, -16, 1), (-9, 7, 1),
+             (3, -13, 1), (1, -2, 999983), (110, 2, 7)]
+    orders = (0, 1, -1, 2, -3, 13, -21, 31, -45, 87, 99, 128, 191, -255, 256)
+    count = 0
+    for a, b, d in rates:
+        w = acb(a, b) / d
+        for digits in (1, 10, 18):
+            g = 10**(digits + 14)
+            for k in orders:
+                v = w.conjugate() if k < 0 else w
+                ref = (2 * abs(v)).bessel_j(abs(k)) * (acb(0, 1) * v / abs(v))**abs(k)
+                got = acb(*factor((a, b, d), k, g))
+                check(abs(g * ref - got) < 3, f"sparse coefficient {a, b, d, digits, k}")
+                count += 1
+            ref = acb(0, arb(a) / d).exp()
+            got = acb(*factor((a, 0, d), 0, g, phase=True))
+            check(abs(g * ref - got) < 3, f"sparse phase {a, d, digits}")
+            count += 1
+    print("sparse coefficient and phase comparisons passed", count)
+
+
 if __name__ == "__main__":
     with ctx.workprec(220):
         controls()
         directional()
         long_times()
+    with ctx.workprec(512):
+        sparse_controls()
