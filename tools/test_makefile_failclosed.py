@@ -71,6 +71,8 @@ def main():
             ("JOBS in the environment is ignored: the inherited value", [], "2", "2", "8"),
             ("JOBS in the environment is ignored: none inherited, unset", [], None, "unset", "8"),
             ("a quote in JOBS reaches the replay literally (no shell text)", ["JOBS=4'x"], None, "4'x", None),
+            ("a make function in JOBS reaches the replay literally",
+             ["JOBS=$(error unexpected expansion)"], None, "$(error unexpected expansion)", None),
             ("JOBS= on the command line is passed empty (replay rejects it)", ["JOBS="], "2", "", None),
         ]:
             env = {k: v for k, v in os.environ.items() if k not in ("OSCINT_REPLAY_JOBS", "JOBS", "MAKEFLAGS")}

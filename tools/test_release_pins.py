@@ -66,7 +66,10 @@ def record(name, ok, detail=""):
 
 
 def git(repo, *args):
-    return subprocess.run(["git", "-C", repo, *args], env=ENV, check=True, capture_output=True).stdout
+    # A fixture commit can be followed immediately by a snapshot of every
+    # file under .git. Finish any automatic maintenance before returning.
+    return subprocess.run(["git", "-C", repo, "-c", "maintenance.autoDetach=false",
+                           "-c", "gc.autoDetach=false", *args], env=ENV, check=True, capture_output=True).stdout
 
 
 def commit_all(repo, msg="fixture"):
@@ -1228,6 +1231,11 @@ def killed_at(point, extra=""):
     before = snapshot(d)
     rc, out = cli_env(fault(point + ":kill" + extra), "record-release", "v1.3.0", HEX, d)
     return d, before, rc
+
+
+def original_mode(before, path):
+    """Read the pre-transaction fixture permissions independently of the recovery journal and host umask."""
+    return int(before["tree"][path][0], 8) & 0o777
 
 
 def recover_refuses(name, d, expect, hint=True):
@@ -2511,10 +2519,12 @@ def case_txn_concurrency_and_signals():
     # 6. the mode of a managed file changed after the kill: refused (the content would be restored with the old
     # mode, undoing the chmod); with the mode put back, recover restores
     d, before, rc = killed_at("replaced-2")
-    os.chmod(os.path.join(d, "README.md"), 0o600)
+    original = original_mode(before, "README.md")
+    changed = 0o600 if original != 0o600 else 0o640
+    os.chmod(os.path.join(d, "README.md"), changed)
     recover_refuses("the mode of a replaced file was changed after the kill", d,
-                    "README.md has the mode 600, and had 644 before and after the transaction's write")
-    os.chmod(os.path.join(d, "README.md"), 0o644)
+                    f"README.md has the mode {changed:o}, and had {original:o} before and after the transaction's write")
+    os.chmod(os.path.join(d, "README.md"), original)
     recovers("with the mode put back, recover restores the exact state", d, before)
     shutil.rmtree(d)
     # an unrelated file edited after the kill without a change of size or time, in a repository whose git compares
@@ -2656,12 +2666,13 @@ def case_txn_exact_bytes():
         mid = snapshot(d)
         rc1, out1 = cli("recover", d)
         if move:
+            after = snapshot(d)
             record("after a killed rewrite and a commit of the replaced file (HEAD moved), recover refuses: the "
                    "journal is kept, the committed file and the index are not touched, the way back is named",
                    rc == -9 and j["head"] == before["head"] and j["ref"] == "refs/heads/main" and rc1 == 1
                    and f"git reset --soft {before['head']}" in out1 and read(d, path) == new
-                   and not unchanged(mid, snapshot(d), SAME) and os.path.isdir(os.path.join(d, JOURNAL)),
-                   (rc, rc1, out1))
+                   and not unchanged(mid, after, SAME) and os.path.isdir(os.path.join(d, JOURNAL)),
+                   (rc, rc1, out1, j["ref"], j["head"], before["head"], changes(mid, after, SAME)))
         else:
             record("after a killed rewrite with HEAD where it was, recover restores the exact state",
                    rc == -9 and rc1 == 0 and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [],
@@ -2671,16 +2682,19 @@ def case_txn_exact_bytes():
     # R3-04: the mode of a managed file changed after a kill, its bytes still the old ones
     for point in ("journal-armed", "journal-unarmed"):
         d, before, rc = killed_at(point)
+        original = original_mode(before, "README.md")
         os.chmod(os.path.join(d, "README.md"), 0o755)
         mid = snapshot(d)
         rc1, out1 = cli("recover", d)
+        refused_unchanged = not unchanged(mid, snapshot(d), SAME) and os.path.isdir(os.path.join(d, JOURNAL))
         mode = os.stat(os.path.join(d, "README.md")).st_mode & 0o777
-        os.chmod(os.path.join(d, "README.md"), 0o644)
+        os.chmod(os.path.join(d, "README.md"), original)
         os.utime(os.path.join(d, "README.md"), ns=(before["tree"]["README.md"][2],) * 2)
         rc2, out2 = cli("recover", d)
         record(f"a chmod of a managed file after a kill at {point} (its bytes untouched) is an external change: "
                "recover refuses, keeps the journal and leaves the mode; with the mode put back it restores",
-               rc1 == 1 and "README.md has the mode 755" in out1 and mode == 0o755 and rc2 == 0
+               rc == -9 and rc1 == 1 and f"README.md has the mode 755, and had {original:o}" in out1
+               and refused_unchanged and mode == 0o755 and rc2 == 0
                and not unchanged(before, snapshot(d), RESTORED) and leftovers(d) == [], (rc1, out1, mode, rc2, out2))
         shutil.rmtree(d)
 
@@ -2814,7 +2828,7 @@ def case_txn_modes_groups_and_markers():
 
     # a managed file changed by someone between the journal and its replacement is not overwritten
     for what, change in (("its bytes", "open(P, 'a').write('edited by someone else\\n')"),
-                         ("its mode", "os.chmod(P, 0o600)")):
+                         ("its mode", "os.chmod(P, (os.stat(P).st_mode & 0o777) ^ 0o040)")):
         d = txn_repo()
         second = sorted({f for f, _ in RP.MANAGED})[1]
         patch = (f"P = {os.path.join(d, second)!r}\n_f = RP._fault\n"
@@ -2829,7 +2843,8 @@ def case_txn_modes_groups_and_markers():
         others = {f: v for f, v in now["tree"].items() if f != second} == {
             f: v for f, v in before["tree"].items() if f != second}
         kept = (read(d, second).endswith("edited by someone else\n") and 'rev = "v1.2.3"' in read(d, second)
-                if what == "its bytes" else theirs[0].endswith("600") and theirs[1] == before["tree"][second][1])
+                if what == "its bytes" else original_mode(now, second) == (original_mode(before, second) ^ 0o040)
+                and theirs[1] == before["tree"][second][1])
         record(f"a managed file changed by another process after the journal was written and before its "
                f"replacement ({what}) is not overwritten: the run stops and rolls back (exit 1), says which file "
                "it left as it was found, the other files, the index and HEAD are as before, no journal is left",

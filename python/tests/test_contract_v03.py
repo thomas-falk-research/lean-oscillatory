@@ -41,7 +41,7 @@ from oscint_cert import api
 from oscint_cert import cert as C
 from oscint_cert.__main__ import main
 
-from . import _activation
+from . import _activation, differential_v03
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)                                      # python/
@@ -359,7 +359,7 @@ def row_problems(row, out, mod=oscint_cert, internal=False):
            "statements_sha256": sha(_read(fixture(row.list))),
            "checker": mod.cert.PRODUCER + (C.ACTIVATION_TEST_SUFFIX if internal else "")}
     for k, want in exp.items():
-        if v.get(k) != want:
+        if type(v.get(k)) is not type(want) or v.get(k) != want:
             p.append(f"{k}: {v.get(k)!r}, not {want!r}")
     if EXIT[v["status"]] != int(row.exit):
         p.append(f"exit {EXIT[v['status']]}, not {row.exit}")
@@ -404,6 +404,145 @@ def cli_problems(row, out, proc):
     if row.acc in MX and step == MX[row.acc][0] and MX[row.acc][1] not in err:
         p.append(f"standard error does not name the intended reason: {err[:300]}")
     return p
+
+
+class DifferentialVerdicts(unittest.TestCase):
+    """Plant defects in the responses, including identical bad responses on both sides."""
+
+    def check_verdict(self, label, changes, error):
+        row = next(r for r in ROWS if r.id == label)
+        paths = {f: fixture(f) for f in (row.cert, row.list, row.acc) if f != "none"}
+        fields = differential_v03.expected_fields(row._asdict(), paths)
+        kind, data = api_outcome(row)
+        self.assertEqual(kind, "verdict")
+        for who in ("python", "rust"):
+            def check(out):
+                return differential_v03.expect(row._asdict(), int(row.exit), out, who, fields)[0]
+
+            raw = data.encode("utf-8")
+            self.assertEqual(check(raw), [])
+            errors = check(changes(raw))
+            self.assertEqual(len(errors), 1)
+            self.assertIn(f"{who}: {error}", errors[0])
+
+    def test_bindings(self):
+        for label, key, wrong in (("L01", "statements_pinned", 1), ("L02", "statements_pinned", 0),
+                                  ("L01", "certificate_sha256", "0" * 64), ("L02", "statements_sha256", "a" * 64),
+                                  ("N03", "acceptance_subject", "c" * 40), ("N03", "acceptance_sha256", "0" * 64),
+                                  ("N03", "acceptance_pinned", 1), ("N03", "accepted", 1),
+                                  ("L01", "format", [])):
+            with self.subTest(key=key, label=label):
+                def change(raw):
+                    obj = json.loads(raw)
+                    obj[key] = wrong
+                    return json.dumps(obj).encode()
+
+                self.check_verdict(label, change, key + " mismatch")
+
+    def test_shared_payload_errors(self):
+        for label, key, wrong in (("L01", "kind", "bessel-j"), ("L08", "statement", {}),
+                                  ("L01", "statement", None), ("L01", "assumptions", None),
+                                  ("L09", "assumptions", []), ("N18", "reasons", ["another reason"]),
+                                  ("N18", "reasons", ["file logging not activated"]),
+                                  ("N18", "reasons", ["hop-entry is ready but file logging is not activated "
+                                                      "in this checker build"]),
+                                  ("N18", "reasons", "not activated"), ("N18", "reasons", [42])):
+            with self.subTest(key=key, label=label, wrong=wrong):
+                def change(raw):
+                    obj = json.loads(raw)
+                    obj[key] = wrong
+                    return json.dumps(obj).encode()
+
+                self.check_verdict(label, change, key + " mismatch")
+
+        for key in ("label", "commitment", "name", "proved_by"):
+            with self.subTest(key=key):
+                def replace_reference(raw):
+                    obj = json.loads(raw)
+                    obj["statement"][key] = "wrong"
+                    return json.dumps(obj).encode()
+
+                self.check_verdict("L01", replace_reference, "statement mismatch")
+
+        def reverse(raw):
+            obj = json.loads(raw)
+            obj["assumptions"].reverse()
+            return json.dumps(obj).encode()
+
+        self.check_verdict("L09", reverse, "assumptions mismatch")
+
+    def test_wrong_transport_failure(self):
+        for label in ("T23", "T51", "V21"):
+            row = next(r for r in ROWS if r.id == label)._asdict()
+            for who in ("python", "rust"):
+                with self.subTest(label=label, who=who):
+                    errors, _ = differential_v03.expect(row, 3, b"", who, {})
+                    self.assertEqual(errors, [f"{who}: missing diagnostic on exit 3"])
+                    for diag in (b"file missing", b"unrelated failure"):
+                        errors, _ = differential_v03.expect(row, 3, b"", who, {}, stderr=diag)
+                        self.assertEqual(errors, [f"{who}: wrong diagnostic for {label}"])
+
+    def test_same_limit_on_the_wrong_input(self):
+        for label, fragment in (("T23", b"entries has 4097 entries"),
+                                ("T51", b"the statement list is longer than 8388608 bytes"),
+                                ("V21", b"the certificate is longer than 1048576 bytes")):
+            row = next(r for r in ROWS if r.id == label)._asdict()
+            for who in ("python", "rust"):
+                with self.subTest(label=label, who=who):
+                    fake = b"could not open /tmp/" + fragment + b": No such file"
+                    errors, _ = differential_v03.expect(row, 3, b"", who, {}, stderr=fake)
+                    self.assertEqual(errors, [f"{who}: wrong diagnostic for {label}"])
+
+    def test_shared_numeric_error(self):
+        for label in ("L01", "L08", "L09", "L10", "N18", "O04", "O07", "O12"):
+            for wrong in ({"lo": "0", "hi": "0"}, {"lo": 1, "hi": "1"}, {"lo": "0/0", "hi": "2"}):
+                with self.subTest(label=label, wrong=wrong):
+                    def replace_bound(raw):
+                        obj = json.loads(raw)
+                        if label in ("N18", "O04"):
+                            obj["recomputed"]["im"] = wrong
+                        else:
+                            obj["recomputed"] = wrong
+                        return json.dumps(obj).encode()
+
+                    self.check_verdict(label, replace_bound, "recomputed mismatch")
+
+    def test_right_number_wrong_claim_relation(self):
+        for label in ("L01", "O12", "O04"):
+            with self.subTest(label=label):
+                def widen(raw):
+                    obj = json.loads(raw)
+                    interval = obj["recomputed"]
+                    if label == "O04":
+                        interval = interval["amplitude"]
+                    interval["hi"] = "4"
+                    return json.dumps(obj).encode()
+
+                self.check_verdict(label, widen, "recomputed mismatch")
+
+        def failed(raw):
+            obj = json.loads(raw)
+            obj["hypothesis"]["status"] = "FAIL"
+            return json.dumps(obj).encode()
+
+        self.check_verdict("L10", failed, "hypothesis mismatch")
+
+    def test_wrong_object_right_step(self):
+        row = next(r for r in ROWS if r.id == "T23")._asdict()
+        wrong = (b"oscint_cert: error: transport: statement list (contract 0.3, section 2, step 6): "
+                 b"entries: an array of 1 to 4096 objects is required")
+        errors, _ = differential_v03.expect(row, 3, b"", "python", {}, stderr=wrong)
+        self.assertEqual(errors, ["python: wrong diagnostic for T23"])
+
+    def test_malformed(self):
+        self.check_verdict("L01", lambda b: b.replace(b'"reasons"', b'"missing"'), "unexpected verdict key set")
+        self.check_verdict("L01", lambda b: b'{"statements_pinned":false,' + b.lstrip()[1:],
+                           "invalid verdict JSON (duplicate key 'statements_pinned')")
+        self.check_verdict("L01", lambda _: b'{"x":{"a":1,"a":2}}', "invalid verdict JSON (duplicate key 'a')")
+        self.check_verdict("L01", lambda _: b'[]', "verdict is not an object")
+        for bad in (b"", b"NaN", b"1e9999", b"\xff", b'{"x":'):
+            with self.subTest(raw=bad):
+                self.check_verdict("L01", lambda _: bad, "invalid verdict JSON")
 
 
 class Matrix(unittest.TestCase):

@@ -1,0 +1,17 @@
+Analytic cutoffs, local curvature, gradient and scores passed.
+denominator  cells  excluded  inside  split
+          4   7488      7063       0    425
+          8   1700      1582       0    118
+         16    472       413       0     59
+         32    236       210       0     26
+         64    104        76       0     28
+        128    112        81       0     31
+        256    124        97       0     27
+        512    108        78       0     30
+       1024    120        91       1     28
+       2048    112        79       5     28
+       4096    112        93       5     14
+       8192     56        48       5      3
+      16384     12        12       0      0
+Distinct vertices: 10466
+PASS. See PROOF.md for hypotheses, analytic steps and interval endpoints.

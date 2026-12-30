@@ -1,0 +1,73 @@
+Analytic cutoffs, local curvature, gradient and scores passed.
+denominator  cells  excluded  inside  split
+          4   7488      7063       0    425
+          8   1700      1582       0    118
+         16    472       413       0     59
+         32    236       210       0     26
+         64    104        76       0     28
+        128    112        81       0     31
+        256    124        97       0     27
+        512    108        78       0     30
+       1024    120        91       1     28
+       2048    112        79       5     28
+       4096    112        93       5     14
+       8192     56        48       5      3
+      16384     12        12       0      0
+Distinct vertices: 10466
+PASS. See PROOF.md for hypotheses, analytic steps and interval endpoints.
+denominator, tested, excluded, inner, split
+4 1975 1817 0 158
+8 316 310 0 6
+16 12 6 0 6
+32 12 6 0 6
+64 12 6 0 6
+128 12 6 0 6
+256 12 6 0 6
+512 12 6 0 6
+1024 12 5 1 6
+2048 12 8 1 3
+4096 6 4 1 1
+8192 2 2 0 0
+Integer target passed. See INTEGER.md.
+time denominator, frequency denominator, tested, excluded, inner, split
+6 8 22464 22433 0 31
+18 24 279 267 0 12
+54 72 108 96 0 12
+162 216 108 98 0 10
+486 648 90 77 0 13
+1458 1944 117 103 6 8
+4374 5832 72 60 9 3
+13122 17496 27 24 3 0
+Direct integration, gradient one-norm < 1e-47
+Hessian enclosures [-0.5 +/- 0.0224] [0.2 +/- 0.0498] [-2e+0 +/- 0.307]
+Center score [5.0495785304718457882377874529966552431160444496349409388965612890021745728 +/- 2.82e-74]
+Center score [0.80366538365530309408083205326049186209830461993348562630100733433891042132 +/- 3.05e-75]
+Endpoint identity and reflection passed at 11 points
+PASS
+Mutations, precision guard and invalid requests rejected
+Compact: 408 Gauss checks and 16 derivative checks
+Alternate integer mesh passed in 12 levels
+Integer witness verified, missing endpoint and off-bin integer bound rejected
+Front: 117 reflection/path checks, 17 original integrals, 27 alternate paths
+t, absolute scaled residual before and after the taper at half order
+512 [0.318065217 +/- 4.96e-10] [0.0245532678 +/- 1.46e-11]
+8000 [0.318299637 +/- 2.18e-10] [0.00406514695 +/- 1.17e-12]
+1000000 [0.318309193 +/- 4.01e-11] [0.000163705353 +/- 3.41e-14]
+1000000000 [0.318309885 +/- 1.88e-10] [1.63752666e-6 +/- 4.95e-15]
+1000000000000 [0.318309886 +/- 1.26e-10] [1.63753144e-8 +/- 1.35e-17]
+1000000000000000000 [0.318309886 +/- 1.84e-10] [1.63753e-12 +/- 3.90e-18]
+PASS
+detuning [-0.808616517465501814114013381116139305690866 +/- 3.41e-43]
+leading constant [0.674885096430477496520177041789893570709034 +/- 3.81e-43]
+real limsup [0.391072984365788282549757301542463223114921 +/- 1.68e-43]
+integer limsup [0.0727630981819976110119897747974344990460015 +/- 4.12e-44]
+integer liminf [-0.0636677109092479096354910529477551866652513 +/- 4.86e-44]
+integer witness t = 10000000000808616517487297169857947921129/10000000000000000000000000 x = 1000000000000000 residual [0.0727630981838 +/- 7.18e-15]
+integer witness t = 250000000020215537937182432615684187377/250000000000000000000000 x = 1000000000000000 residual [-0.0636676611313 +/- 4.93e-14]
+fractional witness t = 2500000000202900379371844406800358390479/2500000000000000000000000 x = 2000000000000597/2 residual [0.391072919300 +/- 2.74e-15]
+34 bounded-shift checks
+thresholds 1/2 30 5 64 5
+thresholds 1/10 3705 520 325 325
+thresholds 1/20 29636 4153 2496 2496
+thresholds 1/100 3704484 519070 307724 307724
+PASS

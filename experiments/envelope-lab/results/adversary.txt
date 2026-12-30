@@ -1,0 +1,1 @@
+Thresholds, curvature, precision floor, and band edges passed

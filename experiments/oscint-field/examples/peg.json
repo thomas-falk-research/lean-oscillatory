@@ -1,0 +1,12 @@
+{
+  "axis_unit": "JD days",
+  "fixed_periods": [],
+  "gap": "1e-9",
+  "period_bands": [
+    [
+      3,
+      6
+    ]
+  ],
+  "value_unit": "m/s"
+}

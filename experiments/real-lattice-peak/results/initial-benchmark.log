@@ -1,0 +1,32 @@
+CPython 3.14.4 x86_64 python-flint 0.9.0 FLINT 3.6.0
+Compact, 7872 complex values, 1e-45 absolute radius
+  integer     median  113.3895 ms  max-radius 1.41e-50 trials 124.1364 111.8423 113.2018 113.3895 116.6527
+  Gauss       median  164.4612 ms  max-radius 2.66e-55 trials 171.5897 166.6971 163.1543 164.4612 164.3705
+Time 512 batch 6 1e-30 absolute radius
+  auto        median    4.6463 ms  max-radius 1.96e-35 trials 9.8710 4.5843 4.6304 4.6463 4.7268
+  raised-J    median    1.6055 ms  max-radius 1.39e-37 trials 1.6769 1.6326 1.5923 1.6055 1.5833
+  direct      median   52.3755 ms  max-radius 4.69e-46 trials 55.8288 51.3667 52.3755 52.3208 52.8867
+Time 2048 batch 6 1e-30 absolute radius
+  auto        median    4.7083 ms  max-radius 1.23e-35 trials 4.7129 4.7134 4.7083 4.6482 4.6254
+  raised-J    median    6.3696 ms  max-radius 3.02e-38 trials 6.3696 6.4872 6.3742 6.3612 6.3561
+  direct      median  191.5146 ms  max-radius 1.97e-45 trials 195.0614 189.7224 196.1800 190.9259 191.5146
+Time 8192 batch 6 1e-30 absolute radius
+  auto        median    4.5917 ms  max-radius 7.78e-36 trials 4.5917 4.5917 5.8426 4.5553 4.6526
+  raised-J    median   32.2086 ms  max-radius 6.82e-38 trials 32.6720 32.2086 32.3191 32.0683 32.1628
+  adaptive    median   37.5950 ms  max-radius 1.00e-39 trials 37.5950 37.5162 38.1803 37.6126 36.5134
+Time 1000000 batch 6 1e-30 absolute radius
+  auto        median    4.5580 ms  max-radius 1.56e-36 trials 4.5580 4.5661 4.6669 4.5542 4.5205
+  adaptive    median   36.1877 ms  max-radius 1.00e-39 trials 36.1877 35.5155 36.2063 35.6786 38.3462
+Time 1000000000 batch 6 1e-30 absolute radius
+  auto        median    0.6673 ms  max-radius 5.50e-38 trials 0.7674 0.6791 0.6608 0.6295 0.6673
+  contour     median    4.4615 ms  max-radius 1.55e-37 trials 4.4971 4.5420 4.3781 4.4615 4.3573
+  adaptive    median   37.9678 ms  max-radius 1.00e-39 trials 37.7550 38.9302 36.8202 37.9678 38.5869
+Time 1000000000000 batch 6 1e-30 absolute radius
+  auto        median    0.3777 ms  max-radius 1.68e-35 trials 0.3614 0.3777 0.4288 0.3647 0.3885
+  contour     median    4.3210 ms  max-radius 1.55e-38 trials 4.3038 4.3790 4.3210 4.5559 4.2478
+  adaptive    median   38.1365 ms  max-radius 1.01e-39 trials 37.7045 38.1365 38.0849 38.6386 38.4139
+Time 1000000000000000000 batch 6 1e-30 absolute radius
+  auto        median    0.2714 ms  max-radius 2.09e-36 trials 0.2524 0.2714 0.2876 0.2419 0.2750
+  contour     median    4.2623 ms  max-radius 4.50e-37 trials 4.2316 4.4480 4.2362 4.2704 4.2623
+  adaptive    median   37.3845 ms  max-radius 6.49e-38 trials 36.3736 38.7278 36.5294 37.3845 37.8595
+PASS

@@ -61,5 +61,14 @@ def ls_d_envelope(d: int, t: F, digits: int = 30):
         raise ValueError("LS-D excludes t = 0")
     c = R.ipow(cstar_over_two_pi(digits), d)
     rt = R.root(R.iv((2 * abs(t)) ** d), 3, digits + 2)  # ((2|t|)^d)^(1/3)
-    e = R.div(c, rt)
+    # For ordinary checker inputs both intervals are positive and ordered by construction.
+    # Only the lower-lower and upper-upper products with the reciprocal are needed.
+    # Comparing all four would cross-multiply fractions that grow with d.
+    if (type(d) is int and type(digits) is int and 10 <= digits <= 400
+            and type(t) is F and type(t.numerator) is int and type(t.denominator) is int
+            and t.denominator > 0):
+        lo, hi = R.inv(rt)
+        e = (c[0] * lo, c[1] * hi)
+    else:
+        e = R.div(c, rt)
     return (min(e[0], F(1)), min(e[1], F(1)))

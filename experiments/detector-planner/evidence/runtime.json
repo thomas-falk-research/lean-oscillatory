@@ -1,0 +1,598 @@
+{
+  "workers_requested": 20,
+  "workers_observed": 20,
+  "available_cpus": 22,
+  "wall_seconds": 5.857,
+  "timings": [
+    {
+      "id": "contrast",
+      "pid": 76,
+      "seconds": 0.562972
+    },
+    {
+      "id": "contrast-single",
+      "pid": 71,
+      "seconds": 0.011108
+    },
+    {
+      "id": "switch",
+      "pid": 75,
+      "seconds": 0.045798
+    },
+    {
+      "id": "return-twin",
+      "pid": 81,
+      "seconds": 0.001142
+    },
+    {
+      "id": "gauge",
+      "pid": 81,
+      "seconds": 0.00136
+    },
+    {
+      "id": "antiunitary",
+      "pid": 70,
+      "seconds": 0.002548
+    },
+    {
+      "id": "common-H",
+      "pid": 81,
+      "seconds": 0.001024
+    },
+    {
+      "id": "tiny-defect",
+      "pid": 63,
+      "seconds": 0.096828
+    },
+    {
+      "id": "wide-window",
+      "pid": 81,
+      "seconds": 0.016034
+    },
+    {
+      "id": "detector-off",
+      "pid": 78,
+      "seconds": 0.000957
+    },
+    {
+      "id": "fresh-00",
+      "pid": 70,
+      "seconds": 0.089746
+    },
+    {
+      "id": "fresh-01",
+      "pid": 78,
+      "seconds": 0.128873
+    },
+    {
+      "id": "fresh-02",
+      "pid": 71,
+      "seconds": 0.222183
+    },
+    {
+      "id": "fresh-03",
+      "pid": 67,
+      "seconds": 0.741968
+    },
+    {
+      "id": "fresh-04",
+      "pid": 66,
+      "seconds": 1.565813
+    },
+    {
+      "id": "fresh-05",
+      "pid": 73,
+      "seconds": 2.320728
+    },
+    {
+      "id": "fresh-06",
+      "pid": 81,
+      "seconds": 0.050612
+    },
+    {
+      "id": "fresh-07",
+      "pid": 69,
+      "seconds": 0.217279
+    },
+    {
+      "id": "fresh-08",
+      "pid": 82,
+      "seconds": 0.387142
+    },
+    {
+      "id": "fresh-09",
+      "pid": 72,
+      "seconds": 0.441953
+    },
+    {
+      "id": "fresh-10",
+      "pid": 75,
+      "seconds": 0.90817
+    },
+    {
+      "id": "fresh-11",
+      "pid": 77,
+      "seconds": 1.895628
+    },
+    {
+      "id": "fresh-12",
+      "pid": 84,
+      "seconds": 0.203597
+    },
+    {
+      "id": "fresh-13",
+      "pid": 81,
+      "seconds": 0.154512
+    },
+    {
+      "id": "fresh-14",
+      "pid": 68,
+      "seconds": 0.156672
+    },
+    {
+      "id": "fresh-15",
+      "pid": 70,
+      "seconds": 0.542401
+    },
+    {
+      "id": "fresh-16",
+      "pid": 63,
+      "seconds": 1.345371
+    },
+    {
+      "id": "fresh-17",
+      "pid": 80,
+      "seconds": 2.192121
+    },
+    {
+      "id": "fresh-18",
+      "pid": 78,
+      "seconds": 0.146718
+    },
+    {
+      "id": "fresh-19",
+      "pid": 83,
+      "seconds": 0.169309
+    },
+    {
+      "id": "fresh-20",
+      "pid": 74,
+      "seconds": 0.726012
+    },
+    {
+      "id": "fresh-21",
+      "pid": 79,
+      "seconds": 0.672395
+    },
+    {
+      "id": "fresh-22",
+      "pid": 81,
+      "seconds": 0.765366
+    },
+    {
+      "id": "fresh-23",
+      "pid": 68,
+      "seconds": 1.871712
+    },
+    {
+      "id": "fresh-24",
+      "pid": 71,
+      "seconds": 0.196573
+    },
+    {
+      "id": "fresh-25",
+      "pid": 69,
+      "seconds": 0.101499
+    },
+    {
+      "id": "fresh-26",
+      "pid": 84,
+      "seconds": 0.190353
+    },
+    {
+      "id": "fresh-27",
+      "pid": 78,
+      "seconds": 0.397358
+    },
+    {
+      "id": "fresh-28",
+      "pid": 83,
+      "seconds": 1.285344
+    },
+    {
+      "id": "fresh-29",
+      "pid": 69,
+      "seconds": 2.31008
+    },
+    {
+      "id": "fresh-30",
+      "pid": 82,
+      "seconds": 0.102435
+    },
+    {
+      "id": "fresh-31",
+      "pid": 71,
+      "seconds": 0.187254
+    },
+    {
+      "id": "fresh-32",
+      "pid": 84,
+      "seconds": 0.213037
+    },
+    {
+      "id": "fresh-33",
+      "pid": 72,
+      "seconds": 0.718894
+    },
+    {
+      "id": "fresh-34",
+      "pid": 82,
+      "seconds": 0.856017
+    },
+    {
+      "id": "fresh-35",
+      "pid": 76,
+      "seconds": 1.75553
+    },
+    {
+      "id": "fresh-36",
+      "pid": 71,
+      "seconds": 0.146103
+    },
+    {
+      "id": "fresh-37",
+      "pid": 70,
+      "seconds": 0.157973
+    },
+    {
+      "id": "fresh-38",
+      "pid": 84,
+      "seconds": 0.243393
+    },
+    {
+      "id": "fresh-39",
+      "pid": 78,
+      "seconds": 0.30242
+    },
+    {
+      "id": "fresh-40",
+      "pid": 67,
+      "seconds": 1.22878
+    },
+    {
+      "id": "fresh-41",
+      "pid": 71,
+      "seconds": 1.708914
+    },
+    {
+      "id": "fresh-42",
+      "pid": 70,
+      "seconds": 0.139617
+    },
+    {
+      "id": "fresh-43",
+      "pid": 79,
+      "seconds": 0.252879
+    },
+    {
+      "id": "fresh-44",
+      "pid": 74,
+      "seconds": 0.409088
+    },
+    {
+      "id": "fresh-45",
+      "pid": 84,
+      "seconds": 0.856651
+    },
+    {
+      "id": "fresh-46",
+      "pid": 70,
+      "seconds": 0.898257
+    },
+    {
+      "id": "fresh-47",
+      "pid": 75,
+      "seconds": 1.595812
+    },
+    {
+      "id": "fresh-48",
+      "pid": 78,
+      "seconds": 0.138439
+    },
+    {
+      "id": "fresh-49",
+      "pid": 81,
+      "seconds": 0.197041
+    },
+    {
+      "id": "stress-24",
+      "pid": 79,
+      "seconds": 2.032374
+    },
+    {
+      "id": "stress-48",
+      "pid": 78,
+      "seconds": 4.450844
+    },
+    {
+      "id": "holdout-00",
+      "pid": 81,
+      "seconds": 1.102183
+    },
+    {
+      "id": "holdout-01",
+      "pid": 72,
+      "seconds": 1.363752
+    },
+    {
+      "id": "holdout-02",
+      "pid": 74,
+      "seconds": 0.166974
+    },
+    {
+      "id": "holdout-03",
+      "pid": 82,
+      "seconds": 0.172691
+    },
+    {
+      "id": "holdout-04",
+      "pid": 63,
+      "seconds": 0.624448
+    },
+    {
+      "id": "holdout-05",
+      "pid": 74,
+      "seconds": 0.373284
+    },
+    {
+      "id": "holdout-06",
+      "pid": 82,
+      "seconds": 1.008994
+    },
+    {
+      "id": "holdout-07",
+      "pid": 66,
+      "seconds": 1.986534
+    },
+    {
+      "id": "holdout-08",
+      "pid": 83,
+      "seconds": 0.171941
+    },
+    {
+      "id": "holdout-09",
+      "pid": 83,
+      "seconds": 0.191188
+    },
+    {
+      "id": "holdout-10",
+      "pid": 84,
+      "seconds": 0.21676
+    },
+    {
+      "id": "holdout-11",
+      "pid": 74,
+      "seconds": 0.515867
+    },
+    {
+      "id": "holdout-12",
+      "pid": 70,
+      "seconds": 1.290472
+    },
+    {
+      "id": "holdout-13",
+      "pid": 77,
+      "seconds": 1.892743
+    },
+    {
+      "id": "holdout-14",
+      "pid": 83,
+      "seconds": 0.076926
+    },
+    {
+      "id": "holdout-15",
+      "pid": 67,
+      "seconds": 0.20854
+    },
+    {
+      "id": "holdout-16",
+      "pid": 84,
+      "seconds": 0.433189
+    },
+    {
+      "id": "holdout-17",
+      "pid": 83,
+      "seconds": 0.472914
+    },
+    {
+      "id": "holdout-18",
+      "pid": 63,
+      "seconds": 1.330142
+    },
+    {
+      "id": "holdout-19",
+      "pid": 68,
+      "seconds": 1.70764
+    },
+    {
+      "id": "holdout-20",
+      "pid": 67,
+      "seconds": 0.185917
+    },
+    {
+      "id": "holdout-21",
+      "pid": 76,
+      "seconds": 0.106611
+    },
+    {
+      "id": "holdout-22",
+      "pid": 81,
+      "seconds": 0.19903
+    },
+    {
+      "id": "holdout-23",
+      "pid": 80,
+      "seconds": 0.656584
+    },
+    {
+      "id": "locked-00",
+      "pid": 73,
+      "seconds": 0.119357
+    },
+    {
+      "id": "locked-01",
+      "pid": 74,
+      "seconds": 0.125458
+    },
+    {
+      "id": "locked-02",
+      "pid": 67,
+      "seconds": 0.234828
+    },
+    {
+      "id": "locked-03",
+      "pid": 76,
+      "seconds": 0.600432
+    },
+    {
+      "id": "locked-04",
+      "pid": 84,
+      "seconds": 1.37493
+    },
+    {
+      "id": "locked-05",
+      "pid": 73,
+      "seconds": 1.368432
+    },
+    {
+      "id": "locked-06",
+      "pid": 74,
+      "seconds": 0.096118
+    },
+    {
+      "id": "locked-07",
+      "pid": 71,
+      "seconds": 0.15748
+    },
+    {
+      "id": "locked-08",
+      "pid": 81,
+      "seconds": 0.441319
+    },
+    {
+      "id": "locked-09",
+      "pid": 83,
+      "seconds": 0.477431
+    },
+    {
+      "id": "locked-10",
+      "pid": 75,
+      "seconds": 0.926195
+    },
+    {
+      "id": "locked-11",
+      "pid": 74,
+      "seconds": 1.673468
+    },
+    {
+      "id": "locked-12",
+      "pid": 72,
+      "seconds": 0.318536
+    },
+    {
+      "id": "locked-13",
+      "pid": 82,
+      "seconds": 0.233537
+    },
+    {
+      "id": "locked-14",
+      "pid": 67,
+      "seconds": 0.343516
+    },
+    {
+      "id": "locked-15",
+      "pid": 71,
+      "seconds": 0.504036
+    },
+    {
+      "id": "locked-16",
+      "pid": 69,
+      "seconds": 1.124604
+    },
+    {
+      "id": "locked-17",
+      "pid": 82,
+      "seconds": 1.027351
+    },
+    {
+      "id": "locked-18",
+      "pid": 72,
+      "seconds": 0.111709
+    },
+    {
+      "id": "locked-19",
+      "pid": 81,
+      "seconds": 0.162404
+    },
+    {
+      "id": "locked-20",
+      "pid": 67,
+      "seconds": 0.584729
+    },
+    {
+      "id": "locked-21",
+      "pid": 80,
+      "seconds": 0.507791
+    },
+    {
+      "id": "locked-22",
+      "pid": 83,
+      "seconds": 0.605917
+    },
+    {
+      "id": "locked-23",
+      "pid": 76,
+      "seconds": 1.441337
+    },
+    {
+      "id": "locked-24",
+      "pid": 72,
+      "seconds": 0.201988
+    },
+    {
+      "id": "locked-25",
+      "pid": 81,
+      "seconds": 0.171591
+    },
+    {
+      "id": "locked-26",
+      "pid": 79,
+      "seconds": 0.197603
+    },
+    {
+      "id": "locked-27",
+      "pid": 70,
+      "seconds": 0.260906
+    },
+    {
+      "id": "locked-28",
+      "pid": 71,
+      "seconds": 0.985427
+    },
+    {
+      "id": "locked-29",
+      "pid": 72,
+      "seconds": 1.397991
+    },
+    {
+      "id": "locked-30",
+      "pid": 81,
+      "seconds": 0.099341
+    },
+    {
+      "id": "locked-31",
+      "pid": 79,
+      "seconds": 0.172352
+    }
+  ]
+}

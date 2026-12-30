@@ -193,6 +193,65 @@ exact and independent of `digits`; `amplitude` and `probability` from an outward
 of the reduced denominators. The `--digits` option does not apply to this kind: its precision is the certificate's
 `digits` (the checker recomputes once at `2·digits + 10`, at most 210).
 
+**Choosing degree and time.** Section 8 caps the degree at **256**. Above it,
+`make` exits 3 without a certificate. A well-formed certificate with a larger
+degree reaches a range refusal in `check` (UNRESOLVED, exit 2). Within the
+cap, a budget refusal and the activation gate can also give exit 2. Inspect
+the reasons. The smaller degree 32 in the conformance envelope below has a
+different role.
+
+For a requested absolute **full width** w in each of `re` and `im`, with
+0 < w < 2, put β = |t| M′. Ignoring budgets and decimal rendering, some
+degree in 0…256 meets the target exactly when **2 β²⁵⁷ ≤ w · 257!**.
+Indeed, successive positive terms βᵐ/m! have decreasing ratios β/(m+1),
+so the minimum for m = 1…257 is at an endpoint. If m = 1 works then β < 1
+and m = 257 works too. At β = 0 the radius vanishes at every degree.
+
+| w | Maximum β between | Maximum absolute time for M′ = 10/3 between |
+|---|---|---|
+| 10⁻⁶ | 90.649002 and 90.649003 | 27.194700 and 27.194701 |
+| 10⁻¹² | 85.904660 and 85.904661 | 25.771398 and 25.771399 |
+| 10⁻³⁰ | 73.110173 and 73.110174 | 21.933052 and 21.933053 |
+
+Each lower endpoint works in the radius test and each upper endpoint fails.
+For other positive M′ divide the β limits by M′. For M′ = 0 there is no
+time limit from this test. These are limits of the specified enclosure.
+Other methods, including the experimental [ring calculation](../experiments/ring-lab/README.md),
+use different error bounds. Increasing `digits` only controls rounding.
+With δ = `10^(-digits)` the component widths written by `make` lie in [2r, 2r + 2δ).
+A tiny positive radius around zero still gives a printed width of 2δ.
+Check the actual claims. The modulus and probability have their own bounds.
+
+From `python/`, reproduce all six brackets with integers and try the degree
+boundary on the [USER-SIM-1 generator](../docs/statements.md) at a different
+time. Here the generator is the **negative** of the physical Hamiltonian in
+the example's units. The site displacement is +1. The sign of time stays in
+the evolution even though the radius uses its magnitude.
+
+```bash
+python3 -IBS - <<'PY'
+from math import factorial
+for q in (6, 12, 30):
+    for a, b in ((1, 1), (10, 3)):
+        lo, hi = 0, 100_000_000
+        while hi - lo > 1:
+            k = (lo + hi) // 2
+            if 2 * 10**q * (a*k)**257 <= factorial(257) * (b*10**6)**257:
+                lo = k
+            else:
+                hi = k
+        print(q, a, b, lo, hi)  # limits in millionths
+PY
+hop_input() {
+    printf '{"d":1,"hops":[{"z":[0],"re":"-1/3","im":"0"},{"z":[1],"re":"1","im":"-1/2"},{"z":[-1],"re":"1","im":"1/2"}],"t":"-20","source":[-2],"target":[-1],"domain":{"type":"infinite"},"degree":%s,"digits":45}\n' "$1"
+}
+python3 -B -m oscint_cert make hop-entry --statements ../stamps/statements.json --inputs "$(hop_input 256)"
+python3 -B -m oscint_cert make hop-entry --statements ../stamps/statements.json --inputs "$(hop_input 257)"
+```
+
+Expect a certificate (exit 0, still gated) followed by a degree diagnostic
+(exit 3). The example at degree 256 is outside the conformance envelope.
+
 **The conformance envelope** (revision 2, item 4′): at most 16 entries, N ≤ 32, at most 2000 sites in `R_N(y)`, and D
 (the least common multiple of the reduced coefficient denominators), the reduced time's numerator and denominator,
 and every reduced coefficient numerator at most 10⁶ in modulus. `R_N(y)` is the reachable set of statement HOP-E
