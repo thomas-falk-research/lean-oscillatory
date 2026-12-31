@@ -1,0 +1,43 @@
+c894de00e7e8e2aa40847382c69bf42f62ad40be6b88102e68bbbdac67bf9a93 OscInt/Statements/SparseSeries.lean
+e9d29da6e3c06d2da0708694b135bc8a42ba48b87e1f9fbc7475ee0ad2830fba OscInt/Front/SparseSeriesSanity.lean
+CPython 3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+TAIL one side, exact sum, both sides 2/19 1/5 4/19
+BOX real square, lower, exact probability, upper 9/100 12493001/50000000 1/4 12507001/50000000
+ENTRY forward centre, radius 60787461860137/551124000000000 103672850104069/551124000000000 4/55801305
+ENTRY reversed centre, radius -46465802967173/551124000000000 -110833679550551/551124000000000 4/55801305
+baseline change '' to '' in first occurrence
+baseline exit 0
+one_side change '2 * x ^ (N + 1)' to '1 * x ^ (N + 1)' in first occurrence
+Plant.lean:226:2: error: Type mismatch
+  b
+has type
+  ‖∑' (k : ℤ), f k‖ ≤ 2 / 19
+but is expected to have type
+  ‖∑' (k : ℤ), if k.natAbs = 1 then 1 / 10 else 0‖ ≤ 4 / 19
+one_side exit 1
+Rejected at signed_pair with independent counterexample above
+one_square change 'SparseContains p P (‖w‖ ^ 2)' to 'SparseContains p P (w.re ^ 2)' in first occurrence
+Plant.lean:193:19: error: Application type mismatch: The argument
+  c.left
+has type
+  12493 / 50000 ≤ w.re ^ 2
+but is expected to have type
+  12493 / 50000 ≤ ‖w‖ ^ 2
+in the application
+  And.intro c.left
+one_square exit 1
+Rejected at box_read with independent counterexample above
+reverse change 'let w := u ((a : ℝ) / (b : ℝ)) x' to 'let w := u (-(a : ℝ) / (b : ℝ)) x' in first occurrence
+Plant.lean:209:16: error: Application type mismatch: The argument
+  hbox u hu
+has type
+  have w := ↑(u (-↑a / ↑b)) x;
+  SparseContains p R w.re ∧ SparseContains p I w.im ∧ SparseContains p P (‖w‖ ^ 2)
+but is expected to have type
+  SparseContains p R (↑(u (↑a / ↑b)) x).re ∧
+    SparseContains p I (↑(u (↑a / ↑b)) x).im ∧ SparseContains p P (‖↑(u (↑a / ↑b)) x‖ ^ 2)
+in the application
+  ⟨hu, hbox u hu⟩
+reverse exit 1
+Rejected at read_signed_detector with independent counterexample above

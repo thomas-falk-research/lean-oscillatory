@@ -3036,3 +3036,78 @@ the run and not pre-registered (`docs/replay/prereg/2026-12-05-session23-USIM-po
 block of the log with the accepted session-22 replay and binds the metadata to the commit and the registration. It
 passes the real run, 9 of 9, and catches each of the 16 copies. The status above therefore rests on the registered
 checks, the post-hoc strict check, the reading of the log and the audit together, not on the registered checks alone.
+
+## Batch SPARSE. From a signed sparse series to detector intervals
+
+The numerical proposal is the solver in `experiments/ring-lab/sparse_series.py` at
+`ff842cdbc75cddd82d08de9d20bceeb584955299` (PR 41). Its model is an infinite lattice, with a unit
+impulse at site $y$, a detector at $x$ and scalar Hermitian hopping. Each listed nonzero offset $z$
+contributes $h(z)f(x-z)$ and its partner contributes $\overline{h(z)}f(x+z)$. The diagonal is real.
+In the physical convention $i\psi'=H_{\rm phys}\psi$, take $h=-h_{\rm phys}$ with unchanged signed time,
+or equivalently use the physical coefficients and negate the time. Never apply both reversals.
+
+Three claims isolate what has to be checked to turn a proposed interval into a mathematical statement.
+These are new specifications. The previous analytical argument, solver, tests and numerical observations
+precede the freeze. No new Lean proof is claimed here.
+
+### SPARSE-TAIL. Accumulation and truncation for one free order
+
+Let $N,m\in\mathbb N$, $0\le x<N+2$, $g>0$. Let $S$ be a finite subset of $[-N,N]\cap\mathbb Z$.
+The exact complex term $f(k)$ vanishes for $|k|\le N$ outside $S$. On $S$ it is a product of $m$ factors
+$A_{kj}$. Require $|A_{kj}|\le1$ and $|A_{kj}-B_{kj}|\le3/g$ for each retained factor. For $|k|>N$
+require $|f(k)|\le x^{|k|}/|k|!$. Then $f$ is summable over the integers and
+
+$$
+\left|\sum_{k\in\mathbb Z} f(k)-\sum_{k\in S}\prod_{j=1}^m B_{kj}\right|
+\le {2 x^{N+1}\over (N+1)!\,(1-x/(N+2))}
+       + |S|\big((1+3/g)^m-1\big).
+$$
+
+Here $m$ counts the rotation as well as the pair factors. The application takes $g=10^{p+14}$ and
+$x=|\Re(Th_z)|+|\Im(Th_z)|$ for the free column. At most one tuple per free order must survive the
+integer system. Infeasible retained orders can be omitted only if the corresponding exact term is zero.
+The index set may be empty and the tail may still be nonzero. Independent columns with only a single
+possible contribution can use $N=x=0$ and index zero. The hypotheses explicitly leave open the
+factorization of the evolution, the integer-lattice enumeration, the factorial bound for the free coefficient
+and the accuracy of the factor recurrence. The statement does not assume convergence.
+
+### SPARSE-BOX. Rounded output and a probability interval
+
+For precision $p$ in 1 through 18 use scale $U=10^{p+4}$. Three ordered integer endpoint pairs
+$R,I,P$ encode inclusive intervals after division by $U$. Require each width in ticks to be at most
+10,000 and the probability tick endpoints to lie in $[0,U]$. Let $C$ be a complex centre and $r\ge0$.
+For $a=\Re C$ and $a=\Im C$ respectively require the decoded real and imaginary intervals to cover
+$[\max(-1,a-r),\min(1,a+r)]$ by the respective endpoint inequalities. Require the decoded probability
+interval to cover
+
+$$
+\left[\sum_{a\in\{\Re C,\Im C\}_{\rm indexed}}\max(0,|a|-r)^2,
+\quad \min\left(1,(|\Re C|+r)^2+(|\Im C|+r)^2\right)\right].
+$$
+
+Both coordinates contribute even when equal. If $|w|\le1$ and the coordinate errors from $C$ are each
+at most $r$, the three intervals contain $\Re w,\Im w,|w|^2$ respectively and each decoded full width
+is at most $10^{-p}$. This checks proposed endpoints using sufficient inequalities. It does not require
+the producer's rounding algorithm to be trusted. A valid box can be too tight for this test, including
+the exact probability shortcut for a pure diagonal rotation.
+
+### SPARSE-ENTRY. An independent check against the infinite-lattice evolution
+
+Use exactly HOP-E's hypotheses and quantities. In any finite dimension, take a finite symmetric stencil,
+Hermitian $h=c/D$ on it with Gaussian integer $c$, positive natural $D$, signed integer $a$ and positive
+natural $b$. Choose source $y$, detector $x$ and Taylor degree $N$. Test the proposed ticks with SPARSE-BOX's
+endpoint conditions at
+
+$$
+C={A_N(x)\over (bD)^N N!},\qquad
+r={\left(|a/b|\sum_z (|\Re c(z)|+|\Im c(z)|)/D\right)^{N+1}\over (N+1)!},
+$$
+
+where $A_N$ is the frozen Gaussian integer recurrence of PROP-R. Then the initial value problem
+$u'=iHu$, $u(0)=\delta_y$ has exactly one solution in the sense of FRG. For every such solution the
+claimed three intervals enclose the detector components and probability at $a/b$ with the specified full
+widths. This route checks a particular proposed result independently of how it was obtained. It needs no
+assumption that the Python solver, its shared replay evaluator or JSON parsing is correct. It can cost
+more than producing a sparse answer. The input data used in Lean must still be matched to the intended
+model. Failure to establish the test leaves the answer unresolved. None of these claims cover measurement
+error, model discrepancy, finite devices, boundary effects, or activation of a certificate format.

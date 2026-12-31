@@ -46,6 +46,7 @@ import OscInt.Statements.SplitTaylor
 import OscInt.Statements.FiniteRangeCone
 import OscInt.Statements.SimEntry
 import OscInt.Statements.UserSim
+import OscInt.Statements.SparseSeries
 import OscInt.Front.StationaryLeadingSharpSanity
 import OscInt.Front.TriangularCrossoverSanity
 import OscInt.Front.TorusLocalizationC2Sanity
@@ -59,6 +60,7 @@ import OscInt.Front.SplitTaylorSanity
 import OscInt.Front.FiniteRangeConeSanity
 import OscInt.Front.SimEntrySanity
 import OscInt.Front.UserSimSanity
+import OscInt.Front.SparseSeriesSanity
 import OscInt.Front.SimEntryAssembly
 import OscInt.Front.SimEntryParts
 import OscInt.Front.SimEntryFinal
