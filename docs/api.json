@@ -3449,6 +3449,29 @@
    ],
    "snippet": "example (h : SparseEntryStatement) : SparseEntryStatement := h",
    "status": "see docs/STATUS.md (row SPARSE-ENTRY)"
+  },
+  {
+   "label": "SPARSE-READ",
+   "name": "OscInt.Statements.SparseReadStatement",
+   "proved_by": null,
+   "summary": "Supersedes SparseBoxStatement. Checked intervals and midpoint error bars for the real part, imaginary part and squared modulus of any compatible amplitude.",
+   "file": "OscInt/Statements/SparseReading.lean",
+   "commitment": "d0046fe971e226366df546d82d7ec419aa56784f71569b7a411920b9df8f0446",
+   "stamp": "stamps/20261231T082605Z-b743353cd9e2",
+   "lean_statement": "def SparseReadStatement : Prop :=\n  ∀ (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ), SparseFits p R I P C r →\n    ∀ w : ℂ, SparseNear C r w →\n      SparseReading p R w.re ∧ SparseReading p I w.im ∧ SparseReading p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "SparseFits checks three tick intervals at precision 1 through 18. SparseNear checks a unit-disk amplitude against both coordinate bounds."
+   ],
+   "conclusion": "Both coordinates and the squared modulus lie within the stated intervals. Midpoint error is at most the exact half width. Supersedes SPARSE-BOX.",
+   "rate": "full width ≤ 10^(−p) and absolute midpoint error ≤ 1/(2·10^p)",
+   "uniform_over": "all compatible amplitudes",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX",
+    "SPARSE-ENTRY"
+   ],
+   "snippet": "example (h : SparseReadStatement) : SparseReadStatement := h",
+   "status": "see docs/STATUS.md (row SPARSE-READ)"
   }
  ]
 }

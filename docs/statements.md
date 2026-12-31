@@ -3137,3 +3137,6 @@ matters when the tick width is odd. This is a deterministic absolute error for t
 No floating-point conversion, experimental confidence or relative error is asserted. As in
 SPARSE-BOX, negative and positive clipping are performed separately on each coordinate and each
 square in the probability formula uses the magnitude of its own component.
+
+The successor is frozen at `stamps/20261231T082605Z-b743353cd9e2`. Its controls predate this freeze. The
+first review is recorded in `review/2026-12-31-SPARSE-pre-proof-answers.md`.

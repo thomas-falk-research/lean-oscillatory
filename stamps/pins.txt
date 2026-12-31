@@ -182,3 +182,5 @@ OscInt.Statements.SparseTailStatement stamps/20261231T064217Z-3cc34d185806
 OscInt.Statements.SparseBoxStatement stamps/20261231T064217Z-3cc34d185806
 OscInt.Statements.SparseEntryStatement stamps/20261231T064217Z-3cc34d185806
 challenge:comparator-SPARSE.json stamps/20261231T064217Z-3cc34d185806
+OscInt.Statements.SparseReadStatement stamps/20261231T082605Z-b743353cd9e2
+challenge:comparator-SREAD.json stamps/20261231T082605Z-b743353cd9e2

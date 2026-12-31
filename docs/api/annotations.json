@@ -2287,6 +2287,21 @@
    ],
    "snippet_kind": "type",
    "snippet": "example (h : SparseEntryStatement) : SparseEntryStatement := h"
+  },
+  "SPARSE-READ": {
+   "hypotheses": [
+    "SparseFits checks three tick intervals at precision 1 through 18. SparseNear checks a unit-disk amplitude against both coordinate bounds."
+   ],
+   "conclusion": "Both coordinates and the squared modulus lie within the stated intervals. Midpoint error is at most the exact half width. Supersedes SPARSE-BOX.",
+   "rate": "full width ≤ 10^(−p) and absolute midpoint error ≤ 1/(2·10^p)",
+   "uniform_over": "all compatible amplitudes",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX",
+    "SPARSE-ENTRY"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : SparseReadStatement) : SparseReadStatement := h"
   }
  },
  "helpers": [

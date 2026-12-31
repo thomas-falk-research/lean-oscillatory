@@ -567,4 +567,8 @@ example (h : SparseBoxStatement) : SparseBoxStatement := h
 
 example (h : SparseEntryStatement) : SparseEntryStatement := h
 
+/-! ### SPARSE-READ: Supersedes SparseBoxStatement. Checked intervals and midpoint error bars for the real part, imaginary part and squared modulus of any compatible amplitude. -/
+
+example (h : SparseReadStatement) : SparseReadStatement := h
+
 end OscIntSnippets
