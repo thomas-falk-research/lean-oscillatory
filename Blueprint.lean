@@ -38,5 +38,6 @@ import Blueprint.ChebPropagation
 import Blueprint.FiniteRangeCone
 import Blueprint.SimEntry
 import Blueprint.UserSim
+import Blueprint.SparseSeries
 
 /-! Root of the blueprint library: intermediate propositions (definitions only, no proofs). -/
