@@ -9,6 +9,29 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
+## Resume here (session 24, SPARSE, 2026-12-31)
+
+The [session log](progress/2026-12-31-session24-log.md) identifies the exact proofs,
+controls and [review answers](../review/2026-12-31-SPARSE-post-proof-answers.md).
+The earlier hand-off is historical on these points. Its open obligations remain.
+
+* [Draft PR 42](https://github.com/thomas-falk-research/lean-oscillatory/pull/42)
+  adds four statements. The [isolated replay](replay/2026-12-31-session24-SPARSE-verify-all.txt)
+  of `64cccb7c800a6935561e9233038d9b4f9f340696` passed for 141 statements.
+  The follow-up records at `2330d30` are covered by `stamps/20261231T223353Z-2330d3007952`.
+  Check the latest remote head and hosted jobs before the next claim. Full
+  hosted verification is skipped on a draft. All 70 stamp directories passed
+  a separate check. The [eight upgraded receipts](replay/2026-12-31-session24-SPARSE-anchors.txt)
+  were checked against both explorers. Keep the original receipts intact.
+* The [lab example](../experiments/ring-lab/README.md#check-a-detector-result-in-lean)
+  demonstrates how to certify six endpoints on a literal model with
+  `OscInt.API.sparseEntry`. The general sparse estimate still assumes the
+  term decomposition, gap, exterior and factor bounds. The Python tool and
+  its JSON translation remain untrusted. No certificate format was activated.
+* v0.8.0 remains a 129-statement release. Do not use its digest for a
+  development checkout. The new statement registry SHA-256 is
+  `4597d2f4bdbde5fdf504008c0ec66523d335206819cf7aabca856e0394c941ff`.
+
 ## Resume here (session 23, closeout of 2026-12-06 after the merge of pull request 37; read first)
 
 The blocks below this one are historical where this block differs. The authoritative ledger is
