@@ -3111,3 +3111,7 @@ assumption that the Python solver, its shared replay evaluator or JSON parsing i
 more than producing a sparse answer. The input data used in Lean must still be matched to the intended
 model. Failure to establish the test leaves the answer unresolved. None of these claims cover measurement
 error, model discrepancy, finite devices, boundary effects, or activation of a certificate format.
+
+The three definitions in `OscInt/Statements/SparseSeries.lean` are frozen at `stamps/20261231T064217Z-3cc34d185806`.
+Their conditional sanity examples and exact counterexamples predate this freeze. The previous
+USER-SIM-1 proofs supply the data for one of these examples.

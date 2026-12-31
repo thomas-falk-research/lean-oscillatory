@@ -535,3 +535,11 @@ model, one time and one site, followed by exact arithmetic and outward rounding.
 `u(t, y + n) = e^{i t h₀} (i t p)ⁿ Σ_k (−|p|² t²)^k/(k! (k + n)!)`, is the continuous-time quantum walk on the line
 (batch SIM above) with a gauge phase `p/|p|` and an on-site shift `h₀`; it is recalled, not re-read, and is not
 proved in the repository. Nothing is claimed as new.
+
+## Batch SPARSE
+
+The source is the sparse-series experiment of PR 41 and its mathematical description in
+`experiments/ring-lab/`. The tail uses factorial comparison with a geometric series and the
+product error follows by telescoping. The endpoint arithmetic is elementary interval arithmetic.
+The independent test reuses OSCINT's HOP-E. No novelty in these estimates is claimed. Checking a
+particular detector value leaves the cost and correctness of the sparse algorithm separate.

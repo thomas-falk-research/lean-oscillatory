@@ -3378,6 +3378,77 @@
    ],
    "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne",
    "status": "see docs/STATUS.md (row USER-SIM-1)"
+  },
+  {
+   "label": "SPARSE-TAIL",
+   "name": "OscInt.Statements.SparseTailStatement",
+   "proved_by": null,
+   "summary": "A one-free-order complex series is summable and its sparse product approximation has a two-sided factorial tail plus the accumulated factor error.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "da1fcb9b0c568028607bb72671fa6002946666120fa7ed0d1148aaded83f59cc",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseTailStatement : Prop :=\n  ∀ (m N : ℕ) (g x : ℝ) (S : Finset ℤ) (f : ℤ → ℂ) (A B : ℤ → Fin m → ℂ),\n    SparseWindow m N g S f A B → SparseExterior N x f →\n    Summable f ∧\n      ‖(∑' k, f k) - ∑ k ∈ S, ∏ j, B k j‖ ≤\n        2 * x ^ (N + 1) / (((N + 1).factorial : ℝ) * (1 - x / ((N : ℝ) + 2))) +\n          (S.card : ℝ) * ((1 + 3 / g) ^ m - 1)",
+   "hypotheses": [
+    "Finite retained subset S of [−N,N], exact zero at gaps, products of m factors bounded by one on S, each factor error ≤ 3/g with g > 0.",
+    "On both tails bound the term of order k by x^|k|/|k|! with 0 ≤ x < N+2."
+   ],
+   "conclusion": "Absolute summability in ℂ and an error bound for the finite sum of approximate products. The decomposition and factor estimates are hypotheses.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + card(S) ((1+3/g)^m−1)",
+   "uniform_over": "arbitrary signed index sets in the window and arbitrary finite factor count",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX"
+   ],
+   "snippet": "example (h : SparseTailStatement) : SparseTailStatement := h",
+   "status": "see docs/STATUS.md (row SPARSE-TAIL)"
+  },
+  {
+   "label": "SPARSE-BOX",
+   "name": "OscInt.Statements.SparseBoxStatement",
+   "proved_by": null,
+   "summary": "For any amplitude of modulus at most one, verified tick endpoints around an approximate complex centre enclose both components and the probability with the requested widths.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "f21633ae7b4f4f0e5d8f19bd9d96e83ce3cf9696824fa5116cccbe891e937cf1",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseBoxStatement : Prop :=\n  ∀ (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ), SparseFits p R I P C r →\n    ∀ w : ℂ, ‖w‖ ≤ 1 → |w.re - C.re| ≤ r → |w.im - C.im| ≤ r →\n      SparseContains p R w.re ∧ SparseContains p I w.im ∧ SparseContains p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "Precision p from 1 to 18. SparseFits checks integer endpoints at scale 10^(p+4) against a centre and nonnegative radius.",
+    "The amplitude has modulus at most one and each coordinate differs from the centre by at most the radius."
+   ],
+   "conclusion": "Each of the three decoded intervals contains its observable, including the squared modulus.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "every complex amplitude meeting the bounds",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-ENTRY"
+   ],
+   "snippet": "example (h : SparseBoxStatement) : SparseBoxStatement := h",
+   "status": "see docs/STATUS.md (row SPARSE-BOX)"
+  },
+  {
+   "label": "SPARSE-ENTRY",
+   "name": "OscInt.Statements.SparseEntryStatement",
+   "proved_by": null,
+   "summary": "A proposed sparse output passing the independent Gaussian Taylor test encloses the real part, imaginary part and probability of the unique infinite-lattice solution at signed time.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "972bf69d944336afa48ccece5e91bcf1052d62dcca25e8e9860cfecfaea4c71f",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseEntryStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt)\n    (D : ℕ), 0 < D → (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →\n    IsHermitianHopping d S h → ∀ (a : ℤ) (b : ℕ), 0 < b →\n    ∀ (y x : Fin d → ℤ) (N p : ℕ) (R I P : ℤ × ℤ),\n      SparseFits p R I P\n        (GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /\n          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ)))\n        (hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N) →\n      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧\n      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n        let w := u ((a : ℝ) / (b : ℝ)) x\n        SparseContains p R w.re ∧ SparseContains p I w.im ∧ SparseContains p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "Finite Hermitian hopping represented by Gaussian integers over a positive common denominator. Delta source, rational signed time and a detector on the infinite lattice.",
+    "SparseFits holds for the Gaussian Taylor centre and HOP-E radius at the chosen degree."
+   ],
+   "conclusion": "Existence and uniqueness for u′ = iHu and inclusion of detector real part, imaginary part and squared modulus for every solution. Checks individual endpoints independently of the producer.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "all finite dimensions, degrees, source and detector sites",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-BOX",
+    "USER-SIM-1"
+   ],
+   "snippet": "example (h : SparseEntryStatement) : SparseEntryStatement := h",
+   "status": "see docs/STATUS.md (row SPARSE-ENTRY)"
   }
  ]
 }

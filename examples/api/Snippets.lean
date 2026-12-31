@@ -555,4 +555,16 @@ example : SimEntryEightStatement := OscInt.API.simEntryEight
 
 example : UserSimOneStatement := OscInt.API.userSimOne
 
+/-! ### SPARSE-TAIL: A one-free-order complex series is summable and its sparse product approximation has a two-sided factorial tail plus the accumulated factor error. -/
+
+example (h : SparseTailStatement) : SparseTailStatement := h
+
+/-! ### SPARSE-BOX: For any amplitude of modulus at most one, verified tick endpoints around an approximate complex centre enclose both components and the probability with the requested widths. -/
+
+example (h : SparseBoxStatement) : SparseBoxStatement := h
+
+/-! ### SPARSE-ENTRY: A proposed sparse output passing the independent Gaussian Taylor test encloses the real part, imaginary part and probability of the unique infinite-lattice solution at signed time. -/
+
+example (h : SparseEntryStatement) : SparseEntryStatement := h
+
 end OscIntSnippets
