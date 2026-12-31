@@ -698,3 +698,12 @@ import Mathlib
 #check @one_le_pow₀
 #check @pow_two
 #check @abs_sub_abs_le_abs_sub
+
+-- Route revision and part implementation.
+#check @one_pow
+#check @add_div
+#check @one_mul
+#check @mul_comm
+#check @zero_add
+#check @le_of_eq
+#check @div_le_div_iff₀

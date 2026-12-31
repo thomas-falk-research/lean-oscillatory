@@ -1,0 +1,3 @@
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+asymmetric sums 288 incorrect negative start detected 288
+interior ranges 450 floored midpoint detected 60

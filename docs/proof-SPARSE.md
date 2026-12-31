@@ -84,3 +84,16 @@ one, 1,900 products with 111 nonzero equalities, 4,964 geometry cases including 
 outside the disk and 1,350 signed readings. The recorded run used the identical file at a
 temporary path. Prefix comparisons cannot test summability. The earlier controls of signed
 time and clipping are in the SPARSE and SREAD plant directories.
+
+## Revision after the route referee
+
+Use `OscInt.FiniteRangeConeAux.exp_tail_term_le` from
+`OscInt/Front/FiniteRangeConeExpMajorant.lean` directly for the S1 majorant. It requires
+only $0\le x$ and is already indexed by $j+(N+1)$, the order produced by the shift
+on the positive side. The existing result uses `Nat.factorial_mul_pow_le_factorial` and
+does not divide by x. The strict ratio test still belongs to S1. This replaces the
+separate induction proposed above.
+
+Use asymmetric inputs to exercise the negative starting index and strictly interior
+covered ranges to exercise both transitivity steps in S4. The supplementary controls
+and their negative cases are recorded in `review/2026-12-31-SPARSE-route-answers.md`.
