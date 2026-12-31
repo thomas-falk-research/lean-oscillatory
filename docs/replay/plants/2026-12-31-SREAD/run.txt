@@ -1,0 +1,4 @@
+Thu Dec 31 07:29:31 UTC 2026
+Thu Dec 31 07:32:14 UTC 2026
+python3 -I docs/replay/plants/2026-12-31-SREAD/readplants.py.txt
+exit 0

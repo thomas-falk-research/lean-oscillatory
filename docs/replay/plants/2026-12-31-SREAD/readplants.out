@@ -1,0 +1,393 @@
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+c894de00e7e8e2aa40847382c69bf42f62ad40be6b88102e68bbbdac67bf9a93 OscInt/Statements/SparseSeries.lean
+dd70ef9f221ee5fd0c01065f2f1202c586f0d4690ba06b11e4748533bcc1c8b6 OscInt/Statements/SparseReading.lean
+ebd27b44bead244badb4288c04a95a3c425f40074f8393326dafc459af0fbc5e OscInt/Front/SparseReadingSanity.lean
+axis -1 0 true probability 1
+axis 1 0 true probability 1
+axis 0 -1 true probability 1
+axis 0 1 true probability 1
+negative imaginary 12493001/50000000 12499001/50000000 12507001/50000000
+half tick 1/2000000 left endpoint error 1/1000000
+swapped reading (Fraction(3001, 10000), Fraction(-4001, 10000))
+two products 201/5000 capped at one 201/10000
+case baseline '' ''
+exit 0
+case left 'max (-1) (C.re - r)' 'max 0 (C.re - r)'
+Altered.lean:220:71: error: unsolved goals
+h : SparseFits 2 (0, 0) (-100, 100) (999800, 1000000) (-1) (1 / 10000)
+a : True
+⊢ False
+exit 1
+rejected at left_bite
+case right 'min 1 (C.re + r)' 'min 0 (C.re + r)'
+Altered.lean:232:68: error: unsolved goals
+h : SparseFits 2 (0, 0) (-100, 100) (999800, 1000000) 1 (1 / 10000)
+a : True
+⊢ False
+exit 1
+rejected at right_bite
+case bottom 'max (-1) (C.im - r)' 'max 0 (C.im - r)'
+Altered.lean:244:79: error: unsolved goals
+h : SparseFits 2 (-100, 100) (0, 0) (999800, 1000000) (-Complex.I) (1 / 10000)
+a : True
+⊢ False
+exit 1
+rejected at bottom_bite
+case top 'min 1 (C.im + r)' 'min 0 (C.im + r)'
+Altered.lean:256:76: error: unsolved goals
+h : SparseFits 2 (-100, 100) (0, 0) (999800, 1000000) Complex.I (1 / 10000)
+a : True
+⊢ False
+exit 1
+rejected at top_bite
+case negative_imag '(|C.im| + r) ^ 2' '(C.im + r) ^ 2'
+Altered.lean:153:31: error: unsolved goals
+h : SparseFits 2 (299900, 300100) (-400100, -399900) (249860, 249981) { re := 3 / 10, im := -2 / 5 } (1 / 10000)
+a : True
+⊢ False
+exit 1
+rejected at missing_imag_abs
+case wrong_midpoint '((q.1 : ℝ) + (q.2 : ℝ)) / (2 * sparseScale p)' '(q.1 : ℝ) / sparseScale p'
+Altered.lean:172:61: error: unsolved goals
+⊢ False
+Altered.lean:176:83: error: unsolved goals
+⊢ False
+exit 1
+rejected at odd_midpoint
+case swap 'SparseReading p R w.re ∧ SparseReading p I w.im' 'SparseReading p R w.im ∧ SparseReading p I w.re'
+Altered.lean:134:2: error: Type mismatch
+  hs p R I P C r fits w ⟨hw, ⟨hr, hi⟩⟩
+has type
+  SparseReading p R w.im ∧ SparseReading p I w.re ∧ SparseReading p P (‖w‖ ^ 2)
+but is expected to have type
+  SparseReading p R w.re ∧ SparseReading p I w.im ∧ SparseReading p P (‖w‖ ^ 2)
+Altered.lean:162:2: error: Type mismatch
+  hs 2 (299900, 300100) (-400100, -399900) (249860, 250141) { re := 3 / 10, im := -2 / 5 } (1 / 10000) signed_corner
+    { re := 3001 / 10000, im := -4001 / 10000 } near_corner
+has type
+  SparseReading 2 (299900, 300100) { re := 3001 / 10000, im := -4001 / 10000 }.im ∧
+    SparseReading 2 (-400100, -399900) { re := 3001 / 10000, im := -4001 / 10000 }.re ∧
+      SparseReading 2 (249860, 250141) (‖{ re := 3001 / 10000, im := -4001 / 10000 }‖ ^ 2)
+but is expected to have type
+  let w := { re := 3001 / 10000, im := -4001 / 10000 };
+  SparseReading 2 (299900, 300100) w.re ∧
+    SparseReading 2 (-400100, -399900) w.im ∧ SparseReading 2 (249860, 250141) (‖w‖ ^ 2)
+Altered.lean:217:2: error: Type mismatch
+  (hs 2 (-1000000, -999900) (-100, 100) (999800, 1000000) (-1) (1 / 10000) fits (-1)
+      (of_eq_true
+        (Eq.trans
+          (Eq.trans
+            (congr
+              (congrArg And
+                (Eq.trans
+                  (Eq.trans (congrFun' (congrArg LE.le (Eq.trans (norm_neg 1) norm_one)) 1) (Std.le_refl._simp_1 1))
+                  (eq_true True.intro)))
+              (Eq.trans
+                (Eq.trans
+                  (congr
+                    (congrArg And
+                      (Eq.trans
+                        (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self (-1))) abs_zero))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                            Nat.cast_one (Eq.refl 10000)))
+                        (eq_true
+                          (Mathlib.Meta.NormNum.isRat_le_true
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                            (Eq.refl true)))))
+                    (Eq.trans
+                      (congr
+                        (congrArg LE.le
+                          (Eq.trans
+                            (congrArg abs (Eq.trans (congr (congrArg HSub.hSub neg_zero) neg_zero) (sub_self 0)))
+                            abs_zero))
+                        (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                          (Mathlib.Meta.NormNum.isNNRat_div
+                            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                              (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                          Nat.cast_one (Eq.refl 10000)))
+                      (eq_true
+                        (Mathlib.Meta.NormNum.isRat_le_true
+                          (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                            (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                          (Eq.refl true)))))
+                  (and_self True))
+                (eq_true True.intro)))
+            (and_self True))
+          (eq_true True.intro)))).left
+has type
+  SparseReading 2 (-1000000, -999900) (-1).im
+but is expected to have type
+  SparseReading 2 (-1000000, -999900) (-1).re
+Altered.lean:229:2: error: Type mismatch
+  (hs 2 (999900, 1000000) (-100, 100) (999800, 1000000) 1 (1 / 10000) fits 1
+      (of_eq_true
+        (Eq.trans
+          (Eq.trans
+            (congr
+              (congrArg And
+                (Eq.trans (Eq.trans (congrFun' (congrArg LE.le norm_one) 1) (Std.le_refl._simp_1 1))
+                  (eq_true True.intro)))
+              (Eq.trans
+                (Eq.trans
+                  (congr
+                    (congrArg And
+                      (Eq.trans
+                        (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self 1)) abs_zero))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                            Nat.cast_one (Eq.refl 10000)))
+                        (eq_true
+                          (Mathlib.Meta.NormNum.isRat_le_true
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                            (Eq.refl true)))))
+                    (Eq.trans
+                      (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self 0)) abs_zero))
+                        (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                          (Mathlib.Meta.NormNum.isNNRat_div
+                            (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                              (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                              (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                          Nat.cast_one (Eq.refl 10000)))
+                      (eq_true
+                        (Mathlib.Meta.NormNum.isRat_le_true
+                          (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                            (Mathlib.Meta.NormNum.IsNat.to_isNNRat (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                          (Eq.refl true)))))
+                  (and_self True))
+                (eq_true True.intro)))
+            (and_self True))
+          (eq_true True.intro)))).left
+has type
+  SparseReading 2 (999900, 1000000) (Complex.im 1)
+but is expected to have type
+  SparseReading 2 (999900, 1000000) (Complex.re 1)
+Altered.lean:241:2: error: Type mismatch
+  (hs 2 (-100, 100) (-1000000, -999900) (999800, 1000000) (-Complex.I) (1 / 10000) fits (-Complex.I)
+        (of_eq_true
+          (Eq.trans
+            (Eq.trans
+              (congr
+                (congrArg And
+                  (Eq.trans
+                    (Eq.trans (congrFun' (congrArg LE.le (Eq.trans (norm_neg Complex.I) Complex.norm_I)) 1)
+                      (Std.le_refl._simp_1 1))
+                    (eq_true True.intro)))
+                (Eq.trans
+                  (Eq.trans
+                    (congr
+                      (congrArg And
+                        (Eq.trans
+                          (congr
+                            (congrArg LE.le
+                              (Eq.trans
+                                (congrArg abs (Eq.trans (congr (congrArg HSub.hSub neg_zero) neg_zero) (sub_self 0)))
+                                abs_zero))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                              Nat.cast_one (Eq.refl 10000)))
+                          (eq_true
+                            (Mathlib.Meta.NormNum.isRat_le_true
+                              (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                              (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                                (Mathlib.Meta.NormNum.isNNRat_div
+                                  (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                    (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                      (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                        (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                    (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                              (Eq.refl true)))))
+                      (Eq.trans
+                        (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self (-1))) abs_zero))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                            Nat.cast_one (Eq.refl 10000)))
+                        (eq_true
+                          (Mathlib.Meta.NormNum.isRat_le_true
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                            (Eq.refl true)))))
+                    (and_self True))
+                  (eq_true True.intro)))
+              (and_self True))
+            (eq_true True.intro)))).right.left
+has type
+  SparseReading 2 (-1000000, -999900) (-Complex.I).re
+but is expected to have type
+  SparseReading 2 (-1000000, -999900) (-Complex.I).im
+Altered.lean:253:2: error: Type mismatch
+  (hs 2 (-100, 100) (999900, 1000000) (999800, 1000000) Complex.I (1 / 10000) fits Complex.I
+        (of_eq_true
+          (Eq.trans
+            (Eq.trans
+              (congr
+                (congrArg And
+                  (Eq.trans (Eq.trans (congrFun' (congrArg LE.le Complex.norm_I) 1) (Std.le_refl._simp_1 1))
+                    (eq_true True.intro)))
+                (Eq.trans
+                  (Eq.trans
+                    (congr
+                      (congrArg And
+                        (Eq.trans
+                          (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self 0)) abs_zero))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                              Nat.cast_one (Eq.refl 10000)))
+                          (eq_true
+                            (Mathlib.Meta.NormNum.isRat_le_true
+                              (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                              (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                                (Mathlib.Meta.NormNum.isNNRat_div
+                                  (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                    (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                      (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                        (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                    (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                              (Eq.refl true)))))
+                      (Eq.trans
+                        (congr (congrArg LE.le (Eq.trans (congrArg abs (sub_self 1)) abs_zero))
+                          (Mathlib.Meta.NormNum.IsNNRat.to_eq
+                            (Mathlib.Meta.NormNum.isNNRat_div
+                              (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                  (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000)))
+                            Nat.cast_one (Eq.refl 10000)))
+                        (eq_true
+                          (Mathlib.Meta.NormNum.isRat_le_true
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_zero)))
+                            (Mathlib.Meta.NormNum.IsNNRat.to_isRat
+                              (Mathlib.Meta.NormNum.isNNRat_div
+                                (Mathlib.Meta.NormNum.isNNRat_mul (Eq.refl HMul.hMul)
+                                  (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                    (Mathlib.Meta.NormNum.isNat_ofNat ℝ Nat.cast_one))
+                                  (Mathlib.Meta.NormNum.isNNRat_inv_pos
+                                    (Mathlib.Meta.NormNum.IsNat.to_isNNRat
+                                      (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 10000))))
+                                  (Eq.refl (Nat.mul 1 1)) (Eq.refl 10000))))
+                            (Eq.refl true)))))
+                    (and_self True))
+                  (eq_true True.intro)))
+              (and_self True))
+            (eq_true True.intro)))).right.left
+has type
+  SparseReading 2 (999900, 1000000) Complex.I.re
+but is expected to have type
+  SparseReading 2 (999900, 1000000) Complex.I.im
+exit 1
+rejected at read_corner
+case card '(S.card : ℝ) * ((1 + 3 / g)' '(min 1 (S.card : ℝ)) * ((1 + 3 / g)'
+Altered.lean:294:2: error: Type mismatch
+  h
+has type
+  Summable f ∧ ‖∑' (k : ℤ), f k - ∑ x ∈ S, B x 0 * B x 1‖ ≤ 201 / 10000
+but is expected to have type
+  Summable f ∧ ‖∑' (k : ℤ), f k - ∑ x ∈ S, B x 0 * B x 1‖ ≤ 201 / 5000
+exit 1
+rejected at two_orders

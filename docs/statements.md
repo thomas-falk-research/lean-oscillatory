@@ -3115,3 +3115,25 @@ error, model discrepancy, finite devices, boundary effects, or activation of a c
 The three definitions in `OscInt/Statements/SparseSeries.lean` are frozen at `stamps/20261231T064217Z-3cc34d185806`.
 Their conditional sanity examples and exact counterexamples predate this freeze. The previous
 USER-SIM-1 proofs supply the data for one of these examples.
+
+### SPARSE-READ. A detector reading with an absolute error bar
+
+The first review identified missing negative and lower-clipping cases in the tests for SPARSE-BOX.
+The following new statement supersedes SparseBoxStatement. It retains every inclusion and width,
+and adds a usable error bar for reporting point estimates. Both the earlier text and its test
+record remain frozen. The earlier conclusion is intended as a projection of the stronger result.
+
+Use precisely the centre, radius, unit bound, coordinate error hypotheses and tick checks of
+SPARSE-BOX. Write $q=(L,H)$ for one of the three reported integer pairs and $U=10^{p+4}$.
+For each corresponding observable $v$ (real part, imaginary part or squared modulus) we have
+
+$$
+L/U\le v\le H/U,\qquad H/U-L/U\le 10^{-p},\qquad
+\left|v-\frac{L+H}{2U}\right|\le\frac{H-L}{2U}\le\frac{1}{2\cdot10^p}.
+$$
+
+The centre of a reported interval need not be the original approximate component. Half a tick
+matters when the tick width is odd. This is a deterministic absolute error for the exact model.
+No floating-point conversion, experimental confidence or relative error is asserted. As in
+SPARSE-BOX, negative and positive clipping are performed separately on each coordinate and each
+square in the probability formula uses the magnitude of its own component.

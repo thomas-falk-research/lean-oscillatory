@@ -627,3 +627,10 @@ import Mathlib
 #check @max_def
 #check @lt_of_le_of_lt
 #check @Nat.cast_ofNat
+
+-- SPARSE-READ tests and additional signed-order control.
+#check @sq_le_sq₀
+#check @norm_nonneg
+#check @zero_le_one
+#check @ite_eq_right
+#check @not_le
