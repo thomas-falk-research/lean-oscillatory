@@ -1,0 +1,47 @@
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+OscInt/Statements/SparseSeries.lean c894de00e7e8e2aa40847382c69bf42f62ad40be6b88102e68bbbdac67bf9a93
+OscInt/Statements/SparseReading.lean dd70ef9f221ee5fd0c01065f2f1202c586f0d4690ba06b11e4748533bcc1c8b6
+import OscInt.Statements.SparseReading
+open OscInt.Statements
+def RightEstimate (p : ℕ) (q : ℤ × ℤ) (v : ℝ) : Prop :=
+  SparseContains p q v ∧
+    |v - (q.2 : ℝ) / sparseScale p| ≤
+      ((q.2 : ℝ) - (q.1 : ℝ)) / (2 * sparseScale p) ∧
+    ((q.2 : ℝ) - (q.1 : ℝ)) / (2 * sparseScale p) ≤ 1 / (2 * (10 : ℝ) ^ p)
+theorem distinguishesRightEstimate : SparseReading 2 (-200001,-200000) (-200001/1000000) ∧ ¬ RightEstimate 2 (-200001,-200000) (-200001/1000000) := by
+  norm_num [RightEstimate, SparseReading, SparseContains, sparseScale]
+#print axioms distinguishesRightEstimate
+def NoRealAbs (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ) : Prop :=
+  1 ≤ p ∧ p ≤ 18 ∧ 0 ≤ r ∧ 0 ≤ P.1 ∧ P.2 ≤ (sparseScale p : ℤ) ∧
+  SparseCover p R (max (-1) (C.re - r)) (min 1 (C.re + r)) ∧
+  SparseCover p I (max (-1) (C.im - r)) (min 1 (C.im + r)) ∧
+  SparseCover p P ((max 0 (|C.re| - r)) ^ 2 + (max 0 (|C.im| - r)) ^ 2)
+    (min 1 ((C.re + r) ^ 2 + (|C.im| + r) ^ 2))
+theorem distinguishesNoRealAbs : NoRealAbs 2 (-300100,-299900) (399900,400100) (249860,250021) ⟨-3/10,2/5⟩ (1/10000) ∧ ¬ SparseFits 2 (-300100,-299900) (399900,400100) (249860,250021) ⟨-3/10,2/5⟩ (1/10000) := by
+  norm_num [NoRealAbs, SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg]
+#print axioms distinguishesNoRealAbs
+def NoRealFloor (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ) : Prop :=
+  1 ≤ p ∧ p ≤ 18 ∧ 0 ≤ r ∧ 0 ≤ P.1 ∧ P.2 ≤ (sparseScale p : ℤ) ∧
+  SparseCover p R (max (-1) (C.re - r)) (min 1 (C.re + r)) ∧
+  SparseCover p I (max (-1) (C.im - r)) (min 1 (C.im + r)) ∧
+  SparseCover p P ((|C.re| - r) ^ 2 + (max 0 (|C.im| - r)) ^ 2)
+    (min 1 ((|C.re| + r) ^ 2 + (|C.im| + r) ^ 2))
+theorem distinguishesNoRealFloor : NoRealFloor 2 (-1000,1000) (499000,501000) (249002,251002) ⟨0,1/2⟩ (1/1000) ∧ ¬ SparseFits 2 (-1000,1000) (499000,501000) (249002,251002) ⟨0,1/2⟩ (1/1000) := by
+  norm_num [NoRealFloor, SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg]
+#print axioms distinguishesNoRealFloor
+def NoImagFloor (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ) : Prop :=
+  1 ≤ p ∧ p ≤ 18 ∧ 0 ≤ r ∧ 0 ≤ P.1 ∧ P.2 ≤ (sparseScale p : ℤ) ∧
+  SparseCover p R (max (-1) (C.re - r)) (min 1 (C.re + r)) ∧
+  SparseCover p I (max (-1) (C.im - r)) (min 1 (C.im + r)) ∧
+  SparseCover p P ((max 0 (|C.re| - r)) ^ 2 + (|C.im| - r) ^ 2)
+    (min 1 ((|C.re| + r) ^ 2 + (|C.im| + r) ^ 2))
+theorem distinguishesNoImagFloor : NoImagFloor 2 (499000,501000) (-1000,1000) (249002,251002) ⟨1/2,0⟩ (1/1000) ∧ ¬ SparseFits 2 (499000,501000) (-1000,1000) (249002,251002) ⟨1/2,0⟩ (1/1000) := by
+  norm_num [NoImagFloor, SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg]
+#print axioms distinguishesNoImagFloor
+
+'distinguishesRightEstimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'distinguishesNoRealAbs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'distinguishesNoRealFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'distinguishesNoImagFloor' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
