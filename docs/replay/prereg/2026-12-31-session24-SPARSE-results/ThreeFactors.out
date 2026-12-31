@@ -1,0 +1,9 @@
+Thu Dec 31 22:02:32 UTC 2026
+'ThreeFactors.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeFactors.exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ThreeFactors.squareFails' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thu Dec 31 22:02:42 UTC 2026
+
+real	0m9.581s
+user	0m5.668s
+sys	0m4.137s

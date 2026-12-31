@@ -36,7 +36,9 @@ transferring an infinite-line estimate. Losses, measurement noise and calibratio
 
 Use Python 3.12 or later and run the Bash block from the root of a clean
 [OscInt v0.8.0 checkout](https://github.com/thomas-falk-research/lean-oscillatory/tree/ba6df4cd4cd2931333dbb66ec426c6f28a30553a).
-The release contains 129 statements. The development tree contains 137 and has a different registry hash.
+The release contains 129 statements. The development tree contains 141 and has a different registry hash.
+For a separate [detector example with Lean verification](../experiments/ring-lab/README.md#check-a-detector-result-in-lean),
+use development commit `64cccb7c800a6935561e9233038d9b4f9f340696`.
 Obtain the expected digest independently from the [release notes](release-notes/v0.8.0.md) before relying on
 the example. Computing that digest from the registry you just downloaded only tests local consistency.
 

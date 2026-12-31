@@ -145,6 +145,10 @@ means a candidate file was written. Always use a fresh path. An existing file is
 overwritten.
 
 The generator compares the request and scale, validates the ticks and ignores the plan.
+It permits real and imaginary endpoints only between minus the scale and the scale.
+This is stricter than the Lean predicate. Endpoint inequalities alone can hold when
+no amplitude fits the proposed centre and radius. The generated theorem uses HOP-E
+to establish that the solution exists and is compatible.
 Use the separate replay command for plan validation. Only the literal inputs and outputs
 in a successfully checked theorem have the Lean guarantee. The JSON translation, Python
 solver and search are untrusted. An unrelated, well-formed set of intervals enclosing

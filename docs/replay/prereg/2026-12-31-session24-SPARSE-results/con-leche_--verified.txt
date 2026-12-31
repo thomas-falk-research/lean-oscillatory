@@ -1,0 +1,3 @@
+con-leche: accepted 76489 declarations (--verified)
+
+[exit status success: true]

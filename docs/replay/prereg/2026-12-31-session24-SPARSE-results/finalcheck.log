@@ -1,0 +1,49 @@
+Thu Dec 31 09:39:06 UTC 2026
+✔ [9127/9127] Built OscInt.Front.SparseSeriesFinal (9.8s)
+Build completed successfully (9127 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 376 file(s), 0 violations, 4162 theorem declaration(s)
+auditing 4 declarations
+'OscInt.API.sparseTail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.sparseRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.sparseBox' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.sparseEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+per-module leanchecker accepted OscInt.Front.SparseSeriesFinal
+Thu Dec 31 09:39:58 UTC 2026
+⚠ [9136/9424] Replayed OscInt.Cusp.Implicit4
+warning: OscInt/Cusp/Implicit4.lean:131:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: OscInt/Cusp/Implicit4.lean:131:13: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:227:42: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [9420/9424] Built OscInt.API (8.2s)
+✔ [9421/9424] Built OscInt (11s)
+✔ [9423/9424] Built Blueprint (8.0s)
+Build completed successfully (9424 jobs).
+TYPE-OK OscInt.API.sparseTail : OscInt.Statements.SparseTailStatement
+TYPE-OK OscInt.API.sparseBox : OscInt.Statements.SparseBoxStatement
+TYPE-OK OscInt.API.sparseEntry : OscInt.Statements.SparseEntryStatement
+TYPE-OK OscInt.API.sparseRead : OscInt.Statements.SparseReadStatement
+Thu Dec 31 09:40:50 UTC 2026
+
+real	4m30.009s
+user	1m11.159s
+sys	0m47.529s

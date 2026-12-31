@@ -1,0 +1,18 @@
+Thu Dec 31 21:58:36 UTC 2026
+trivial 0 Checked 43 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+ 
+permitted 0 Checked 7 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+ 
+forbidden 1  Error: export file declares unpermitted axiom "propext"
+
+run with `-h` or `--help` for help
+
+Thu Dec 31 21:58:42 UTC 2026
+
+real	0m5.469s
+user	0m1.312s
+sys	0m1.384s

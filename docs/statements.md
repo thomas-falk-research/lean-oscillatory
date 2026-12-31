@@ -3091,6 +3091,14 @@ is at most $10^{-p}$. This checks proposed endpoints using sufficient inequaliti
 the producer's rounding algorithm to be trusted. A valid box can be too tight for this test, including
 the exact probability shortcut for a pure diagonal rotation.
 
+**Clarification, 2026-12-31.** The endpoint tests compare the left and right limits
+separately. They do not prove that a compatible amplitude exists. For $p=1$, $C=2$,
+$r=0$, the choices $R=P=(100000,100000)$ and $I=(0,0)$ pass. The real limits
+are 2 and 1 in that order. No point of the unit disk has real part 2. BOX and
+READ both require a compatible point, and ENTRY obtains one from HOP-E.
+The formal coordinate ticks may extend past $[-U,U]$. The optional generator
+restricts both endpoints to that range.
+
 ### SPARSE-ENTRY. An independent check against the infinite-lattice evolution
 
 Use exactly HOP-E's hypotheses and quantities. In any finite dimension, take a finite symmetric stencil,

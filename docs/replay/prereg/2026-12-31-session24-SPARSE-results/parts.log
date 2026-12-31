@@ -1,0 +1,24 @@
+[codex/oscint-sparse-certification 8b4b192] Prove S1 in Lean for the SPARSE Exterior interface
+ 1 file changed, 75 insertions(+)
+ create mode 100644 OscInt/Front/SparseSeriesExterior.lean
+Thu Dec 31 09:36:20 UTC 2026
+8b4b1926f5561153cd5c969a2a12d23c7084b627
+[codex/oscint-sparse-certification b4f98a6] Prove S2 in Lean for the SPARSE Product interface
+ 1 file changed, 50 insertions(+)
+ create mode 100644 OscInt/Front/SparseSeriesProduct.lean
+Thu Dec 31 09:37:16 UTC 2026
+b4f98a63ce3ff70823737a7cb5887af8612e47ac
+[codex/oscint-sparse-certification 6515a5b] Prove S3 in Lean for the SPARSE Geometry interface
+ 1 file changed, 41 insertions(+)
+ create mode 100644 OscInt/Front/SparseSeriesGeometry.lean
+Thu Dec 31 09:38:06 UTC 2026
+6515a5b2aacd80878c54d6f365daca152b31827c
+[codex/oscint-sparse-certification b1eb50c] Prove S4 in Lean for the SPARSE Decode interface
+ 1 file changed, 42 insertions(+)
+ create mode 100644 OscInt/Front/SparseSeriesDecode.lean
+Thu Dec 31 09:39:03 UTC 2026
+b1eb50c9f6a2f4d0ba5fdb096bc3ad35e9dc097f
+
+real	3m35.552s
+user	2m21.456s
+sys	1m48.896s

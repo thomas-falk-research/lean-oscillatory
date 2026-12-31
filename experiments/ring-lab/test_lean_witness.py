@@ -34,6 +34,33 @@ class Emitter(unittest.TestCase):
         result["plan"] = {"note":"inert text\n#eval 1"}
         self.assertEqual(lw.emit(q,result), text)
 
+    def test_repository_offset_and_budget(self):
+        q = dict(request(), convention="repository", source=[-7,5,17], detector=[-8,10,14],
+                 pairs=[[[-1,5,-3],1,"1/2"]], diagonal=0, time="1/5", digits=7)
+        try:
+            text = lw.emit(q,solve(q))
+        except Limit:
+            self.fail("the repository model should have a degree 12 witness")
+        self.assertIn("def source : Fin 3 → ℤ := ![-7, 5, 17]",text)
+        self.assertIn("def detector : Fin 3 → ℤ := ![-8, 10, 14]",text)
+        self.assertIn("if z = ![-1, 5, -3] then ⟨2, 1⟩",text)
+        self.assertIn("if z = ![1, -5, 3] then ⟨2, -1⟩",text)
+        self.assertIn("gaussTaylorNum 3 offsets coeff 2 (1) 5 source 12 detector = "
+                      "⟨-46712593723776750000, 93425187447553500000⟩",text)
+        self.assertIn("im| : ℤ)) = 6 := by decide",text)
+        tight = dict(q,digits=8)
+        with self.assertRaises(Limit):
+            lw.emit(tight,solve(tight))
+
+    def test_wrong_hamiltonian_sign_with_matching_request(self):
+        # Change both request fields together. The old ticks cannot certify this model.
+        q = request()
+        result = solve(q)
+        changed = dict(q,convention="repository")
+        result["request"] = changed
+        with self.assertRaises(Limit):
+            lw.emit(changed,result)
+
     def test_negative_time_and_site_order(self):
         q = dict(request(),time="-1/5",pairs=request()["pairs"][:1])
         text = lw.emit(q,solve(q))

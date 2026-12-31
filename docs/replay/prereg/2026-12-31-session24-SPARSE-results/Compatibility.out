@@ -1,0 +1,9 @@
+Thu Dec 31 21:58:36 UTC 2026
+'acceptedWithoutCompatibility' depends on axioms: [propext, Classical.choice, Quot.sound]
+'noCompatibleAmplitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'coverBeyondUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thu Dec 31 21:59:31 UTC 2026
+
+real	0m54.844s
+user	0m18.460s
+sys	0m13.689s

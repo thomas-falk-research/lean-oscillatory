@@ -24,6 +24,12 @@ The four Lean proofs cover series truncation under explicit assumptions and inde
 Taylor verification of individual detector readings. The optional
 `experiments/ring-lab/lean_witness.py` emits reviewable Lean inputs for small cases.
 The sparse producer and the generator both remain untrusted.
+The [full replay](docs/replay/2026-12-31-session24-SPARSE-verify-all.txt) of
+`64cccb7` passed for all 141 statements. SPARSE-TAIL, SPARSE-BOX, SPARSE-ENTRY
+and SPARSE-READ are machine-checked as stated. The
+[post-proof reviews](review/2026-12-31-SPARSE-post-proof-answers.md) prompted a
+compatibility clarification and stronger generator tests. The sideband study
+reproduces its archived results with both the original and expanded registry pins.
 
 Batch CONE (`OscInt/Statements/FiniteRangeCone.lean`, stamp `stamps/20261202T165633Z-21affbe4ee5e`): five new entries, CONE-W, CONE-T, CONE-A,
 CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped

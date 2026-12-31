@@ -29,7 +29,12 @@ renamed in a patch release. `docs/which-theorem.md` says which theorem fits whic
 
 Set `EXPECTED_SHA` from an independently trusted copy of the [release notes](release-notes/v0.8.0.md)
 for the revision you selected. A digest computed from the downloaded registry itself cannot authenticate it.
-The 129-statement release and the 137-statement development tree require different pins.
+The release has 129 statements. The 141-statement development tree uses a different pin.
+The [SPARSE replay](replay/2026-12-31-session24-SPARSE-verify-all.txt) covers
+`64cccb7c800a6935561e9233038d9b4f9f340696`, including `OscInt.API.sparseEntry`.
+Its registry SHA-256 is `4597d2f4bdbde5fdf504008c0ec66523d335206819cf7aabca856e0394c941ff`.
+For that unreleased revision, authenticate the source commit and digest independently.
+Do not substitute the release digest.
 
 ```bash
 lake build OscInt Blueprint     # the checker replays every OscInt and Blueprint module

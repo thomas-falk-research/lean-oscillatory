@@ -1,0 +1,12 @@
+Thu Dec 31 21:54:55 UTC 2026
+ok      J3-launch-before-the-tokens                           check pass     supplement pass     binding pass     strict caught   S6.launch,S8.start5  intended strict:S6.launch
+ok      condition coverage: 37 of 37 strict.py conditions are the intended reason of at least one plant; not covered []
+plants 91; caught by check 39, supplement 19, binding 16, strict 67; crashes [('A3-comparator-wrong-stamp', 'binding'), ('A6-commit-line-other-stamp', 'binding')]
+PLANTS ALL OK: positive control passes all four, each of 91 plants is caught for its intended reason, and every strict.py condition is some plant's intended reason (93 of 93 rows ok)
+docs/replay/method/2026-12-06-replay-checks-v2/calibration/calibration-plants.out /workspace/private/formal41/obligations/plants-real.out differ: byte 2933, line 14
+11 /workspace/private/formal41/plantchanges
+Thu Dec 31 22:00:14 UTC 2026
+
+real	5m18.498s
+user	3m18.018s
+sys	2m13.586s
