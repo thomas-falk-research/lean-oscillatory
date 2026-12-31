@@ -3382,7 +3382,7 @@
   {
    "label": "SPARSE-TAIL",
    "name": "OscInt.Statements.SparseTailStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.sparseTail",
    "summary": "A one-free-order complex series is summable and its sparse product approximation has a two-sided factorial tail plus the accumulated factor error.",
    "file": "OscInt/Statements/SparseSeries.lean",
    "commitment": "da1fcb9b0c568028607bb72671fa6002946666120fa7ed0d1148aaded83f59cc",
@@ -3399,13 +3399,13 @@
    "see_also": [
     "SPARSE-BOX"
    ],
-   "snippet": "example (h : SparseTailStatement) : SparseTailStatement := h",
+   "snippet": "example : SparseTailStatement := OscInt.API.sparseTail",
    "status": "see docs/STATUS.md (row SPARSE-TAIL)"
   },
   {
    "label": "SPARSE-BOX",
    "name": "OscInt.Statements.SparseBoxStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.sparseBox",
    "summary": "For any amplitude of modulus at most one, verified tick endpoints around an approximate complex centre enclose both components and the probability with the requested widths.",
    "file": "OscInt/Statements/SparseSeries.lean",
    "commitment": "f21633ae7b4f4f0e5d8f19bd9d96e83ce3cf9696824fa5116cccbe891e937cf1",
@@ -3422,13 +3422,13 @@
    "see_also": [
     "SPARSE-ENTRY"
    ],
-   "snippet": "example (h : SparseBoxStatement) : SparseBoxStatement := h",
+   "snippet": "example : SparseBoxStatement := OscInt.API.sparseBox",
    "status": "see docs/STATUS.md (row SPARSE-BOX)"
   },
   {
    "label": "SPARSE-ENTRY",
    "name": "OscInt.Statements.SparseEntryStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.sparseEntry",
    "summary": "A proposed sparse output passing the independent Gaussian Taylor test encloses the real part, imaginary part and probability of the unique infinite-lattice solution at signed time.",
    "file": "OscInt/Statements/SparseSeries.lean",
    "commitment": "972bf69d944336afa48ccece5e91bcf1052d62dcca25e8e9860cfecfaea4c71f",
@@ -3447,13 +3447,13 @@
     "SPARSE-BOX",
     "USER-SIM-1"
    ],
-   "snippet": "example (h : SparseEntryStatement) : SparseEntryStatement := h",
+   "snippet": "example : SparseEntryStatement := OscInt.API.sparseEntry",
    "status": "see docs/STATUS.md (row SPARSE-ENTRY)"
   },
   {
    "label": "SPARSE-READ",
    "name": "OscInt.Statements.SparseReadStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.sparseRead",
    "summary": "Supersedes SparseBoxStatement. Checked intervals and midpoint error bars for the real part, imaginary part and squared modulus of any compatible amplitude.",
    "file": "OscInt/Statements/SparseReading.lean",
    "commitment": "d0046fe971e226366df546d82d7ec419aa56784f71569b7a411920b9df8f0446",
@@ -3470,7 +3470,7 @@
     "SPARSE-BOX",
     "SPARSE-ENTRY"
    ],
-   "snippet": "example (h : SparseReadStatement) : SparseReadStatement := h",
+   "snippet": "example : SparseReadStatement := OscInt.API.sparseRead",
    "status": "see docs/STATUS.md (row SPARSE-READ)"
   }
  ]

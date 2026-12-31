@@ -70,6 +70,7 @@ import OscInt.Front.UserSimAssembly
 import OscInt.Front.SparseSeriesAssembly
 import OscInt.Front.UserSimParts
 import OscInt.Front.UserSimFinal
+import OscInt.Front.SparseSeriesFinal
 import OscInt.Front.FiniteRangeConeAssembly
 import OscInt.Front.FiniteRangeConeFinal
 import OscInt.Front.SplitTaylorAssembly

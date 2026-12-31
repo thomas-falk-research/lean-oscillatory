@@ -2254,7 +2254,7 @@
     "SPARSE-BOX"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SparseTailStatement) : SparseTailStatement := h"
+   "snippet": "example : SparseTailStatement := OscInt.API.sparseTail"
   },
   "SPARSE-BOX": {
    "hypotheses": [
@@ -2269,7 +2269,7 @@
     "SPARSE-ENTRY"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SparseBoxStatement) : SparseBoxStatement := h"
+   "snippet": "example : SparseBoxStatement := OscInt.API.sparseBox"
   },
   "SPARSE-ENTRY": {
    "hypotheses": [
@@ -2286,7 +2286,7 @@
     "USER-SIM-1"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SparseEntryStatement) : SparseEntryStatement := h"
+   "snippet": "example : SparseEntryStatement := OscInt.API.sparseEntry"
   },
   "SPARSE-READ": {
    "hypotheses": [
@@ -2301,7 +2301,7 @@
     "SPARSE-ENTRY"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : SparseReadStatement) : SparseReadStatement := h"
+   "snippet": "example : SparseReadStatement := OscInt.API.sparseRead"
   }
  },
  "helpers": [

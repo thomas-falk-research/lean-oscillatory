@@ -15,11 +15,13 @@ or `proved_by` name. Every release lists its statement changes, even when there 
 ### Statement changes
 
 Batch SPARSE adds three frozen specifications for signed sparse sums, rounded intervals and a
-detector check independent of the sparse algorithm (`stamps/20261231T064217Z-3cc34d185806`). Proof and review are pending.
+detector check independent of the sparse algorithm (`stamps/20261231T064217Z-3cc34d185806`). The proofs and review sequence are described in `docs/STATUS.md`.
 The sparse experiment retains its existing trust level.
 
 SPARSE-READ (`stamps/20261231T082605Z-b743353cd9e2`) supersedes SPARSE-BOX after a major finding in the
 sanity layer. The new statement adds exact midpoint error bars. The previous statement remains pinned.
+The four Lean proofs cover series truncation under explicit assumptions and independent
+Taylor verification of individual detector readings.
 
 Batch CONE (`OscInt/Statements/FiniteRangeCone.lean`, stamp `stamps/20261202T165633Z-21affbe4ee5e`): five new entries, CONE-W, CONE-T, CONE-A,
 CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped
