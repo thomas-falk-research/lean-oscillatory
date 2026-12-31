@@ -13,6 +13,9 @@ from oscint_cert import model as M, workflow as W
 
 PIN = '1bc87ddf301e45b2d5c645f92b5c0201ce8b04eab47d23bfcb8b200add68771f'
 
+# The SPARSE registry must reproduce the same gated outcomes as the study baseline.
+CURRENT_PIN = '4597d2f4bdbde5fdf504008c0ec66523d335206819cf7aabca856e0394c941ff'
+
 
 def check(model, source, n, t, degree, z, trust):
     req = W.prepare_entry(model, [source], [source+n], t, algorithm=W.ALGORITHM_HOP_ENTRY,
@@ -33,8 +36,7 @@ def check(model, source, n, t, degree, z, trust):
                 real=endpoints(z.real), imag=endpoints(z.imag))
 
 
-def run():
-    trust = W.TrustContext.from_bytes((ROOT/'stamps/statements.json').read_bytes(), PIN)
+def records_for(trust):
     records = []
     # u' = i H u, symbol in the positive Fourier convention, h(+k) = -i index_k/2.
     for a, b, t, n in [(2, F(-1,4), 1, 1), (2, F(-1,4), -1, 1),
@@ -47,6 +49,17 @@ def run():
     for t in (F(1, 5), F(-1)):
         z = acb(0, -arb(str(t))/3).exp()*acb(1, 2)/arb(5).sqrt()*(arb(5).sqrt()*arb(str(t))).bessel_j(1)
         records.append(check(model, -2, 1, t, 40, z, trust))
+    return records
+
+
+def run():
+    # Byte copy of stamps/statements.json at the PROTOCOL.md baseline, usable offline.
+    baseline = Path(__file__).with_name('inputs') / 'registry-3090eb7.json'
+    old = W.TrustContext.from_bytes(baseline.read_bytes(), PIN)
+    current = W.TrustContext.from_bytes((ROOT/'stamps/statements.json').read_bytes(), CURRENT_PIN)
+    records = records_for(old)
+    if json.dumps(records_for(current), indent=2) != json.dumps(records, indent=2):
+        raise ArithmeticError('registry transition changed the sideband evidence')
     return records
 
 

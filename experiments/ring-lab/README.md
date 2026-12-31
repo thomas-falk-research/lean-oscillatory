@@ -76,7 +76,7 @@ This decreases with $k$ at fixed $(a,b)$ and is invariant under $(a,b)\mapsto(2r
 
 ## Sparse hopping series on the infinite lattice
 
-[sparse_series.py](sparse_series.py) computes an amplitude and a probability on the infinite lattice in one to three dimensions. It is useful when the hopping directions are independent or have only one linear relation. It uses exact integer and rational arithmetic. This AI-assisted experiment has no Lean proof and cannot issue a certificate.
+[sparse_series.py](sparse_series.py) computes an amplitude and a probability on the infinite lattice in one to three dimensions. It is useful when the hopping directions are independent or have only one linear relation. It uses exact integer and rational arithmetic. This AI-assisted producer remains experimental. A [separate Lean check](#check-a-detector-result-in-lean) can verify individual outputs for small cases.
 
 ### Run and replay a request
 
@@ -97,6 +97,72 @@ Keep the original request separately. Replay checks that the record belongs to t
 Divide each inclusive pair of endpoints by `scale` to obtain the real part, imaginary part or probability interval. Each full width must be at most $10^{-\mathrm{digits}}$ after outward rounding. For this [USER-SIM-1](../../OscInt/Statements/UserSim.lean) example the probability lies between 0.04755148022795 and 0.04755148022796. Check the complex amplitude too. Reversing time in this example changes the amplitude while preserving the probability.
 
 Use an output only on exit 0. Exit 2 reports malformed input or a mismatched record. Exit 3 leaves the problem unresolved within the method's limits. All other failures give no result.
+
+### Check a detector result in Lean
+
+For a small case, the optional [Lean witness generator](lean_witness.py) can turn the
+three reported intervals into a theorem about the infinite-lattice solution. Try a chain
+with two distinct hopping distances. There are three retained order tuples in this
+example. Run from the repository root with the pinned Lean environment, Python 3.11+
+and the project dependencies installed.
+
+```sh
+set -eu
+lake build OscInt
+lab=experiments/ring-lab
+work=$(mktemp -d)
+cat > "$work/request.json" <<'JSON'
+{"domain":"infinite-Z^d","source":[-2],"detector":[-1],"time":"1/1000",
+ "diagonal":"1/3","pairs":[[[1],-1,"1/2"],[[2],"1/3","1/5"]],
+ "convention":"physical","digits":2}
+JSON
+python3 -IBS "$lab/sparse_series.py" solve "$work/request.json" > "$work/output.json"
+python3 -IBS "$lab/sparse_series.py" check "$work/request.json" "$work/output.json"
+python3 -IBS "$lab/lean_witness.py" "$work/request.json" "$work/output.json" "$work/Detector.lean"
+cat "$work/Detector.lean"
+lake env lean -DautoImplicit=false "$work/Detector.lean"
+```
+
+Inspect the literal model and the statement of `SparseDetector.detector_bounds`. The
+offset +1 acts on the value at n−1. For physical input the generated hopping is **minus**
+the physical Hamiltonian, with time unchanged. Here the positive-offset numerators over
+30 are (30,−15) and (−10,−6), the reverse offsets have conjugate coefficients, and the
+diagonal numerator is −10. The detector is one site to the right of the source. The
+degree-two integer Taylor numerator is (901020,1800360). The scale is one million.
+
+| Observable | Lower bound | Upper bound |
+|---|---:|---:|
+| Real component | 0.000500 | 0.000501 |
+| Imaginary component | 0.000999 | 0.001001 |
+| Probability | 0.000001 | 0.000002 |
+
+The generator searches with a separate Gaussian-integer walk. Lean checks Hermitian
+symmetry, recomputes the numerator and mass, and checks all six endpoints using
+[SPARSE-ENTRY](../../docs/statements.md#sparse-entry-an-independent-check-against-the-infinite-lattice-evolution).
+Require a successful compiler exit and check the printed axiom list against
+`propext`, `Classical.choice` and `Quot.sound`. A successful generator exit alone only
+means a candidate file was written. Always use a fresh path. An existing file is never
+overwritten.
+
+The generator compares the request and scale, validates the ticks and ignores the plan.
+Use the separate replay command for plan validation. Only the literal inputs and outputs
+in a successfully checked theorem have the Lean guarantee. The JSON translation, Python
+solver and search are untrusted. An unrelated, well-formed set of intervals enclosing
+the same answer may work too. This does not certify the sparse algorithm, experimental
+data, or boundary conditions on a finite device.
+
+The search tries degrees 0 through 12 and stops before the stencil size to the power of
+the degree exceeds 25,000. These are search limits. Kernel evaluation may still take
+minutes or run out of resources. Exit 2 means invalid input or a file error. Exit 3
+means unresolved within the budget, including some exact zeros and pure rotations for
+which a Taylor remainder is too wide. A Lean error also leaves the candidate unresolved.
+The theorem checks intervals for the specified model, without certifying uniqueness
+of an inverse fit or physical accuracy.
+
+Run the generator tests with
+`python3 -IBS -m unittest discover -s experiments/ring-lab -p 'test_lean_witness.py'`.
+These Python tests exercise the input and search boundaries. The commands above also
+run the Lean check.
 
 ### Model and limits
 
