@@ -50,7 +50,7 @@ O4 applies O2 to turn `List.mem_toFinset` into a bound and an acceptance
 test. On accepted keys, O1 supplies feasibility and the key equality.
 Gaps give zero. On either exterior side split off the small factor with
 `norm_prod` and `Finset.mul_prod_erase`. Bound the remaining product by
-one with `Finset.prod_le_one`. The assembly uses `OscInt.API.sparseTail`,
+one with `Finset.prod_le_one₀` and nonnegativity. The assembly uses `OscInt.API.sparseTail`,
 O3 and `HasSum.tsum_eq`. O2 justifies `List.sum_toFinset` and
 `List.toFinset_card_of_nodup` for the actual list, with `List.map_map`
 and `List.length_map` for its image. No injectivity away from accepted
@@ -103,10 +103,24 @@ is assigned to the periodic lift.
 ## Interface controls before the parts
 
 Run `python3 -I docs/replay/2027-01-01-ORD-route.py.txt` with assertions.
-CPython 3.12.14 checked 187 fibers, 88 windows, 88 finite transfers, 88
+CPython 3.12.14 checked 187 fibers, 88 windows, 88 transfer assertions on 11 inputs, 88
 truncation estimates with three perturbed factors, 7,200 recurrence terms,
 983 alternating estimates (12 ratio equalities), 319 walk equalities
 and 315 finite periodic tails. The last two compare direct signed paths
 and cyclic updates, with exact rational arithmetic. The sum checks use
 finite support and the tail comparisons stop at explicit finite cutoffs.
 Only the proofs can justify the limiting claims.
+
+## Revision after the route referee
+
+The [answers](../review/2027-01-01-ORD-route-answers.md) record both minor
+findings. O4 now uses `Finset.prod_le_one₀` because real multiplication
+requires a sign check. The initial transfer assertions had only two distinct
+totals. Run `python3 -I docs/replay/2027-01-01-ORD-transfer.py.txt` to
+check every fiber against an independent search, including all ten accepted
+endpoints, and compare 88 distinct finite source maps with 88 distinct sums.
+The additional run used CPython 3.12.14.
+
+The scan elaborates with a list coercion from naturals to integers.
+`List.map_eq_flatMap` and `List.map_map` expose the single shift of
+the natural range. This is relevant to reduction of the literal lists.

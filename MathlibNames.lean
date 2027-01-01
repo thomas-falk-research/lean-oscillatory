@@ -846,3 +846,23 @@ import Mathlib
 #check @add_mul
 #check @abs_nonneg
 #check @norm_nonneg
+
+-- ORD route revisions and part signatures
+#check @Finset.prod_le_one₀
+#check @List.map_eq_flatMap
+#check @List.bind_eq_flatMap
+#check @Pi.sub_apply
+#check @sub_right_comm
+#check @Nat.le_of_lt_succ
+#check @Nat.add_le_add_right
+#check @Finset.mem_range
+#check @Finset.sum_nonneg
+#check @mul_nonneg
+#check @le_mul_of_one_le_right
+#check @div_mul_eq_mul_div
+#check @mul_le_mul_of_nonneg_left
+#check @mul_pow
+#check @pow_succ'
+#check @add_sub_cancel_left
+#check @ite_mul
+#check @ite_eq_left
