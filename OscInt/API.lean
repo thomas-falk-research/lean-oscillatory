@@ -64,6 +64,7 @@ import OscInt.Front.SimEntrySanity
 import OscInt.Front.UserSimSanity
 import OscInt.Front.SparseSeriesSanity
 import OscInt.Front.SparseOrdersSanity
+import OscInt.Front.SparseOrdersControls
 import OscInt.Front.SparseReadingSanity
 import OscInt.Front.SimEntryAssembly
 import OscInt.Front.SimEntryParts

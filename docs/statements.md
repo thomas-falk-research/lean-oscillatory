@@ -3249,3 +3249,7 @@ uncertainties are outside this claim.
 The four definitions in `OscInt/Statements/SparseOrders.lean` are frozen at
 `stamps/20270101T030558Z-fea92d219d9c`. The [sanity controls](replay/plants/2027-01-01-ORD/README.md)
 and the [prior work record](progress/2027-01-01-session25-ORD-start.md) precede the freeze.
+
+**ORD-PAIR clarification, 2027-01-01.** Both the first omitted term estimate
+and the rounded bound require the same ratio condition at K. Summability
+and the recurrence identity are unconditional.

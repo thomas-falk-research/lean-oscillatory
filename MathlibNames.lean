@@ -727,3 +727,10 @@ import Mathlib
 #check @star
 #check @List.map_singleton
 #check @List.sum_singleton
+
+-- ORD supplementary controls
+#check @ite_eq_right
+#check @ite_eq_left
+#check @Function.iterate_one
+#check @Finset.sum_pair
+#check @Fin.prod_univ_succ

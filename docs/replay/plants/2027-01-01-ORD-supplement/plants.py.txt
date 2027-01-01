@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: Apache-2.0
+"""Run at the repository root. Each generated copy stays in its own temporary directory."""
+from fractions import Fraction as Q
+from math import factorial
+from pathlib import Path
+import hashlib
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+files = [Path("OscInt/Statements/SparseOrders.lean"), Path("OscInt/Front/SparseOrdersSanity.lean"),
+         Path("OscInt/Front/SparseOrdersControls.lean")]
+source, tests, extra = [p.read_text() for p in files]
+for p in files:
+    print(hashlib.sha256(p.read_bytes()).hexdigest(), p)
+print(platform.python_implementation(), sys.version)
+print(subprocess.check_output(["lake","env","lean","--version"], text=True).strip())
+
+# Two columns 2,3. The mixed row distinguishes a sign reversal.
+assert 2*2 + 3*(-1)==1 and -2+2*(-1)==-4 and 2+2*(-1)==0
+print("INDEX w=(2,-1), signed key -4, absolute row gives 0")
+assert 2-3!=1
+print("SUM w=(1,-1) has displacement -1, not 1, exact contribution zero")
+q=Q(1,100)
+assert -q/(factorial(1)*factorial(2))==-Q(1,200)
+assert -q/(factorial(1)*factorial(3))==-Q(1,600)
+print("PAIR j=p=1 exact -1/200, wrong sign 1/200, wrong denominator -1/600")
+# Exact scaled components. At y=2, x=3, degree 1 and t=-1/10,
+# the complex multiplier is -i/10. Accumulate all coincident hops.
+def numerators(P, conj):
+    b = -1 if conj else 1
+    landing = [(u,v*b) for z,u,v in [(1,1,2),(-1,1,-2)] if (2+z-3)%P==0]
+    return sum(v for _,v in landing), -sum(u for u,_ in landing)
+
+assert numerators(6,False)==(2,-1) and numerators(6,True)==(-2,-1)
+assert numerators(2,False)==numerators(2,True)==(0,-2)
+print("PERIOD at P=6 first numerators (2,-1), conjugation gives (-2,-1). P=2 gives (0,-2)")
+
+draft = "import OscInt.Front.FiniteRangePropagationSanity\n" + source
+suite = tests[tests.index("/-!"):] + "\n" + extra[extra.index("/-!"):]
+cases = [
+    ("baseline", "", "", ""),
+    ("mixed", "∑ i, t i * w i", "∑ i, |t i| * w i", "mixed_key"),
+    ("gap", "then ∏ j, A w j else 0", "then ∏ j, A w j else 1", "infeasible_term"),
+    ("sign", "(-1 : ℝ) ^ j", "(1 : ℝ) ^ j", "direct_term"),
+    ("denominator", "((p+j).factorial : ℝ)", "((p+2*j).factorial : ℝ)", "direct_term"),
+    ("conjugate", "(hopApply d S h)^[j]", "(hopApply d S (fun z => star (h z)))^[j]", "directed"),
+]
+for name, old, new, test in cases:
+    body = draft
+    if old:
+        assert body.count(old) >= 1
+        body = body.replace(old,new,1)
+    body += "\n" + suite
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+        path = Path(tmp)/"Plant.lean"
+        path.write_text(body)
+        print(name, "change", repr(old), "to", repr(new), "in first occurrence", flush=True)
+        run = subprocess.run(["lake","env","lean","-DautoImplicit=false",str(path)],
+                             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        out = run.stdout.replace(str(path), "Plant.lean")
+        print(out, end="")
+        print(name, "exit", run.returncode)
+        if not test:
+            assert run.returncode == 0 and "error:" not in out
+        else:
+            start = body[:body.index("theorem "+test)].count("\n")+1
+            end = body.find("\ntheorem ", body.index("theorem "+test))
+            stop = body[:end].count("\n")+2
+            assert run.returncode == 1 and any(
+                "Plant.lean:"+str(i)+":" in line and "error:" in line
+                for i in range(start,stop) for line in out.splitlines())
+            print("Rejected at", test, "with independent counterexample above")
