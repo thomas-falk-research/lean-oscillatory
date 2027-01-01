@@ -573,18 +573,18 @@ example : SparseReadStatement := OscInt.API.sparseRead
 
 /-! ### ORD-INDEX: Exact fibers, complete window enumeration and strict key order. -/
 
-example (h : OrderIndexStatement) : OrderIndexStatement := h
+example : OrderIndexStatement := OscInt.API.orderIndex
 
 /-! ### ORD-SUM: The sum over all integer tuples is approximated by the certified list. -/
 
-example (h : OrderSumStatement) : OrderSumStatement := h
+example : OrderSumStatement := OscInt.API.orderSum
 
 /-! ### ORD-PAIR: Signed pair recurrence, absolute summability, alternating remainder and rounding. -/
 
-example (h : OrderPairStatement) : OrderPairStatement := h
+example : OrderPairStatement := OscInt.API.orderPair
 
 /-! ### ORD-PERIOD: No image through degree N and a full series comparison with the infinite impulse. -/
 
-example (h : OrderPeriodStatement) : OrderPeriodStatement := h
+example : OrderPeriodStatement := OscInt.API.orderPeriod
 
 end OscIntSnippets

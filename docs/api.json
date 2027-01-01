@@ -3476,7 +3476,7 @@
   {
    "label": "ORD-INDEX",
    "name": "OscInt.Statements.OrderIndexStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.orderIndex",
    "summary": "Exact fibers, complete window enumeration and strict key order.",
    "file": "OscInt/Statements/SparseOrders.lean",
    "commitment": "af2468d13613c1217cc68e6244392909b6769c09979be5196f5702f891faa99c",
@@ -3492,13 +3492,13 @@
    "see_also": [
     "ORD-SUM"
    ],
-   "snippet": "example (h : OrderIndexStatement) : OrderIndexStatement := h",
+   "snippet": "example : OrderIndexStatement := OscInt.API.orderIndex",
    "status": "see docs/STATUS.md (row ORD-INDEX)"
   },
   {
    "label": "ORD-SUM",
    "name": "OscInt.Statements.OrderSumStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.orderSum",
    "summary": "The sum over all integer tuples is approximated by the certified list.",
    "file": "OscInt/Statements/SparseOrders.lean",
    "commitment": "76af0034108a7de0c2ed31d20319ad69228ea2ae562d0cc697d0e4e577695656",
@@ -3517,13 +3517,13 @@
     "ORD-PAIR",
     "SPARSE-TAIL"
    ],
-   "snippet": "example (h : OrderSumStatement) : OrderSumStatement := h",
+   "snippet": "example : OrderSumStatement := OscInt.API.orderSum",
    "status": "see docs/STATUS.md (row ORD-SUM)"
   },
   {
    "label": "ORD-PAIR",
    "name": "OscInt.Statements.OrderPairStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.orderPair",
    "summary": "Signed pair recurrence, absolute summability, alternating remainder and rounding.",
    "file": "OscInt/Statements/SparseOrders.lean",
    "commitment": "041c5a78de630c858510e766cd9ab4d4d678ef44c2de0043a0f4e98fe81f1ce2",
@@ -3540,13 +3540,13 @@
    "see_also": [
     "ORD-SUM"
    ],
-   "snippet": "example (h : OrderPairStatement) : OrderPairStatement := h",
+   "snippet": "example : OrderPairStatement := OscInt.API.orderPair",
    "status": "see docs/STATUS.md (row ORD-PAIR)"
   },
   {
    "label": "ORD-PERIOD",
    "name": "OscInt.Statements.OrderPeriodStatement",
-   "proved_by": null,
+   "proved_by": "OscInt.API.orderPeriod",
    "summary": "No image through degree N and a full series comparison with the infinite impulse.",
    "file": "OscInt/Statements/SparseOrders.lean",
    "commitment": "dadbf606ae714b4c7390150d076987566cbfe1f74ebec4e769adba920725f389",
@@ -3563,7 +3563,7 @@
     "HOP-E",
     "SPARSE-ENTRY"
    ],
-   "snippet": "example (h : OrderPeriodStatement) : OrderPeriodStatement := h",
+   "snippet": "example : OrderPeriodStatement := OscInt.API.orderPeriod",
    "status": "see docs/STATUS.md (row ORD-PERIOD)"
   }
  ]

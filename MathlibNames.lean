@@ -866,3 +866,21 @@ import Mathlib
 #check @add_sub_cancel_left
 #check @ite_mul
 #check @ite_eq_left
+
+-- Literal series and periodic applications in the ORD experiments
+#check @Complex.exp_bound'
+#check @Complex.norm_exp_ofReal_mul_I
+#check @Complex.abs_re_le_norm
+#check @Complex.abs_im_le_norm
+#check @norm_le_norm_sub_add
+#check @abs_norm_sub_norm_le
+#check @pow_le_pow_left₀
+#check @pow_le_one₀
+#check @one_div_pos
+#check @Fin.prod_univ_succ
+#check @Fin.sum_univ_succ
+#check @mul_one_div
+#check @div_le_one
+#check @abs_of_pos
+#check @div_le_div_of_nonneg_right
+#check @List.mem_cons

@@ -2315,7 +2315,7 @@
     "ORD-SUM"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : OrderIndexStatement) : OrderIndexStatement := h"
+   "snippet": "example : OrderIndexStatement := OscInt.API.orderIndex"
   },
   "ORD-SUM": {
    "hypotheses": [
@@ -2332,7 +2332,7 @@
     "SPARSE-TAIL"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : OrderSumStatement) : OrderSumStatement := h"
+   "snippet": "example : OrderSumStatement := OscInt.API.orderSum"
   },
   "ORD-PAIR": {
    "hypotheses": [
@@ -2347,7 +2347,7 @@
     "ORD-SUM"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : OrderPairStatement) : OrderPairStatement := h"
+   "snippet": "example : OrderPairStatement := OscInt.API.orderPair"
   },
   "ORD-PERIOD": {
    "hypotheses": [
@@ -2362,7 +2362,7 @@
     "SPARSE-ENTRY"
    ],
    "snippet_kind": "type",
-   "snippet": "example (h : OrderPeriodStatement) : OrderPeriodStatement := h"
+   "snippet": "example : OrderPeriodStatement := OscInt.API.orderPeriod"
   }
  },
  "helpers": [

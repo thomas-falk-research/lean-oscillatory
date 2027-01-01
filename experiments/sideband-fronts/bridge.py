@@ -14,7 +14,7 @@ from oscint_cert import model as M, workflow as W
 PIN = '1bc87ddf301e45b2d5c645f92b5c0201ce8b04eab47d23bfcb8b200add68771f'
 
 # The ORD registry must reproduce the same gated outcomes as the study baseline.
-CURRENT_PIN = '63467e5f8371b575d7e82d6432603697f545f43dfd0a9e2b94d383a1a0af631a'
+CURRENT_PIN = '16f8b47b477999cc0f413010d2a3cee280c53a305107b63adec63eb8a8ea0cb9'
 
 
 def check(model, source, n, t, degree, z, trust):

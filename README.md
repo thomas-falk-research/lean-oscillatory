@@ -24,7 +24,7 @@ For a finite chain the boundary conditions change the problem. See the [finite-s
 | Evidence | Scope |
 |---|---|
 | **Released** | [v0.8.0](https://github.com/thomas-falk-research/lean-oscillatory/releases/tag/v0.8.0) contains 129 statements. [Release notes and hashes](docs/release-notes/v0.8.0.md) · [Cite this version](#how-to-cite) |
-| **Proved** | This tree has 145 pinned statements, 141 proved in Lean and machine-checked as stated. Four ORD statements await review and proof. [Evidence by statement](docs/STATUS.md) · [Statement registry](stamps/statements.json) |
+| **Proved** | This tree has 145 pinned statements, all proved in Lean, 141 machine-checked as stated. Replay is pending for the four ORD entries. [Evidence by statement](docs/STATUS.md) · [Statement registry](stamps/statements.json) |
 | **After v0.8.0** | Five statements on weighted propagation and its estimation (CONE), two chain calculations (SIM), one complex hopping example (USIM) and four results on sparse series and detector bounds (SPARSE). Use an exact source commit for these [twelve additions](docs/README.md#beyond-v080). |
 | **Review** | Statement fidelity has been reviewed by AI referees, not yet by a human expert. Read [known caveats](#known-caveats) and [what stays trusted](#what-stays-trusted). |
 | **Numerical checkers** | Python and Rust 0.5.0 are experimental, source only and unpublished as packages. Neither is formally verified. The `hop-entry` kind remains gated even though its mathematical statement is proved. |
