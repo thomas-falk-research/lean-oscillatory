@@ -75,6 +75,7 @@ import OscInt.Front.SparseOrdersAssembly
 import OscInt.Front.UserSimParts
 import OscInt.Front.UserSimFinal
 import OscInt.Front.SparseSeriesFinal
+import OscInt.Front.SparseOrdersFinal
 import OscInt.Front.FiniteRangeConeAssembly
 import OscInt.Front.FiniteRangeConeFinal
 import OscInt.Front.SplitTaylorAssembly
