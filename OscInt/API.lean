@@ -71,6 +71,7 @@ import OscInt.Front.SimEntryParts
 import OscInt.Front.SimEntryFinal
 import OscInt.Front.UserSimAssembly
 import OscInt.Front.SparseSeriesAssembly
+import OscInt.Front.SparseOrdersAssembly
 import OscInt.Front.UserSimParts
 import OscInt.Front.UserSimFinal
 import OscInt.Front.SparseSeriesFinal

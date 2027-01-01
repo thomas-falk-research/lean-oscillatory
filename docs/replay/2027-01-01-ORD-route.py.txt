@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: Apache-2.0
+"""Finite controls on interfaces O1 to O8. No numerical claim about an infinite limit."""
+from fractions import Fraction as Q
+from itertools import product
+from math import factorial
+import platform
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+print(platform.python_version())
+counts = [0]*8
+# Columns (2,3), scaled inverse (-1,0), b=(3,-2), D=-2.
+# Independent search is exhaustive for |k|<=8 and |r|<=5 since |u|<=29/2.
+for r in range(-5,6):
+    exact = [(k,u) for k in range(-8,9) for u in range(-15,16) if 2*u+3*k==r]
+    scan = []
+    for k in range(-8,9):
+        u = -((-r+3*k)//2)
+        assert (2*u+3*k==r) == ((k,u) in exact)
+        if 2*u+3*k==r:
+            scan.append((k,u))
+        counts[0]+=1
+    for n in range(8):
+        rows = [(k,u) for k,u in scan if abs(k)<=n]
+        assert rows==[(k,u) for k,u in exact if abs(k)<=n]
+        assert all(a[0]<b[0] for a,b in zip(rows,rows[1:]))
+        counts[1]+=1
+        x,g=Q(1,3),Q(300)
+        def term(k):
+            return (-1)**abs(k)*x**abs(k)/factorial(abs(k)) if k!=2 else Q(0)
+        full=sum(term(k) for k,u in exact)
+        assert full==sum(term(k) for k,u in scan)
+        counts[2]+=1
+        # Three factors (a,1,-1); change all three and retain the sign in the exact sum.
+        app=sum((term(k)+3/g)*(1+3/g)*(-1-3/g) for k,u in rows)
+        outer=2*x**(n+1)/factorial(n+1)/(1-x/(n+2))
+        assert abs(-full-app)<=outer+len(rows)*((1+3/g)**3-1)
+        counts[3]+=1
+
+equal=0
+for p,q in product(range(9),map(Q,[0,'1/4',1,2,4,6,10,15,20,36])):
+    t=Q(1,factorial(p))
+    terms=[]
+    for j in range(80):
+        assert t==(-q)**j/(factorial(j)*factorial(p+j))
+        terms.append(t)
+        t=-t*q/((j+1)*(p+j+1))
+        counts[4]+=1
+    for k in range(12):
+        if q<=(k+1)*(p+k+1):
+            equal+=int(q==(k+1)*(p+k+1))
+            assert abs(sum(terms[k:]))<=abs(terms[k])
+            counts[5]+=1
+assert equal>0
+print("ratio equalities",equal)
+
+# (-2,+2) have weights (-i,+i). Periodic coefficients come from a finite
+# cyclic update, infinite coefficients from direct path enumeration.
+for P in range(2,11):
+    a=[0]*P
+    a[0]=1
+    powers=[]
+    for j in range(14):
+        # H^j = i^j times the signed walk count.
+        powers.append(a)
+        a=[a[(r-2)%P]-a[(r+2)%P] for r in range(P)]
+    for n in range(5):
+        for x in range(-3,4):
+            if 2*n+abs(x)<P:
+                for j in range(n+1):
+                    plain=sum((-1)**w.count(-2) for w in product((-2,2),repeat=j) if sum(w)==x)
+                    assert plain==powers[j][x%P]
+                    counts[6]+=1
+            t=Q(-1,7)
+            X=2*abs(t)
+            remainder=sum((-t)**j*powers[j][x%P]/factorial(j) for j in range(n+1,14))
+            assert abs(remainder)<=X**(n+1)/factorial(n+1)/(1-X/(n+2))
+            counts[7]+=1
+print("O1 to O8",counts)
