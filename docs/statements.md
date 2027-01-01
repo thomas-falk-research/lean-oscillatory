@@ -3148,3 +3148,100 @@ square in the probability formula uses the magnitude of its own component.
 
 The successor is frozen at `stamps/20261231T082605Z-b743353cd9e2`. Its controls predate this freeze. The
 first review is recorded in `review/2026-12-31-SPARSE-pre-proof-answers.md`.
+
+## Batch ORD. Signed order certificates, factor evaluation and periodic comparisons
+
+The numerical elimination, coefficient recurrence and detector example in
+[ring-lab](../experiments/ring-lab/README.md#derivation-and-checks) predate these
+statements. So does an exact-arithmetic comparison of rings of five and six sites
+with the infinite detector. The questions here concern mathematical checks on
+given data. No parser, planner, machine arithmetic or file format enters the claims.
+
+### ORD-INDEX. Complete signed order lists
+
+Write $Z$ for a $d$ by $m$ integer matrix stored by columns and $r$ for the
+detector minus source displacement. An order is $w\in\mathbb Z^m$. A supplied
+integer row $t$ assigns it the key $k=t w$. For a free column take the corresponding
+coordinate row. For independent columns take $t=0$ and window size $N=0$.
+Supply an $m$ by $d$ integer matrix $L$, column $b$ and **nonzero signed** integer
+$D$ satisfying
+
+$$ LZ+b t=D I_m. $$
+
+For any integer $k$ form $c_i(k)=\lfloor (Lr+b k)_i / D\rfloor_E$,
+where the subscript means integer Euclidean division with nonnegative remainder,
+including when $D$ is negative. Accept the key only when $Zc(k)=r$ in **every**
+coordinate and $t c(k)=k$. Then $Zw=r$ and $tw=k$ hold exactly when the key is
+accepted and $c(k)=w$. The claim includes every integer key, also outside the window.
+
+Filter the integers from $-N$ through $N$ inclusive by this test. In increasing key
+order map them to the candidates. The list is strictly increasing in key and
+contains exactly all orders solving $Zw=r$ with $|tw|\le N$. There is no bound on
+the other coordinates. The check covers nonprimitive pivots, infeasible systems,
+empty lists and zero-dimensional matrices. It does not require that the selected
+column be dependent, or that a particular elimination algorithm found the witness.
+
+### ORD-SUM. A bound on the full sum over integer tuples
+
+Use the same certificate. Let $A(w,j)$ be exact complex factors and $B(w,j)$ their
+approximations, indexed by $m+1$ positions so that a rotation can be included.
+Off $Zw=r$ the exact term is zero. On solutions all exact factors have modulus at
+most one. Inside the window require each factor error at most $3/g$ with $g>0$.
+Outside require at least one exact factor to have modulus at most
+$x^{|tw|}/|tw|!$, where $0\le x<N+2$. Then the exact terms are summable over
+$\mathbb Z^m$. The distance from their sum to the sum of the approximate products
+over the actual ORD-INDEX list of length $s$ is at most
+
+$$ \frac{2x^{N+1}}{(N+1)!\,(1-x/(N+2))}+s\big((1+3/g)^{m+1}-1\big). $$
+
+The formula includes both omitted signs even if the list is empty. Neither
+uniqueness per key nor vanishing at gaps is an input. The bound is on a series.
+Identifying it with a Hamiltonian evolution, proving the unit and exterior
+bounds for a particular coefficient family, and rounding the final sum to ticks
+are separate obligations. For independent columns the exterior condition is
+vacuous with $t=0$, and $x=0$ removes the tail.
+
+### ORD-PAIR. A recurrence for one signed coefficient
+
+For a scaled complex hop $z$ and signed order $k$ write $p=|k|$,
+$q=|z|^2$, $C=(i z_*)^p$, where $z_*=z$ for $k\ge0$ and $\bar z$ otherwise.
+Let $a_j=q^j/(j!(p+j)!)$ and $T_0=1/p!$,
+$T_{j+1}=-qT_j/((j+1)(p+j+1))$. For any first omitted index $K$ the
+recurrence equals $(-1)^j a_j$ at every index and the signed series converges
+absolutely. When $q\le(K+1)(p+K+1)$ the error of
+$U=C\sum_{j<K}T_j$ against $C\sum_{j\ge0}(-1)^j a_j$ is at most
+$\|C T_K\|$. If the sum of absolute coordinates of $C T_K$ is at most
+$1/g$ for $g>0$, and the returned complex number differs from $U$ in each
+coordinate by at most $1/g$, the total error is at most $3/g$.
+
+There is no monotonicity requirement before $K$, and equality in the ratio
+test is allowed. The recurrence is in exact reals. Verifying the integer
+numerators and denominators in a particular implementation, the rounding
+hypotheses and the separate diagonal exponential is additional work.
+
+### ORD-PERIOD. A finite torus at one detector
+
+For the finite Hermitian stencil of FRG use positive integer periods $P_i$,
+nonnegative integer radii $R_i$ with $|z_i|\le R_i$ on the stencil, and sites
+$y,x$. Lift the finite unit impulse to the indicator $e_P$ of all sites congruent to
+$y$ modulo the periods. The finite evolution at $x$ is represented by the series
+with terms $(it)^j (H^j e_P)(x)/j!$. This keeps each directed hop in the
+sum, adding all contributions when distinct offsets coincide on the torus.
+The lifted impulse is used only in the coordinate recurrence. It need not be
+square summable on the infinite lattice.
+
+Assume $P_i>N R_i+|x_i-y_i|$ for every axis. Then the two walk coefficients
+starting from $e_P$ and the single infinite impulse agree at $x$ for every
+$j\le N$. Put $X=|t|\sum_z|h(z)|$ and require $X<N+2$. The periodic
+series is summable and the distance of its sum from the unique infinite-lattice
+solution at that detector and time is at most
+
+$$ \frac{X^{N+1}}{(N+1)!}
+   + \frac{X^{N+1}}{(N+1)!\,(1-X/(N+2))}. $$
+
+The first term uses unitarity on the infinite lattice. The second uses an
+absolute tail on the periodic recurrence. The strict site condition is sufficient.
+At equality with two hops of offset $-2$, period 5 and displacement 1, the
+image $-4$ already changes the second power. Open boundaries, arbitrary initial
+data, a separate uniqueness theorem for a finite ODE and propagation of physical
+uncertainties are outside this claim.

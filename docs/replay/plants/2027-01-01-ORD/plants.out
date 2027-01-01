@@ -1,0 +1,104 @@
+eec94a920e94a2089327bc7fbe182d247b4539e6053e1dcb52a3ef19a5a19a49 OscInt/Statements/SparseOrders.lean
+12440c4291fb967a19066df1251deabcd61604fef88e656d6100c3def6a3debb OscInt/Front/SparseOrdersSanity.lean
+CPython 3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+INDEX key -1, w=(2,-1) at N=1 is lost by a strict cutoff
+SUM one side, exact modulus, both sides 2/19 1/5 4/19
+PAIR real component 2 becomes -2
+PAIR step 1 exact -1/200, lost sign gives 1/200
+PERIOD 0 0 0
+PERIOD 1 1 1
+PERIOD 2 0 0
+PERIOD 3 3 3
+PERIOD 4 0 0
+PERIOD 5 10 11
+baseline change '' to '' in first occurrence
+baseline exit 0
+strict change '(orderKey t w).natAbs ≤ N' to '(orderKey t w).natAbs < N' in first occurrence
+Plant.lean:205:2: error: Tactic `decide` proved that the proposition
+  ((∀ (a : Fin 1), ∑ i, cols i a * ![2, -1] i = (fun x => 1) a) ∧ (orderKey key ![2, -1]).natAbs < 1) ∧
+    ((∀ (a : Fin 1), ∑ i, cols i a * ![-1, 1] i = (fun x => 1) a) ∧ (orderKey key ![-1, 1]).natAbs < 1) ∧
+      ¬((∀ (a : Fin 1), ∑ i, cols i a * ![-4, 3] i = (fun x => 1) a) ∧ (orderKey key ![-4, 3]).natAbs < 1)
+is false
+Plant.lean:214:2: error: Type mismatch
+  hs d m Z r t L b D N hi
+has type
+  (∀ (k : ℤ) (w : Fin m → ℤ),
+      orderMatches Z r w ∧ orderKey t w = k ↔ orderAccept Z r t L b D k = true ∧ orderCandidate r L b D k = w) ∧
+    (∀ (w : Fin m → ℤ), w ∈ orderRows Z r t L b D N ↔ orderMatches Z r w ∧ (orderKey t w).natAbs < N) ∧
+      List.Pairwise (fun u v => orderKey t u < orderKey t v) (orderRows Z r t L b D N)
+but is expected to have type
+  (∀ (k : ℤ) (w : Fin m → ℤ),
+      orderMatches Z r w ∧ orderKey t w = k ↔ orderAccept Z r t L b D k = true ∧ orderCandidate r L b D k = w) ∧
+    (∀ (w : Fin m → ℤ), w ∈ orderRows Z r t L b D N ↔ orderMatches Z r w ∧ (orderKey t w).natAbs ≤ N) ∧
+      List.Pairwise (fun u v => orderKey t u < orderKey t v) (orderRows Z r t L b D N)
+strict exit 1
+Rejected at endpoints with independent counterexample above
+one_side change '2 * x ^ (N+1)' to '1 * x ^ (N+1)' in first occurrence
+Plant.lean:246:2: error: Type mismatch
+  hs d m Z r t L b D N x g A B hi hb
+has type
+  have rows := orderRows Z r t L b D N;
+  Summable (orderTerm Z r A) ∧
+    ‖∑' (w : Fin m → ℤ), orderTerm Z r A w - (List.map (fun w => ∏ j, B w j) rows).sum‖ ≤
+      1 * x ^ (N + 1) / (↑(N + 1).factorial * (1 - x / (↑N + 2))) + ↑rows.length * ((1 + 3 / g) ^ (m + 1) - 1)
+but is expected to have type
+  Summable (orderTerm Z r A) ∧
+    ‖∑' (w : Fin m → ℤ), orderTerm Z r A w - (List.map (fun w => ∏ j, B w j) (orderRows Z r t L b D N)).sum‖ ≤
+      2 * x ^ (N + 1) / (↑(N + 1).factorial * (1 - x / (↑N + 2))) +
+        ↑(orderRows Z r t L b D N).length * ((1 + 3 / g) ^ (m + 1) - 1)
+Plant.lean:271:2: error: Type mismatch
+  h
+has type
+  ‖∑' (w : Fin 2 → ℤ), orderTerm cols (fun x => 1) factors w‖ ≤ 2 / 19
+but is expected to have type
+  ‖∑' (w : Fin 2 → ℤ), orderTerm cols (fun x => 1) factors w‖ ≤ 4 / 19
+one_side exit 1
+Rejected at read_sum with independent counterexample above
+direction change 'then star z else z' to 'then z else z' in first occurrence
+Plant.lean:304:25: error: unsolved goals
+⊢ False
+Plant.lean:327:40: error: unsolved goals
+hs : OrderPairStatement
+a :
+  ‖pairPower { re := 0, im := 1 / 10 } (-1) *
+            ↑(∑' (j : ℕ), pairTerm (-1).natAbs (Complex.normSq { re := 0, im := 1 / 10 }) j) -
+          pairPartial { re := 0, im := 1 / 10 } (-1) 1‖ ≤
+      ‖pairOmitted { re := 0, im := 1 / 10 } (-1) 1‖ ∧
+    ∀ (g : ℝ) (B : ℂ),
+      PairTicks { re := 0, im := 1 / 10 } (-1) 1 g B →
+        ‖pairPower { re := 0, im := 1 / 10 } (-1) *
+                ↑(∑' (j : ℕ), pairTerm (-1).natAbs (Complex.normSq { re := 0, im := 1 / 10 }) j) -
+              B‖ ≤
+          3 / g
+⊢ False
+direction exit 1
+Rejected at complex_power with independent counterexample above
+step change '-q * pairStep' to 'q * pairStep' in first occurrence
+Plant.lean:299:74: error: unsolved goals
+⊢ False
+step exit 1
+Rejected at step_sign with independent counterexample above
+image change '∀ j ≤ N,' to '∀ j ≤ N+1,' in first occurrence
+Plant.lean:359:2: error: Type mismatch
+  hs d S h P R y x t N her hw ht
+has type
+  (∀ j ≤ N + 1, (hopApply d S h)^[j] (periodImpulse P y) x = (hopApply d S h)^[j] (siteDelta d y) x) ∧
+    Summable (periodTerm S h P y x t) ∧
+      (∃! u, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+        ∀ (u : ℝ → ↥(LatticeL2 d)),
+          IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+            have X := |t| * hopMass d S h;
+            ‖↑(u t) x - ∑' (j : ℕ), periodTerm S h P y x t j‖ ≤
+              hopRadius (hopMass d S h) t N + X ^ (N + 1) / (↑(N + 1).factorial * (1 - X / (↑N + 2)))
+but is expected to have type
+  (∀ j ≤ N, (hopApply d S h)^[j] (periodImpulse P y) x = (hopApply d S h)^[j] (siteDelta d y) x) ∧
+    Summable (periodTerm S h P y x t) ∧
+      (∃! u, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧
+        ∀ (u : ℝ → ↥(LatticeL2 d)),
+          IsFiniteRangeSolution d S h (lp.single 2 y 1) u →
+            ‖↑(u t) x - ∑' (j : ℕ), periodTerm S h P y x t j‖ ≤
+              hopRadius (hopMass d S h) t N +
+                (|t| * hopMass d S h) ^ (N + 1) / (↑(N + 1).factorial * (1 - |t| * hopMass d S h / (↑N + 2)))
+image exit 1
+Rejected at read_period with independent counterexample above

@@ -707,3 +707,23 @@ import Mathlib
 #check @zero_add
 #check @le_of_eq
 #check @div_le_div_iff₀
+
+-- ORD statements and sanity checks, 2027-01-01
+#check @List.range
+#check @List.map
+#check @List.filter
+#check @List.Pairwise
+#check @List.sum
+#check @List.length
+#check @Int.ediv
+#check @ite_true
+#check @Finset.range
+#check @Complex.ext_iff
+#check @Complex.mul_re
+#check @Complex.mul_im
+#check @Complex.normSq_apply
+#check @Nat.iterate
+#check @lp.single
+#check @star
+#check @List.map_singleton
+#check @List.sum_singleton
