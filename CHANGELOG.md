@@ -14,6 +14,10 @@ or `proved_by` name. Every release lists its statement changes, even when there 
 
 ### Statement changes
 
+Batch ORD freezes four specifications for order enumeration, truncation over tuples,
+signed coefficient recurrence and periodic images (`stamps/20270101T030558Z-fea92d219d9c`).
+Review and proofs are pending.
+
 Batch SPARSE adds three frozen specifications for signed sparse sums, rounded intervals and a
 detector check independent of the sparse algorithm (`stamps/20261231T064217Z-3cc34d185806`). The proofs and review sequence are described in `docs/STATUS.md`.
 The sparse experiment retains its existing trust level.

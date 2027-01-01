@@ -3245,3 +3245,7 @@ At equality with two hops of offset $-2$, period 5 and displacement 1, the
 image $-4$ already changes the second power. Open boundaries, arbitrary initial
 data, a separate uniqueness theorem for a finite ODE and propagation of physical
 uncertainties are outside this claim.
+
+The four definitions in `OscInt/Statements/SparseOrders.lean` are frozen at
+`stamps/20270101T030558Z-fea92d219d9c`. The [sanity controls](replay/plants/2027-01-01-ORD/README.md)
+and the [prior work record](progress/2027-01-01-session25-ORD-start.md) precede the freeze.

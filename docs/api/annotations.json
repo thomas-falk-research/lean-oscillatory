@@ -2302,6 +2302,67 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : SparseReadStatement := OscInt.API.sparseRead"
+  },
+  "ORD-INDEX": {
+   "hypotheses": [
+    "Integer columns Z and observable row t. Supply L, b and nonzero signed D with LZ+b t=D I."
+   ],
+   "conclusion": "All keys are checked against every equation. The list includes each feasible tuple in the closed window exactly once, ordered by key.",
+   "rate": "2N+1 keys before filtering",
+   "uniform_over": "any dimensions and displacement",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : OrderIndexStatement) : OrderIndexStatement := h"
+  },
+  "ORD-SUM": {
+   "hypotheses": [
+    "ORD-INDEX witness. On feasible tuples, m+1 unit-bounded factors. Inside the window require factor errors at most 3/g for g positive.",
+    "Outside require one factor at most x^|k|/|k|! in modulus for 0 ≤ x < N+2 and key k."
+   ],
+   "conclusion": "Absolute summability over all tuples and an error bound for approximate products on the computed list. The factorization is separate.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + length ((1+3/g)^(m+1)−1)",
+   "uniform_over": "all integer tuples",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-INDEX",
+    "ORD-PAIR",
+    "SPARSE-TAIL"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : OrderSumStatement) : OrderSumStatement := h"
+  },
+  "ORD-PAIR": {
+   "hypotheses": [
+    "Complex scaled hop z and integer order k. For the remainder require |z|² ≤ (K+1)(|k|+K+1).",
+    "For the rounded bound require positive g, omitted coordinate mass at most 1/g and each rounding error at most 1/g."
+   ],
+   "conclusion": "Exact real recurrence and absolute convergence. The complex remainder is bounded by the first omitted term under the ratio condition.",
+   "rate": "3/g after rounding",
+   "uniform_over": "both directions, including zero order and K=0",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : OrderPairStatement) : OrderPairStatement := h"
+  },
+  "ORD-PERIOD": {
+   "hypotheses": [
+    "Finite Hermitian stencil, coordinate radii R, displacement r, periods P > NR+|r| in each coordinate and X = |t| times hop mass below N+2."
+   ],
+   "conclusion": "Matching walk powers through degree N, summable lifted series, unique infinite solution and detector comparison.",
+   "rate": "X^(N+1)/(N+1)! times (1 + 1/(1−X/(N+2)))",
+   "uniform_over": "arbitrary dimensions, signed time and rectangular periods",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-ENTRY"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example (h : OrderPeriodStatement) : OrderPeriodStatement := h"
   }
  },
  "helpers": [

@@ -13,8 +13,8 @@ from oscint_cert import model as M, workflow as W
 
 PIN = '1bc87ddf301e45b2d5c645f92b5c0201ce8b04eab47d23bfcb8b200add68771f'
 
-# The SPARSE registry must reproduce the same gated outcomes as the study baseline.
-CURRENT_PIN = '4597d2f4bdbde5fdf504008c0ec66523d335206819cf7aabca856e0394c941ff'
+# The ORD registry must reproduce the same gated outcomes as the study baseline.
+CURRENT_PIN = '63467e5f8371b575d7e82d6432603697f545f43dfd0a9e2b94d383a1a0af631a'
 
 
 def check(model, source, n, t, degree, z, trust):
