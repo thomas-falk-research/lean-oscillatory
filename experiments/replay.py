@@ -44,7 +44,8 @@ def main():
     run(ROOT, sys.executable, "-B", "test_field_replay.py")
     run(ROOT, sys.executable, "-B", "field_replay.py")
     run(ROOT / "oscint-field", sys.executable, "-B", "gain_study.py")
-    for script in ("test_ring.py", "test_sparse_series.py", "test_lean_witness.py", "references.py"):
+    for script in ("test_ring.py", "test_sparse_series.py", "test_lean_witness.py",
+                   "test_order_witness.py", "references.py"):
         run(ROOT / "ring-lab", sys.executable, "-B", script)
     run(ROOT / "triangular-band", sys.executable, "-B", "test_sites.py")
     run(ROOT / "hadamard", sys.executable, "-B", "-I", "exact.py")

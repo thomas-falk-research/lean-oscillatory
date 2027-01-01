@@ -198,3 +198,88 @@ An empty retained list can still have a nonzero tail. Generation uses fraction-f
 For each pair the first omitted decreasing alternating term bounds the remainder. For the phase the Taylor integral remainder has the same first-omitted-term bound because the derivatives of the complex exponential along the real phase have modulus one. Stop at error at most $1/g$ and floor both components, adding less than $2/g$ in complex modulus. Expanding a product of exact factors plus their errors gives radius $L((1+3/g)^{m+1}-1)$ for $L$ retained tuples and $m$ pairs including one further factor for rotation. Add the omitted tail, square the component intervals allowing for zero crossings and intersect probability with $[0,1]$ by unitarity.
 
 The tests compare to direct lattice walks with a separate Taylor remainder. For a degree $j$ approximation, unitarity bounds the remainder by $M^{j+1}/(j+1)!$ with $M$ the sum of absolute real and imaginary parts of **all** scaled hops, including the diagonal and reverse hops. For amplitude error $e$ the probability error is at most $e(2+e)$. The tests also enumerate bounded cubes of orders and alter replay records. The repository's [numerical replay](../README.md#replay-the-numerical-studies) runs those tests and [512-bit Arb comparisons](references.py) at small and large orders.
+
+## Check the sparse series itself
+
+Use the same source, detector, signed time and output files as in
+[the detector check](#check-a-detector-result-in-lean). From the repository root,
+run these commands in the same shell with a fresh destination.
+
+```sh
+python3 -IBS "$lab/order_witness.py" --reading "$work/request.json" "$work/output.json" "$work/Orders.lean"
+cat "$work/Orders.lean"
+lake env lean -DautoImplicit=false "$work/Orders.lean"
+```
+
+Read the literal constants before accepting the result. Check the exit code
+and each printed axiom list. For the example, `SparseOrdersWitness.reading`
+gives all six endpoints in the table above, now for a sum over **all** integer
+tuples. The retained list is (3,−1), (1,0), (−1,1). The second coordinate is
+the key. Both signs of the omitted orders contribute to the error budget.
+
+1. `geometry`, `rowEquality` and `complete` check the displacement, the
+   scaled inverse and the actual ordered list against the literal columns.
+   A separate rational elimination carries an identity matrix through row
+   operations. The integer solver and the independent minor checker are
+   still run. Lean needs only the resulting inverse and the data being checked.
+2. Each `scale` lemma checks the signed time convention on the displayed
+   complex weight. Each `factor` lemma bounds one rounded coefficient
+   against its infinite signed series. The first omitted index comes from
+   direct factorial terms. Lean verifies the ratio, omitted term and rounding.
+3. With `--reading`, the proof uses the zero-term partial sum to bound
+   **every** signed coefficient for each small hop. The directed multiplier
+   has norm at most the coordinate mass to the absolute order. The resulting
+   factorial estimate supplies the exterior bound and a unit bound. A
+   separate complex exponential Taylor estimate checks the rounded rotation.
+4. The proof checks the center as a sum of products, including the rotation.
+   It proves summability, charges the rounded tail budget, verifies that
+   the error disk lies inside the unit disk and applies SPARSE-READ. The
+   final statement includes midpoint errors and full widths.
+
+The two generated proofs have different subjects. `Detector.lean` checks the
+infinite-lattice evolution via a walk polynomial. `Orders.lean` checks the
+signed series. Overlapping or identical intervals for the two quantities
+do not prove the Fourier identity between them. Neither theorem verifies
+the JSON parser, planner or executable for arbitrary requests. The caller
+must bind the displayed constants and the displayed conclusion to the
+intended question. No public certificate gate has changed.
+
+Without `--reading` the file stops at order completeness, the conditional
+estimate, scaled weights and individual pair errors. At zero time the
+normalised model drops all pairs. Example generation limits the cutoff,
+absolute retained orders and pair truncation indices to 12, with at most
+32 distinct pair evaluations. The reading option additionally needs active
+pairs, coordinate mass at most one per scaled hop, at most nine rows, a
+successful phase check through 14 Taylor terms and enough room inside the
+unit disk as measured by the sum of absolute center coordinates plus radius.
+The program returns 2 on invalid data or file errors and 3 on a resource or
+scope limit. A generated proof can still fail to compile. No check is accepted
+until the candidate passes Lean. Use a new path for every run.
+
+Run the arithmetic and generator tests from the repository root with
+`python3 -IBS -m unittest discover -s experiments/ring-lab -p 'test_order_witness.py'`.
+They are part of `make research-check`. A separate Lean check is required
+for each generated instance.
+
+## A six-site periodic example
+
+[SixSites.lean](SixSites.lean) uses the same hopping weights and time as the
+example above. From the repository root run
+`lake env lean -DautoImplicit=false experiments/ring-lab/SixSites.lean`
+after building OscInt. Check the printed dependencies of `SparseDetector.device`.
+The ring has period six, hop radius two and detector displacement one.
+At walk degree two the strict condition is 2 × 2 + 1 < 6. At period five
+two negative hops of length two already contribute at the detector.
+
+The proof uses the walk certificate on the infinite lattice and ORD-PERIOD.
+The two-tail comparison gives amplitude error at most 0.00000005.
+The detector on the lifted periodic recurrence has the following enclosures.
+
+| Observable | Lower bound | Upper bound |
+|---|---:|---:|
+| Real component | 0.00049995 | 0.00050105 |
+| Imaginary component | 0.00099895 | 0.00100105 |
+| Squared modulus | 0.000000999 | 0.000002001 |
+
+This applies to the stated periodic model with every offset retained.
+A device with open edges or uncertain couplings needs a separate analysis.
