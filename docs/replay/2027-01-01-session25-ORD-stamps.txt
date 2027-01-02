@@ -1,0 +1,521 @@
+Sat Jan  2 07:15:16 UTC 2027
+fdcc8cdedd5c4bec0b5ac60792c6c8e953f4e69b 785d167b1a2aa0f2b3fa7d0880394c56f25fe3d5
+cd tools && cargo build --release --locked --quiet
+mkdir -p build/skipped && rm -f build/skipped/stamp-verify; if [ -e stamps/pins.txt ] || [ -L stamps/pins.txt ]; then tools/target/release/stamp verify-every .; else echo "stamp-verify: SKIPPED: no pinned stamp yet"; mkdir -p build/skipped && touch build/skipped/stamp-verify; fi
+== stamps/20261105T203058Z-7516eb518dce (pinned)
+manifest: 60 file hashes match commit 7516eb518dce585ffc7e831ba6171afa9b938e46, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  5 20:30:59 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  5 20:30:59 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  5 20:30:59 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261105T234456Z-533ae0272521 (pinned)
+manifest: 101 file hashes match commit 533ae0272521192adbe020aebb922a2c9559e212, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  5 23:44:57 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  5 23:44:58 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  5 23:44:58 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261106T033706Z-63564a8d78cd (pinned)
+manifest: 141 file hashes match commit 63564a8d78cd2a36f80a660d16b04b4139095835, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  6 03:37:07 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  6 03:37:08 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  6 03:37:08 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261106T081634Z-e2d7771c358e (pinned)
+manifest: 198 file hashes match commit e2d7771c358eed0b1d52521d2d92255ef6967072, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  6 08:16:37 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  6 08:16:37 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  6 08:16:37 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261107T012459Z-2d5356432156 (pinned)
+manifest: 282 file hashes match commit 2d5356432156977cc66afd7e05f2d845e1004687, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  7 01:25:01 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  7 01:25:01 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  7 01:25:01 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261107T101640Z-4acb308f54f4 (pinned)
+manifest: 307 file hashes match commit 4acb308f54f447ea703d7cdd07ff6527156307e2, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  7 10:16:42 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  7 10:16:43 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  7 10:16:43 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T002603Z-9d03130c8f3a (pinned)
+manifest: 354 file hashes match commit 9d03130c8f3ae7ba677173ede8868f30d6d2a86d, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 00:26:05 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 00:26:05 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 00:26:05 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T094842Z-edf7787a2845 (pinned)
+manifest: 461 file hashes match commit edf7787a28459847d1d126fdda871fd48a0f6ddc, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 09:48:45 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 09:48:45 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 09:48:45 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T160847Z-4a183530559f (pinned)
+manifest: 589 file hashes match commit 4a183530559fb4450bea27d8856585e94fa5f627, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 16:08:50 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 16:08:50 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 16:08:50 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T235416Z-961cebc296ef (pinned)
+manifest: 696 file hashes match commit 961cebc296eff7f55dddcecc70ef6d164f8e6de6, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 23:54:21 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 23:54:21 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 23:54:21 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261109T201548Z-fcb46d9a6239 (pinned)
+manifest: 788 file hashes match commit fcb46d9a62397c0faf46fc049ab9825b6cf93c84, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  9 20:15:52 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  9 20:15:52 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  9 20:15:52 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261110T234417Z-0532b1cf8880 (pinned)
+manifest: 774 file hashes match commit 0532b1cf88801ec88b0f1082d6bd977bc9273370, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 10 23:44:20 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 10 23:44:20 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 10 23:44:21 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261112T120616Z-c56beb57ff8c (pinned)
+manifest: 870 file hashes match commit c56beb57ff8c0d42c5b661220d17ff3c8e23032b, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 12 12:06:21 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 12 12:06:21 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 12 12:06:22 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261112T215742Z-d18e0780abdb (pinned)
+manifest: 958 file hashes match commit d18e0780abdba5a93ed86de2cd92b398aa23b3f3, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 12 21:57:47 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 12 21:57:48 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 12 21:57:48 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261115T122915Z-33c56db38f65 (pinned)
+manifest: 1079 file hashes match commit 33c56db38f657e3f438c888221b079bfbc4c65a4, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 15 12:29:20 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 15 12:29:21 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 15 12:29:21 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T130956Z-276d8d7f9605 (pinned)
+manifest: 1360 file hashes match commit 276d8d7f9605a88419d287a886c80db68fb78e62, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 13:10:02 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 13:10:03 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 13:10:03 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T205833Z-0748dde3c341 (pinned)
+manifest: 1771 file hashes match commit 0748dde3c341ac6d055d164e005ae10e4aa25d13, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 20:58:41 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 20:58:41 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 20:58:41 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T222541Z-5b72549117b1 (pinned)
+manifest: 1870 file hashes match commit 5b72549117b1da0a6e503e26a56d8a9d69d937e4, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 22:25:48 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 22:25:48 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 22:25:49 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T225756Z-5792039264f0 (pinned)
+manifest: 2209 file hashes match commit 5792039264f0f33461f63cf4310dc0ffbf2b7786, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 22:58:03 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 22:58:03 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 22:58:04 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261120T002727Z-5491b10bc8ae (pinned)
+manifest: 2779 file hashes match commit 5491b10bc8ae014097584c3a0715d06ae697ae55, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 20 00:27:34 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 20 00:27:35 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 20 00:27:35 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261127T060115Z-bb3a05c4b143 (pinned)
+manifest: 2945 file hashes match commit bb3a05c4b14358086e66276e0be20d8395872e3a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 27 06:01:23 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 27 06:01:23 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 27 06:01:23 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T013824Z-c5c04f495284 (pinned)
+manifest: 3117 file hashes match commit c5c04f495284c3fef738371b8c2e3a66a6da5d1e, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 01:38:31 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 01:38:31 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 01:38:32 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T135153Z-9d2a650ee1ec (pinned)
+manifest: 3510 file hashes match commit 9d2a650ee1ec336b083b241346bf58a1f57f9772, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 13:52:02 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 13:52:03 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 13:52:03 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T022051Z-ef8ba3f62348 (pinned)
+manifest: 3700 file hashes match commit ef8ba3f62348408d1ae93e1891283e97a8eaf619, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 02:21:00 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 02:21:00 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 02:21:00 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T112906Z-0ccafd7f37d8 (pinned)
+manifest: 4054 file hashes match commit 0ccafd7f37d84efea23266627c62b22c2917af60, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 11:29:17 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 11:29:17 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 11:29:17 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T015014Z-4e8624a6180c (pinned)
+manifest: 4339 file hashes match commit 4e8624a6180c822e25216cdc6b94163776ef7634, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 01:50:24 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 01:50:24 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 01:50:24 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T140411Z-2ca5fddf5271 (pinned)
+manifest: 4960 file hashes match commit 2ca5fddf5271c3567d4d73ebbf13b05014dbce14, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 14:04:22 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 14:04:23 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 14:04:24 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261202T165633Z-21affbe4ee5e (pinned)
+manifest: 5226 file hashes match commit 21affbe4ee5ee0d31220eeaad36f69a137f03545, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  2 16:57:05 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  2 16:57:05 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  2 16:57:05 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261204T143951Z-b0ce22d0ae83 (pinned)
+manifest: 5512 file hashes match commit b0ce22d0ae8304220a976087286197634f5f83a1, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  4 14:40:18 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  4 14:40:18 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  4 14:40:19 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261205T170834Z-299b747f7623 (pinned)
+manifest: 5579 file hashes match commit 299b747f76232b88e2eb958987777d46209cbd3d, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  5 17:08:58 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  5 17:08:58 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  5 17:08:59 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261231T064217Z-3cc34d185806 (pinned)
+manifest: 6025 file hashes match commit 3cc34d185806848b140f01c89160f1f9b5b56fa8, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec 31 06:43:02.712 2026 GMT
+digicert: Verification: OK; Time stamp: Dec 31 06:43:02 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec 31 06:43:03 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261231T082605Z-b743353cd9e2 (pinned)
+manifest: 6041 file hashes match commit b743353cd9e25e3415f6927252d8700f56b25846, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec 31 08:26:58.023 2026 GMT
+digicert: Verification: OK; Time stamp: Dec 31 08:26:58 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec 31 08:26:58 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20270101T030558Z-fea92d219d9c (pinned)
+manifest: 6196 file hashes match commit fea92d219d9ceba60f66434b8e30aa762f3e92a2, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Jan  1 03:06:28.971 2027 GMT
+digicert: Verification: OK; Time stamp: Jan  1 03:06:29 2027 GMT
+sectigo: Verification: OK; Time stamp: Jan  1 03:06:29 2027 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T010546Z-7bb457958327 (unpinned)
+manifest: 370 file hashes match commit 7bb4579583271feb63995fefa5b14660814fd451, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 01:05:48 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 01:05:48 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 01:05:49 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T102629Z-8c8d7b090adb (unpinned)
+manifest: 507 file hashes match commit 8c8d7b090adb2c933a3249cba0f7bf45d4117848, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 10:26:32 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 10:26:32 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 10:26:32 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261108T164514Z-c91a9a8bb0b6 (unpinned)
+manifest: 622 file hashes match commit c91a9a8bb0b6aceb9474501878561ab3cf86948a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  8 16:45:19 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  8 16:45:19 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  8 16:45:19 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261109T002419Z-45505299011a (unpinned)
+manifest: 735 file hashes match commit 45505299011a7ed6b725a8a1f0a95a5cc3e0be7b, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  9 00:24:23 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  9 00:24:23 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  9 00:24:23 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261109T214121Z-47c1360ccd6f (unpinned)
+manifest: 817 file hashes match commit 47c1360ccd6f639a9238bebb78ce909776d4d601, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov  9 21:41:25 2026 GMT
+digicert: Verification: OK; Time stamp: Nov  9 21:41:26 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov  9 21:41:26 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261111T005634Z-bf8af89bc235 (unpinned)
+manifest: 813 file hashes match commit bf8af89bc23564548a6bb7ecee12adc87cb93189, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 11 00:56:38 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 11 00:56:38 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 11 00:56:38 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261112T123958Z-8e4f8c5cbcaf (unpinned)
+manifest: 889 file hashes match commit 8e4f8c5cbcaf9b3918d52c92e2a2eceaaf7f2a86, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 12 12:40:02 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 12 12:40:02 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 12 12:40:03 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261112T223947Z-3b49b9173d3c (unpinned)
+manifest: 972 file hashes match commit 3b49b9173d3c9b8b7518bedfb94650487b58e1c9, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 12 22:39:52 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 12 22:39:52 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 12 22:39:53 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261115T133952Z-9e9c6245f582 (unpinned)
+manifest: 1136 file hashes match commit 9e9c6245f5826bc4821c8f847b2bc630cba83c1e, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 15 13:39:57 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 15 13:39:57 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 15 13:39:57 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T152412Z-9c9a8767b806 (unpinned)
+manifest: 1511 file hashes match commit 9c9a8767b8060a413b8156ac77569a96bc23b073, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 15:24:19 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 15:24:19 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 15:24:19 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261116T170623Z-3c97ab18ac07 (unpinned)
+manifest: 1547 file hashes match commit 3c97ab18ac07554cdff7544ecf4677435d6799dc, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 16 17:06:31 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 16 17:06:31 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 16 17:06:31 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261117T010311Z-a93c4e1e44f7 (unpinned)
+manifest: 2387 file hashes match commit a93c4e1e44f7ed206db6d24e120699ebcb909a0d, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 17 01:03:18 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 17 01:03:18 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 17 01:03:18 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261119T124850Z-9ae784e80e32 (unpinned)
+manifest: 2424 file hashes match commit 9ae784e80e3202bc732ea78a73eaae662fe3411a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 19 12:48:57 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 19 12:48:57 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 19 12:48:57 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261119T213636Z-1aa26b0f21a7 (unpinned)
+manifest: 2502 file hashes match commit 1aa26b0f21a7a8eb5bb9ddf91ca4740244627f3a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 19 21:36:44 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 19 21:36:44 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 19 21:36:44 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261120T011816Z-3e07630da3a5 (unpinned)
+manifest: 2786 file hashes match commit 3e07630da3a51d9e4993486d0998758788c87659, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 20 01:18:24 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 20 01:18:24 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 20 01:18:25 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261120T041355Z-3c69b821f0da (unpinned)
+manifest: 2841 file hashes match commit 3c69b821f0da98d68df028b148b518ba5c7ac386, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 20 04:14:03 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 20 04:14:03 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 20 04:14:03 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261127T070956Z-e692d7e55078 (unpinned)
+manifest: 2952 file hashes match commit e692d7e550783208a81cc9b7804038423aa800a0, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 27 07:10:04 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 27 07:10:05 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 27 07:10:05 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261127T104856Z-9d710be13bd9 (unpinned)
+manifest: 2969 file hashes match commit 9d710be13bd992f5de15218621c53c70ee6d664c, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 27 10:49:06 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 27 10:49:06 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 27 10:49:06 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T023440Z-e368c37563ab (unpinned)
+manifest: 3124 file hashes match commit e368c37563ab7ec816e24e0c3caed88169a61f0b, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 02:34:47 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 02:34:48 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 02:34:48 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T043554Z-ae22fc831445 (unpinned)
+manifest: 3158 file hashes match commit ae22fc8314453ad1054ae89b8cfe6d9f328076b3, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 04:36:01 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 04:36:02 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 04:36:02 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T154444Z-e9c0ea9fb732 (unpinned)
+manifest: 3517 file hashes match commit e9c0ea9fb73245228d10457f558b76ae165d4dc5, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 15:44:52 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 15:44:52 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 15:44:53 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261128T174120Z-0300fe13b7d5 (unpinned)
+manifest: 3584 file hashes match commit 0300fe13b7d5d947c6de30d2b5e22742eba4c380, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 28 17:41:29 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 28 17:41:29 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 28 17:41:29 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T031608Z-b821660f557a (unpinned)
+manifest: 3707 file hashes match commit b821660f557a8c2deb08e3070b3ab891d0e99064, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 03:16:17 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 03:16:17 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 03:16:17 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T042557Z-d634a122eb9e (unpinned)
+manifest: 3759 file hashes match commit d634a122eb9e79aafabe5025406897c699a55e65, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 04:26:05 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 04:26:05 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 04:26:05 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T131153Z-865ea680ab04 (unpinned)
+manifest: 4063 file hashes match commit 865ea680ab04d23988e9d8078ec081166adf3eb9, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 13:12:03 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 13:12:03 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 13:12:04 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261129T142232Z-97eaf991f6a7 (unpinned)
+manifest: 4128 file hashes match commit 97eaf991f6a772ddae9bb0519aae20897f65e329, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 29 14:22:41 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 29 14:22:41 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 29 14:22:41 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T050335Z-c71b293f3409 (unpinned)
+manifest: 4351 file hashes match commit c71b293f3409cfd554ef799f13bb7c17e54b9738, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 05:03:44 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 05:03:44 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 05:03:45 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T063733Z-3da88a83a3d9 (unpinned)
+manifest: 4370 file hashes match commit 3da88a83a3d933978fffcad85ebb4db84508382c, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 06:37:43 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 06:37:44 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 06:37:44 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T161335Z-485d68e7c3d1 (unpinned)
+manifest: 4968 file hashes match commit 485d68e7c3d14b42b09094bf1e762d742728b17b, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 16:13:46 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 16:13:46 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 16:13:47 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261130T191339Z-c55759b63726 (unpinned)
+manifest: 4996 file hashes match commit c55759b63726bf88942ed3ce129f361f0b10c3b9, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Nov 30 19:13:51 2026 GMT
+digicert: Verification: OK; Time stamp: Nov 30 19:13:51 2026 GMT
+sectigo: Verification: OK; Time stamp: Nov 30 19:13:51 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261202T180034Z-4ba28023dd56 (unpinned)
+manifest: 5443 file hashes match commit 4ba28023dd56f5b2e868d1bfb5b85dbad1b1bddc, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  2 18:00:54 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  2 18:00:54 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  2 18:00:54 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261203T195933Z-bc44c41bd1fc (unpinned)
+manifest: 5480 file hashes match commit bc44c41bd1fc1f98d19180943badd1f41af15757, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  3 19:59:51 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  3 19:59:51 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  3 19:59:52 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261204T152441Z-2510460a7767 (unpinned)
+manifest: 5519 file hashes match commit 2510460a7767def86558122fe3948c1b6b658445, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  4 15:24:56 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  4 15:24:56 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  4 15:24:56 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261204T170907Z-5f68ad1a548f (unpinned)
+manifest: 5535 file hashes match commit 5f68ad1a548ffefd5a84216eee37766332b66de8, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  4 17:09:24 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  4 17:09:24 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  4 17:09:25 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261205T175339Z-195a9dc214b1 (unpinned)
+manifest: 5586 file hashes match commit 195a9dc214b1053b71fa5e6f491d603116404210, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  5 17:53:57 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  5 17:53:57 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  5 17:53:57 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261205T194914Z-50738c83bbf4 (unpinned)
+manifest: 5600 file hashes match commit 50738c83bbf40b0a94de73ee852b7a09ac140a95, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec  5 19:49:31 2026 GMT
+digicert: Verification: OK; Time stamp: Dec  5 19:49:31 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec  5 19:49:31 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261231T092611Z-6ec34b04cb7b (unpinned)
+manifest: 6052 file hashes match commit 6ec34b04cb7b49462e87d0ef7b385ad6022bd312, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec 31 09:27:07.428 2026 GMT
+digicert: Verification: OK; Time stamp: Dec 31 09:27:07 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec 31 09:27:07 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20261231T223353Z-2330d3007952 (unpinned)
+manifest: 6176 file hashes match commit 2330d3007952a93684f95a8f779ee4160bcdd548, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Dec 31 22:34:33.347 2026 GMT
+digicert: Verification: OK; Time stamp: Dec 31 22:34:33 2026 GMT
+sectigo: Verification: OK; Time stamp: Dec 31 22:34:33 2026 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20270101T035657Z-a1a517a839a6 (unpinned)
+manifest: 6209 file hashes match commit a1a517a839a6c97233386ffc028922114a17f27a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Jan  1 03:57:27.668 2027 GMT
+digicert: Verification: OK; Time stamp: Jan  1 03:57:27 2027 GMT
+sectigo: Verification: OK; Time stamp: Jan  1 03:57:28 2027 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20270102T071232Z-3f6e82123cec (unpinned)
+manifest: 6439 file hashes match commit 3f6e82123cec9487767d7dc30940bb8cacc73691, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Jan  2 07:13:32.92 2027 GMT
+digicert: Verification: OK; Time stamp: Jan  2 07:13:33 2027 GMT
+sectigo: Verification: OK; Time stamp: Jan  2 07:13:33 2027 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+stamp directories: 73 verified, 0 failed
+Sat Jan  2 07:55:07 UTC 2027
+
+real	39m51.899s
+user	15m48.069s
+sys	26m14.120s

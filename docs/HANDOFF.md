@@ -20,6 +20,12 @@ earlier hand-offs on the following points.
   covered all 145 statements at `7de80f906bb6618b544da1904031d7ee89883cf0`.
   Preserve the rejected attempt. Full hosted verification is skipped
   on a draft. Fetch the current state and check CI before new claims.
+* The [review and replay records](progress/2027-01-01-session25-log.md)
+  at `3f6e82123cec9487767d7dc30940bb8cacc73691` are covered by
+  `stamps/20270102T071232Z-3f6e82123cec`. All [73 stamp directories](replay/2027-01-01-session25-ORD-stamps.txt)
+  passed at `fdcc8cd`. The [three ORD manifests](replay/2027-01-01-session25-ORD-manifests.txt)
+  were independently reconstructed. All [six upgraded receipts](replay/2027-01-01-session25-ORD-anchors.txt)
+  matched both explorers. The original receipts remain untouched.
 * Use the [ring example](../experiments/ring-lab/README.md#check-the-sparse-series-itself)
   for a series witness and the separate Taylor witness for a detector.
   The next formal target is the [factorization and all-rate estimates](ORD-factorization.md).

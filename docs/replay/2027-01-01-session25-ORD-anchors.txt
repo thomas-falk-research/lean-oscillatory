@@ -1,0 +1,15 @@
+# anchors/ots/LOG.txt: written by tools/ots_anchor.py check at 2027-01-02T08:45:56Z
+# 6 anchored and checked, 0 pending, 0 failed. A block time dates a manifest to within about two hours.
+# Trust: the opentimestamps library, the explorers mempool.space and blockstream.info, and the network path to them.
+20270101T030558Z-fea92d219d9c manifest.a.pool.ots: OK; manifest sha256 2bd4ce8f88ae2d128666cec9553f2e879dd0566a61983174e764739c469d2b3c; original proof sha256 2ece8949e27edf21545d66c8532ec382f9d7abe520d08dacf92a2502a16dd9fc; upgraded proof sha256 7322f8a1304959b60d15a23ffaf95137ced0f17959b1b1dfd763e8aadc4e6dc6
+    block 982564: mempool.space: match (block time 2027-01-01T03:31:49Z); blockstream.info: match (block time 2027-01-01T03:31:49Z)
+20270101T030558Z-fea92d219d9c manifest.b.pool.ots: OK; manifest sha256 2bd4ce8f88ae2d128666cec9553f2e879dd0566a61983174e764739c469d2b3c; original proof sha256 252d8dc0a8531f061f5561b393050bf0ce98c756902b0689ef522032b359dbce; upgraded proof sha256 f4a5dc2679b581eb27728669e1baa527634854b6d5998f912da90132a54cd591
+    block 982566: mempool.space: match (block time 2027-01-01T03:46:12Z); blockstream.info: match (block time 2027-01-01T03:46:12Z)
+20270101T035657Z-a1a517a839a6 manifest.a.pool.ots: OK; manifest sha256 7b5f7fb271d01b283212acda8762e8b07ca72d7592539091098fb4d4fb0085be; original proof sha256 1202f270bde606058a3f57afcbe79bd9e9ed901dcdd7d0f9a18fcf8d167b5563; upgraded proof sha256 9b86791d1698b85ccb1957f61ffc0875cc609126016d0965422e30756feaada1
+    block 982569: mempool.space: match (block time 2027-01-01T04:05:33Z); blockstream.info: match (block time 2027-01-01T04:05:33Z)
+20270101T035657Z-a1a517a839a6 manifest.b.pool.ots: OK; manifest sha256 7b5f7fb271d01b283212acda8762e8b07ca72d7592539091098fb4d4fb0085be; original proof sha256 32d88f873fba2ee49ef44d338f55715e3cdf83dac041bebf1c5e22e27e56abb7; upgraded proof sha256 2750fb5696582648f9f20d48daa00166f7eeba6d12c518fe357fd45b42590e05
+    block 982572: mempool.space: match (block time 2027-01-01T04:33:32Z); blockstream.info: match (block time 2027-01-01T04:33:32Z)
+20270102T071232Z-3f6e82123cec manifest.a.pool.ots: OK; manifest sha256 48bfb3c300f4e8aa3dbebd8ee794aba39cbff2b17c7b8be3baddc6e8261e562d; original proof sha256 a10e8487689d52bc876da613cd94a89770b2e590bc7c0594f448948c05a09c13; upgraded proof sha256 aeee34b078dfcc66d16c98dbe9a505dba00f8ee7079a14bf6fb5e216480c561a
+    block 982729: mempool.space: match (block time 2027-01-02T07:18:16Z); blockstream.info: match (block time 2027-01-02T07:18:16Z)
+20270102T071232Z-3f6e82123cec manifest.b.pool.ots: OK; manifest sha256 48bfb3c300f4e8aa3dbebd8ee794aba39cbff2b17c7b8be3baddc6e8261e562d; original proof sha256 ce89da02769cd0dd3ee2a43bf59a6ab4464a6b2be48673ee30141f2a0d5b909e; upgraded proof sha256 c561225db7a9c9c22557086662d428cb213d76654ad24bab3095c66393973469
+    block 982732: mempool.space: match (block time 2027-01-02T07:49:00Z); blockstream.info: match (block time 2027-01-02T07:49:00Z)
