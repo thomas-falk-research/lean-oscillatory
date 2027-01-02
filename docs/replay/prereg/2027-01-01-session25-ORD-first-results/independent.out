@@ -1,0 +1,10 @@
+host-watch.log 685 zero-foreign samples, minimum free bytes 3762937856 largest gap 61
+watch.log 685 zero-foreign samples, minimum free bytes 3762937856 largest gap 61
+1369 resource samples, largest gap 31
+3364 timestamped lines reconstruct raw log exactly 11365aa005d11ae310c381271d7cb812dad14f97a8c2418fb086f110d2ba46d2
+a5c324d0957b15bbf9367bfbe76ea26be902dece1be58df71c89e12ed45e3997 watch.log
+ac960e362cfb8977ff81f127cb3376f1c13b590d8111c0da53e8ded63a042913 host-watch.log
+11365aa005d11ae310c381271d7cb812dad14f97a8c2418fb086f110d2ba46d2 raw.log
+9c83dc60ce3a0bce438ff6bfc29d1029338a63ef3f80ba38521d324a15b969c3 ts.log
+0cfe025f7211e1aa36008cf0cdea08af5fefeedf28d8e9ebc27894177f4c6e88 samples.tsv
+WATCHERS AND TRANSCRIPT OK

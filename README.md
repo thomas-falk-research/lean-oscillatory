@@ -24,8 +24,8 @@ For a finite chain the boundary conditions change the problem. See the [finite-s
 | Evidence | Scope |
 |---|---|
 | **Released** | [v0.8.0](https://github.com/thomas-falk-research/lean-oscillatory/releases/tag/v0.8.0) contains 129 statements. [Release notes and hashes](docs/release-notes/v0.8.0.md) · [Cite this version](#how-to-cite) |
-| **Proved** | This tree has 145 pinned statements, all proved in Lean, 141 machine-checked as stated. Replay is pending for the four ORD entries. [Evidence by statement](docs/STATUS.md) · [Statement registry](stamps/statements.json) |
-| **After v0.8.0** | Five statements on weighted propagation and its estimation (CONE), two chain calculations (SIM), one complex hopping example (USIM) and four results on sparse series and detector bounds (SPARSE). Use an exact source commit for these [twelve additions](docs/README.md#beyond-v080). |
+| **Proved** | This tree has 145 pinned statements, all proved in Lean, 145 machine-checked as stated. [Evidence by statement](docs/STATUS.md) · [Statement registry](stamps/statements.json) |
+| **After v0.8.0** | Five statements on weighted propagation and its estimation (CONE), two chain calculations (SIM), one complex hopping example (USIM), four results on sparse series and detector bounds (SPARSE) and four on signed orders and periodic detectors (ORD). Use an exact source commit for these [sixteen additions](docs/README.md#beyond-v080). |
 | **Review** | Statement fidelity has been reviewed by AI referees, not yet by a human expert. Read [known caveats](#known-caveats) and [what stays trusted](#what-stays-trusted). |
 | **Numerical checkers** | Python and Rust 0.5.0 are experimental, source only and unpublished as packages. Neither is formally verified. The `hop-entry` kind remains gated even though its mathematical statement is proved. |
 
@@ -98,6 +98,7 @@ See the [theorem guide](docs/which-theorem.md) for hypotheses and the [API index
 | Anisotropic triangular lattice | Fixed-coupling decay above and below, plus a uniform upper bound near the exceptional nonzero couplings (TRI, K2, A5U) | `OscInt.API.triDecayUpper`, `OscInt.API.triDecayLower`, `OscInt.API.triCrossoverUpper` |
 | Finite-range hopping on ℤ^d | Evolution, Taylor enclosures, perturbation estimates and Chebyshev propagation (FRG, PRP, CHEB, SPLIT) | `OscInt.API.finiteRangeEnclosure`, `OscInt.API.finiteRangePerturbation`, `OscInt.API.chebPropagation` |
 | After v0.8.0 | Weighted tails and individual amplitudes (CONE), fixed-input enclosures (SIM, USIM) and [verifying a detector output](experiments/ring-lab/README.md#check-a-detector-result-in-lean) (SPARSE) | `OscInt.API.coneTail`, `OscInt.API.simEntryEight`, `OscInt.API.userSimOne`, `OscInt.API.sparseEntry` |
+| Signed orders and periodic detectors (ORD) | [Series enclosures](experiments/ring-lab/README.md#check-the-sparse-series-itself) and [a six-site periodic example](experiments/ring-lab/README.md#a-six-site-periodic-example) | `OscInt.API.orderIndex`, `orderSum`, `orderPair`, `orderPeriod` |
 | Front ends in Mathlib's idiom | the theorems above with `ContDiff`, `iteratedFDeriv`, Hessian matrices, `Cubic.discr` and `HasCompactSupport`; conversions C1–C10; compact-family and local-smoothness forms | `OscInt.API.*` |
 
 "Machine-checked as stated" means every row of the trust chain ([below](#how-it-is-checked)) exists for that

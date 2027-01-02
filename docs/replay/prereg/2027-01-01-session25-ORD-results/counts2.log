@@ -1,0 +1,18 @@
+Counter({'thm': 61477, 'def': 14016, 'ctors': 1253, 'recs': 1146, 'inductive': 1144, 'types': 1144, 'opaque': 48, 'quot': 4, 'axiom': 3})
+including constructors and recursors 79091
+excluding constructors and recursors 76692
+also excluding axioms 76689
+nat True 0 Checked 43 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+propext True 0 Checked 7 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+propext False 1 Error: export file declares unpermitted axiom "propext"
+
+run with `-h` or `--help` for help
+Probe passed
+
+real	1m7.670s
+user	1m5.197s
+sys	0m0.610s

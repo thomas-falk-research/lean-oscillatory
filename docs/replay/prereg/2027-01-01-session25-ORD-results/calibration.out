@@ -1,0 +1,95 @@
+ok      P0-positive-control                                   check pass     supplement pass     binding pass     strict pass     
+ok      A1-drop-one-leanchecker                               check caught   supplement pass     binding pass     strict pass     check:leanchecker PASS lines = O  intended any of check, supplement, binding
+ok      A2-dup-leanchecker-replaces-other                     check caught   supplement pass     binding pass     strict pass     check:leanchecker PASS lines = O  intended any of check, supplement, binding
+ok      A3-comparator-wrong-stamp                             check caught   supplement pass     binding crash(exit 1) strict pass     check:comparator accepted pairs   intended any of check, supplement, binding
+ok      A4-comparator-one-missing                             check caught   supplement caught   binding caught   strict caught   S3.sequence,check:comparator accepted pairs ,check:comparator files accepted   intended any of check, supplement, binding
+ok      A5-type-ok-dropped                                    check caught   supplement pass     binding pass     strict pass     check:TYPE-OK lines = #assert_ty  intended any of check, supplement, binding
+ok      A6-commit-line-other-stamp                            check caught   supplement pass     binding crash(exit 1) strict caught   S1.shapes,S2,check:commit lines = statements.  intended any of check, supplement, binding
+ok      A7-stage-skipped                                      check caught   supplement pass     binding pass     strict caught   S1.shapes,S2,check:nine stages each PASS, no   intended any of check, supplement, binding
+ok      A8-result-incomplete                                  check caught   supplement pass     binding pass     strict caught   S1.shapes,S2,check:exactly one RESULT line, R  intended any of check, supplement, binding
+ok      A9-a-FAIL-line                                        check caught   supplement caught   binding pass     strict caught   S1.shapes,S2,check:nine stages each PASS, no ,check:no FAIL, error:, panic or   intended any of check, supplement, binding
+ok      A10-axiom-extra                                       check caught   supplement caught   binding pass     strict caught   S1.shapes,S2,check:axiom audit: all theorems   intended any of check, supplement, binding
+ok      A11-audit-not-all-clean                               check caught   supplement pass     binding pass     strict pass     check:axiom audit: all theorems   intended any of check, supplement, binding
+ok      A12-kernel-missing                                    check caught   supplement caught   binding pass     strict caught   S2,check:whole-library export accep  intended any of check, supplement, binding
+ok      A13-stamp-dir-count                                   check caught   supplement pass     binding pass     strict pass     check:stamp-verify summary  ['65  intended any of check, supplement, binding
+ok      A14-statements-count                                  check caught   supplement pass     binding pass     strict pass     check:statements-check  intended any of check, supplement, binding
+ok      A15-gamma-control-accepted                            check caught   supplement caught   binding pass     strict caught   S1.shapes,S2,check:Gamma-free controls reject,check:every other Gamma-free lin  intended any of check, supplement, binding
+ok      A16-inventory-orphan                                  check caught   supplement pass     binding pass     strict pass     check:inventory PASS with the mo  intended any of check, supplement, binding
+ok      A17-watch-foreign                                     check caught   supplement pass     binding pass     strict caught   S9.zero,check:watcher: every sample 0 fo  intended any of check, supplement, binding
+ok      A18-meta-head                                         check caught   supplement pass     binding pass     strict pass     check:HEAD before = pre-register  intended any of check, supplement, binding
+ok      A19-meta-exit                                         check caught   supplement pass     binding pass     strict caught   S7.exit,check:exit status 0  2  intended any of check, supplement, binding
+ok      A20-meta-dirty                                        check caught   supplement pass     binding pass     strict caught   S7.status,check:working tree clean before   intended any of check, supplement, binding
+ok      B1-gammafree-only-one-OK-line                         check pass     supplement caught   binding pass     strict pass       intended any of check, supplement, binding
+ok      B2-okay-moved-between-configs                         check pass     supplement caught   binding pass     strict caught   S3.sequence  intended any of check, supplement, binding
+ok      B3-stamp-tsa-FAILED-line                              check pass     supplement caught   binding caught   strict caught   S1.shapes,S4.sequence  intended any of check, supplement, binding
+ok      B4-stamp-manifest-mismatch                            check pass     supplement caught   binding caught   strict caught   S1.shapes,S4.sequence  intended any of check, supplement, binding
+ok      B5-Error-capital                                      check pass     supplement caught   binding pass     strict caught   S1.shapes,S2  intended any of check, supplement, binding
+ok      B6-kernel-line-rejects                                check pass     supplement caught   binding pass     strict caught   S1.shapes,S3.sequence  intended any of check, supplement, binding
+ok      B7-con-leche-zero-decls                               check pass     supplement caught   binding caught   strict caught   S3.counts  intended any of check, supplement, binding
+ok      B8-watch-200-samples-deleted                          check pass     supplement caught   binding pass     strict pass       intended any of check, supplement, binding
+ok      C1-tools-test-FAILED                                  check pass     supplement caught   binding caught   strict caught   S1.shapes,S2  intended any of check, supplement, binding
+ok      C2-cfg-lean4lean-REJECTS                              check pass     supplement caught   binding pass     strict caught   S1.shapes,S3.sequence  intended any of check, supplement, binding
+ok      C3-stamp-tsa-FAILED                                   check pass     supplement caught   binding caught   strict caught   S1.shapes,S4.sequence  intended any of check, supplement, binding
+ok      C4-cfg-conleche-0                                     check pass     supplement caught   binding caught   strict caught   S3.counts  intended any of check, supplement, binding
+ok      C5-test-binary-missing                                check pass     supplement pass     binding caught   strict caught   S2  intended any of check, supplement, binding
+ok      C6-ots-invalid                                        check pass     supplement pass     binding caught   strict caught   S1.shapes,S4.sequence  intended any of check, supplement, binding
+ok      C7-stamp-wrong-commit-late-time                       check pass     supplement pass     binding caught   strict pass       intended any of check, supplement, binding
+ok      C8-cfg-export-mismatch-target-missing-l4l-0           check pass     supplement pass     binding caught   strict caught   S3.counts  intended any of check, supplement, binding
+ok      C9-lean-partial-build-toolchain-line-missing          check pass     supplement pass     binding caught   strict caught   S1.shapes,S2,S5  intended any of check, supplement, binding
+ok      C10-leanchecker-0s                                    check pass     supplement pass     binding caught   strict pass       intended any of check, supplement, binding
+ok      C11-commitment-hashes-missing                         check pass     supplement pass     binding caught   strict caught   S2  intended any of check, supplement, binding
+ok      C12-cfg-block-copy-of-previous-config                 check pass     supplement pass     binding caught   strict pass       intended any of check, supplement, binding
+ok      D1-registration-files-differ                          check caught   supplement pass     binding pass     strict pass     check:registration files at laun  intended any of check, supplement, binding
+ok      D2-prereg-hashes-other                                check caught   supplement pass     binding pass     strict pass     check:registration files at laun  intended any of check, supplement, binding
+ok      D3-runner-not-registered                              check caught   supplement pass     binding pass     strict pass     check:registration files at laun  intended any of check, supplement, binding
+ok      D4-replay-jobs-set                                    check caught   supplement pass     binding pass     strict pass     check:configuration variables al  intended any of check, supplement, binding
+ok      D5-only-set                                           check caught   supplement pass     binding pass     strict pass     check:configuration variables al  intended any of check, supplement, binding
+ok      D6-lean-other-binary                                  check caught   supplement pass     binding pass     strict pass     check:lean and lake = the regist  intended any of check, supplement, binding
+ok      D7-lake-other-path                                    check caught   supplement pass     binding pass     strict pass     check:lean and lake = the regist  intended any of check, supplement, binding
+ok      D8-makefile-other                                     check caught   supplement pass     binding pass     strict pass     check:Makefile and replay prefli  intended any of check, supplement, binding
+ok      D9-tree-other                                         check caught   supplement pass     binding pass     strict pass     check:tree before = pre-register  intended any of check, supplement, binding
+ok      D10-head-after-other                                  check caught   supplement pass     binding pass     strict caught   S7.head,check:HEAD after = pre-registere  intended any of check, supplement, binding
+ok      D11-duplicate-kernel-line (R1b-4)                     check caught   supplement pass     binding pass     strict pass     check:whole-library export accep  intended any of check, supplement, binding
+ok      E1-cfg-build-incomplete-okay-first (audit F1)         check pass     supplement pass     binding pass     strict caught   S3.sequence  intended strict:S3.sequence
+ok      E2-cfg-kernel-counts-1 (audit F2)                     check pass     supplement pass     binding pass     strict caught   S3.counts  intended strict:S3.counts
+ok      E3-cfg-lean4lean-not-checked (audit F3)               check pass     supplement pass     binding pass     strict caught   S1.shapes,S3.sequence  intended strict:S1.shapes
+ok      E4-module-leanchecker-timeout (audit F4)              check pass     supplement pass     binding pass     strict caught   S1.shapes,S2  intended strict:S1.shapes
+ok      E5-typeok-contradicted (audit F5)                     check pass     supplement pass     binding pass     strict caught   S1.shapes,S2  intended strict:S1.shapes
+ok      E6-commitment-differs-tab (audit F6)                  check pass     supplement pass     binding pass     strict caught   S1.shapes,S2  intended strict:S1.shapes
+ok      E7-stamp-blocks-unpinned-time-moved (audit F7)        check pass     supplement pass     binding pass     strict caught   S1.shapes,S2,S4.label  intended strict:S4.label
+ok      E8-skipped-stage-incomplete-result-tab (audit F8)     check pass     supplement pass     binding pass     strict caught   S1.shapes,S2  intended strict:S1.shapes
+ok      E9-stage-table-and-result-first (audit F9)            check pass     supplement pass     binding pass     strict caught   S2  intended strict:S2
+ok      E10-whole-library-kernels-not-run (audit F10)         check pass     supplement pass     binding pass     strict caught   S1.shapes,S2  intended strict:S1.shapes
+ok      E11-partial-build-12-jobs (audit F11)                 check pass     supplement pass     binding pass     strict caught   S5  intended strict:S5
+ok      E12-comparator-stage-after-stamps (audit F12)         check pass     supplement pass     binding pass     strict caught   S2-S4  intended strict:S2-S4
+ok      E13-toolchain-manifest-revs-path (audit M1)           check pass     supplement pass     binding pass     strict caught   S6.lean_version,S6.manifest,S6.path,S6.toolchain  intended strict:S6.lean_version and strict:S6.manifest and strict:S6.path and strict:S6.toolchain
+ok      E14-registration-file-hash-other (audit M2)           check pass     supplement pass     binding pass     strict caught   S6.registration  intended strict:S6.registration
+ok      E15-launch-time-unbound (audit M3)                    check pass     supplement pass     binding pass     strict caught   S8.start5  intended strict:S8.start5
+ok      E16-watch-foreign-two-spaces-other-pid (audit W1)     check pass     supplement pass     binding pass     strict caught   S9.last_pid,S9.zero  intended strict:S9.last_pid and strict:S9.zero
+ok      G1-tree-after-other                                   check caught   supplement pass     binding pass     strict caught   S7.tree,check:tree after = pre-registere  intended check:tree after and strict:S7.tree
+ok      G2-tree-after-absent                                  check caught   supplement pass     binding pass     strict caught   S7.tree,check:tree after = pre-registere  intended check:tree after and strict:S7.tree
+ok      G3-worktree-file-differs                              check caught   supplement pass     binding pass     strict caught   S7.mismatch_count,S7.mismatches,check:working tree after = HEAD'  intended check:working tree after and strict:S7.mismatch_count and strict:S7.mismatches
+ok      G4-worktree-entries-short                             check pass     supplement pass     binding pass     strict caught   S7.entries  intended strict:S7.entries
+ok      G5-worktree-absent                                    check caught   supplement pass     binding pass     strict caught   S7.disk_tree,S7.entries,S7.mismatch_count,S7.mismatches,check:working tree after = HEAD'  intended check:working tree after and strict:S7.disk_tree and strict:S7.entries and strict:S7.mismatch_count and strict:S7.mismatches
+ok      G6-worktree-tree-on-disk-other                        check caught   supplement pass     binding pass     strict caught   S7.disk_tree,check:working tree after = HEAD'  intended check:working tree after and strict:S7.disk_tree
+ok      G7-head-after-other                                   check caught   supplement pass     binding pass     strict caught   S7.head,check:HEAD after = pre-registere  intended check:HEAD after and strict:S7.head
+ok      G8-status-after-dirty                                 check caught   supplement pass     binding pass     strict caught   S7.status,check:working tree clean before   intended check:working tree clean and strict:S7.status
+ok      G9-exit-status-2                                      check caught   supplement pass     binding pass     strict caught   S7.exit,check:exit status 0  2  intended check:exit status 0 and strict:S7.exit
+ok      H1-ts-all-times-first (review X17)                    check pass     supplement pass     binding pass     strict caught   S8.last  intended strict:S8.last
+ok      H2-meta-after-end-61s (review X19)                    check pass     supplement pass     binding pass     strict caught   S8.iso_end,S8.last,S8.watch_tail  intended strict:S8.last and strict:S8.watch_tail
+ok      H3-ts-line-differs-from-raw                           check pass     supplement pass     binding pass     strict caught   S8.lines  intended strict:S8.lines
+ok      H4-ts-time-decreases                                  check pass     supplement pass     binding pass     strict caught   S8.order  intended strict:S8.order
+ok      H5-wall-seconds-plus-1                                check pass     supplement pass     binding pass     strict caught   S8.wall  intended strict:S8.wall
+ok      H6-start-iso-a-day-early                              check pass     supplement pass     binding pass     strict caught   S8.iso_start  intended strict:S8.iso_start
+ok      H7-end-iso-three-days-late                            check pass     supplement pass     binding pass     strict caught   S8.iso_end  intended strict:S8.iso_end
+ok      H8-pids-start-iso-other-month                         check pass     supplement pass     binding pass     strict caught   S8.iso_pids  intended strict:S8.iso_pids
+ok      H9-ts-time-not-a-number                               check pass     supplement pass     binding pass     strict caught   S8.last,S8.start5,S8.times  intended strict:S8.times
+ok      H10-watch-first-three-lines-deleted                   check pass     supplement caught   binding pass     strict caught   S8.watch_first  intended strict:S8.watch_first
+ok      H11-watch-ended-5s-before-end                         check pass     supplement pass     binding pass     strict caught   S8.watch_end  intended strict:S8.watch_end
+ok      H12-pids-start-10s-later                              check pass     supplement pass     binding pass     strict caught   S8.start5  intended strict:S8.start5
+ok      J1-reference-log-outside-registration                 check pass     supplement pass     binding pass     strict caught   S1.reflog  intended strict:S1.reflog
+ok      J2-stamp-block-line-dropped                           check pass     supplement caught   binding caught   strict caught   S4.sequence  intended strict:S4.sequence
+ok      J3-launch-before-the-tokens                           check pass     supplement pass     binding pass     strict caught   S6.launch,S8.start5  intended strict:S6.launch
+ok      condition coverage: 37 of 37 strict.py conditions are the intended reason of at least one plant; not covered []
+plants 91; caught by check 39, supplement 19, binding 16, strict 67; crashes [('A3-comparator-wrong-stamp', 'binding'), ('A6-commit-line-other-stamp', 'binding')]
+PLANTS ALL OK: positive control passes all four, each of 91 plants is caught for its intended reason, and every strict.py condition is some plant's intended reason (93 of 93 rows ok)

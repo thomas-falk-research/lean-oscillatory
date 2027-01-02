@@ -1,0 +1,30 @@
+{
+ "start": "2027-01-01T18:23:20Z",
+ "end": "2027-01-02T06:00:40Z",
+ "start_epoch": 1798827800.723,
+ "end_epoch": 1798869640.105,
+ "wall_seconds": 41839.4,
+ "exit_status": 0,
+ "rusage_children": {
+  "utime_s": 9643.7,
+  "stime_s": 6387.9,
+  "maxrss_kb": 7646656,
+  "majflt": 481918,
+  "inblock": 252851104,
+  "oublock": 21981144,
+  "nvcsw": 12069927,
+  "nivcsw": 688455
+ },
+ "head_after": "7de80f906bb6618b544da1904031d7ee89883cf0",
+ "tree_after": "ae9dce616d12dfb9b9a95f0a5a7450bc415391f7",
+ "worktree_after": {
+  "entries": 6233,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "tree_on_disk": "ae9dce616d12dfb9b9a95f0a5a7450bc415391f7"
+ },
+ "status_porcelain_after": "",
+ "build_skipped_after": [],
+ "disk_free_after": 3615465472,
+ "watcher_exit": 0
+}

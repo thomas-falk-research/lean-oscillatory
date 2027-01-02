@@ -9,6 +9,29 @@ SPDX-License-Identifier: CC-BY-4.0
 For a reader who saw nothing. Read "Rules in force" at the top of `docs/lessons.md` first; it distils the numbered entries
 below it, and every rule is binding.
 
+## Resume here (session 25, ORD, 2027-01-02)
+
+The [session log](progress/2027-01-01-session25-log.md) supersedes
+earlier hand-offs on the following points.
+
+* [Draft PR 42](https://github.com/thomas-falk-research/lean-oscillatory/pull/42)
+  includes ORD-INDEX, ORD-SUM, ORD-PAIR and ORD-PERIOD. The accepted
+  [second local replay](replay/2027-01-01-session25-ORD-verify-all.txt)
+  covered all 145 statements at `7de80f906bb6618b544da1904031d7ee89883cf0`.
+  Preserve the rejected attempt. Full hosted verification is skipped
+  on a draft. Fetch the current state and check CI before new claims.
+* Use the [ring example](../experiments/ring-lab/README.md#check-the-sparse-series-itself)
+  for a series witness and the separate Taylor witness for a detector.
+  The next formal target is the [factorization and all-rate estimates](ORD-factorization.md).
+  Check a coordinate key before using its factorial tail. The mixed-key
+  example in that note rules out automatic transfer to arbitrary keys.
+  Keep the existing certificate contract and trust boundary.
+* The [six-site example](../experiments/ring-lab/SixSites.lean) bounds
+  a periodic lift. Explicit device indexing, edge conditions and
+  parameter uncertainty are further obligations for laboratory use.
+* Release v0.8.0 has 129 statements. The new development registry digest
+  is `16f8b47b477999cc0f413010d2a3cee280c53a305107b63adec63eb8a8ea0cb9`.
+
 ## Resume here (session 24, SPARSE, 2026-12-31)
 
 The [session log](progress/2026-12-31-session24-log.md) identifies the exact proofs,

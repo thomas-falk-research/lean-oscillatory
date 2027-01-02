@@ -9,7 +9,7 @@ SPDX-License-Identifier: CC-BY-4.0
 Start with the [researcher quickstart](researcher-quickstart.md) for a worked bound or the
 [Lean integration guide](downstream.md) to use the library in a proof.
 The [v0.8.0 archive](https://doi.org/10.5281/zenodo.24738728) contains 129 pinned statements.
-This tree contains those 129 plus [twelve later statements](#beyond-v080).
+This tree contains those 129 plus [sixteen later statements](#beyond-v080).
 The statements are machine-checked. Statement fidelity has been reviewed by AI referees, not yet by a human expert.
 
 ## Where to start
@@ -89,13 +89,13 @@ The exact text and status of each label are in `statements.md` and `STATUS.md`.
 - The 43 statements of batches SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB and SPLIT are machine-checked as
   stated and new in v0.8.0.
 - **Batch labels:** **API1–API3** are the front-end batches; **GD, LE, LE2, VT, HC, A3, LS, D4U, PA, KL, FR, VC2, HW,
-  SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT, CONE, SIM, USIM, SPARSE** are the other batches, most named after their
+  SPL, SPL-N, SPLX, TRI, K2, A5U, LOC2, FRG, PRP, CHEB, SPLIT, CONE, SIM, USIM, SPARSE, ORD** are the other batches, most named after their
   statements.
 
 ## Beyond v0.8.0
 
 These results require a later source revision. One such revision is
-[64cccb7](https://github.com/thomas-falk-research/lean-oscillatory/commit/64cccb7c800a6935561e9233038d9b4f9f340696).
+[7de80f9](https://github.com/thomas-falk-research/lean-oscillatory/commit/7de80f906bb6618b544da1904031d7ee89883cf0).
 Use its own statement registry. Start with the [status rows](STATUS.md) and read the addenda with their
 respective replays. The audits upheld the recorded verdicts while finding that the automated checks
 missed some altered logs.
@@ -106,6 +106,7 @@ missed some altered logs.
 | SIM-ENTRY-2, SIM-ENTRY-8 | [Nearest-neighbour chain](../OscInt/Statements/SimEntry.lean), one input, time 1/10, site +1 | [SIM](replay/2026-12-04-session22-SIM-verify-all.txt) · [First addendum](replay/2026-12-04-session22-SIM-verify-all-addendum.txt) · [Second addendum](replay/2026-12-04-session22-SIM-verify-all-addendum-2.txt) |
 | USER-SIM-1 | [Complex Hermitian chain](../OscInt/Statements/UserSim.lean), input at −2, time 1/5, site −1 | [USIM](replay/2026-12-05-session23-USIM-verify-all.txt) · [Addendum](replay/2026-12-05-session23-USIM-verify-all-addendum.txt) |
 | SPARSE-TAIL, SPARSE-BOX, SPARSE-READ, SPARSE-ENTRY | [Conditional series bound and interval checks](statements.md#sparse-box-rounded-output-and-a-probability-interval) · [Run the detector example](../experiments/ring-lab/README.md#check-a-detector-result-in-lean) | [SPARSE](replay/2026-12-31-session24-SPARSE-verify-all.txt) · [Review](../review/2026-12-31-SPARSE-post-proof-answers.md) |
+| ORD-INDEX, ORD-SUM, ORD-PAIR, ORD-PERIOD | [Signed series](../experiments/ring-lab/README.md#check-the-sparse-series-itself) · [Six periodic sites](../experiments/ring-lab/README.md#a-six-site-periodic-example) | [ORD](replay/2027-01-01-session25-ORD-verify-all.txt) · [Review](../review/2027-01-01-ORD-post-proof-answers.md) |
 
 ## Reference
 
@@ -134,7 +135,7 @@ missed some altered logs.
 refereed; parts proved, replayed and reviewed 2026-11-14; machine-checked as stated), `proof-D4U.md`, `proof-PA.md`,
 `proof-KL.md`, `proof-FR.md`, `proof-VC2.md`, `proof-HW.md`, `proof-SPL.md`, `proof-TRI.md`, `proof-K2.md`,
 `proof-SPLN.md`, `proof-A5U.md`, `proof-LOC2.md`, `proof-FRG.md`, `proof-PRP.md`, `proof-SPLX.md`, `proof-CHEB.md`,
-`proof-SPLIT.md`, [CONE](proof-CONE.md), [SIM](proof-SIM.md), [USIM](proof-USIM.md) and [SPARSE](proof-SPARSE.md).
+`proof-SPLIT.md`, [CONE](proof-CONE.md), [SIM](proof-SIM.md), [USIM](proof-USIM.md), [SPARSE](proof-SPARSE.md) and [ORD](proof-ORD.md).
 
 ## Process and history
 

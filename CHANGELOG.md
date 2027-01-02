@@ -16,7 +16,12 @@ or `proved_by` name. Every release lists its statement changes, even when there 
 
 Batch ORD freezes four specifications for order enumeration, truncation over tuples,
 signed coefficient recurrence and periodic images (`stamps/20270101T030558Z-fea92d219d9c`).
-The four proofs are in Lean. Replay and post-proof scrutiny are pending.
+All four results are machine-checked as stated. The [accepted replay](docs/replay/2027-01-01-session25-ORD-verify-all.txt)
+of `7de80f9` follows a rejected first attempt with a stale count in a supplementary check.
+See the [review answers](review/2027-01-01-ORD-post-proof-answers.md) and the
+[detector examples](experiments/ring-lab/README.md#check-the-sparse-series-itself).
+The general identification of the order series with the evolution remains
+[informal](docs/ORD-factorization.md). The release and certificate formats are unchanged.
 
 Batch SPARSE adds three frozen specifications for signed sparse sums, rounded intervals and a
 detector check independent of the sparse algorithm (`stamps/20261231T064217Z-3cc34d185806`). The proofs and review sequence are described in `docs/STATUS.md`.

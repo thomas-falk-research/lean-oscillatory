@@ -1,0 +1,7 @@
+OK   each of the 40 comparator blocks: six kernels run and accept once each, one okay, export matches its manifest, con-leche and con-ron agree on a positive count  40 blocks; problems []
+OK   whole-library: nanoda checks every exported declaration; con-leche = con-ron > 0; lake check reports 6 acceptances  export 79091, nanoda 79091, con-leche 76692, con-ron 76692
+OK   each of the 72 stamp blocks: manifest matches its commit, three RFC 3161 tokens OK, nothing else but the two OTS lines  72 blocks; problems []
+OK   Gamma-free OK lines = the #assert_gamma_free targets; controls = the expect_fail targets; nothing SKIPPED  ['OscInt.Statements.D4ConstantPosStatement', 'OscInt.d4BoundNe', 'OscInt.d4ConstantPos', 'OscInt.d4Limit'] / ['Real.Gamma_pos_of_pos', 'gammaProofControl']
+OK   no failure word anywhere (case-insensitive) beyond the known benign phrases  0 lines: []
+OK   watcher: samples every 60 s without a gap, from the launch to the end  698 samples, gaps []
+SUPPLEMENT ALL OK: 6 of 6

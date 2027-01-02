@@ -1,0 +1,16 @@
+Fri Jan  1 06:13:31 UTC 2027
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+== stamps/20270101T035657Z-a1a517a839a6 (unpinned)
+manifest: 6209 file hashes match commit a1a517a839a6c97233386ffc028922114a17f27a, exactly its tracked files
+freetsa: Verification: OK; Time stamp: Jan  1 03:57:27.668 2027 GMT
+digicert: Verification: OK; Time stamp: Jan  1 03:57:27 2027 GMT
+sectigo: Verification: OK; Time stamp: Jan  1 03:57:28 2027 GMT
+opentimestamps a.pool: proof file commits to the manifest digest (attestation not checked here)
+opentimestamps b.pool: proof file commits to the manifest digest (attestation not checked here)
+stamp directories: 72 verified, 0 failed
+Fri Jan  1 06:47:05 UTC 2027
+
+real	33m33.577s
+user	14m11.632s
+sys	21m5.911s

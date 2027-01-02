@@ -1,0 +1,5 @@
+OK   V1 PREREG-HASHES.txt and the registration directory agree exactly  17 files; changed []; listed but missing []; present but unlisted []; not a regular file []; malformed lines []; listed twice []
+OK   V2 the registration holds every file of the method and the reference log  not listed: []
+OK   V3 the running verify_reg.py is the registration's own copy  /workspace/private/orders25/repeat/reg/verify_reg.py
+OK   V4 three RFC 3161 tokens verify over PREREG-HASHES.txt against the pinned roots  failed: []
+REGISTRATION ALL OK: 4 of 4

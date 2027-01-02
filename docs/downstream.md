@@ -29,11 +29,16 @@ renamed in a patch release. `docs/which-theorem.md` says which theorem fits whic
 
 Set `EXPECTED_SHA` from an independently trusted copy of the [release notes](release-notes/v0.8.0.md)
 for the revision you selected. A digest computed from the downloaded registry itself cannot authenticate it.
-The release has 129 statements. The 141-statement development tree uses a different pin.
+The release has 129 statements. The 145-statement development tree uses a different pin.
+The [ORD replay](replay/2027-01-01-session25-ORD-verify-all.txt) covers
+`7de80f906bb6618b544da1904031d7ee89883cf0`, including `OscInt.API.orderPeriod`.
+The registry SHA-256 is `16f8b47b477999cc0f413010d2a3cee280c53a305107b63adec63eb8a8ea0cb9`.
+
+For the previous development checkpoint with 141 statements, see the following record.
 The [SPARSE replay](replay/2026-12-31-session24-SPARSE-verify-all.txt) covers
 `64cccb7c800a6935561e9233038d9b4f9f340696`, including `OscInt.API.sparseEntry`.
 Its registry SHA-256 is `4597d2f4bdbde5fdf504008c0ec66523d335206819cf7aabca856e0394c941ff`.
-For that unreleased revision, authenticate the source commit and digest independently.
+For each unreleased revision, authenticate the source commit and digest independently.
 Do not substitute the release digest.
 
 ```bash

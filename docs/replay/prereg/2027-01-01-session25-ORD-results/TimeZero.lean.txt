@@ -1,0 +1,54 @@
+import OscInt
+
+/-! Literal order and pair witnesses. Check all inputs against the intended model.
+The time-zero convention removes all active hopping pairs. The conditional estimate takes
+factor bounds. Only a reading theorem discharges them on this instance. -/
+
+namespace SparseOrdersWitness
+open OscInt.Statements
+
+def source : Fin 1 → ℤ := ![-2]
+def detector : Fin 1 → ℤ := ![-2]
+def displacement : Fin 1 → ℤ := detector - source
+def columns : Fin 0 → Fin 1 → ℤ := ![]
+def key : Fin 0 → ℤ := ![]
+def weights : Fin 0 → Fin 1 → ℤ := ![]
+def b : Fin 0 → ℤ := ![]
+def D : ℤ := 1
+def N : ℕ := 0
+def rows : List (Fin 0 → ℤ) := [![]]
+def physical : Bool := true
+noncomputable def signedTime : ℝ := if physical then -(0/1) else (0/1)
+
+theorem geometry : displacement = (![0] : Fin 1 → ℤ) ∧
+    OrderInverse columns key weights b D := by
+  unfold OrderInverse
+  decide
+
+set_option maxHeartbeats 3000000 in
+theorem rowEquality : orderRows columns displacement key weights b D N = rows := by
+  decide
+
+theorem complete :
+    (∀ w, w ∈ rows ↔ orderMatches columns displacement w ∧ (orderKey key w).natAbs ≤ N) ∧
+    rows.Pairwise (fun u v => orderKey key u < orderKey key v) := by
+  rw [← rowEquality]
+  exact (OscInt.API.orderIndex _ _ _ _ _ _ _ _ _ geometry.2).2
+
+theorem budget : 2 * ((0/1) : ℝ) ^ (N+1) /
+    (((N+1).factorial : ℝ) * (1 - (0/1) / ((N : ℝ) + 2))) ≤ 0 / 10000000000000000 := by
+  norm_num [N, Nat.factorial]
+
+theorem estimate (A B : (Fin 0 → ℤ) → Fin (0+1) → ℂ)
+    (h : OrderBounds columns displacement key N (0/1) 10000000000000000 A B) :
+    Summable (orderTerm columns displacement A) ∧
+    ‖(∑' w, orderTerm columns displacement A w) - (rows.map (fun w => ∏ j, B w j)).sum‖ ≤
+      0 / 10000000000000000 + (rows.length : ℝ) * ((1 + 3 / 10000000000000000) ^ (0+1) - 1) := by
+  obtain ⟨hs, err⟩ := OscInt.API.orderSum _ _ _ _ _ _ _ _ _ _ _ _ _ geometry.2 h
+  rw [rowEquality] at err
+  exact ⟨hs, err.trans (add_le_add budget le_rfl)⟩
+
+#print axioms complete
+#print axioms estimate
+
+end SparseOrdersWitness
