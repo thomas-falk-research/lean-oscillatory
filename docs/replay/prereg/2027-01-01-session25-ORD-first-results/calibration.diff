@@ -1,0 +1,11 @@
+--- /workspace/private/orders25/calibrate/plants.out	2027-01-01 04:20:45.371373887 +0000
++++ /workspace/private/orders25/realplants.out	2027-01-01 18:23:02.306626298 +0000
+@@ -11,7 +11,7 @@
+ ok      A10-axiom-extra                                       check caught   supplement caught   binding pass     strict caught   S1.shapes,S2,check:axiom audit: all theorems   intended any of check, supplement, binding
+ ok      A11-audit-not-all-clean                               check caught   supplement pass     binding pass     strict pass     check:axiom audit: all theorems   intended any of check, supplement, binding
+ ok      A12-kernel-missing                                    check caught   supplement caught   binding pass     strict caught   S2,check:whole-library export accep  intended any of check, supplement, binding
+-ok      A13-stamp-dir-count                                   check caught   supplement pass     binding pass     strict pass     check:stamp-verify summary  ['65  intended any of check, supplement, binding
++ok      A13-stamp-dir-count                                   check caught   supplement pass     binding pass     strict pass     check:stamp-verify summary  ['71  intended any of check, supplement, binding
+ ok      A14-statements-count                                  check caught   supplement pass     binding pass     strict pass     check:statements-check  intended any of check, supplement, binding
+ ok      A15-gamma-control-accepted                            check caught   supplement caught   binding pass     strict caught   S1.shapes,S2,check:Gamma-free controls reject,check:every other Gamma-free lin  intended any of check, supplement, binding
+ ok      A16-inventory-orphan                                  check caught   supplement pass     binding pass     strict pass     check:inventory PASS with the mo  intended any of check, supplement, binding

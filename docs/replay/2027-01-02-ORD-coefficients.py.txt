@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Exact finite coefficient checks for the informal ORD continuation. Python 3.11+.
+No calls to the sparse solver. All series tested here are finite jets at zero.
+"""
+from fractions import Fraction as Q
+from math import factorial as fac
+import sys
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+
+
+def coeff(p, j):
+    return Q((-1)**j, fac(j)*fac(p+j))
+
+
+def square(p, j):
+    return sum(coeff(p, k)*coeff(p, j-k) for k in range(j+1))
+
+
+def identities():
+    count = wrong = 0
+    for p in (*range(13), 20, 64, 96, 256):
+        for j in range(17):
+            # Differentiation in q. Test the full convolution coefficient of E'.
+            assert (j+1)*coeff(p, j+1) == -coeff(p+1, j)
+            assert coeff(p, j) == (p+1)*coeff(p+1, j) - (coeff(p+2, j-1) if j else 0)
+            b = square(p+1, j)
+            e = (j+1)*(square(p, j+1)+b)
+            assert e == -(2*p+1)*b
+            wrong += e != -2*p*b
+            # q^p A_p^2 occurs twice for positive orders, once at zero.
+            count += 1
+    assert wrong == count
+    for j in range(21):
+        extra = sum(square(p, j-p) for p in range(1, j+1))
+        assert square(0, j) + 2*extra == int(j == 0)
+        if j:
+            assert square(0, j) + extra != 0
+    print("Energy coefficients", count, "wrong derivatives rejected", wrong,
+          "norm identities", 21, "missing signs rejected", 20)
+
+
+zero = (0, 0)
+one = (1, 0)
+
+
+def mul(a, b):
+    return (a[0]*b[0]-a[1]*b[1], a[1]*b[0]+a[0]*b[1])
+
+
+def times(k, a):
+    return (k*a[0], k*a[1])
+
+
+def add(table, key, v):
+    a, b = table.get(key, zero)
+    table[key] = (a+v[0], b+v[1])
+
+
+def shift(x, n, z):
+    return tuple(a+n*b for a, b in zip(x, z, strict=True))
+
+
+def walks(d, h0, pairs, sign, limit):
+    # Direct H iteration, followed by the degree multiplier (i T)^j/j!.
+    origin = (0,)*d
+    hops = [(origin, (h0, 0))]
+    for z, (a, b) in pairs:
+        hops += [(z, (a, b)), (tuple(-r for r in z), (a, -b))]
+    v, phase, out = {origin: one}, one, {}
+    for j in range(limit+1):
+        u = {}
+        for x, c in v.items():
+            out[j, x] = times(Q(1, fac(j)), mul(c, phase))
+            if j < limit:
+                for z, a in hops:
+                    add(u, shift(x, 1, z), mul(a, c))
+        phase, v = mul(phase, (0, sign)), u
+    return {k: v for k, v in out.items() if v != zero}
+
+
+def grouped(d, h0, pairs, sign, limit, reverse=False):
+    origin = (0,)*d
+    ans, t = {}, one
+    for j in range(limit+1):
+        ans[j, origin] = times(Q(1, fac(j)), t)
+        t = mul(t, (0, sign*h0))
+    for z, (a, b) in pairs:
+        out = {}
+        for n in range(-limit, limit+1):
+            p = abs(n)
+            base = (sign*(b if (n < 0) != reverse else -b), sign*a)
+            power = one
+            for _ in range(p):
+                power = mul(power, base)
+            for j in range((limit-p)//2+1):
+                factor = times(coeff(p, j)*(a*a+b*b)**j, power)
+                for (k, x), c in ans.items():
+                    degree = k+p+2*j
+                    if degree <= limit:
+                        add(out, (degree, shift(x, n, z)), mul(c, factor))
+        ans = {k: v for k, v in out.items() if v != zero}
+    return {k: v for k, v in ans.items() if v != zero}
+
+
+cases = [
+    (1, 3, []),
+    (1, 0, [((1,), (1, 2))]),
+    (1, 10, [((1,), (-30, 15)), ((2,), (10, 6))]),
+    (1, 0, [((-2,), (2, 0)), ((3,), (0, 3)), ((7,), (-1, 4))]),
+    (2, -2, [((1, -2), (1, 3)), ((2, 1), (-2, 1)), ((3, -1), (0, 1))]),
+    (3, 1, [((1, 0, 0), (3, 0)), ((0, 1, 0), (3, 0)), ((0, 0, 1), (3, 0)),
+            ((1, 1, 1), (0, 1))]),
+]
+if __name__ == "__main__":
+    print(sys.version)
+    identities()
+    total = bad = 0
+    for d, h, pairs in cases:
+        for s in (-1, 1):
+            direct = walks(d, h, pairs, s, 8)
+            assert direct == grouped(d, h, pairs, s, 8)
+            assert direct != grouped(d, h, pairs, -s, 8)
+            assert bool(pairs) == (direct != grouped(d, h, pairs, s, 8, True))
+            total += len(direct)
+            bad += bool(pairs)
+    print("All sites, degree 0 through 8, signed cases", 2*len(cases),
+          "nonzero coefficients", total, "wrong time signs caught", 2*len(cases),
+          "wrong directions caught", bad)
+    # A left inverse certifies enumeration, even with the wrong scale for the tail.
+    x = Q(1, 10)
+    assert x*(1-x*x/2) > x*x/(1-x/2) > x*x/2
+    print("Doubled key counterexample passed")
+    # A primitive mixed key and a genuine one-dimensional nullspace.
+    z, t = (1, 2), (1, -1)
+    assert tuple(tuple(sum(row[k]*col[k] for k in range(2))
+                       for col in zip(z, t)) for row in (z, t)) == ((3, 0), (0, 3))
+    w = Q(1, 2)
+    a1, a2 = (w**p*(coeff(p, 0)+w*w*coeff(p, 1)) for p in (1, 2))
+    def major(l):
+        return w**(3*l)/(fac(2*l)*fac(l))
+    assert major(3)/major(2) == Q(1, 720)
+    floor = 2*a1*a2 - 2*major(2)/(1-Q(1, 720))
+    wrong = 2*w**3/(fac(3)*(1-w/4))
+    assert (a1, a2) == (Q(7, 16), Q(11, 96))
+    assert floor > wrong == Q(1, 21)
+    print("Mixed key omitted lower bound", floor, "exceeds incorrect budget", wrong)

@@ -178,3 +178,14 @@ OscInt.Statements.SimEntryEightStatement stamps/20261204T143951Z-b0ce22d0ae83
 challenge:comparator-SIM.json stamps/20261204T143951Z-b0ce22d0ae83
 OscInt.Statements.UserSimOneStatement stamps/20261205T170834Z-299b747f7623
 challenge:comparator-USIM.json stamps/20261205T170834Z-299b747f7623
+OscInt.Statements.SparseTailStatement stamps/20261231T064217Z-3cc34d185806
+OscInt.Statements.SparseBoxStatement stamps/20261231T064217Z-3cc34d185806
+OscInt.Statements.SparseEntryStatement stamps/20261231T064217Z-3cc34d185806
+challenge:comparator-SPARSE.json stamps/20261231T064217Z-3cc34d185806
+OscInt.Statements.SparseReadStatement stamps/20261231T082605Z-b743353cd9e2
+challenge:comparator-SREAD.json stamps/20261231T082605Z-b743353cd9e2
+OscInt.Statements.OrderIndexStatement stamps/20270101T030558Z-fea92d219d9c
+OscInt.Statements.OrderSumStatement stamps/20270101T030558Z-fea92d219d9c
+OscInt.Statements.OrderPairStatement stamps/20270101T030558Z-fea92d219d9c
+OscInt.Statements.OrderPeriodStatement stamps/20270101T030558Z-fea92d219d9c
+challenge:comparator-ORD.json stamps/20270101T030558Z-fea92d219d9c

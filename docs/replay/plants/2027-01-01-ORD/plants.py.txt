@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: Apache-2.0
+"""Run at the repository root. Each generated copy stays in its own temporary directory."""
+from fractions import Fraction as Q
+from itertools import product
+from pathlib import Path
+import hashlib
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+files = [Path("OscInt/Statements/SparseOrders.lean"), Path("OscInt/Front/SparseOrdersSanity.lean")]
+source, tests = [p.read_text() for p in files]
+for p in files:
+    print(hashlib.sha256(p.read_bytes()).hexdigest(), p)
+print(platform.python_implementation(), sys.version)
+print(subprocess.check_output(["lake","env","lean","--version"], text=True).strip())
+
+# Two endpoints and a parity gap. For each key k, 2u=1-3k.
+assert [(u,k) for k in range(-1,2) for u in range(-4,5) if 2*u+3*k==1]==[(2,-1),(-1,1)]
+assert 2*2+3*(-1)==1 and abs(-1)==1
+print("INDEX key -1, w=(2,-1) at N=1 is lost by a strict cutoff")
+
+# The only nonzero products are -i/10 at each of those two endpoints.
+# The N=0 accepted list is empty. Every other w gives a zero product or fails Z.
+one=Q(1,10)/(1-Q(1,20))
+assert one < Q(1,5) <= 2*one < 1
+print("SUM one side, exact modulus, both sides", one, Q(1,5), 2*one)
+
+# z=1+2i. k=-1 gives i*conj(z), not i*z.
+assert 1j*(1+2j).conjugate()==2+1j and 1j*(1+2j)==-2+1j
+print("PAIR real component 2 becomes -2")
+# p=1, q=1/100, j=1.
+assert -Q(1,100)/(1*2)==-Q(1,200)
+print("PAIR step 1 exact -1/200, lost sign gives 1/200")
+
+# Unit hops, y=0, x=1, P=6 and N=4. At j=5 the walk of five left hops
+# lands at -5, contributing one additional periodic path.
+for j in range(6):
+    paths=[sum(steps) for steps in product((-1,1),repeat=j)]
+    a,b=paths.count(1),sum(x%6==1 for x in paths)
+    assert b-a==int(j==5)
+    print("PERIOD",j,a,b)
+
+draft = "import OscInt.Front.FiniteRangePropagationSanity\n" + source
+suite = tests[tests.index("/-!"):]
+cases = [
+    ("baseline", "", "", ""),
+    ("strict", "(orderKey t w).natAbs ≤ N", "(orderKey t w).natAbs < N", "endpoints"),
+    ("one_side", "2 * x ^ (N+1)", "1 * x ^ (N+1)", "read_sum"),
+    ("direction", "then star z else z", "then z else z", "complex_power"),
+    ("step", "-q * pairStep", "q * pairStep", "step_sign"),
+    ("image", "∀ j ≤ N,", "∀ j ≤ N+1,", "read_period"),
+]
+for name, old, new, test in cases:
+    body = draft
+    if old:
+        assert body.count(old) >= 1
+        body = body.replace(old,new,1)
+    body += "\n" + suite
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+        path = Path(tmp)/"Plant.lean"
+        path.write_text(body)
+        print(name, "change", repr(old), "to", repr(new), "in first occurrence", flush=True)
+        run = subprocess.run(["lake","env","lean","-DautoImplicit=false",str(path)],
+                             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        out = run.stdout.replace(str(path), "Plant.lean")
+        print(out, end="")
+        print(name, "exit", run.returncode)
+        if not test:
+            assert run.returncode == 0 and "error:" not in out
+        else:
+            start = body[:body.index("theorem "+test)].count("\n")+1
+            end = body.find("\ntheorem ", body.index("theorem "+test))
+            stop = body[:end].count("\n")+2
+            assert run.returncode == 1 and any(
+                "Plant.lean:"+str(i)+":" in line and "error:" in line
+                for i in range(start,stop) for line in out.splitlines())
+            print("Rejected at", test, "with independent counterexample above")

@@ -14,6 +14,32 @@ or `proved_by` name. Every release lists its statement changes, even when there 
 
 ### Statement changes
 
+Batch ORD freezes four specifications for order enumeration, truncation over tuples,
+signed coefficient recurrence and periodic images (`stamps/20270101T030558Z-fea92d219d9c`).
+All four results are machine-checked as stated. The [accepted replay](docs/replay/2027-01-01-session25-ORD-verify-all.txt)
+of `7de80f9` follows a rejected first attempt with a stale count in a supplementary check.
+See the [review answers](review/2027-01-01-ORD-post-proof-answers.md) and the
+[detector examples](experiments/ring-lab/README.md#check-the-sparse-series-itself).
+The general identification of the order series with the evolution remains
+[informal](docs/ORD-factorization.md). The release and certificate formats are unchanged.
+
+Batch SPARSE adds three frozen specifications for signed sparse sums, rounded intervals and a
+detector check independent of the sparse algorithm (`stamps/20261231T064217Z-3cc34d185806`). The proofs and review sequence are described in `docs/STATUS.md`.
+The sparse experiment retains its existing trust level.
+
+SPARSE-READ (`stamps/20261231T082605Z-b743353cd9e2`) supersedes SPARSE-BOX after a major finding in the
+sanity layer. The new statement adds exact midpoint error bars. The previous statement remains pinned.
+The four Lean proofs cover series truncation under explicit assumptions and independent
+Taylor verification of individual detector readings. The optional
+`experiments/ring-lab/lean_witness.py` emits reviewable Lean inputs for small cases.
+The sparse producer and the generator both remain untrusted.
+The [full replay](docs/replay/2026-12-31-session24-SPARSE-verify-all.txt) of
+`64cccb7` passed for all 141 statements. SPARSE-TAIL, SPARSE-BOX, SPARSE-ENTRY
+and SPARSE-READ are machine-checked as stated. The
+[post-proof reviews](review/2026-12-31-SPARSE-post-proof-answers.md) prompted a
+compatibility clarification and stronger generator tests. The sideband study
+reproduces its archived results with both the original and expanded registry pins.
+
 Batch CONE (`OscInt/Statements/FiniteRangeCone.lean`, stamp `stamps/20261202T165633Z-21affbe4ee5e`): five new entries, CONE-W, CONE-T, CONE-A,
 CONE-X and CONE-E, stated and frozen on 2026-12-02; pre-proof answers stamped
 `stamps/20261202T180034Z-4ba28023dd56`; proved in Lean on 2026-12-02 (route `docs/proof-CONE.md`); post-proof reviews

@@ -1,0 +1,38 @@
+[
+  [
+    164438906560,
+    "static",
+    "completed",
+    "success"
+  ],
+  [
+    164438908314,
+    "commitments",
+    "completed",
+    "skipped"
+  ],
+  [
+    164438908315,
+    "replay",
+    "completed",
+    "skipped"
+  ],
+  [
+    164438908342,
+    "build",
+    "completed",
+    "skipped"
+  ],
+  [
+    164438908442,
+    "comparator (${{ matrix.config }})",
+    "completed",
+    "skipped"
+  ],
+  [
+    164441728047,
+    "verdict",
+    "completed",
+    "skipped"
+  ]
+]

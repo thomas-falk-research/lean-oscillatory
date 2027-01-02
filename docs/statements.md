@@ -3036,3 +3036,220 @@ the run and not pre-registered (`docs/replay/prereg/2026-12-05-session23-USIM-po
 block of the log with the accepted session-22 replay and binds the metadata to the commit and the registration. It
 passes the real run, 9 of 9, and catches each of the 16 copies. The status above therefore rests on the registered
 checks, the post-hoc strict check, the reading of the log and the audit together, not on the registered checks alone.
+
+## Batch SPARSE. From a signed sparse series to detector intervals
+
+The numerical proposal is the solver in `experiments/ring-lab/sparse_series.py` at
+`ff842cdbc75cddd82d08de9d20bceeb584955299` (PR 41). Its model is an infinite lattice, with a unit
+impulse at site $y$, a detector at $x$ and scalar Hermitian hopping. Each listed nonzero offset $z$
+contributes $h(z)f(x-z)$ and its partner contributes $\overline{h(z)}f(x+z)$. The diagonal is real.
+In the physical convention $i\psi'=H_{\rm phys}\psi$, take $h=-h_{\rm phys}$ with unchanged signed time,
+or equivalently use the physical coefficients and negate the time. Never apply both reversals.
+
+Three claims isolate what has to be checked to turn a proposed interval into a mathematical statement.
+These are new specifications. The previous analytical argument, solver, tests and numerical observations
+precede the freeze. No new Lean proof is claimed here.
+
+### SPARSE-TAIL. Accumulation and truncation for one free order
+
+Let $N,m\in\mathbb N$, $0\le x<N+2$, $g>0$. Let $S$ be a finite subset of $[-N,N]\cap\mathbb Z$.
+The exact complex term $f(k)$ vanishes for $|k|\le N$ outside $S$. On $S$ it is a product of $m$ factors
+$A_{kj}$. Require $|A_{kj}|\le1$ and $|A_{kj}-B_{kj}|\le3/g$ for each retained factor. For $|k|>N$
+require $|f(k)|\le x^{|k|}/|k|!$. Then $f$ is summable over the integers and
+
+$$
+\left|\sum_{k\in\mathbb Z} f(k)-\sum_{k\in S}\prod_{j=1}^m B_{kj}\right|
+\le {2 x^{N+1}\over (N+1)!\,(1-x/(N+2))}
+       + |S|\big((1+3/g)^m-1\big).
+$$
+
+Here $m$ counts the rotation as well as the pair factors. The application takes $g=10^{p+14}$ and
+$x=|\Re(Th_z)|+|\Im(Th_z)|$ for the free column. At most one tuple per free order must survive the
+integer system. Infeasible retained orders can be omitted only if the corresponding exact term is zero.
+The index set may be empty and the tail may still be nonzero. Independent columns with only a single
+possible contribution can use $N=x=0$ and index zero. The hypotheses explicitly leave open the
+factorization of the evolution, the integer-lattice enumeration, the factorial bound for the free coefficient
+and the accuracy of the factor recurrence. The statement does not assume convergence.
+
+### SPARSE-BOX. Rounded output and a probability interval
+
+For precision $p$ in 1 through 18 use scale $U=10^{p+4}$. Three ordered integer endpoint pairs
+$R,I,P$ encode inclusive intervals after division by $U$. Require each width in ticks to be at most
+10,000 and the probability tick endpoints to lie in $[0,U]$. Let $C$ be a complex centre and $r\ge0$.
+For $a=\Re C$ and $a=\Im C$ respectively require the decoded real and imaginary intervals to cover
+$[\max(-1,a-r),\min(1,a+r)]$ by the respective endpoint inequalities. Require the decoded probability
+interval to cover
+
+$$
+\left[\sum_{a\in\{\Re C,\Im C\}_{\rm indexed}}\max(0,|a|-r)^2,
+\quad \min\left(1,(|\Re C|+r)^2+(|\Im C|+r)^2\right)\right].
+$$
+
+Both coordinates contribute even when equal. If $|w|\le1$ and the coordinate errors from $C$ are each
+at most $r$, the three intervals contain $\Re w,\Im w,|w|^2$ respectively and each decoded full width
+is at most $10^{-p}$. This checks proposed endpoints using sufficient inequalities. It does not require
+the producer's rounding algorithm to be trusted. A valid box can be too tight for this test, including
+the exact probability shortcut for a pure diagonal rotation.
+
+**Clarification, 2026-12-31.** The endpoint tests compare the left and right limits
+separately. They do not prove that a compatible amplitude exists. For $p=1$, $C=2$,
+$r=0$, the choices $R=P=(100000,100000)$ and $I=(0,0)$ pass. The real limits
+are 2 and 1 in that order. No point of the unit disk has real part 2. BOX and
+READ both require a compatible point, and ENTRY obtains one from HOP-E.
+The formal coordinate ticks may extend past $[-U,U]$. The optional generator
+restricts both endpoints to that range.
+
+### SPARSE-ENTRY. An independent check against the infinite-lattice evolution
+
+Use exactly HOP-E's hypotheses and quantities. In any finite dimension, take a finite symmetric stencil,
+Hermitian $h=c/D$ on it with Gaussian integer $c$, positive natural $D$, signed integer $a$ and positive
+natural $b$. Choose source $y$, detector $x$ and Taylor degree $N$. Test the proposed ticks with SPARSE-BOX's
+endpoint conditions at
+
+$$
+C={A_N(x)\over (bD)^N N!},\qquad
+r={\left(|a/b|\sum_z (|\Re c(z)|+|\Im c(z)|)/D\right)^{N+1}\over (N+1)!},
+$$
+
+where $A_N$ is the frozen Gaussian integer recurrence of PROP-R. Then the initial value problem
+$u'=iHu$, $u(0)=\delta_y$ has exactly one solution in the sense of FRG. For every such solution the
+claimed three intervals enclose the detector components and probability at $a/b$ with the specified full
+widths. This route checks a particular proposed result independently of how it was obtained. It needs no
+assumption that the Python solver, its shared replay evaluator or JSON parsing is correct. It can cost
+more than producing a sparse answer. The input data used in Lean must still be matched to the intended
+model. Failure to establish the test leaves the answer unresolved. None of these claims cover measurement
+error, model discrepancy, finite devices, boundary effects, or activation of a certificate format.
+
+The three definitions in `OscInt/Statements/SparseSeries.lean` are frozen at `stamps/20261231T064217Z-3cc34d185806`.
+Their conditional sanity examples and exact counterexamples predate this freeze. The previous
+USER-SIM-1 proofs supply the data for one of these examples.
+
+### SPARSE-READ. A detector reading with an absolute error bar
+
+The first review identified missing negative and lower-clipping cases in the tests for SPARSE-BOX.
+The following new statement supersedes SparseBoxStatement. It retains every inclusion and width,
+and adds a usable error bar for reporting point estimates. Both the earlier text and its test
+record remain frozen. The earlier conclusion is intended as a projection of the stronger result.
+
+Use precisely the centre, radius, unit bound, coordinate error hypotheses and tick checks of
+SPARSE-BOX. Write $q=(L,H)$ for one of the three reported integer pairs and $U=10^{p+4}$.
+For each corresponding observable $v$ (real part, imaginary part or squared modulus) we have
+
+$$
+L/U\le v\le H/U,\qquad H/U-L/U\le 10^{-p},\qquad
+\left|v-\frac{L+H}{2U}\right|\le\frac{H-L}{2U}\le\frac{1}{2\cdot10^p}.
+$$
+
+The centre of a reported interval need not be the original approximate component. Half a tick
+matters when the tick width is odd. This is a deterministic absolute error for the exact model.
+No floating-point conversion, experimental confidence or relative error is asserted. As in
+SPARSE-BOX, negative and positive clipping are performed separately on each coordinate and each
+square in the probability formula uses the magnitude of its own component.
+
+The successor is frozen at `stamps/20261231T082605Z-b743353cd9e2`. Its controls predate this freeze. The
+first review is recorded in `review/2026-12-31-SPARSE-pre-proof-answers.md`.
+
+## Batch ORD. Signed order certificates, factor evaluation and periodic comparisons
+
+The numerical elimination, coefficient recurrence and detector example in
+[ring-lab](../experiments/ring-lab/README.md#derivation-and-checks) predate these
+statements. So does an exact-arithmetic comparison of rings of five and six sites
+with the infinite detector. The questions here concern mathematical checks on
+given data. No parser, planner, machine arithmetic or file format enters the claims.
+
+### ORD-INDEX. Complete signed order lists
+
+Write $Z$ for a $d$ by $m$ integer matrix stored by columns and $r$ for the
+detector minus source displacement. An order is $w\in\mathbb Z^m$. A supplied
+integer row $t$ assigns it the key $k=t w$. For a free column take the corresponding
+coordinate row. For independent columns take $t=0$ and window size $N=0$.
+Supply an $m$ by $d$ integer matrix $L$, column $b$ and **nonzero signed** integer
+$D$ satisfying
+
+$$ LZ+b t=D I_m. $$
+
+For any integer $k$ form $c_i(k)=\lfloor (Lr+b k)_i / D\rfloor_E$,
+where the subscript means integer Euclidean division with nonnegative remainder,
+including when $D$ is negative. Accept the key only when $Zc(k)=r$ in **every**
+coordinate and $t c(k)=k$. Then $Zw=r$ and $tw=k$ hold exactly when the key is
+accepted and $c(k)=w$. The claim includes every integer key, also outside the window.
+
+Filter the integers from $-N$ through $N$ inclusive by this test. In increasing key
+order map them to the candidates. The list is strictly increasing in key and
+contains exactly all orders solving $Zw=r$ with $|tw|\le N$. There is no bound on
+the other coordinates. The check covers nonprimitive pivots, infeasible systems,
+empty lists and zero-dimensional matrices. It does not require that the selected
+column be dependent, or that a particular elimination algorithm found the witness.
+
+### ORD-SUM. A bound on the full sum over integer tuples
+
+Use the same certificate. Let $A(w,j)$ be exact complex factors and $B(w,j)$ their
+approximations, indexed by $m+1$ positions so that a rotation can be included.
+Off $Zw=r$ the exact term is zero. On solutions all exact factors have modulus at
+most one. Inside the window require each factor error at most $3/g$ with $g>0$.
+Outside require at least one exact factor to have modulus at most
+$x^{|tw|}/|tw|!$, where $0\le x<N+2$. Then the exact terms are summable over
+$\mathbb Z^m$. The distance from their sum to the sum of the approximate products
+over the actual ORD-INDEX list of length $s$ is at most
+
+$$ \frac{2x^{N+1}}{(N+1)!\,(1-x/(N+2))}+s\big((1+3/g)^{m+1}-1\big). $$
+
+The formula includes both omitted signs even if the list is empty. Neither
+uniqueness per key nor vanishing at gaps is an input. The bound is on a series.
+Identifying it with a Hamiltonian evolution, proving the unit and exterior
+bounds for a particular coefficient family, and rounding the final sum to ticks
+are separate obligations. For independent columns the exterior condition is
+vacuous with $t=0$, and $x=0$ removes the tail.
+
+### ORD-PAIR. A recurrence for one signed coefficient
+
+For a scaled complex hop $z$ and signed order $k$ write $p=|k|$,
+$q=|z|^2$, $C=(i z_*)^p$, where $z_*=z$ for $k\ge0$ and $\bar z$ otherwise.
+Let $a_j=q^j/(j!(p+j)!)$ and $T_0=1/p!$,
+$T_{j+1}=-qT_j/((j+1)(p+j+1))$. For any first omitted index $K$ the
+recurrence equals $(-1)^j a_j$ at every index and the signed series converges
+absolutely. When $q\le(K+1)(p+K+1)$ the error of
+$U=C\sum_{j<K}T_j$ against $C\sum_{j\ge0}(-1)^j a_j$ is at most
+$\|C T_K\|$. If the sum of absolute coordinates of $C T_K$ is at most
+$1/g$ for $g>0$, and the returned complex number differs from $U$ in each
+coordinate by at most $1/g$, the total error is at most $3/g$.
+
+There is no monotonicity requirement before $K$, and equality in the ratio
+test is allowed. The recurrence is in exact reals. Verifying the integer
+numerators and denominators in a particular implementation, the rounding
+hypotheses and the separate diagonal exponential is additional work.
+
+### ORD-PERIOD. A finite torus at one detector
+
+For the finite Hermitian stencil of FRG use positive integer periods $P_i$,
+nonnegative integer radii $R_i$ with $|z_i|\le R_i$ on the stencil, and sites
+$y,x$. Lift the finite unit impulse to the indicator $e_P$ of all sites congruent to
+$y$ modulo the periods. The finite evolution at $x$ is represented by the series
+with terms $(it)^j (H^j e_P)(x)/j!$. This keeps each directed hop in the
+sum, adding all contributions when distinct offsets coincide on the torus.
+The lifted impulse is used only in the coordinate recurrence. It need not be
+square summable on the infinite lattice.
+
+Assume $P_i>N R_i+|x_i-y_i|$ for every axis. Then the two walk coefficients
+starting from $e_P$ and the single infinite impulse agree at $x$ for every
+$j\le N$. Put $X=|t|\sum_z|h(z)|$ and require $X<N+2$. The periodic
+series is summable and the distance of its sum from the unique infinite-lattice
+solution at that detector and time is at most
+
+$$ \frac{X^{N+1}}{(N+1)!}
+   + \frac{X^{N+1}}{(N+1)!\,(1-X/(N+2))}. $$
+
+The first term uses unitarity on the infinite lattice. The second uses an
+absolute tail on the periodic recurrence. The strict site condition is sufficient.
+At equality with two hops of offset $-2$, period 5 and displacement 1, the
+image $-4$ already changes the second power. Open boundaries, arbitrary initial
+data, a separate uniqueness theorem for a finite ODE and propagation of physical
+uncertainties are outside this claim.
+
+The four definitions in `OscInt/Statements/SparseOrders.lean` are frozen at
+`stamps/20270101T030558Z-fea92d219d9c`. The [sanity controls](replay/plants/2027-01-01-ORD/README.md)
+and the [prior work record](progress/2027-01-01-session25-ORD-start.md) precede the freeze.
+
+**ORD-PAIR clarification, 2027-01-01.** Both the first omitted term estimate
+and the rounded bound require the same ratio condition at K. Summability
+and the recurrence identity are unconditional.

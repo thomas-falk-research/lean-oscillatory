@@ -2240,6 +2240,129 @@
    ],
    "snippet_kind": "type",
    "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne"
+  },
+  "SPARSE-TAIL": {
+   "hypotheses": [
+    "Finite retained subset S of [−N,N], exact zero at gaps, products of m factors bounded by one on S, each factor error ≤ 3/g with g > 0.",
+    "On both tails bound the term of order k by x^|k|/|k|! with 0 ≤ x < N+2."
+   ],
+   "conclusion": "Absolute summability in ℂ and an error bound for the finite sum of approximate products. The decomposition and factor estimates are hypotheses.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + card(S) ((1+3/g)^m−1)",
+   "uniform_over": "arbitrary signed index sets in the window and arbitrary finite factor count",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SparseTailStatement := OscInt.API.sparseTail"
+  },
+  "SPARSE-BOX": {
+   "hypotheses": [
+    "Precision p from 1 to 18. SparseFits checks integer endpoints at scale 10^(p+4) against a centre and nonnegative radius.",
+    "The amplitude has modulus at most one and each coordinate differs from the centre by at most the radius."
+   ],
+   "conclusion": "Each of the three decoded intervals contains its observable, including the squared modulus.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "every complex amplitude meeting the bounds",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-ENTRY"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SparseBoxStatement := OscInt.API.sparseBox"
+  },
+  "SPARSE-ENTRY": {
+   "hypotheses": [
+    "Finite Hermitian hopping represented by Gaussian integers over a positive common denominator. Delta source, rational signed time and a detector on the infinite lattice.",
+    "SparseFits holds for the Gaussian Taylor centre and HOP-E radius at the chosen degree."
+   ],
+   "conclusion": "Existence and uniqueness for u′ = iHu and inclusion of detector real part, imaginary part and squared modulus for every solution. Checks individual endpoints independently of the producer.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "all finite dimensions, degrees, source and detector sites",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-BOX",
+    "USER-SIM-1"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SparseEntryStatement := OscInt.API.sparseEntry"
+  },
+  "SPARSE-READ": {
+   "hypotheses": [
+    "SparseFits checks three tick intervals at precision 1 through 18. SparseNear checks a unit-disk amplitude against both coordinate bounds."
+   ],
+   "conclusion": "Both coordinates and the squared modulus lie within the stated intervals. Midpoint error is at most the exact half width. Supersedes SPARSE-BOX.",
+   "rate": "full width ≤ 10^(−p) and absolute midpoint error ≤ 1/(2·10^p)",
+   "uniform_over": "all compatible amplitudes",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX",
+    "SPARSE-ENTRY"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : SparseReadStatement := OscInt.API.sparseRead"
+  },
+  "ORD-INDEX": {
+   "hypotheses": [
+    "Integer columns Z and observable row t. Supply L, b and nonzero signed D with LZ+b t=D I."
+   ],
+   "conclusion": "All keys are checked against every equation. The list includes each feasible tuple in the closed window exactly once, ordered by key.",
+   "rate": "2N+1 keys before filtering",
+   "uniform_over": "any dimensions and displacement",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : OrderIndexStatement := OscInt.API.orderIndex"
+  },
+  "ORD-SUM": {
+   "hypotheses": [
+    "ORD-INDEX witness. On feasible tuples, m+1 unit-bounded factors. Inside the window require factor errors at most 3/g for g positive.",
+    "Outside require one factor at most x^|k|/|k|! in modulus for 0 ≤ x < N+2 and key k."
+   ],
+   "conclusion": "Absolute summability over all tuples and an error bound for approximate products on the computed list. The factorization is separate.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + length ((1+3/g)^(m+1)−1)",
+   "uniform_over": "all integer tuples",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-INDEX",
+    "ORD-PAIR",
+    "SPARSE-TAIL"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : OrderSumStatement := OscInt.API.orderSum"
+  },
+  "ORD-PAIR": {
+   "hypotheses": [
+    "Complex scaled hop z and integer order k. For the remainder require |z|² ≤ (K+1)(|k|+K+1).",
+    "For the rounded bound require positive g, omitted coordinate mass at most 1/g and each rounding error at most 1/g."
+   ],
+   "conclusion": "Exact real recurrence and absolute convergence. The complex remainder is bounded by the first omitted term under the ratio condition.",
+   "rate": "3/g after rounding",
+   "uniform_over": "both directions, including zero order and K=0",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : OrderPairStatement := OscInt.API.orderPair"
+  },
+  "ORD-PERIOD": {
+   "hypotheses": [
+    "Finite Hermitian stencil, coordinate radii R, displacement r, periods P > NR+|r| in each coordinate and X = |t| times hop mass below N+2."
+   ],
+   "conclusion": "Matching walk powers through degree N, summable lifted series, unique infinite solution and detector comparison.",
+   "rate": "X^(N+1)/(N+1)! times (1 + 1/(1−X/(N+2)))",
+   "uniform_over": "arbitrary dimensions, signed time and rectangular periods",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-ENTRY"
+   ],
+   "snippet_kind": "type",
+   "snippet": "example : OrderPeriodStatement := OscInt.API.orderPeriod"
   }
  },
  "helpers": [

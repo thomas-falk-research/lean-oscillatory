@@ -1,0 +1,31 @@
+Sat Jan  2 06:02:09 UTC 2027
+host-watch.log 698 zero-foreign samples, minimum free bytes 3615465472 largest gap 61
+watch.log 698 zero-foreign samples, minimum free bytes 3615469568 largest gap 61
+1395 resource samples, largest gap 31
+3360 timestamped lines reconstruct raw log exactly 50020f413017e130740c63e5d03670cfd6fe5f4135865146ae6d7371485a233f
+ff4f0b287f9e1e028f09e56b8636bcd2fbe966383b054f5b9efd7f6e02bce88e watch.log
+9d0c1ccfbff8406d706488e7157e23859341ea79374fcb0feb75c81620c70c68 host-watch.log
+50020f413017e130740c63e5d03670cfd6fe5f4135865146ae6d7371485a233f raw.log
+41447a2f1f23565cd5b735a5a3022edc90d8ff65fbdb7041873b6973ea5af8bc ts.log
+88b0b50c26812ae9e39ce71230e0e13501a498a0097284ff19b50539780edc40 samples.tsv
+WATCHERS AND TRANSCRIPT OK
+/workspace/private/osc
+OK   V4 three RFC 3161 tokens verify over PREREG-HASHES.txt against the pinned roots  failed: []
+REGISTRATION ALL OK: 4 of 4
+OK   watcher exited 0 after make ended  0
+ALL OBLIGATIONS OK: 39 of 39
+OK   watcher: samples every 60 s without a gap, from the launch to the end  698 samples, gaps []
+SUPPLEMENT ALL OK: 6 of 6
+OK   tools-test: the Rust sources equal the reference commit's, and the test binaries and pass counts equal the reference replay's  14 binaries, 99 tests; reference 14
+BINDING ALL OK: 6 of 6
+OK   S9 watch.log: every sample in the exact form with 0 foreign processes; the last line ends make's pid  699 lines
+STRICT ALL OK: 9 of 9
+whole-library timed declarations 10
+TARGETS ALL OK
+145 environment and export pairs identical, 145 matching digests.
+ok
+Sat Jan  2 06:03:48 UTC 2027
+
+real	1m38.493s
+user	1m22.707s
+sys	0m14.692s

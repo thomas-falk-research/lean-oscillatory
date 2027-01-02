@@ -8,7 +8,7 @@ Thomas Falk III ([ORCID](https://orcid.org/0009-0001-9478-6061)) directs the pro
 
 - [OscInt v0.8.0](https://doi.org/10.5281/zenodo.24738728) contains 129 pinned statements, including the sharp quadratic stationary-phase remainder, anisotropic triangular-lattice decay and finite-range hopping with Taylor and Chebyshev bounds.
 - [Release notes and registry digest](docs/release-notes/v0.8.0.md) and [release commit](docs/release-notes/v0.8.0.commit).
-- [This tree](docs/README.md#beyond-v080) has 137 statements. The eight additions are CONE-W, CONE-T, CONE-A, CONE-X, CONE-E, SIM-ENTRY-2, SIM-ENTRY-8 and USER-SIM-1. Cite an exact commit for these.
+- [This tree](docs/README.md#beyond-v080) has 141 statements. The twelve additions are CONE-W, CONE-T, CONE-A, CONE-X, CONE-E, SIM-ENTRY-2, SIM-ENTRY-8, USER-SIM-1, SPARSE-TAIL, SPARSE-BOX, SPARSE-READ and SPARSE-ENTRY. Cite an exact commit for these.
 - [All versions](https://doi.org/10.5281/zenodo.24021328) · [Citation instructions](README.md#how-to-cite) · [CITATION.cff](CITATION.cff) · [CodeMeta](codemeta.json) · [Zenodo metadata](.zenodo.json).
 - [Prior art](docs/prior_art.md) and [annotated bibliography](docs/references.bib). Credit Joris Roos and Manasa Praveen for the upstream one-dimensional van der Corput proofs. [NOTICE](NOTICE) covers attribution. Code Apache-2.0, documentation CC BY 4.0.
 

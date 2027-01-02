@@ -1,0 +1,354 @@
+Haswell 256 X86_V4,AVX512_ICL
+Fri Jan  1 06:12:56 UTC 2027
+3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ] [('python-flint', '0.9.0'), ('numpy', '2.5.5'), ('scipy', '1.18.1'), ('openpyxl', '3.1.5')]
+nice -n 19 "python3" -B experiments/replay.py
+detector-planner · /workspace/private/impl-osc/venv/bin/python3 -B test_archive.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 9.136s
+
+OK
+sideband-fronts · /workspace/private/impl-osc/venv/bin/python3 -B test_bridge_registry.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK
+sideband-fronts · bash replay.sh
+test_boundary_and_phase (test_lab.TestNumerics.test_boundary_and_phase) ... ok
+test_cli (test_lab.TestNumerics.test_cli) ... ok
+test_drive_limits_and_ties (test_lab.TestNumerics.test_drive_limits_and_ties) ... ok
+test_exact_io (test_lab.TestNumerics.test_exact_io) ... ok
+test_exact_signed_inputs (test_lab.TestNumerics.test_exact_signed_inputs) ... ok
+test_tiny_tails (test_lab.TestNumerics.test_tiny_tails) ... ok
+test_two_row_witness (test_lab.TestNumerics.test_two_row_witness) ... ok
+test_window (test_lab.TestNumerics.test_window) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.613s
+
+OK
+measured reproduced byte-for-byte
+design reproduced byte-for-byte
+bridge reproduced byte-for-byte
+fronts reproduced byte-for-byte
+review reproduced byte-for-byte
+plot reproduced byte-for-byte
+real-lattice-peak · sha256sum --quiet --check SHA256SUMS
+real-lattice-peak · /workspace/private/impl-osc/venv/bin/python3 -B certify.py
+real-lattice-peak · /workspace/private/impl-osc/venv/bin/python3 -B integer_peak.py
+real-lattice-peak · /workspace/private/impl-osc/venv/bin/python3 -B crosscheck.py
+real-lattice-peak · /workspace/private/impl-osc/venv/bin/python3 -B audit.py
+real-lattice-peak · /workspace/private/impl-osc/venv/bin/python3 -B limits.py
+envelope-lab · /workspace/private/impl-osc/venv/bin/python3 -B -u verify.py
+Reviewed manifests and previous evaluator agree
+tail.txt equal
+second-tail.txt equal
+cover.txt equal
+gauss.txt equal
+local.txt equal
+phase.txt equal
+sampling.txt equal
+thresholds.txt equal
+recheck.txt equal
+adversary.txt equal
+bounds.txt equal
+grid.txt equal
+offset.txt equal
+midpoint.svg equal
+midpoint.csv equal
+timing.txt equal
+results/timing.jsonl wall_ns block wins [72, 36]
+results/timing.jsonl cpu_ns block wins [72, 36]
+timing2.txt equal
+results/timing2.jsonl wall_ns block wins [72, 35]
+results/timing2.jsonl cpu_ns block wins [72, 35]
+paired.txt equal
+Packet and replay agree
+experiments · /workspace/private/impl-osc/venv/bin/python3 -B test_field_replay.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.021s
+
+OK
+experiments · /workspace/private/impl-osc/venv/bin/python3 -B field_replay.py
+Field replay with rational.py fd1446c0551369a5b123d30e43551d9c9559edbedadacff31c19ccfe50d79584 and kernels.py 48e4af37e22f123bd6e2d99ad99cc084a967884031cf8051b418390a7fbff90b
+121 file hashes match
+notes/forward.sha256 11 matched
+notes/next.sha256 1 matched
+notes/oscint.sha256 2 matched
+notes/plan.sha256 2 matched
+notes/station_inputs.sha256 9 matched
+notes/stations.sha256 3 matched
+data/RAW.sha256 5 matched
+Imported OscInt kernels match the pinned repository files
+......................../tmp/tmpgdx92_pd/experiments/oscint-field/plans.py:47: OptimizeWarning: Unrecognized options detected: {'threads': 1}. These will be passed to HiGHS verbatim.
+  lp = linprog(
+.......
+----------------------------------------------------------------------
+Ran 31 tests in 12.223s
+
+OK
+optics source rows, period fit, sensitivity and controls agree
+rival band independent QR fit matched
+peg source rows, period fit, sensitivity and controls agree
+tide source rows, period fit, sensitivity and controls agree
+enso source rows, period fit, sensitivity and controls agree
+672 earlier hours and all five paths agree
+8518750 672 hours, nine paths and daily scores agree
+9414290 672 hours, nine paths and daily scores agree
+9447130 672 hours, nine paths and daily scores agree
+Source conversion matched
+optics fresh fit matched ['[5.7396923455957605654789 +/- 3.04e-23]']
+optics replay matched
+peg fresh fit matched ['[4.2310322096442620436265 +/- 4.28e-23]']
+peg replay matched
+tide fresh fit matched ['[12.419980635796649672151 +/- 2.95e-22]']
+tide replay matched
+enso fresh fit matched ['[44.311088700220456515001 +/- 3.47e-22]', '[26.887614440024592572407 +/- 1.70e-22]']
+enso replay matched
+rival fresh fit matched ['[4.2905916211324065894021 +/- 1.74e-23]']
+rival replay matched
+Original station and forward scripts matched
+forward.py freeze ran
+forward.py score ran
+stations.py ran
+assess.py ran
+screens.py ran
+plans.py ran
+windows.py ran
+figures.py ran
+Verified fits to candidate grid to shortest campaign and observed responses matched
+Every top-level evidence file matched, including measurement designs, forecasts and figure
+Offline replay passed, all listed files unchanged
+Field replay with rational.py 5bdceaa2b1d180bd1107c25730857535854df88cc651124f538f508d79d3c38d and kernels.py 854c82c54cd3117ba0b43e19d12a6b87c0280e16b2feb358d6e38950d7b93766
+121 file hashes match
+notes/forward.sha256 11 matched
+notes/next.sha256 1 matched
+notes/oscint.sha256 2 matched
+notes/plan.sha256 2 matched
+notes/station_inputs.sha256 9 matched
+notes/stations.sha256 3 matched
+data/RAW.sha256 5 matched
+Imported OscInt kernels match the pinned repository files
+......................../tmp/tmpras2ibq3/experiments/oscint-field/plans.py:47: OptimizeWarning: Unrecognized options detected: {'threads': 1}. These will be passed to HiGHS verbatim.
+  lp = linprog(
+.......
+----------------------------------------------------------------------
+Ran 31 tests in 13.856s
+
+OK
+optics source rows, period fit, sensitivity and controls agree
+rival band independent QR fit matched
+peg source rows, period fit, sensitivity and controls agree
+tide source rows, period fit, sensitivity and controls agree
+enso source rows, period fit, sensitivity and controls agree
+672 earlier hours and all five paths agree
+8518750 672 hours, nine paths and daily scores agree
+9414290 672 hours, nine paths and daily scores agree
+9447130 672 hours, nine paths and daily scores agree
+Source conversion matched
+optics fresh fit matched ['[5.7396923455957605654789 +/- 3.04e-23]']
+optics replay matched
+peg fresh fit matched ['[4.2310322096442620436265 +/- 4.28e-23]']
+peg replay matched
+tide fresh fit matched ['[12.419980635796649672151 +/- 2.95e-22]']
+tide replay matched
+enso fresh fit matched ['[44.311088700220456515001 +/- 3.47e-22]', '[26.887614440024592572407 +/- 1.70e-22]']
+enso replay matched
+rival fresh fit matched ['[4.2905916211324065894021 +/- 1.74e-23]']
+rival replay matched
+Original station and forward scripts matched
+forward.py freeze ran
+forward.py score ran
+stations.py ran
+assess.py ran
+screens.py ran
+plans.py ran
+windows.py ran
+figures.py ran
+Verified fits to candidate grid to shortest campaign and observed responses matched
+Every top-level evidence file matched, including measurement designs, forecasts and figure
+Offline replay passed, all listed files unchanged
+oscint-field · /workspace/private/impl-osc/venv/bin/python3 -B gain_study.py
+grid gain coherent one_loss shared raw_box chord_box
+peg-rival 0 2910081/1000000 58326007/500000 2910081/1000000 2910081/1000000 2910081/1000000
+peg-rival 1/100 2910081/1000000 58326007/500000 2910081/1000000 2910081/1000000 2910081/1000000
+peg-rival 1/20 2910081/1000000 58326007/500000 2910081/1000000 2910081/1000000 2910081/1000000
+peg-rival 1/10 2910081/1000000 58326007/500000 2910081/1000000 2910081/1000000 2910081/1000000
+  one loss, all scheduled readings fit ['first']
+peg-rival 1/4 2910081/1000000 58326007/500000 2910081/1000000 2910081/1000000 2910081/1000000
+peg-rival 2/5 6160477/200000 84352639/200000 6160477/200000 6160477/200000 6160477/200000
+peg-literature 0 508669/250000 187207/62500 508669/250000 508669/250000 508669/250000
+peg-literature 1/100 508669/250000 187207/62500 508669/250000 508669/250000 2935301/1000000
+peg-literature 1/20 508669/250000 187207/62500 508669/250000 607699/200000 2935301/1000000
+peg-literature 1/10 2935301/1000000 187207/62500 508669/250000 995941/100000 490923/125000
+peg-literature 1/4 2935301/1000000 187207/62500 2935301/1000000 - 3958009/1000000
+peg-literature 2/5 2935301/1000000 187207/62500 2935301/1000000 - 1985713/100000
+tide-no_M2 0 8 9 8 8 8
+tide-no_M2 1/100 8 9 8 8 8
+tide-no_M2 1/20 8 10 8 9 9
+tide-no_M2 1/10 9 10 9 11 9
+tide-no_M2 1/4 10 12 10 - 23
+tide-no_M2 2/5 - - - - -
+tide-locked 0 - - - - -
+tide-locked 1/100 - - - - -
+tide-locked 1/20 - - - - -
+tide-locked 1/10 - - - - -
+tide-locked 1/4 - - - - -
+tide-locked 2/5 - - - - -
+optics-neighbors 0 8/5 2 8/5 8/5 8/5
+optics-neighbors 1/100 8/5 2 8/5 22/5 8/5
+optics-neighbors 1/20 16/5 4 8/5 - 24/5
+optics-neighbors 1/10 16/5 4 8/5 - 26/5
+  qualifying triples and minimum span 4 24/5
+  no loss, scheduled readings fit ['second']
+optics-neighbors 1/4 18/5 22/5 2 - -
+  qualifying triples and minimum span 0 -
+  no loss, scheduled readings fit []
+optics-neighbors 2/5 - - 14/5 - -
+ring-lab · /workspace/private/impl-osc/venv/bin/python3 -B test_ring.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 5.595s
+
+OK
+ring-lab · /workspace/private/impl-osc/venv/bin/python3 -B test_sparse_series.py
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 2.889s
+
+OK
+ring-lab · /workspace/private/impl-osc/venv/bin/python3 -B test_lean_witness.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.915s
+
+OK
+ring-lab · /workspace/private/impl-osc/venv/bin/python3 -B test_order_witness.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.601s
+
+OK
+ring-lab · /workspace/private/impl-osc/venv/bin/python3 -B references.py
+turning, defect and refusal controls passed
+directional 2000 1000 3616 2616 [-0.0065375466572993400363 +/- 8.88e-24]
+directional 2000 -1000 3616 3616 [0.010672567142711312175 +/- 1.75e-22]
+directional 2000 1001 3617 2616 [0.0028018717786733226477 +/- 1.38e-23]j
+directional 2000 -1001 3617 3617 [-0.0032497310560962053692 +/- 1.95e-23]j
+directional -2000 1000 3616 3616 [0.010672567142711312175 +/- 1.75e-22]
+directional -2000 -1000 3616 2616 [-0.0065375466572993400363 +/- 8.88e-24]
+directional -2000 1001 3617 3617 [0.0032497310560962053692 +/- 1.95e-23]j
+directional -2000 -1001 3617 2616 [-0.0028018717786733226477 +/- 1.38e-23]j
+line 0 -1 0 diagonal 0
+line 0 0 0 diagonal 1.000000000000000000
+line 0 1 0 diagonal 0
+line 0 4 0 diagonal 0
+line 1/5 -1 8 ring [-0.08431097753193982589 +/- 7.32e-22] + [0.2011047967989958390 +/- 2.36e-20]j
+line 1/5 0 7 ring [0.9485098285874417668 +/- 2.65e-20] + [-0.06332783539789887595 +/- 4.21e-21]j
+line 1/5 1 8 ring [0.1102972509200327756 +/- 4.77e-20] + [0.1881116601049493641 +/- 2.71e-21]j
+line 1/5 4 9 ring [-3.540745590044440631e-5 +/- 2.70e-24] + [-9.686057384012593900e-5 +/- 3.51e-24]j
+line -1/5 -1 8 ring [0.1102972509200327756 +/- 4.77e-20] + [-0.1881116601049493641 +/- 2.71e-21]j
+line -1/5 0 7 ring [0.9485098285874417668 +/- 2.65e-20] + [0.06332783539789887595 +/- 4.21e-21]j
+line -1/5 1 8 ring [-0.08431097753193982589 +/- 7.32e-22] + [-0.2011047967989958390 +/- 2.36e-20]j
+line -1/5 4 9 ring [-2.221667768119698141e-5 +/- 4.58e-24] + [-0.0001007078841540731046 +/- 1.46e-24]j
+line 1 -1 11 ring [-0.07154621353582506397 +/- 3.51e-21] + [0.5459168550821855094 +/- 3.53e-20]j
+line 1 0 10 ring [0.08542914188234208509 +/- 4.84e-21] + [-0.02958014360840351346 +/- 1.73e-21]j
+line 1 1 11 ring [0.3938057559442533692 +/- 3.59e-20] + [0.3847870838779713568 +/- 4.00e-20]j
+line 1 7 14 ring [0.0001567178617259406348 +/- 4.96e-23] + [0.0003352579716056875012 +/- 4.29e-23]j
+line -1 -1 11 ring [0.3938057559442533692 +/- 3.59e-20] + [-0.3847870838779713568 +/- 4.00e-20]j
+line -1 0 10 ring [0.08542914188234208509 +/- 4.84e-21] + [0.02958014360840351346 +/- 1.73e-21]j
+line -1 1 11 ring [-0.07154621353582506397 +/- 3.51e-21] + [-0.5459168550821855094 +/- 3.53e-20]j
+line -1 7 14 ring [8.415083481274847582e-5 +/- 1.74e-24] + [-0.0003603845622518097465 +/- 4.64e-24]j
+line 20 -1 43 ring [0.0003625633092220491376 +/- 3.06e-23] + [-0.004512950175365692195 +/- 2.81e-22]j
+line 20 0 43 ring [0.1105087367679869275 +/- 2.75e-20] + [-0.04458531358660065914 +/- 9.08e-22]j
+line 20 1 43 ring [-0.003392822154759324274 +/- 3.18e-22] + [-0.002997820752597054627 +/- 2.24e-22]j
+line 20 22 54 ring [-0.03546873443993936527 +/- 2.59e-21] + [0.08119627248455325888 +/- 3.96e-21]j
+line 20 72 79 ring [-1.230723394661740401e-10 +/- 1.78e-29] + [-1.245610846128867025e-10 +/- 2.29e-29]j
+line -20 -1 43 ring [-0.003392822154759324274 +/- 3.18e-22] + [0.002997820752597054627 +/- 2.24e-22]j
+line -20 0 43 ring [0.1105087367679869275 +/- 2.75e-20] + [0.04458531358660065914 +/- 9.08e-22]j
+line -20 1 43 ring [0.0003625633092220491376 +/- 3.06e-23] + [0.004512950175365692195 +/- 2.81e-22]j
+line -20 22 54 ring [-0.08188453683347458593 +/- 2.24e-21] + [0.03384949653575523004 +/- 3.91e-21]j
+line -20 72 79 ring [-2.175400909542709923e-12 +/- 4.92e-31] + [-1.750929243930166968e-10 +/- 5.54e-30]j
+line 2000 -1 2322 ring [-0.001672725807206991674 +/- 4.51e-22] + [-0.008919798526551457802 +/- 1.74e-22]j
+line 2000 0 2322 ring [-0.006171391478172274628 +/- 2.21e-22] + [0.004682022825957792634 +/- 4.04e-22]j
+line 2000 1 2322 ring [-0.008139474305565361246 +/- 4.09e-22] + [-0.004013698470165281342 +/- 2.57e-22]j
+line 2000 2240 3440 ring [-0.009654666482984654966 +/- 3.17e-22] + [-0.007301507667827679715 +/- 2.11e-22]j
+line 2000 6804 0 tail [+/- 4.85e-336] + [+/- 1.08e-335]j
+line -2000 -1 2322 ring [-0.008139474305565361246 +/- 4.09e-22] + [0.004013698470165281342 +/- 2.57e-22]j
+line -2000 0 2322 ring [-0.006171391478172274628 +/- 2.21e-22] + [-0.004682022825957792634 +/- 4.04e-22]j
+line -2000 1 2322 ring [-0.001672725807206991674 +/- 4.51e-22] + [0.008919798526551457802 +/- 1.74e-22]j
+line -2000 2240 3440 ring [0.004430837746305440838 +/- 2.50e-22] + [-0.01126464717543024564 +/- 8.55e-22]j
+line -2000 6804 0 tail [+/- 1.17e-335] + [+/- 1.77e-336]j
+line 200000 223607 335794 ring [-0.001200406884694941870 +/- 1.00e-22] + [-0.0004361352943333774821 +/- 3.62e-24]j
+line -200000 223607 335794 ring [-0.0002821824399299710755 +/- 4.26e-25] + [-0.001245617820353195469 +/- 7.75e-23]j
+sparse coefficient and phase comparisons passed 384
+triangular-band · /workspace/private/impl-osc/venv/bin/python3 -B test_sites.py
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 18.346s
+
+OK
+hadamard · /workspace/private/impl-osc/venv/bin/python3 -B -I exact.py
+Exact checks passed through t=4095. Approximate scaled maxima
+scalar 1.000000000 at t=1
+entry 1.622395639 at t=4066
+hadamard · /workspace/private/impl-osc/venv/bin/python3 -B -I bounds.py
+small_angles passed
+airy passed
+bulk passed
+contour passed
+airy_lobe passed
+sharp_entry passed
+filon · /workspace/private/impl-osc/venv/bin/python3 -IBS check_bound.py
+Positive on 1581 boxes, 5 outside, area 18, maximum depth 41
+filon · /workspace/private/impl-osc/venv/bin/python3 -IBS test_budget.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 2.602s
+
+OK
+phase-mean · /workspace/private/impl-osc/venv/bin/python3 -IBS test_phase.py
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 1.280s
+
+OK
+flat-front · /workspace/private/impl-osc/venv/bin/python3 -B -I test_flat.py
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 1.222s
+
+OK
+flat-front · /workspace/private/impl-osc/venv/bin/python3 -B -I check_quintic.py
+19 pairs, 5 intervals, largest bound [1.291888085e-13 +/- 1.59e-23]
+20 pairs, 17 intervals, largest bound [1.271482450e-13 +/- 4.06e-23]
+21 pairs, 8 intervals, largest bound [1.222330402e-13 +/- 4.42e-23]
+22 pairs, 9 intervals, largest bound [1.139265765e-13 +/- 4.19e-23]
+flat-front · /workspace/private/impl-osc/venv/bin/python3 -B -I test_quintic.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.086s
+
+OK
+experiments · /workspace/private/impl-osc/venv/bin/python3 -B -I check_windows.py
+optics-neighbors checked thresholds, minimum span and compatibility of both models
+peg-literature checked thresholds, minimum span and compatibility of both models
+peg-rival checked thresholds, minimum span and compatibility of both models
+tide-locked full grid and strongest triple checked
+tide-no_M2 checked thresholds, minimum span and compatibility of both models
+experiments · /workspace/private/impl-osc/venv/bin/python3 -B test_check_windows.py -v
+test_exact_contrasts (__main__.TestPolygons.test_exact_contrasts) ... ok
+test_mutated_evidence (__main__.TestPolygons.test_mutated_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.878s
+
+OK
+All numerical studies replayed. No Lean replay or new timing campaign was run.
+Fri Jan  1 06:21:16 UTC 2027
+
+real	8m19.825s
+user	7m56.260s
+sys	0m20.554s

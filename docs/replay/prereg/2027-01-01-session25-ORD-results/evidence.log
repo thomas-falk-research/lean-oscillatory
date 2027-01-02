@@ -1,0 +1,14 @@
+Sat Jan  2 06:02:11 UTC 2027
+438 /workspace/private/orders25/repeat/results/build.sha256
+--- /workspace/private/orders25/results/build.sha256	2027-01-01 18:15:25.306570024 +0000
++++ /workspace/private/orders25/repeat/results/build.sha256	2027-01-02 06:02:22.618978905 +0000
+@@ -46 +46 @@
+-9d4a23f577fa67fed86b9a2a3703984b7c7eeb0f85eb015edee3320b0100ac4c  replay/raw/lake_check_--from-export_--paranoid.txt
++b3413237d21740c8e343395ec12b6d557c0d2c0e5a0964ecba2e594630399d5d  replay/raw/lake_check_--from-export_--paranoid.txt
+Sat Jan  2 06:02:25 UTC 2027
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G   27G  3.4G  89% /workspace
+
+real	0m13.764s
+user	0m8.326s
+sys	0m6.438s

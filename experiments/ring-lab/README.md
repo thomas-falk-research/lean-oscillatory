@@ -76,7 +76,7 @@ This decreases with $k$ at fixed $(a,b)$ and is invariant under $(a,b)\mapsto(2r
 
 ## Sparse hopping series on the infinite lattice
 
-[sparse_series.py](sparse_series.py) computes an amplitude and a probability on the infinite lattice in one to three dimensions. It is useful when the hopping directions are independent or have only one linear relation. It uses exact integer and rational arithmetic. This AI-assisted experiment has no Lean proof and cannot issue a certificate.
+[sparse_series.py](sparse_series.py) computes an amplitude and a probability on the infinite lattice in one to three dimensions. It is useful when the hopping directions are independent or have only one linear relation. It uses exact integer and rational arithmetic. This AI-assisted producer remains experimental. A [separate Lean check](#check-a-detector-result-in-lean) can verify individual outputs for small cases.
 
 ### Run and replay a request
 
@@ -97,6 +97,76 @@ Keep the original request separately. Replay checks that the record belongs to t
 Divide each inclusive pair of endpoints by `scale` to obtain the real part, imaginary part or probability interval. Each full width must be at most $10^{-\mathrm{digits}}$ after outward rounding. For this [USER-SIM-1](../../OscInt/Statements/UserSim.lean) example the probability lies between 0.04755148022795 and 0.04755148022796. Check the complex amplitude too. Reversing time in this example changes the amplitude while preserving the probability.
 
 Use an output only on exit 0. Exit 2 reports malformed input or a mismatched record. Exit 3 leaves the problem unresolved within the method's limits. All other failures give no result.
+
+### Check a detector result in Lean
+
+For a small case, the optional [Lean witness generator](lean_witness.py) can turn the
+three reported intervals into a theorem about the infinite-lattice solution. Try a chain
+with two distinct hopping distances. There are three retained order tuples in this
+example. Run from the repository root with the pinned Lean environment, Python 3.11+
+and the project dependencies installed.
+
+```sh
+set -eu
+lake build OscInt
+lab=experiments/ring-lab
+work=$(mktemp -d)
+cat > "$work/request.json" <<'JSON'
+{"domain":"infinite-Z^d","source":[-2],"detector":[-1],"time":"1/1000",
+ "diagonal":"1/3","pairs":[[[1],-1,"1/2"],[[2],"1/3","1/5"]],
+ "convention":"physical","digits":2}
+JSON
+python3 -IBS "$lab/sparse_series.py" solve "$work/request.json" > "$work/output.json"
+python3 -IBS "$lab/sparse_series.py" check "$work/request.json" "$work/output.json"
+python3 -IBS "$lab/lean_witness.py" "$work/request.json" "$work/output.json" "$work/Detector.lean"
+cat "$work/Detector.lean"
+lake env lean -DautoImplicit=false "$work/Detector.lean"
+```
+
+Inspect the literal model and the statement of `SparseDetector.detector_bounds`. The
+offset +1 acts on the value at n−1. For physical input the generated hopping is **minus**
+the physical Hamiltonian, with time unchanged. Here the positive-offset numerators over
+30 are (30,−15) and (−10,−6), the reverse offsets have conjugate coefficients, and the
+diagonal numerator is −10. The detector is one site to the right of the source. The
+degree-two integer Taylor numerator is (901020,1800360). The scale is one million.
+
+| Observable | Lower bound | Upper bound |
+|---|---:|---:|
+| Real component | 0.000500 | 0.000501 |
+| Imaginary component | 0.000999 | 0.001001 |
+| Probability | 0.000001 | 0.000002 |
+
+The generator searches with a separate Gaussian-integer walk. Lean checks Hermitian
+symmetry, recomputes the numerator and mass, and checks all six endpoints using
+[SPARSE-ENTRY](../../docs/statements.md#sparse-entry-an-independent-check-against-the-infinite-lattice-evolution).
+Require a successful compiler exit and check the printed axiom list against
+`propext`, `Classical.choice` and `Quot.sound`. A successful generator exit alone only
+means a candidate file was written. Always use a fresh path. An existing file is never
+overwritten.
+
+The generator compares the request and scale, validates the ticks and ignores the plan.
+It permits real and imaginary endpoints only between minus the scale and the scale.
+This is stricter than the Lean predicate. Endpoint inequalities alone can hold when
+no amplitude fits the proposed centre and radius. The generated theorem uses HOP-E
+to establish that the solution exists and is compatible.
+Use the separate replay command for plan validation. Only the literal inputs and outputs
+in a successfully checked theorem have the Lean guarantee. The JSON translation, Python
+solver and search are untrusted. An unrelated, well-formed set of intervals enclosing
+the same answer may work too. This does not certify the sparse algorithm, experimental
+data, or boundary conditions on a finite device.
+
+The search tries degrees 0 through 12 and stops before the stencil size to the power of
+the degree exceeds 25,000. These are search limits. Kernel evaluation may still take
+minutes or run out of resources. Exit 2 means invalid input or a file error. Exit 3
+means unresolved within the budget, including some exact zeros and pure rotations for
+which a Taylor remainder is too wide. A Lean error also leaves the candidate unresolved.
+The theorem checks intervals for the specified model, without certifying uniqueness
+of an inverse fit or physical accuracy.
+
+Run the generator tests with
+`python3 -IBS -m unittest discover -s experiments/ring-lab -p 'test_lean_witness.py'`.
+These Python tests exercise the input and search boundaries. The commands above also
+run the Lean check.
 
 ### Model and limits
 
@@ -128,3 +198,88 @@ An empty retained list can still have a nonzero tail. Generation uses fraction-f
 For each pair the first omitted decreasing alternating term bounds the remainder. For the phase the Taylor integral remainder has the same first-omitted-term bound because the derivatives of the complex exponential along the real phase have modulus one. Stop at error at most $1/g$ and floor both components, adding less than $2/g$ in complex modulus. Expanding a product of exact factors plus their errors gives radius $L((1+3/g)^{m+1}-1)$ for $L$ retained tuples and $m$ pairs including one further factor for rotation. Add the omitted tail, square the component intervals allowing for zero crossings and intersect probability with $[0,1]$ by unitarity.
 
 The tests compare to direct lattice walks with a separate Taylor remainder. For a degree $j$ approximation, unitarity bounds the remainder by $M^{j+1}/(j+1)!$ with $M$ the sum of absolute real and imaginary parts of **all** scaled hops, including the diagonal and reverse hops. For amplitude error $e$ the probability error is at most $e(2+e)$. The tests also enumerate bounded cubes of orders and alter replay records. The repository's [numerical replay](../README.md#replay-the-numerical-studies) runs those tests and [512-bit Arb comparisons](references.py) at small and large orders.
+
+## Check the sparse series itself
+
+Use the same source, detector, signed time and output files as in
+[the detector check](#check-a-detector-result-in-lean). From the repository root,
+run these commands in the same shell with a fresh destination.
+
+```sh
+python3 -IBS "$lab/order_witness.py" --reading "$work/request.json" "$work/output.json" "$work/Orders.lean"
+cat "$work/Orders.lean"
+lake env lean -DautoImplicit=false "$work/Orders.lean"
+```
+
+Read the literal constants before accepting the result. Check the exit code
+and each printed axiom list. For the example, `SparseOrdersWitness.reading`
+gives all six endpoints in the table above, now for a sum over **all** integer
+tuples. The retained list is (3,−1), (1,0), (−1,1). The second coordinate is
+the key. Both signs of the omitted orders contribute to the error budget.
+
+1. `geometry`, `rowEquality` and `complete` check the displacement, the
+   scaled inverse and the actual ordered list against the literal columns.
+   A separate rational elimination carries an identity matrix through row
+   operations. The integer solver and the independent minor checker are
+   still run. Lean needs only the resulting inverse and the data being checked.
+2. Each `scale` lemma checks the signed time convention on the displayed
+   complex weight. Each `factor` lemma bounds one rounded coefficient
+   against its infinite signed series. The first omitted index comes from
+   direct factorial terms. Lean verifies the ratio, omitted term and rounding.
+3. With `--reading`, the proof uses the zero-term partial sum to bound
+   **every** signed coefficient for each small hop. The directed multiplier
+   has norm at most the coordinate mass to the absolute order. The resulting
+   factorial estimate supplies the exterior bound and a unit bound. A
+   separate complex exponential Taylor estimate checks the rounded rotation.
+4. The proof checks the center as a sum of products, including the rotation.
+   It proves summability, charges the rounded tail budget, verifies that
+   the error disk lies inside the unit disk and applies SPARSE-READ. The
+   final statement includes midpoint errors and full widths.
+
+The two generated proofs have different subjects. `Detector.lean` checks the
+infinite-lattice evolution via a walk polynomial. `Orders.lean` checks the
+signed series. Overlapping or identical intervals for the two quantities
+do not prove the Fourier identity between them. Neither theorem verifies
+the JSON parser, planner or executable for arbitrary requests. The caller
+must bind the displayed constants and the displayed conclusion to the
+intended question. No public certificate gate has changed.
+
+Without `--reading` the file stops at order completeness, the conditional
+estimate, scaled weights and individual pair errors. At zero time the
+normalised model drops all pairs. Example generation limits the cutoff,
+absolute retained orders and pair truncation indices to 12, with at most
+32 distinct pair evaluations. The reading option additionally needs active
+pairs, coordinate mass at most one per scaled hop, at most nine rows, a
+successful phase check through 14 Taylor terms and enough room inside the
+unit disk as measured by the sum of absolute center coordinates plus radius.
+The program returns 2 on invalid data or file errors and 3 on a resource or
+scope limit. A generated proof can still fail to compile. No check is accepted
+until the candidate passes Lean. Use a new path for every run.
+
+Run the arithmetic and generator tests from the repository root with
+`python3 -IBS -m unittest discover -s experiments/ring-lab -p 'test_order_witness.py'`.
+They are part of `make research-check`. A separate Lean check is required
+for each generated instance.
+
+## A six-site periodic example
+
+[SixSites.lean](SixSites.lean) uses the same hopping weights and time as the
+example above. From the repository root run
+`lake env lean -DautoImplicit=false experiments/ring-lab/SixSites.lean`
+after building OscInt. Check the printed dependencies of `SparseDetector.device`.
+The ring has period six, hop radius two and detector displacement one.
+At walk degree two the strict condition is 2 × 2 + 1 < 6. At period five
+two negative hops of length two already contribute at the detector.
+
+The proof uses the walk certificate on the infinite lattice and ORD-PERIOD.
+The two-tail comparison gives amplitude error at most 0.00000005.
+The detector on the lifted periodic recurrence has the following enclosures.
+
+| Observable | Lower bound | Upper bound |
+|---|---:|---:|
+| Real component | 0.00049995 | 0.00050105 |
+| Imaginary component | 0.00099895 | 0.00100105 |
+| Squared modulus | 0.000000999 | 0.000002001 |
+
+This applies to the stated periodic model with every offset retained.
+A device with open edges or uncertain couplings needs a separate analysis.

@@ -1,0 +1,8 @@
+Thu Dec 31 22:00:23 UTC 2026
+{"output":{"imag":[19504149348,19504149349],"probability":[4755148022,4755148023],"real":[-9752074675,-9752074674],"scale":100000000000},"status":"REPLAY_MATCH"}
+'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Thu Dec 31 22:01:48 UTC 2026
+
+real	1m24.106s
+user	1m10.469s
+sys	0m13.400s

@@ -1,0 +1,48 @@
+import OscInt
+
+-- Independent detector check. The model below uses u' = i H u.
+-- For physical input H is minus the physical Hamiltonian. Time retains its sign.
+namespace SparseDetector
+
+open OscInt.Statements
+
+def offsets : Finset (Fin 3 → ℤ) := {![-1, 5, -3], ![1, -5, 3]}
+def coeff (z : Fin 3 → ℤ) : GaussianInt :=
+  if z = ![-1, 5, -3] then ⟨2, 1⟩ else
+  if z = ![1, -5, 3] then ⟨2, -1⟩ else
+  0
+def source : Fin 3 → ℤ := ![-7, 5, 17]
+def detector : Fin 3 → ℤ := ![-8, 10, 14]
+noncomputable def hopping (z : Fin 3 → ℤ) : ℂ :=
+  GaussianInt.toComplex (coeff z) / ((2 : ℕ) : ℂ)
+
+theorem hermitian : IsHermitianHopping 3 offsets hopping := by
+  have symm : ∀ z ∈ offsets, -z ∈ offsets ∧ coeff (-z) = star (coeff z) := by decide
+  intro z hz
+  obtain ⟨hz', he⟩ := symm z hz
+  refine ⟨hz', ?_⟩
+  unfold hopping
+  rw [he, map_div₀, map_natCast]
+  exact congrArg (fun t : ℂ => t / ((2 : ℕ) : ℂ)) (GaussianInt.toComplex_star (coeff z))
+
+set_option maxHeartbeats 3000000 in
+theorem detector_bounds :
+    (∃! u : ℝ → LatticeL2 3,
+      IsFiniteRangeSolution 3 offsets hopping (lp.single 2 source 1) u) ∧
+    ∀ u : ℝ → LatticeL2 3, IsFiniteRangeSolution 3 offsets hopping (lp.single 2 source 1) u →
+      let w := u (((1 : ℤ) : ℝ) / ((5 : ℕ) : ℝ)) detector
+      SparseContains 7 (-9752074675, -9752074674) w.re ∧ SparseContains 7 (19504149348, 19504149349) w.im ∧
+        SparseContains 7 (4755148022, 4755148023) (‖w‖ ^ 2) := by
+  apply OscInt.API.sparseEntry 3 offsets hopping coeff 2 (by decide) (fun _ _ => rfl)
+    hermitian (1) 5 (by decide) source detector 12 7 (-9752074675, -9752074674) (19504149348, 19504149349) (4755148022, 4755148023)
+  have num : gaussTaylorNum 3 offsets coeff 2 (1) 5 source 12 detector = ⟨-46712593723776750000, 93425187447553500000⟩ := by
+    decide
+  have total : (∑ z ∈ offsets, (|(coeff z).re| + |(coeff z).im| : ℤ)) = 6 := by decide
+  unfold gaussMass
+  rw [num, ← Int.cast_sum, total]
+  norm_num [SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg,
+    GaussianInt.toComplex_def', Complex.div_re, Complex.div_im, Complex.normSq_apply,
+    hopRadius, Nat.factorial]
+
+#print axioms detector_bounds
+end SparseDetector

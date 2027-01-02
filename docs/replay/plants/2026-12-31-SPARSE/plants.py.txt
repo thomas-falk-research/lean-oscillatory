@@ -1,0 +1,107 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: Apache-2.0
+"""Run at the repository root. Each generated copy stays in its own temporary directory."""
+from fractions import Fraction as Q
+from math import factorial as fac
+from pathlib import Path
+import hashlib
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+files = [Path("OscInt/Statements/SparseSeries.lean"), Path("OscInt/Front/SparseSeriesSanity.lean")]
+source, tests = [p.read_text() for p in files]
+for p in files:
+    print(hashlib.sha256(p.read_bytes()).hexdigest(), p)
+print(platform.python_implementation(), sys.version)
+print(subprocess.check_output(["lake","env","lean","--version"], text=True).strip())
+
+# f(-1) = f(+1) = 1/10. Empty window, all other terms zero.
+actual = Q(1,5)
+one = Q(1,10) / (1-Q(1,20))
+assert one < actual <= 2*one < 1
+print("TAIL one side, exact sum, both sides", one, actual, 2*one)
+
+# Same centre and radius as fits_first. Take w = C. Its real square misses the probability box.
+x, y, r, U = Q(3,10), Q(4,10), Q(1,10000), 10**6
+lo, hi = (x-r)**2+(y-r)**2, (x+r)**2+(y+r)**2
+assert x*x < Q(249860,U) <= lo <= x*x+y*y <= hi <= Q(250141,U) < 1
+assert Q(250140,U) < hi
+print("BOX real square, lower, exact probability, upper", x*x, lo, x*x+y*y, hi)
+
+# Independent walk enumeration by counts of right, left and zero steps.
+# For displacement +1 and l left steps the right count is l+1. Include
+# all diagonal counts d. Each term has weight 1/((l+1)! l! d!).
+def mul(z,w):
+    a,b = z
+    c,d = w
+    return a*c-b*d, a*d+b*c
+
+def scale(t,z):
+    return tuple(t*v for v in z)
+
+def power(z,n):
+    prod = (1,0)
+    for _ in range(n):
+        prod = mul(prod,z)
+    return prod
+
+def walk(t,N):
+    z = [Q(0),Q(0)]
+    right, left, stay = (1,-Q(1,2)), (1,Q(1,2)), (-Q(1,3),0)
+    for l in range((N+1)//2):
+        pair = mul(power(right,l+1),power(left,l))
+        for d in range(N-2*l):
+            term = mul(mul(pair,power(stay,d)),power((0,t),2*l+1+d))
+            z = [a+b for a,b in zip(z,scale(Q(1,fac(l+1)*fac(l)*fac(d)),term))]
+    return z, (abs(t)*Q(10,3))**(N+1)/fac(N+1)
+
+(a,b), r = walk(Q(1,5),8)
+(c,d), s = walk(-Q(1,5),8)
+assert (a,b) == (Q(2917798169286576,30**8*fac(8)),Q(4976296804995312,30**8*fac(8)))
+assert Q(110297,U) <= a-r <= a+r <= Q(110298,U)
+assert Q(188111,U) <= b-r <= b+r <= Q(188112,U)
+assert Q(47551,U) <= (a-r)**2+(b-r)**2 <= (a+r)**2+(b+r)**2 <= Q(47552,U)
+assert c+s < 0 and d+s < 0
+print("ENTRY forward centre, radius", a, b, r)
+print("ENTRY reversed centre, radius", c, d, s)
+
+# Each replacement acts on one occurrence. Import the old data before
+# pasting the draft and tests so both are elaborated in one module.
+draft = "import OscInt.Front.UserSimParts\n" + source
+suite = tests[tests.index("/-!"):]
+cases = [
+    ("baseline", "", "", ""),
+    ("one_side", "2 * x ^ (N + 1)", "1 * x ^ (N + 1)", "signed_pair"),
+    ("one_square", "SparseContains p P (‖w‖ ^ 2)", "SparseContains p P (w.re ^ 2)", "box_read"),
+    ("reverse", "let w := u ((a : ℝ) / (b : ℝ)) x", "let w := u (-(a : ℝ) / (b : ℝ)) x", "read_signed_detector"),
+]
+for name, old, new, test in cases:
+    body = draft
+    if old:
+        assert body.count(old) >= 1
+        body = body.replace(old,new,1)
+    body += "\n" + suite
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmp:
+        path = Path(tmp)/"Plant.lean"
+        path.write_text(body)
+        print(name, "change", repr(old), "to", repr(new), "in first occurrence", flush=True)
+        run = subprocess.run(["lake","env","lean","-DautoImplicit=false",str(path)],
+                             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        out = run.stdout.replace(str(path), "Plant.lean")
+        print(out, end="")
+        print(name, "exit", run.returncode)
+        if not test:
+            assert run.returncode == 0 and "error:" not in out
+        else:
+            start = body[:body.index("theorem "+test)].count("\n")+1
+            end = body.find("\ntheorem ", body.index("theorem "+test))
+            stop = body[:end].count("\n")+2
+            assert run.returncode == 1 and any(
+                "Plant.lean:"+str(i)+":" in line and "error:" in line
+                for i in range(start,stop) for line in out.splitlines())
+            print("Rejected at", test, "with independent counterexample above")

@@ -1,0 +1,12 @@
+rejected control toolchain root
+rejected control token time
+rejected control target list
+verified both toolchain pins and root, all token times and exact comparator export lists
+rejected control audit cardinality
+rejected control missing audited theorem
+whole-library export 44b64607b854b871b0c8f2aa1fd41f8bbec4bab54669ecf6dee8db60add7f743 79091 declarations 4229 targets 145 public ['Classical.choice', 'Quot.sound', 'propext']
+verified timed theorem names and positions 34
+rejected control timing syntax or position
+rejected control unknown timed theorem
+whole-library timed declarations 10
+TARGETS ALL OK

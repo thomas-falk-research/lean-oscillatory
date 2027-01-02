@@ -1,0 +1,662 @@
+Thu Dec 31 09:49:06 UTC 2026
+[codex/oscint-sparse-certification 64cccb7] Check small sparse-series detector outputs in Lean and replay both pinned registries
+ 8 files changed, 1954 insertions(+), 5 deletions(-)
+ create mode 100644 experiments/ring-lab/lean_witness.py
+ create mode 100644 experiments/ring-lab/test_lean_witness.py
+ create mode 100644 experiments/sideband-fronts/inputs/registry-3090eb7.json
+ create mode 100644 experiments/sideband-fronts/test_bridge_registry.py
+64cccb7c800a6935561e9233038d9b4f9f340696 c73441cd5a6e09ffa8088fc4fd099140a00f76c7 2026-12-31T04:49:06-05:00
+python3 -I tools/push_gate.py --self-test > /dev/null && python3 -I tools/push_gate.py --run .
+push-gate: 46 changed path(s) against origin/codex/oscint-sparse-certification
+push-gate: REQUIRED make quick    (because of Blueprint.lean)
+make[1]: Entering directory '/workspace/private/osc'
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 376 file(s), 0 violations, 4162 theorem declaration(s)
+mkdir -p build/skipped && rm -f build/skipped/statements-check; tools/target/release/statements check . || { [ $? -eq 3 ] && mkdir -p build/skipped && touch build/skipped/statements-check; }
+statements: ok: stamps/statements.json matches pins, manifests and sources (141 statements)
+tools/test_gen_api.sh && python3 -I tools/gen_api.py --check .
+test_gen_api: PASS (7 planted defects detected, clean copy accepted)
+api: ok: 141 statements annotated, outputs up to date
+python3 -I tools/check_docs.py --self-test && python3 -I tools/test_release_pins.py && python3 -I tools/check_docs.py .
+docs-check self-test: PASS: paths flags a never-existing path
+docs-check self-test: PASS: paths accepts a path found in history
+docs-check self-test: PASS: tables flags a code-span pipe
+docs-check self-test: PASS: paths finds a file that lived only on a merged side branch
+docs-check self-test: PASS: paths does not accept a file that exists only on an unmerged local branch
+docs-check self-test: PASS: status flags proved/row mismatches and an orphan row
+docs-check self-test: PASS: status follows the replay evidence, both ways
+docs-check self-test: PASS: status rejects 'proved in Lean' without a proving theorem
+docs-check self-test: PASS: readme flags counts and words that disagree with the list and STATUS
+docs-check self-test: PASS: pins flags a stale managed pin and an unclassified pin
+docs-check self-test: PASS: privacy flags a prompt and a verbatim report
+ok   files lists the managed files, docs/downstream.md among them
+ok   the shipped definition is valid
+ok   a definition with a managed record or a template without a slot is rejected
+ok   a valid tree passes the check
+ok   a newly recorded release makes every managed pin stale
+ok   rewrite changes managed lines only, inside their slots (scope oracle)
+ok   the rewritten tree passes the check
+ok   a second rewrite changes nothing
+ok   historical pins in progress, decision, prereg, replay, review and result records are classified
+ok   the rewrite leaves every record byte for byte
+ok   a stale managed pin in README.md fails the check
+ok   a stale managed pin in docs/downstream.md fails the check
+ok   a stale managed pin in docs/policy.md fails the check
+ok   a stale managed pin in examples/consumer-release/lakefile.toml fails the check
+ok   a stale managed pin in examples/consumer-release/lakefile.toml fails the check
+ok   a stale managed pin in examples/consumer/lakefile.toml fails the check
+ok   an unclassified new pin location (docs/consumer/install.md) fails the check
+ok   an unclassified new pin location (INSTALL.md) fails the check
+ok   an unclassified new pin location (llms.txt) fails the check
+ok   an unclassified new pin location (docs/new.md) fails the check
+ok   an unclassified new pin location (examples/other/lakefile.toml) fails the check
+ok   an unclassified new pin location (docs/HANDOFF.md) fails the check
+ok   a second pin in a managed file, outside its managed lines, fails the check
+ok   placeholders are not pins
+ok   a non-managed line of a managed file with several versions, the current tag among them, is kept
+ok   inside a managed line only the {tag} slots change; other versions on the line stay
+ok   a missing managed file (docs/policy.md) fails; rewrite refuses and writes nothing
+ok   a malformed managed line (v1.2) fails; rewrite refuses
+ok   a managed line whose slots disagree fails; rewrite refuses
+ok   a duplicated managed line (docs/downstream.md) fails; rewrite refuses
+ok   a reworded managed line (spacing) fails; rewrite refuses
+ok   rewrite refuses the tag 'v1.2' and writes nothing
+ok   rewrite refuses the tag '1.2.3' and writes nothing
+ok   rewrite refuses the tag 'v1.2.3-rc1' and writes nothing
+ok   rewrite refuses the tag 'v1.2.3 ' and writes nothing
+ok   rewrite refuses the tag '' and writes nothing
+ok   missing the release notes a managed line names fails the check
+ok   missing every release commit record fails the check
+ok   the real tree passes the check
+ok   the real session-20 record holds its row as written (SHA-256 of the line)
+ok   real tree: rewrite changes managed lines only, inside their slots (scope oracle)
+ok   real tree: the session-20 record is byte for byte unchanged by the rewrite
+ok   real tree: the rewritten tree passes the check
+ok   real tree: a second rewrite changes nothing
+ok   control: the old rewrite reproduces the corrupted session-20 line of pull request 31 exactly
+ok   control: the scope oracle flags the old rewrite's change of the session-20 record
+ok   control: the check rejects the old rewrite's result (managed lines it missed stay stale)
+ok   the new rewrite on the same state keeps the session-20 line as written
+ok   pin form seen: lakefile.lean, from git ... @
+ok   pin form seen: lakefile.lean, @ on the next line
+ok   pin form seen: @ git without a space
+ok   pin form seen: TOML quoted key
+ok   pin form seen: TOML literal key and string
+ok   pin form seen: TOML multi-line basic string
+ok   pin form seen: TOML multi-line literal string
+ok   pin form seen: :=
+ok   pin form seen: a branch name
+ok   pin form seen: a short hash
+ok   pin form seen: an upper-case hash
+ok   pin form seen: a no-break space
+ok   pin form seen: a version without v
+ok   pins are seen in a file that is not UTF-8
+ok   pins are seen in a file with a NUL byte
+ok   pins are seen in a file git treats as binary (-diff)
+ok   two pins on one line are two problems
+ok   placeholders, prev = ... and a quoted @ in code are not pins
+ok   pins in frozen evidence (stamps, anchors, statements, challenges) and result records are classified and left byte for byte
+ok   record-release on the real tree stages the commit record and the managed files only, and the session-20 record stays byte for byte
+ok   record-release a second time changes nothing more
+ok   record-release refuses to rewrite an existing commit record that holds another commit
+ok   record-release names the record it will not rewrite
+ok   record-release refuses an extra edit on a non-managed line of a managed file
+ok   record-release refuses an unrelated edited file
+ok   record-release refuses a tree with an unclassified pin
+ok   record-release refuses a tag that is not vX.Y.Z
+ok   record-release refuses a tag with non-ASCII digits
+ok   record-release refuses a commit that is not 40 lower-case hex digits
+ok   git hash-object --stdin-paths given 136960 bytes of paths (more than twice the 65536 a pipe takes) by a git that reads nothing in its first 0.5 s: every path is written, stdin is closed and the ids are git's own, well within the time limit
+ok   record-release on a tree of 634 tracked files under a git that reads nothing of its stdin in its first 0.5 s: staged the commit record and the managed files only, nothing left
+ok   post-release.yml's pins job moves pins only through record-release
+ok   rewrite refuses a tag with non-ASCII digits and writes nothing
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a tag that is not vX.Y.Z
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a commit that is not a full lower-case hash
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an existing record of another commit
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an existing, untracked record of another commit
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): the release notes a managed line names are missing
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an unclassified pin in a committed file
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an out-of-scope staged change
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an out-of-scope unstaged added line
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an out-of-scope staged deletion
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an out-of-scope unstaged modification
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an untracked extra file
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): an untracked file with an unclassified pin
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a managed line is missing
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a managed line is duplicated
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a managed line is malformed
+ok   refusal writes nothing (HEAD, index bytes, working tree, objects, .git): a managed file is not tracked
+ok   rewrite refusal writes nothing: a bad tag
+ok   rewrite refusal writes nothing: a duplicated managed line
+ok   a reader that opened a managed file before record-release still reads the whole old file (the file is replaced by rename, never written in place)
+ok   record-release leaves in the index the tree the earlier in-place implementation left (computed independently)
+ok   record-release writes the same bytes, keeps the mode of a replaced file, leaves no journal or temporary file, and nothing unstaged
+ok   the tree after record-release passes the check
+ok   record-release again (staged, then committed) succeeds and changes nothing, not even the index bytes
+ok   record-release sees a same-size change made in the second the index was written (the candidate index keeps the time of the index file)
+ok   real tree: record-release leaves in the index the tree the earlier in-place implementation left
+ok   record-release after a plain rewrite stages the same tree
+ok   an exception at step boundary journal-unarmed of record-release is rolled back completely
+ok   an exception at step boundary armed-tmp of record-release is rolled back completely
+ok   an exception at step boundary journal-armed of record-release is rolled back completely
+ok   an exception at step boundary blobs of record-release is rolled back completely
+ok   an exception at step boundary replaced-1 of record-release is rolled back completely
+ok   an exception at step boundary replaced-2 of record-release is rolled back completely
+ok   an exception at step boundary replaced-3 of record-release is rolled back completely
+ok   an exception at step boundary replaced-4 of record-release is rolled back completely
+ok   an exception at step boundary replaced-5 of record-release is rolled back completely
+ok   an exception at step boundary created of record-release is rolled back completely
+ok   an exception at step boundary added of record-release is rolled back completely
+ok   an exception at step boundary index-locked of record-release is rolled back completely
+ok   an exception at step boundary installed of record-release is rolled back completely
+ok   an exception at step boundary verified of record-release is rolled back completely
+ok   there are exactly 5 replacements (a fault at the next boundary never fires) and the hook is inert at other points
+ok   in the commit phase, `git hash-object -w` fails: rolled back completely, the index never touched
+ok   in the commit phase, the private `git update-index --refresh` fails: rolled back completely, the index never touched
+ok   in the commit phase, the completed index has another tree: rolled back completely, the index never touched
+ok   an exception at step boundary journal-armed of rewrite is rolled back completely
+ok   an exception at step boundary replaced-1 of rewrite is rolled back completely
+ok   an exception at step boundary replaced-5 of rewrite is rolled back completely
+ok   an exception at step boundary verified of rewrite is rolled back completely
+ok   rewrite does not touch the index or the object database and leaves no journal
+ok   SIGKILL after 2 replacements: every managed file holds its old or its new bytes, none is partial, the index is untouched and the journal is left
+ok   with a leftover journal, check refuses, names recover and changes nothing
+ok   with a leftover journal, record-release refuses, names recover and changes nothing
+ok   with a leftover journal, rewrite refuses, names recover and changes nothing
+ok   recover verifies the backups first: with a damaged one it fails, restores nothing and keeps the journal
+ok   recover after SIGKILL restores the exact state before the run (HEAD, index bytes, working tree) and removes the journal, the lock file and the private directory
+ok   a second recover is a no-op
+ok   after recover the same record-release succeeds
+ok   SIGKILL while the third file is being written: the file itself is still the old one, complete; recover removes the temporary file and restores the exact state
+ok   SIGKILL at added: the index is still the old one; recover restores every file, removes the record and leaves the exact index of before
+ok   SIGKILL at index-locked: the index is still the old one, index.lock holds the new one whole; recover restores every file, removes the record and leaves the exact index of before
+ok   SIGKILL at installed: the index is the new one; recover restores every file, removes the record and leaves the exact index of before
+ok   SIGKILL at verified: the index is the new one; recover restores every file, removes the record and leaves the exact index of before
+ok   recover killed at restored-2 and run again restores the exact state
+ok   recover killed at restore-locked and run again restores the exact state
+ok   recover killed at index-restored and run again restores the exact state
+ok   recover killed at undone and run again restores the exact state
+ok   SIGKILL before the journal is armed: nothing was changed, check refuses, recover says so and removes the journal
+ok   SIGTERM in the commit phase (at replaced-2) is rolled back; exit 5
+ok   SIGINT in the commit phase (at created) is rolled back; exit 5
+ok   SIGHUP in the commit phase (at installed) is rolled back; exit 5
+ok   SIGTERM in the commit phase (at journal-unarmed) is rolled back; exit 5
+ok   SIGQUIT in the commit phase (at replaced-2) is rolled back; exit 5
+ok   SIGTERM during rewrite is rolled back; exit 5
+ok   another writer changes a managed file during the decision: the run stops before any change of its own, and the other writer's change stays
+ok   another writer changes the index during the decision: the run stops before any change of its own, and the other writer's change stays
+ok   SIGTERM from outside while a git command of the commit phase runs is rolled back by the handler
+ok   while another process holds the lock, record-release refuses and recover does not touch the journal; both write nothing
+ok   recover without a journal writes nothing at all
+ok   record-release refuses a managed file that is a symbolic link and writes nothing
+ok   record-release refuses a managed file below a symbolic link and writes nothing
+ok   record-release refuses a record path that is a symbolic link to a file holding the commit and writes nothing
+ok   record-release refuses a record path that is a dangling symbolic link and writes nothing
+ok   record-release refuses a taken temporary name and writes nothing
+ok   rewrite refuses a managed file that is a symbolic link and writes nothing
+ok   rewrite refuses a managed file below a symbolic link and writes nothing
+ok   after success `git diff-files` finds no file to refresh and `git status` shows the record and the managed files staged, nothing unstaged or untracked
+ok   the only git commands that run without a private index are rev-parse, hash-object and cat-file (none of them writes an index)
+ok   an index.lock of another process that appears just before the installation is not overwritten: the run stops, the index is untouched, the journal is kept while the lock is there, and recover restores once it is gone
+ok   a rollback takes index.lock exclusively too: a lock that appears at that instant stays, nothing is restored, and the next recover restores
+ok   an index that is not the validated candidate right after the installation: the run does not commit; it rolls back
+ok   the installed index is the file that was index.lock, and so is the restored one
+ok   the lock file that is locked is the one that has the name: a file replaced between open and flock is locked again
+ok   a git command that hangs in the decision phase is killed after the timeout: exit 1, and the state is as before
+ok   a git command that hangs in the commit phase is killed after the timeout: exit 1, and the state is as before
+ok   a git command that hangs in a rollback is killed after the timeout: exit 1, and the state is restored by recover from the kept journal
+ok   SIGTERM during a rollback does not stop the rollback; sent to the whole process group of the tool (as a terminal or a CI runner does) it does not reach the git child the rollback waits for, which runs in a group of its own: the child finishes, the rollback completes (exit 1 for the failure that began it), no journal is left and the state is the one of before
+ok   an I/O error on the marker ARMED during recover is an error: nothing restored or removed, the journal kept; the next recover restores
+ok   an I/O error on the created record during recover is an error: nothing restored or removed, the journal kept; the next recover restores
+ok   an I/O error on a managed file during recover is an error: nothing restored or removed, the journal kept; the next recover restores
+ok   an I/O error on the index during recover is an error: nothing restored or removed, the journal kept; the next recover restores
+ok   an I/O error on ARMED during the rollback of the run itself keeps the journal (it is not read as 'not armed'); recover restores
+ok   recover refuses, changes nothing and keeps the journal: ARMED is gone although files were replaced
+ok   with ARMED back, recover restores
+ok   recover refuses, changes nothing and keeps the journal: journal.json is gone but ARMED is there
+ok   a kill between the writing of ARMED.tmp and its rename leaves a journal that is not armed: nothing was changed, check refuses, recover removes it
+ok   an empty ARMED.tmp is not armed either
+ok   a journal that is not armed (journal-unarmed) is removed although git has rewritten the index since
+ok   a journal that is not armed (armed-tmp) is removed although git has rewritten the index since
+ok   a disk that fills at any of the 24 file creations of a run (every file of the journal, every temporary file of a managed file and of the record, the index to install and the index to restore): the run fails, and recover (with space again) leaves the exact state of before and no journal
+ok   a flock that fails is reported as such, not as another command; nothing is written
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that replaces a file that is no managed file
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that removes a file outside the repository
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that removes a tracked file that is no commit record
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that has an absolute path
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that names the commit record of another release than its own
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that says the record holds other bytes than its own commit
+ok   recover refuses, changes nothing and keeps the journal: a forged journal that names as created a commit record that HEAD holds (the tracked record of v1.2.3)
+ok   the forged journals destroyed nothing
+ok   recover refuses, changes nothing and keeps the journal: journal.json has a wrong type (mode is a string)
+ok   and leaves no temporary file: journal.json has a wrong type (mode is a string)
+ok   recover refuses, changes nothing and keeps the journal: journal.json has a wrong type (mode is a boolean)
+ok   and leaves no temporary file: journal.json has a wrong type (mode is a boolean)
+ok   recover refuses, changes nothing and keeps the journal: journal.json names a path that is no managed file
+ok   and leaves no temporary file: journal.json names a path that is no managed file
+ok   recover refuses, changes nothing and keeps the journal: journal.json has a key this tool does not write
+ok   and leaves no temporary file: journal.json has a key this tool does not write
+ok   recover refuses, changes nothing and keeps the journal: journal.json has another version
+ok   and leaves no temporary file: journal.json has another version
+ok   recover refuses, changes nothing and keeps the journal: journal.json lists a file twice
+ok   and leaves no temporary file: journal.json lists a file twice
+ok   recover refuses, changes nothing and keeps the journal: journal.json is a JSON list
+ok   and leaves no temporary file: journal.json is a JSON list
+ok   recover refuses, changes nothing and keeps the journal: journal.json is cut short
+ok   and leaves no temporary file: journal.json is cut short
+ok   recover refuses, changes nothing and keeps the journal: the copy of the new bytes does not have its recorded SHA-256
+ok   and leaves no temporary file: the copy of the new bytes does not have its recorded SHA-256
+ok   recover refuses, changes nothing and keeps the journal: the new bytes are not the old bytes with the managed lines set to the journal's tag (a consistent journal for another tag)
+ok   and leaves no temporary file: the new bytes are not the old bytes with the managed lines set to the journal's tag (a consistent journal for another tag)
+ok   recover refuses, changes nothing and keeps the journal: the new bytes are not what this tool writes (consistent hashes)
+ok   and leaves no temporary file: the new bytes are not what this tool writes (consistent hashes)
+ok   recover refuses, changes nothing and keeps the journal: the journal holds a file this tool does not write
+ok   and leaves no temporary file: the journal holds a file this tool does not write
+ok   recover refuses, changes nothing and keeps the journal: the backup directory is a symbolic link
+ok   and leaves no temporary file: the backup directory is a symbolic link
+ok   recover refuses, changes nothing and keeps the journal: a managed file now lies below a symbolic link
+ok   and leaves no temporary file: a managed file now lies below a symbolic link
+ok   recover refuses, changes nothing and keeps the journal: the journal path is a symbolic link
+ok   check refuses while the journal path is a symbolic link
+ok   recover refuses, changes nothing and keeps the journal: the journal path is a file
+ok   check refuses while the journal path is a file
+ok   recover refuses, changes nothing and keeps the journal: a replaced file was edited after the kill
+ok   recover refuses, changes nothing and keeps the journal: a replaced file was removed after the kill
+ok   recover refuses, changes nothing and keeps the journal: the record was edited after the kill
+ok   recover refuses, changes nothing and keeps the journal: the index was changed after the kill (an entry removed)
+ok   recover refuses, changes nothing and keeps the journal: the index was changed after the kill (a bit set on an entry)
+ok   recover refuses, changes nothing and keeps the journal: a file of another name sits at a temporary name
+ok   recover refuses, changes nothing and keeps the journal: HEAD moved after the kill (the applied state was committed)
+ok   with HEAD moved back (git reset --soft), recover restores the exact state
+ok   after a kill at replaced-2 and a `git status` that rewrote the index (a touched file), recover restores the exact state, index bytes too
+ok   (the `git status` after the kill at replaced-2 had rewritten the index)
+ok   after a kill at created and a `git status` that rewrote the index (a touched file), recover restores the exact state, index bytes too
+ok   (the `git status` after the kill at created had rewritten the index)
+ok   after a kill at installed and a `git status` that rewrote the index (a touched file), recover restores the exact state, index bytes too
+ok   (the `git status` after the kill at installed had rewritten the index)
+ok   after a kill at verified and a `git status` that rewrote the index (a touched file), recover restores the exact state, index bytes too
+ok   (the `git status` after the kill at verified had rewritten the index)
+ok   after a kill at verified and `git add -A` by hand (the same entries), recover restores the exact state (index bytes and file times too)
+ok   (`git add -A` by hand (the same entries) had rewritten the index)
+ok   after a kill at replaced-2 and `git checkout -- .` (which wrote the replaced files back, with new times), recover restores the exact state (index bytes and file times too)
+ok   (`git checkout -- .` (which wrote the replaced files back, with new times) had rewritten the index)
+ok   a rolled-back run, then a killed run, then `git status`: recover restores the exact state
+ok   a file another process made during the commit phase does not stop recover (it is left alone)
+ok   a journal directory without journal.json holding nothing was never armed: check refuses, recover removes it, check passes
+ok   a journal directory without journal.json holding FINISHED.tmp was never armed: check refuses, recover removes it, check passes
+ok   a journal directory without journal.json holding FINISHED was never armed: check refuses, recover removes it, check passes
+ok   a journal directory without journal.json holding journal.json.tmp was never armed: check refuses, recover removes it, check passes
+ok   a journal directory without journal.json holding ARMED.tmp and empty directories was never armed: check refuses, recover removes it, check passes
+ok   a journal directory without journal.json holding backups and journal.json.tmp was never armed: check refuses, recover removes it, check passes
+ok   `recover --abandon` without a journal refuses (exit 1) and changes nothing; wrong flags are a usage error
+ok   `recover --abandon` refuses an armed journal recover can roll back (exit 1, nothing changed, 'use recover'); recover then restores
+ok   (the refusal of --abandon for an armed journal recover can roll back)
+ok   `recover --abandon` refuses a journal that was never armed (exit 1, nothing changed, 'use recover'); recover then restores
+ok   (the refusal of --abandon for a journal that was never armed)
+ok   --abandon of a mixed state: exit 3, 'NOT VERIFIED'; the journal is moved whole into a quarantine directory (nothing deleted), with a marker that says mixed and gives each file's state and hashes; the working tree, the index and HEAD are not touched
+ok   after --abandon: check fails (exit 1) naming the quarantine and --clear-abandoned, record-release and rewrite refuse, --clear-abandoned refuses while the checkout is not in order, plain recover exits 1 naming the quarantine; none of them changes anything
+ok   --clear-abandoned refuses a mixed state that was merely staged (the working tree is what the index holds, but the check fails)
+ok   after the repair by hand (git checkout -- . and git reset) --clear-abandoned accepts the checkout and removes the quarantine; check passes and record-release runs
+ok   `recover --abandon` of a journal whose HEAD has moved (the complete state was committed): recover alone refuses and names it; --abandon exits 3, moves journal into a quarantine directory with its marker, touches nothing else, and check fails
+ok   ... and since the checkout itself is in order, --clear-abandoned (by path) removes it and check passes (a journal whose HEAD has moved (the complete state was committed))
+ok   `recover --abandon` of a damaged journal (ARMED, no journal.json): recover alone refuses and names it; --abandon exits 3, moves journal into a quarantine directory with its marker, touches nothing else, and check fails
+ok   `recover --abandon` of a journal path that is a symbolic link: recover alone refuses and names it; --abandon exits 3, moves journal into a quarantine directory with its marker, touches nothing else, and check fails
+ok   ... and since the checkout itself is in order, --clear-abandoned (by path) removes it and check passes (a journal path that is a symbolic link)
+ok   `recover --abandon` of a file named release-pins-txn.done: recover alone refuses and names it; --abandon exits 3, moves done into a quarantine directory with its marker, touches nothing else, and check fails
+ok   ... and since the checkout itself is in order, --clear-abandoned (by path) removes it and check passes (a file named release-pins-txn.done)
+ok   `recover --abandon` of a journal recover refuses, with the transaction's own index.lock: recover alone refuses and names it; --abandon exits 3, moves index.lock and journal into a quarantine directory with its marker, touches nothing else, and check fails
+ok   --clear-abandoned refuses while an untracked commit record lies in the working tree (the check passes, but the working tree is not what the index holds): exit 1, the quarantine stays
+ok   --clear-abandoned refuses while a commit record of the working tree is not what the index holds (although the check passes), and while a journal is open; after recover it accepts
+ok   a second abandonment gets its own quarantine directory; check fails until each is cleared; a name that is no quarantine is refused
+ok   no live mutation before a complete, valid journal is armed: a record-release that commits (23 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation before a complete, valid journal is armed: a rewrite that commits (10 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation before a complete, valid journal is armed: a record-release that is rolled back after the installation (43 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation before a complete, valid journal is armed: a record-release that is refused (0 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation before a complete, valid journal is armed: a record-release whose arming fails (an injected fault before ARMED) (0 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation before a complete, valid journal is armed: check (0 mutating calls outside the tool's own names, each made with ARMED present and valid)
+ok   no live mutation of recover without a valid armed journal (20 mutating calls)
+ok   recover of a journal that was never armed makes no live mutation at all
+ok   control of that instrument: with one mutation moved before the arming (a file touched in _write_journal) it reports the violation
+ok   SIGKILL at journal-tmp of the journal's publication: the journal holds journal.json.tmp, HEAD, the index, the working tree and the object database are untouched, check refuses, and recover removes the journal as never armed
+ok   SIGKILL at journal-written of the journal's publication: the journal holds journal.json, HEAD, the index, the working tree and the object database are untouched, check refuses, and recover removes the journal as never armed
+ok   SIGKILL at journal-unarmed of the journal's publication: the journal holds backup, journal.json, new, HEAD, the index, the working tree and the object database are untouched, check refuses, and recover removes the journal as never armed
+ok   SIGKILL at armed-tmp of the journal's publication: the journal holds ARMED.tmp, backup, journal.json, new, HEAD, the index, the working tree and the object database are untouched, check refuses, and recover removes the journal as never armed
+ok   recover refuses, changes nothing and keeps the journal: journal.json lacks a key
+ok   recover refuses, changes nothing and keeps the journal: HEAD is on another branch (the same commit)
+ok   back on the branch, recover restores the exact state
+ok   recover refuses, changes nothing and keeps the journal: HEAD was reset to an earlier commit
+ok   with HEAD reset back, recover restores the exact state
+ok   recover refuses, changes nothing and keeps the journal: an unrelated tracked file was edited
+ok   ... and with that taken back by hand, recover restores the exact state (an unrelated tracked file was edited)
+ok   recover refuses, changes nothing and keeps the journal: an unrelated tracked file was edited and staged with git add
+ok   ... and with that taken back by hand, recover restores the exact state (an unrelated tracked file was edited and staged with git add)
+ok   recover refuses, changes nothing and keeps the journal: an unrelated tracked file was removed
+ok   recover refuses, changes nothing and keeps the journal: the record was deleted (after the index was being installed)
+ok   recover refuses, changes nothing and keeps the journal: one replaced file was put back by hand
+ok   recover refuses, changes nothing and keeps the journal: the last replaced file was put back by hand after the record was created
+ok   a staged-only edit of an unrelated file by another process between the decision and the installation is not overwritten: the run exits 1 and says so, the other's entry stays in the index, no index.lock is left, the journal is kept; recover refuses while the entry is there and restores once it is taken back
+ok   a newly added file by another process between the decision and the installation is not overwritten: the run exits 1 and says so, the other's entry stays in the index, no index.lock is left, the journal is kept; recover refuses while the entry is there and restores once it is taken back
+ok   a `git add` by another process that lands while recover looks at the index is not overwritten: recover exits 1, restores nothing, leaves no index.lock and keeps the journal; with the entry taken back it restores the exact state
+ok   620 signals from outside (SIGINT, SIGTERM, SIGHUP, SIGQUIT) at random instants of record-release and rewrite after their handlers are installed, a second one soon after in one of nine ({'rolled back': 187, 'cancelled': 411, 'committed': 43}): no run hangs (30 s watchdog), each ends in the exact state of before (exit 4, cancelled before anything was written, or exit 5, rolled back) or in the complete state (exit 0 and the result line): never another exit status, never a traceback, never a result line with another status, never anything left in .git
+ok   160 signals within the first 90 ms of a record-release, many of them before the tool's handlers exist ({'before the handlers': 146, 'cancelled': 14}): a run that Python itself ended (whatever it printed and whatever its status) printed no line of the tool, did not exit 0, and left HEAD, the index, the working tree and every file of .git exactly as they were, with nothing left behind; every other run ended in one of the tool's three outcomes; no run hangs
+ok   a SIGTERM during the shutdown of the interpreter does not change the exit status of a record-release that committed (0)
+ok   a SIGTERM during the shutdown of the interpreter does not change the exit status of a rewrite that committed (0)
+ok   a SIGTERM during the shutdown of the interpreter does not change the exit status of a refusal (1)
+ok   ... nor that of a recover that restored (0)
+ok   a directory named like an abandoned transaction that this tool did not make: check fails and says to look at it and remove it by hand (it does not recommend --clear-abandoned, which refuses the name); recover exits 1 with the same words; once it is removed by hand, check passes
+ok   recover refuses, changes nothing and keeps the journal: the mode of a replaced file was changed after the kill
+ok   with the mode put back, recover restores the exact state
+ok   recover refuses, changes nothing and keeps the journal: an unrelated file was edited after the kill with the same size and time (core.checkStat=minimal)
+ok   with that edit taken back, recover restores the exact state
+ok   an existing record whose bytes on disk differ from HEAD and the index (plain) is not taken as recorded: refused, the three values named, nothing written (the index would still stage the other commit)
+ok   an existing record whose bytes on disk differ from HEAD and the index (assume-unchanged: git status shows nothing) is not taken as recorded: refused, the three values named, nothing written (the index would still stage the other commit)
+ok   an existing record whose bytes on disk differ from HEAD and the index (skip-worktree: git status shows nothing) is not taken as recorded: refused, the three values named, nothing written (the index would still stage the other commit)
+ok   an existing record whose bytes on disk differ from HEAD and the index (stat: git status shows nothing) is not taken as recorded: refused, the three values named, nothing written (the index would still stage the other commit)
+ok   an existing record on which HEAD, the index and the bytes on disk agree is accepted (nothing to write)
+ok   the detail of that case names what changed (planted control: index time and one new file)
+ok   an unrelated tracked file changed where git does not show it (assume-unchanged) stops record-release in the decision phase: refused, nothing written
+ok   an unrelated tracked file changed where git does not show it (skip-worktree) stops record-release in the decision phase: refused, nothing written
+ok   an unrelated tracked file changed where git does not show it (stat) stops record-release in the decision phase: refused, nothing written
+ok   --clear-abandoned refuses while docs/release-notes/v1.2.3.commit on disk is not what the index holds (plain): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while docs/release-notes/v1.2.3.commit on disk is not what the index holds (assume-unchanged: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while docs/release-notes/v1.2.3.commit on disk is not what the index holds (skip-worktree: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while docs/release-notes/v1.2.3.commit on disk is not what the index holds (stat: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while README.md on disk is not what the index holds (plain): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while README.md on disk is not what the index holds (assume-unchanged: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while README.md on disk is not what the index holds (skip-worktree: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while README.md on disk is not what the index holds (stat: git status shows nothing): exit 1, the quarantine stays, check still fails, nothing changed
+ok   --clear-abandoned refuses while a managed file's index entry has the assume-unchanged bit, even with the bytes equal
+ok   --clear-abandoned refuses while a managed file's index entry has the skip-worktree bit, even with the bytes equal
+ok   --clear-abandoned accepts a checkout whose managed files and records are the index's objects
+ok   after a killed rewrite with HEAD where it was, recover restores the exact state
+ok   after a killed rewrite and a commit of the replaced file (HEAD moved), recover refuses: the journal is kept, the committed file and the index are not touched, the way back is named
+ok   a chmod of a managed file after a kill at journal-armed (its bytes untouched) is an external change: recover refuses, keeps the journal and leaves the mode; with the mode put back it restores
+ok   a chmod of a managed file after a kill at journal-unarmed (its bytes untouched) is an external change: recover refuses, keeps the journal and leaves the mode; with the mode put back it restores
+ok   --clear-abandoned refuses while README.md has another mode than its index entry (chmod 755, the bytes equal): exit 1, the mode named, the quarantine stays, nothing changed; with the mode put back it is accepted
+ok   --clear-abandoned refuses while docs/release-notes/v1.2.3.commit has another mode than its index entry (chmod 755, the bytes equal): exit 1, the mode named, the quarantine stays, nothing changed; with the mode put back it is accepted
+ok   with core.fileMode=false the executable bit of a working file is not compared (as git does not): --clear-abandoned accepts
+ok   an unrelated tracked file whose mode was changed where git does not show it (assume-unchanged) stops record-release in the decision phase: refused, both modes named, nothing written
+ok   an existing commit record with the executable bit (untracked, holding the right commit) is not staged as 100755: refused, the mode named, nothing written; after chmod 644 the run stages it as 100644
+ok   an existing commit record with the executable bit (committed, holding the right commit) is not staged as 100755: refused, the mode named, nothing written
+ok   SIGTERM to the process group of the tool while a git child of the decision phase runs: exit 4 with its message (not a failed git command without a reason), the state of before, nothing left, and the process the git child had started is ended by the tool
+ok   SIGTERM to the process group of the tool while a git child of the commit phase runs: exit 5 with its message (not a failed git command without a reason), the state of before, nothing left, and the process the git child had started is ended by the tool
+ok   a managed file changed by another process after the journal was written and before its replacement (its bytes) is not overwritten: the run stops and rolls back (exit 1), says which file it left as it was found, the other files, the index and HEAD are as before, no journal is left
+ok   a managed file changed by another process after the journal was written and before its replacement (its mode) is not overwritten: the run stops and rolls back (exit 1), says which file it left as it was found, the other files, the index and HEAD are as before, no journal is left
+ok   ... that refusal names the index of the journal and the one this command has, says to run recover again in the environment the journal was recorded under (GIT_INDEX_FILE naming that index), and does not point to --abandon; `recover --abandon` refuses as well (exit 1): nothing moved, no quarantine
+ok   a record-release under GIT_INDEX_FILE, killed after it installed that index: recover without the variable refuses (it would act on another index), changes nothing and keeps the journal; recover with it restores the files and that index
+ok   a record-release on the repository's own index, killed, then recover under a GIT_INDEX_FILE: refused with both indexes named and `with GIT_INDEX_FILE not set` as the way out, no --abandon in it; `recover --abandon` under that variable refuses too; nothing changed by either; recover without the variable restores the exact state
+ok   a repository that was moved as a whole after the kill is recovered at its new place
+ok   a directory with the name of a quarantine and no marker: check fails, says the tool did not make it and does not recommend --clear-abandoned; --clear-abandoned refuses and removes nothing; record-release refuses; removed by hand, check passes
+ok   a directory with the name of a quarantine and a marker that is not JSON: check fails, says the tool did not make it and does not recommend --clear-abandoned; --clear-abandoned refuses and removes nothing; record-release refuses; removed by hand, check passes
+ok   a directory with the name of a quarantine and a marker of another time: check fails, says the tool did not make it and does not recommend --clear-abandoned; --clear-abandoned refuses and removes nothing; record-release refuses; removed by hand, check passes
+ok   while all that stops recover is the index.lock of another git command, `recover --abandon` refuses (exit 1), moves nothing and makes no quarantine; recover's own refusal does not recommend --abandon; once the lock is gone, recover restores the exact state
+ok   recover refuses, changes nothing and keeps the journal: a journal with the format of the version before (version 3, no name of the index)
+ok   ... and `recover --abandon` moves that one aside (exit 3): the format of the version before (version 3, no name of the index)
+ok   recover refuses, changes nothing and keeps the journal: a journal with the version number of the version before alone
+ok   ... and `recover --abandon` moves that one aside (exit 3): the version number of the version before alone
+ok   another process stages exactly the files the transaction had written (its index has the candidate's entries) before the installation: the run does not install, rolls back to the exact state of before, and says what was done to the index without contradicting itself (not installed; the index of before put in its place, and why)
+ok   tracked files whose names begin with a double quote (one with a backslash) do not stop record-release
+ok   ... and a change of such a file that git does not show is still found by its bytes
+ok   a sparse checkout that leaves a tracked file out is refused, nothing written (the tool does not take the skip-worktree bit for the file): documented as intended
+ok   a committed blob with CRLF line endings under core.autocrlf=true: refused (a false refusal, documented), the file and the line-ending conversion named, nothing written; --really-refresh is not advised
+ok   a git child that outlives SIGKILL of the tool (the decision's `git add -A` on the private index, held inside a clean filter (journal not armed)), in a process group of its own: recover, run while the child lives, exits 0 and restores HEAD, the index (bytes and time) and every file (bytes, mode, time) exactly, leaving no journal, no remains and no index.lock; when the child then finishes, all of that is still so
+ok   a git child that outlives SIGKILL of the tool (the object write `git hash-object -w` after ARMED, held just before the real git runs), in a process group of its own: recover, run while the child lives, exits 0 and restores HEAD, the index (bytes and time) and every file (bytes, mode, time) exactly, leaving no journal, no remains and no index.lock; when the child then finishes, all of that is still so
+ok   a git child that outlives SIGKILL of the tool (the refresh of the candidate index after the record was written, held just before the real git runs), in a process group of its own: recover, run while the child lives, exits 0 and restores HEAD, the index (bytes and time) and every file (bytes, mode, time) exactly, leaving no journal, no remains and no index.lock; when the child then finishes, all of that is still so
+ok   refused before any write: a managed file with the assume-unchanged bit
+ok   refused before any write: a managed file with the skip-worktree bit
+ok   refused before any write: managed files outside the sparse-checkout definition
+ok   refused before any write: a record path outside the sparse-checkout definition
+ok   refused before any write: a record path ignored through .git/info/exclude
+ok   refused before any write: a record path ignored through a committed .gitignore
+ok   refused before any write: an index.lock (another git command, or a stale lock)
+ok   refused before any write: an embedded repository, which `git add -A` stages as a gitlink
+ok   refused before any write: a mode-only change of an unrelated file
+ok   refused before any write: a mode change of a managed file
+ok   refused before any write: a staged symbolic link
+ok   a failing `git cat-file` in the decision phase is an error (exit 1), not 'absent'; nothing is written and no temporary directory is left
+ok   a failing `git ls-tree` in the decision phase is an error (exit 1), not 'absent'; nothing is written and no temporary directory is left
+ok   a failing `git check-ignore` in the decision phase is an error (exit 1), not 'absent'; nothing is written and no temporary directory is left
+ok   a TMPDIR inside the repository is no reason to refuse (nothing is put there)
+ok   a repository path with a colon, a quote and a hash sign works
+ok   a signal right after the journal directory is made leaves no journal; the next run works
+ok   SIGTERM in the decision phase: exit 4, nothing written, the private directory and the lock file gone, TMPDIR never used
+ok   SIGKILL in the decision phase leaves only the lock file and the private directory (check still passes); the next `record-release` removes both
+ok   SIGKILL in the decision phase leaves only the lock file and the private directory (check still passes); the next `recover` removes both
+ok   a signal after the commit point is only noted: the run reports and exits 0
+ok   with stdout closed, a committed run exits 0 and says so on stderr
+ok   with stdout closed, a refusal exits 1 and says so on stderr
+ok   release-pins-txn.done planted as a file: check, record-release and rewrite refuse, name it and write nothing
+ok   recover does not remove release-pins-txn.done planted as a file: it says so, names --abandon and changes nothing; --abandon moves it aside (exit 3), --clear-abandoned removes that
+ok   release-pins-txn.done planted as an empty directory: check, record-release and rewrite refuse, name it and write nothing
+ok   recover removes release-pins-txn.done when it is an empty directory; the next run works
+ok   release-pins-txn.done planted as a directory with a file and no marker: check, record-release and rewrite refuse, name it and write nothing
+ok   recover does not remove release-pins-txn.done planted as a directory with a file and no marker: it says so, names --abandon and changes nothing; --abandon moves it aside (exit 3), --clear-abandoned removes that
+ok   release-pins-txn.done planted as a directory with the marker FINISHED: check, record-release and rewrite refuse, name it and write nothing
+ok   recover removes release-pins-txn.done when it is a directory with the marker FINISHED; the next run works
+ok   an I/O error in the removal of the journal after the commit point: the run exits 0 and names recover; a recover that fails the same way exits 1; the next recover removes the remains
+ok   a recover that restores everything but cannot remove the journal's remains exits 1; the next one removes them
+ok   a foreign .git/index.release-pins-txn.old is left alone by a rollback, a recover and a clean run
+ok   check writes nothing at all (every file of .git compared)
+ok   crash-state enumeration (depth 2 sampled): 975 states (SIGKILL and I/O error at each of the 124 mutating calls of record-release and the 65 of rewrite; from 7 of the 122 killed states, SIGKILL and I/O error at every call of recover; an I/O error followed by a SIGKILL in the rollback): after recover every one is exactly the state of before or the complete state of after, with no journal, lock or temporary left; none is mixed without a journal; no exit 0 without a commit
+test_release_pins: PASS (409 of 409 cases)
+docs-check paths: PASS (0 problem(s))
+docs-check tables: PASS (0 problem(s))
+docs-check status: PASS (0 problem(s))
+docs-check pins: PASS (0 problem(s))
+docs-check readme: PASS (0 problem(s))
+docs-check privacy: PASS (0 problem(s))
+make --no-print-directory lean
+cd tools && cargo build --release --locked --quiet
+rm -f build/lean.ok
+lake build
+⚠ [9136/9424] Replayed OscInt.Cusp.Implicit4
+warning: OscInt/Cusp/Implicit4.lean:131:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: OscInt/Cusp/Implicit4.lean:131:13: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:227:42: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Build completed successfully (9424 jobs).
+mkdir -p build && lake env lean Axioms.lean > build/axioms.out
+tools/target/release/audit build/axioms.out . build/audited.txt
+axiom audit: 4162 of 4162 theorems clean (permitted: propext, Classical.choice, Quot.sound)
+lake env lean StatementTypes.lean
+TYPE-OK OscInt.vanDerCorput_one : OscInt.Statements.VdC1Statement
+TYPE-OK OscInt.vanDerCorput_two : OscInt.Statements.VdC2Statement
+TYPE-OK OscInt.vanDerCorput_three : OscInt.Statements.VdC3Statement
+TYPE-OK OscInt.nonStationary : OscInt.Statements.NonStationaryStatement
+TYPE-OK OscInt.stationaryPhase : OscInt.Statements.StationaryPhaseStatement
+TYPE-OK OscInt.fold : OscInt.Statements.FoldStatement
+TYPE-OK OscInt.d4Bound : OscInt.Statements.D4BoundStatement
+TYPE-OK OscInt.d4BoundNe : OscInt.Statements.D4BoundNeStatement
+TYPE-OK OscInt.d4ConstantPos : OscInt.Statements.D4ConstantPosStatement
+TYPE-OK OscInt.d4Limit : OscInt.Statements.D4LimitStatement
+TYPE-OK OscInt.d4ConstantClosedForm : OscInt.Statements.D4ConstantClosedFormStatement
+TYPE-OK OscInt.API.ampBoundOfContDiff : OscInt.Statements.AmpBoundOfContDiffStatement
+TYPE-OK OscInt.API.d4LimitClosedForm : OscInt.Statements.D4LimitClosedFormStatement
+TYPE-OK OscInt.API.dd_iteratedFDeriv : OscInt.Statements.DdEqIteratedStatement
+TYPE-OK OscInt.API.ddd_iteratedFDeriv : OscInt.Statements.DddEqIteratedStatement
+TYPE-OK OscInt.API.hessDet_eq_det : OscInt.Statements.HessDetEqDetStatement
+TYPE-OK OscInt.API.cubicCoeffs_eq : OscInt.Statements.CubicCoeffsEqStatement
+TYPE-OK OscInt.API.disc_eq_cubic_discr : OscInt.Statements.DiscEqCubicDiscrStatement
+TYPE-OK OscInt.API.disc_ne_zero_iff_isolated : OscInt.Statements.DiscNeZeroIffIsolatedStatement
+TYPE-OK OscInt.API.foldOrNondeg_iff : OscInt.Statements.FoldOrNondegIffStatement
+TYPE-OK OscInt.API.foldOrNondeg_of_hasFDeriv : OscInt.Statements.FoldOrNondegOfHasFDerivStatement
+TYPE-OK OscInt.API.gradLower_iff : OscInt.Statements.GradLowerIffStatement
+TYPE-OK OscInt.API.ampBound_conv : OscInt.Statements.AmpBoundConvStatement
+TYPE-OK OscInt.API.nonStationaryFE : OscInt.Statements.NonStationaryFEStatement
+TYPE-OK OscInt.API.stationaryPhaseFE : OscInt.Statements.StationaryPhaseFEStatement
+TYPE-OK OscInt.API.foldFE : OscInt.Statements.FoldFEStatement
+TYPE-OK OscInt.API.d4BoundFE : OscInt.Statements.D4BoundFEStatement
+TYPE-OK OscInt.API.stationaryPhaseFamily : OscInt.Statements.StationaryPhaseFamilyStatement
+TYPE-OK OscInt.API.foldCrit : OscInt.Statements.FoldCritStatement
+TYPE-OK OscInt.API.familyCk_of_uncurry : OscInt.Statements.FamilyCkOfUncurryStatement
+TYPE-OK OscInt.API.nonStationaryLocal : OscInt.Statements.NonStationaryLocalStatement
+TYPE-OK OscInt.API.stationaryPhaseLocal : OscInt.Statements.StationaryPhaseLocalStatement
+TYPE-OK OscInt.API.foldLocal : OscInt.Statements.FoldLocalStatement
+TYPE-OK OscInt.API.d4BoundLocal : OscInt.Statements.D4BoundLocalStatement
+TYPE-OK OscInt.API.nonStationaryOn : OscInt.Statements.NonStationaryOnStatement
+TYPE-OK OscInt.API.stationaryPhaseOn : OscInt.Statements.StationaryPhaseOnStatement
+TYPE-OK OscInt.API.foldOn : OscInt.Statements.FoldOnStatement
+TYPE-OK OscInt.API.globalDecayCrit : OscInt.Statements.GlobalDecayCritStatement
+TYPE-OK OscInt.API.globalDecay : OscInt.Statements.GlobalDecayStatement
+TYPE-OK OscInt.API.globalFold : OscInt.Statements.GlobalFoldStatement
+TYPE-OK OscInt.API.globalNondeg : OscInt.Statements.GlobalNondegStatement
+TYPE-OK OscInt.API.sharpness : OscInt.Statements.SharpnessStatement
+TYPE-OK OscInt.API.torusUnfold : OscInt.Statements.TorusUnfoldStatement
+TYPE-OK OscInt.API.latticeLaplacianDecay : OscInt.Statements.LatticeLaplacianDecayStatement
+TYPE-OK OscInt.API.latticeLaplacianLimit : OscInt.Statements.LatticeLaplacianLimitStatement
+TYPE-OK OscInt.API.latticeKernel1Explicit : OscInt.Statements.LatticeKernel1ExplicitStatement
+TYPE-OK OscInt.API.latticeKernelFactor : OscInt.Statements.LatticeKernelFactorStatement
+TYPE-OK OscInt.API.latticeLaplacianExplicit : OscInt.Statements.LatticeLaplacianExplicitStatement
+TYPE-OK OscInt.API.globalDecayCritVec : OscInt.Statements.GlobalDecayCritVecStatement
+TYPE-OK OscInt.API.globalDecayVec : OscInt.Statements.GlobalDecayVecStatement
+TYPE-OK OscInt.API.globalFoldVec : OscInt.Statements.GlobalFoldVecStatement
+TYPE-OK OscInt.API.globalNondegVec : OscInt.Statements.GlobalNondegVecStatement
+TYPE-OK OscInt.API.latticeKernel1CubeRoot : OscInt.Statements.LatticeKernel1CubeRootStatement
+TYPE-OK OscInt.API.latticeLaplacianCubeRoot : OscInt.Statements.LatticeLaplacianCubeRootStatement
+TYPE-OK OscInt.API.hypercubicKernelFactor : OscInt.Statements.HypercubicKernelFactorStatement
+TYPE-OK OscInt.API.hypercubicCubeRoot : OscInt.Statements.HypercubicCubeRootStatement
+TYPE-OK OscInt.API.vdCk : OscInt.Statements.VdCkStatement
+TYPE-OK OscInt.API.cuspBoundGen : OscInt.Statements.CuspBoundGenStatement
+TYPE-OK OscInt.API.cuspBound : OscInt.Statements.CuspBoundStatement
+TYPE-OK OscInt.API.latticeSchrodingerExists : OscInt.Statements.LatticeSchrodingerExistsStatement
+TYPE-OK OscInt.API.latticeSchrodingerKernel : OscInt.Statements.LatticeSchrodingerKernelStatement
+TYPE-OK OscInt.API.latticeSchrodingerDispersive : OscInt.Statements.LatticeSchrodingerDispersiveStatement
+TYPE-OK OscInt.API.latticeSchrodingerDecay : OscInt.Statements.LatticeSchrodingerDecayStatement
+TYPE-OK OscInt.API.d4LimitUniform : OscInt.Statements.D4LimitUniformStatement
+TYPE-OK OscInt.API.d4LimitOffset : OscInt.Statements.D4LimitOffsetStatement
+TYPE-OK OscInt.API.fourierCoeffStrip : OscInt.Statements.FourierCoeffStripStatement
+TYPE-OK OscInt.API.trapezoidalRule : OscInt.Statements.TrapezoidalRuleStatement
+TYPE-OK OscInt.API.latticeKernel1LightCone : OscInt.Statements.LatticeKernel1LightConeStatement
+TYPE-OK OscInt.API.kusminLandau : OscInt.Statements.KusminLandauStatement
+TYPE-OK OscInt.API.kusminLandauTwoOverPi : OscInt.Statements.KusminLandauTwoOverPiStatement
+TYPE-OK OscInt.API.kusminLandauDeriv : OscInt.Statements.KusminLandauDerivStatement
+TYPE-OK OscInt.API.ringKernelSolves : OscInt.Statements.RingKernelStatement
+TYPE-OK OscInt.API.ringUnique : OscInt.Statements.RingUniqueStatement
+TYPE-OK OscInt.API.ringCosetSum : OscInt.Statements.RingCosetSumStatement
+TYPE-OK OscInt.API.ringFiniteSize : OscInt.Statements.RingFiniteSizeStatement
+TYPE-OK OscInt.API.chainKernelSolves : OscInt.Statements.ChainKernelStatement
+TYPE-OK OscInt.API.chainUnique : OscInt.Statements.ChainUniqueStatement
+TYPE-OK OscInt.API.chainFiniteSize : OscInt.Statements.ChainFiniteSizeStatement
+TYPE-OK OscInt.API.hadamardKernelFormula : OscInt.Statements.HadamardKernelStatement
+TYPE-OK OscInt.API.hadamardKernelBound : OscInt.Statements.HadamardKernelBoundStatement
+TYPE-OK OscInt.API.hadamardDecay : OscInt.Statements.HadamardDecayStatement
+TYPE-OK OscInt.API.hadamardDispersive : OscInt.Statements.HadamardDispersiveStatement
+TYPE-OK OscInt.API.secondDerivSharp : OscInt.Statements.SecondDerivSharpStatement
+TYPE-OK OscInt.API.secondDerivAttained : OscInt.Statements.SecondDerivAttainedStatement
+TYPE-OK OscInt.API.vdc2ProfileBound : OscInt.Statements.Vdc2ProfileBoundStatement
+TYPE-OK OscInt.API.secondDerivSevenHalves : OscInt.Statements.SecondDerivSevenHalvesStatement
+TYPE-OK OscInt.API.stationaryLeadingIdentity : OscInt.Statements.StationaryLeadingIdentityStatement
+TYPE-OK OscInt.API.stationaryLeading : OscInt.Statements.StationaryLeadingStatement
+TYPE-OK OscInt.API.stationaryLeadingSevenEighths : OscInt.Statements.StationaryLeadingSevenEighthsStatement
+TYPE-OK OscInt.API.stationaryLeadingAttained : OscInt.Statements.StationaryLeadingAttainedStatement
+TYPE-OK OscInt.API.triClassification : OscInt.Statements.TriClassificationStatement
+TYPE-OK OscInt.API.triA5Locus : OscInt.Statements.TriA5LocusStatement
+TYPE-OK OscInt.API.triA5Witness : OscInt.Statements.TriA5WitnessStatement
+TYPE-OK OscInt.API.triQuartic : OscInt.Statements.TriQuarticStatement
+TYPE-OK OscInt.API.monomialAsymptotic : OscInt.Statements.MonomialAsymptoticStatement
+TYPE-OK OscInt.API.monomialLower : OscInt.Statements.MonomialLowerStatement
+TYPE-OK OscInt.API.reducedOrderBound : OscInt.Statements.ReducedOrderBoundStatement
+TYPE-OK OscInt.API.torusLocalization : OscInt.Statements.TorusLocalizationStatement
+TYPE-OK OscInt.API.triDecayUpper : OscInt.Statements.TriDecayUpperStatement
+TYPE-OK OscInt.API.triDecayLower : OscInt.Statements.TriDecayLowerStatement
+TYPE-OK OscInt.API.splKernelCap : OscInt.Statements.SplKernelCapStatement
+TYPE-OK OscInt.API.splKernelLower : OscInt.Statements.SplKernelLowerStatement
+TYPE-OK OscInt.API.stationaryLeadingSharp : OscInt.Statements.StationaryLeadingSharpStatement
+TYPE-OK OscInt.API.stationaryLeadingSharpness : OscInt.Statements.StationaryLeadingSharpnessStatement
+TYPE-OK OscInt.API.splKernelArgmax : OscInt.Statements.SplKernelArgmaxStatement
+TYPE-OK OscInt.API.splKernelMaxValue : OscInt.Statements.SplKernelMaxValueStatement
+TYPE-OK OscInt.API.stationaryLeadingTight : OscInt.Statements.StationaryLeadingTightStatement
+TYPE-OK OscInt.API.stationaryLeadingBestConstant : OscInt.Statements.StationaryLeadingBestConstantStatement
+TYPE-OK OscInt.API.torusLocalizationC2 : OscInt.Statements.TorusLocalizationC2Statement
+TYPE-OK OscInt.API.finiteRangeExistsUnique : OscInt.Statements.FiniteRangeExistsUniqueStatement
+TYPE-OK OscInt.API.finiteRangeNorm : OscInt.Statements.FiniteRangeNormStatement
+TYPE-OK OscInt.API.finiteRangeTaylor : OscInt.Statements.FiniteRangeTaylorStatement
+TYPE-OK OscInt.API.finiteRangeKernel : OscInt.Statements.FiniteRangeKernelStatement
+TYPE-OK OscInt.API.finiteRangeEnclosure : OscInt.Statements.FiniteRangeEnclosureStatement
+TYPE-OK OscInt.API.finiteRangeSupportBound : OscInt.Statements.FiniteRangeSupportStatement
+TYPE-OK OscInt.API.finiteRangePerturbation : OscInt.Statements.FiniteRangePerturbationStatement
+TYPE-OK OscInt.API.finiteRangeRecurrence : OscInt.Statements.FiniteRangeRecurrenceStatement
+TYPE-OK OscInt.API.hopEntry : OscInt.Statements.HopEntryStatement
+TYPE-OK OscInt.API.triCrossoverUpper : OscInt.Statements.TriCrossoverUpperStatement
+TYPE-OK OscInt.API.splitWalk : OscInt.Statements.SplitWalkStatement
+TYPE-OK OscInt.API.splitGaussWalk : OscInt.Statements.SplitGaussWalkStatement
+TYPE-OK OscInt.API.splitMoment : OscInt.Statements.SplitMomentStatement
+TYPE-OK OscInt.API.chebCoeffIdentity : OscInt.Statements.ChebCoeffStatement
+TYPE-OK OscInt.API.chebScalarBound : OscInt.Statements.ChebScalarStatement
+TYPE-OK OscInt.API.chebContraction : OscInt.Statements.ChebContractionStatement
+TYPE-OK OscInt.API.chebPropagation : OscInt.Statements.ChebPropagationStatement
+TYPE-OK OscInt.API.chebHalfDepth : OscInt.Statements.ChebHalfDepthStatement
+TYPE-OK OscInt.API.chebRecurrence : OscInt.Statements.ChebRecurrenceStatement
+TYPE-OK OscInt.API.hopChebModulus : OscInt.Statements.HopChebModulusStatement
+TYPE-OK OscInt.API.coneWeighted : OscInt.Statements.ConeWeightedStatement
+TYPE-OK OscInt.API.coneTail : OscInt.Statements.ConeTailStatement
+TYPE-OK OscInt.API.coneAmplitude : OscInt.Statements.ConeAmplitudeStatement
+TYPE-OK OscInt.API.coneExp : OscInt.Statements.ConeExpStatement
+TYPE-OK OscInt.API.hopTail : OscInt.Statements.HopTailStatement
+TYPE-OK OscInt.API.simEntryTwo : OscInt.Statements.SimEntryTwoStatement
+TYPE-OK OscInt.API.simEntryEight : OscInt.Statements.SimEntryEightStatement
+TYPE-OK OscInt.API.userSimOne : OscInt.Statements.UserSimOneStatement
+TYPE-OK OscInt.API.sparseTail : OscInt.Statements.SparseTailStatement
+TYPE-OK OscInt.API.sparseBox : OscInt.Statements.SparseBoxStatement
+TYPE-OK OscInt.API.sparseEntry : OscInt.Statements.SparseEntryStatement
+TYPE-OK OscInt.API.sparseRead : OscInt.Statements.SparseReadStatement
+lake env lean MathlibNames.lean > /dev/null
+lake env lean GammaFree.lean
+GAMMA-FREE CONTROL Real.Gamma_pos_of_pos rejected as expected (33 forbidden constant(s))
+GAMMA-FREE CONTROL gammaProofControl rejected as expected (33 forbidden constant(s))
+GAMMA-FREE OK OscInt.Statements.D4ConstantPosStatement (33099 constants in the closure)
+GAMMA-FREE OK OscInt.d4ConstantPos (43612 constants in the closure)
+GAMMA-FREE OK OscInt.d4Limit (53780 constants in the closure)
+GAMMA-FREE OK OscInt.d4BoundNe (51302 constants in the closure)
+touch build/lean.ok
+make --no-print-directory entry-point
+tools/check_entry_point.sh --self-test && tools/check_entry_point.sh
+ok   self-test: nested-module detector flags OscInt.A (has OscInt.A.B) and nothing else
+entry-point self-test: PASS (the planted name is reported, nothing else)
+entry-point: PASS (282 names from stamps/statements.json, all visible under import OscInt.API)
+lake env lean -DautoImplicit=false examples/consumer/ConsumerFormula.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerLocal.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerLocalChecks.lean
+lake env lean -DautoImplicit=false examples/api/Snippets.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerLattice.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerGlobalChecks.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerLatticeExplicit.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerVector.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerPhotonLattice.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerColdPlasma.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerPhaseMixing.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerWhistler.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerLatticeSchrodinger.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerD4Uniform.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerPeriodicAnalytic.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerKusminLandau.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerFiniteRing.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerHadamardWalk.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerSecondDerivSharp.lean
+lake env lean -DautoImplicit=false examples/consumer/ConsumerStationaryLeading.lean
+make[1]: Leaving directory '/workspace/private/osc'
+push-gate: PASS
+Thu Dec 31 10:21:19 UTC 2026
+
+real	32m12.915s
+user	22m18.152s
+sys	8m31.734s

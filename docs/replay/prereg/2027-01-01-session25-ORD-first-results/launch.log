@@ -1,0 +1,45 @@
+7de80f906bb6618b544da1904031d7ee89883cf0 ae9dce616d12dfb9b9a95f0a5a7450bc415391f7 96641c938d0377798b71d6c546aa5cfa15e3ee2d
+replay-preflight: free 9.2 GB; build/ holds 2.3 GB of a 6.0 GB footprint (measured: docs/replay/2026-11-16-session13-PA-KL-partial.txt); needed 8.7 GB including a 5 GB margin: OK
+Pinned dependencies verified, no Lean family process at preflight
+OK   V1 PREREG-HASHES.txt and the registration directory agree exactly  17 files; changed []; listed but missing []; present but unlisted []; not a regular file []; malformed lines []; listed twice []
+OK   V2 the registration holds every file of the method and the reference log  not listed: []
+OK   V3 the running verify_reg.py is the registration's own copy  /workspace/private/orders25/reg/verify_reg.py
+OK   V4 three RFC 3161 tokens verify over PREREG-HASHES.txt against the pinned roots  failed: []
+REGISTRATION ALL OK: 4 of 4
+Fri Jan  1 06:48:05 UTC 2027
+Fri Jan  1 18:13:36 UTC 2027
+7de80f906bb6618b544da1904031d7ee89883cf0 ae9dce616d12dfb9b9a95f0a5a7450bc415391f7 96641c938d0377798b71d6c546aa5cfa15e3ee2d
+{
+ "start": "2027-01-01T06:48:06Z",
+ "end": "2027-01-01T18:12:54Z",
+ "start_epoch": 1798786086.058,
+ "end_epoch": 1798827174.374,
+ "wall_seconds": 41088.3,
+ "exit_status": 0,
+ "rusage_children": {
+  "utime_s": 8827.5,
+  "stime_s": 6093.8,
+  "maxrss_kb": 7729152,
+  "majflt": 502717,
+  "inblock": 241090128,
+  "oublock": 21771560,
+  "nvcsw": 12013677,
+  "nivcsw": 682485
+ },
+ "head_after": "7de80f906bb6618b544da1904031d7ee89883cf0",
+ "tree_after": "ae9dce616d12dfb9b9a95f0a5a7450bc415391f7",
+ "worktree_after": {
+  "entries": 6233,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "tree_on_disk": "ae9dce616d12dfb9b9a95f0a5a7450bc415391f7"
+ },
+ "status_porcelain_after": "",
+ "build_skipped_after": [],
+ "disk_free_after": 3762933760,
+ "watcher_exit": 0
+}finished
+
+real	685m30.848s
+user	0m8.004s
+sys	0m19.808s

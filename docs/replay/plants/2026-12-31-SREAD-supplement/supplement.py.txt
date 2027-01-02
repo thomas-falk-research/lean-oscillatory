@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Thomas Falk III <research@thomas-falk-research.com>
+# SPDX-License-Identifier: Apache-2.0
+"""Post-review semantic controls. Run from the repository root."""
+from fractions import Fraction as Q
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import subprocess
+import sys
+
+if not __debug__:
+    raise SystemExit("Assertions required")
+print(sys.version)
+print(subprocess.check_output(["lake","env","lean","--version"],text=True).strip())
+def predicate(stem,name):
+    path = Path("OscInt/Statements",stem+".lean")
+    print(path,sha256(path.read_bytes()).hexdigest())
+    s = path.read_text()
+    return s[s.index("def "+name+" "):].split("\n\n")[0]
+fits = predicate("SparseSeries","SparseFits")
+read = predicate("SparseReading","SparseReading")
+U = 10**6
+v = -Q(200001,U)
+assert Q(40000,U) <= v*v <= Q(40001,U)
+assert abs(v+Q(200000,U)) > Q(1,2*U)
+assert Q(249860,U) <= Q(2999,10000)**2+Q(3999,10000)**2
+assert Q(2999,10000)**2+Q(4001,10000)**2 <= Q(250021,U)
+assert Q(250021,U) < Q(3001,10000)**2+Q(4001,10000)**2 <= 1
+assert Q(499,1000)**2 < Q(249002,U) == Q(499,1000)**2+Q(1,U)
+assert Q(501,1000)**2+Q(1,U) == Q(251002,U)
+source = "import OscInt.Statements.SparseReading\nopen OscInt.Statements\n"
+for name,body,old,new,args in [
+    ("RightEstimate",read,"((q.1 : ℝ) + (q.2 : ℝ)) / (2 * sparseScale p)",
+     "(q.2 : ℝ) / sparseScale p","2 (-200001,-200000) (-200001/1000000)"),
+    ("NoRealAbs",fits,"(|C.re| + r) ^ 2","(C.re + r) ^ 2",
+     "2 (-300100,-299900) (399900,400100) (249860,250021) ⟨-3/10,2/5⟩ (1/10000)"),
+    ("NoRealFloor",fits,"(max 0 (|C.re| - r)) ^ 2","(|C.re| - r) ^ 2",
+     "2 (-1000,1000) (499000,501000) (249002,251002) ⟨0,1/2⟩ (1/1000)"),
+    ("NoImagFloor",fits,"(max 0 (|C.im| - r)) ^ 2","(|C.im| - r) ^ 2",
+     "2 (499000,501000) (-1000,1000) (249002,251002) ⟨1/2,0⟩ (1/1000)")]:
+    assert body.count(old)==1
+    target = body.split()[1]
+    source += body.replace(old,new).replace("def "+target+" ","def "+name+" ")+"\n"
+    good,bad = (target,name) if body==read else (name,target)
+    source += f"theorem distinguishes{name} : {good} {args} ∧ ¬ {bad} {args} := by\n"
+    source += f"  norm_num [{name}, {target}, "
+    source += ("SparseContains, sparseScale]\n" if body==read else
+               "SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg]\n")
+    source += f"#print axioms distinguishes{name}\n"
+print(source,flush=True)
+with TemporaryDirectory() as tmp:
+    p = Path(tmp,"Controls.lean")
+    p.write_text(source)
+    proc = subprocess.run(["lake","env","lean","-DautoImplicit=false",str(p)],text=True,
+                          stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    print(proc.stdout.replace(str(p),"Controls.lean"),end="")
+    print("exit",proc.returncode)
+    assert proc.returncode==0 and "sorryAx" not in proc.stdout

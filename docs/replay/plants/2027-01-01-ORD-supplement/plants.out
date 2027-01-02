@@ -1,0 +1,41 @@
+eec94a920e94a2089327bc7fbe182d247b4539e6053e1dcb52a3ef19a5a19a49 OscInt/Statements/SparseOrders.lean
+12440c4291fb967a19066df1251deabcd61604fef88e656d6100c3def6a3debb OscInt/Front/SparseOrdersSanity.lean
+a07d10761db540f7f18dc4bf2f914b9db4c3389e7a5d944325cff83cbba4032b OscInt/Front/SparseOrdersControls.lean
+CPython 3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+INDEX w=(2,-1), signed key -4, absolute row gives 0
+SUM w=(1,-1) has displacement -1, not 1, exact contribution zero
+PAIR j=p=1 exact -1/200, wrong sign 1/200, wrong denominator -1/600
+PERIOD at P=6 first numerators (2,-1), conjugation gives (-2,-1). P=2 gives (0,-2)
+baseline change '' to '' in first occurrence
+baseline exit 0
+mixed change '∑ i, t i * w i' to '∑ i, |t i| * w i' in first occurrence
+Plant.lean:390:2: error: Tactic `decide` proved that the proposition
+  (-7 ≠ 0 ∧
+      ∀ (i j : Fin 2),
+        ∑ a, ![fun x => -2, fun x => -1] i a * cols j a + ![3, -2] i * ![-1, 2] j = if i = j then -7 else 0) ∧
+    orderKey ![-1, 2] ![2, -1] = -4 ∧
+      orderRows cols (fun x => 1) ![-1, 2] ![fun x => -2, fun x => -1] ![3, -2] (-7) 4 = [![2, -1], ![-1, 1]]
+is false
+mixed exit 1
+Rejected at mixed_key with independent counterexample above
+gap change 'then ∏ j, A w j else 0' to 'then ∏ j, A w j else 1' in first occurrence
+Plant.lean:394:25: error: Expected type must not contain metavariables
+  ¬?m.22
+gap exit 1
+Rejected at infeasible_term with independent counterexample above
+sign change '(-1 : ℝ) ^ j' to '(1 : ℝ) ^ j' in first occurrence
+Plant.lean:402:82: error: unsolved goals
+⊢ False
+sign exit 1
+Rejected at direct_term with independent counterexample above
+denominator change '((p+j).factorial : ℝ)' to '((p+2*j).factorial : ℝ)' in first occurrence
+Plant.lean:402:82: error: unsolved goals
+⊢ False
+denominator exit 1
+Rejected at direct_term with independent counterexample above
+conjugate change '(hopApply d S h)^[j]' to '(hopApply d S (fun z => star (h z)))^[j]' in first occurrence
+Plant.lean:420:74: error: unsolved goals
+⊢ False
+conjugate exit 1
+Rejected at directed with independent counterexample above

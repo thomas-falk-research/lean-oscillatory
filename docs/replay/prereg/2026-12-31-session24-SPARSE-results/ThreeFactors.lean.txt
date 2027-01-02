@@ -1,0 +1,41 @@
+/-
+Copyright (c) 2026 Thomas Falk III. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Thomas Falk III
+SPDX-License-Identifier: Apache-2.0
+-/
+
+import OscInt
+
+/-! A third nontrivial factor distinguishes the general exponent from a fixed square. -/
+
+open OscInt.Statements
+noncomputable section
+namespace ThreeFactors
+
+def f (k : ℤ) : ℂ := if k = 0 then 1 else 0
+def A (_ : ℤ) (_ : Fin 3) : ℂ := 1
+def B (_ : ℤ) (_ : Fin 3) : ℂ := 101/100
+
+theorem window : SparseWindow 3 0 300 {0} f A B := by
+  have h : ‖(1 : ℂ) - 101/100‖ ≤ (3:ℝ)/300 := by
+    rw [show (1 : ℂ) - 101/100 = ((-1/100 : ℝ) : ℂ) by push_cast; ring]
+    rw [Complex.norm_real, Real.norm_eq_abs]
+    norm_num
+  simp [SparseWindow, f, A, B, h]
+
+theorem exterior : SparseExterior 0 0 f := by
+  refine ⟨le_rfl, by norm_num, ?_⟩
+  intro k hk
+  have hn : k ≠ 0 := fun he => by simp [he] at hk
+  simp [f, hn]
+
+theorem squareFails :
+    (201 : ℝ) / 10000 < ‖(∑' k, f k) - ∑ k ∈ ({0} : Finset ℤ), ∏ j, B k j‖ := by
+  simp [f, B]
+  norm_num [Complex.norm_def, Complex.normSq_apply]
+
+#print axioms window
+#print axioms exterior
+#print axioms squareFails
+end ThreeFactors

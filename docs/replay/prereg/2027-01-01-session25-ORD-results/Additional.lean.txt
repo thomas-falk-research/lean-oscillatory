@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 Thomas Falk III. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+SPDX-License-Identifier: Apache-2.0
+-/
+
+import OscInt
+
+/-! Further consumer checks of the ORD hypotheses, kept separate from the frozen sanity layer. -/
+namespace OrdConsumer
+
+open OscInt.Statements OscInt.API OscInt.API.SparseOrdersSanity
+
+noncomputable def varied (w : Fin 2 → ℤ) (j : Fin 3) : ℂ :=
+  if j = (if orderKey key w < 0 then 2 else 0) then
+    if (orderKey key w).natAbs = 1 then 1/10 else 0
+  else if j = 1 then Complex.I else -1
+
+theorem variable_exterior :
+    OrderBounds cols (fun _ => 1) key 0 (1/10) 100 varied varied := by
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
+  intro w _
+  refine ⟨?_, by intros; norm_num, ?_⟩
+  · intro j
+    unfold varied
+    split_ifs <;> norm_num [norm_div]
+  · intro _
+    refine ⟨if orderKey key w < 0 then 2 else 0, ?_⟩
+    simp only [varied, ite_true]
+    split
+    · next he => rw [he]; norm_num [norm_div]
+    · rw [norm_zero]; positivity
+
+theorem no_fixed_factor :
+    ¬ ∃ j, ∀ w, orderMatches cols (fun _ => 1) w → (orderKey key w).natAbs = 1 →
+      ‖varied w j‖ ≤ 1/10 := by
+  rintro ⟨j,h⟩
+  have a := h ![2,-1] (by unfold orderMatches; decide) (by decide)
+  have b := h ![-1,1] (by unfold orderMatches; decide) (by decide)
+  fin_cases j
+  · norm_num [varied, show orderKey key ![2,-1] = -1 by decide] at a
+  · norm_num [varied, show orderKey key ![2,-1] = -1 by decide] at a
+  · norm_num [varied, show orderKey key ![-1,1] = 1 by decide] at b
+
+theorem two_sided : ‖∑' w, orderTerm cols (fun _ => 1) varied w‖ ≤ 4/19 := by
+  have h := (orderSum _ _ _ _ _ _ _ _ _ _ _ _ _ inverse_ok variable_exterior).2
+  rw [show orderRows cols (fun _ => 1) key inv rhs (-2) 0 = [] by decide] at h
+  norm_num at h
+  exact h
+
+theorem distinct_ticks :
+    ¬ PairTicks ⟨1/2,1/4⟩ 1 1 9 ⟨-1/4,1/2⟩ ∧
+    ¬ PairTicks ⟨1/2,1/4⟩ 1 1 8 ⟨-1/4,3/4⟩ ∧
+      PairTicks ⟨1/2,1/4⟩ 1 1 8 ⟨-3/16,3/8⟩ := by
+  norm_num [PairTicks, pairPartial, pairOmitted, pairPower, pairStep, Complex.normSq_apply,
+    Complex.mul_re, Complex.mul_im, Nat.factorial]
+
+theorem nonzero_prefix :
+    (hopApply 1 jumps complexHop)^[3] (periodImpulse ![6] ![2]) ![3] = ⟨15,30⟩ ∧
+    (hopApply 1 jumps complexHop)^[3] (siteDelta 1 ![2]) ![3] = ⟨15,30⟩ := by
+  have hw : PeriodWindow jumps ![6] ![1] ![2] ![3] 3 := by
+    constructor
+    · intro z hz i
+      simp only [jumps, Finset.mem_insert, Finset.mem_singleton] at hz
+      rcases hz with rfl | rfl <;> fin_cases i <;> decide
+    · intro i
+      fin_cases i
+      decide
+  have hm : |(0 : ℝ)| * hopMass 1 jumps complexHop < (3 : ℕ) + (2 : ℝ) := by norm_num
+  have h := (orderPeriod _ _ _ _ _ _ _ _ 3 complex_data hw hm).1 3 (by decide)
+  rw [h, and_self]
+  have ha (x : Fin 1 → ℤ) : x = ![2] ↔ x 0 = 2 := by
+    constructor
+    · rintro rfl; rfl
+    · intro hx; funext i; fin_cases i; exact hx
+  norm_num [Function.iterate_succ_apply', hopApply, jumps, Finset.sum_pair (show
+    (![1] : Fin 1 → ℤ) ≠ ![-1] by decide), complexHop, siteDelta, ha,
+    Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+
+#print axioms variable_exterior
+#print axioms no_fixed_factor
+#print axioms two_sided
+#print axioms distinct_ticks
+#print axioms nonzero_prefix
+
+end OrdConsumer

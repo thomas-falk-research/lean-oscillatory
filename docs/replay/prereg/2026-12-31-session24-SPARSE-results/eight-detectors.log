@@ -1,0 +1,33 @@
+Thu Dec 31 10:01:39 UTC 2026
+Free degree 2 numerator agrees, independent bounds within all three intervals
+three altered intervals and reversed-time reading disjoint
+hopping, time, ticks and numerator alterations detected
+Plane degree 2 numerator agrees, independent bounds within all three intervals
+Vol degree 3 numerator agrees, independent bounds within all three intervals
+Empty degree 0 numerator agrees, independent bounds within all three intervals
+TimeZero degree 0 numerator agrees, independent bounds within all three intervals
+Cross degree 5 numerator agrees, independent bounds within all three intervals
+Chain degree 8 numerator agrees, independent bounds within all three intervals
+Reverse degree 9 numerator agrees, independent bounds within all three intervals
+EIGHT CASES OK
+Free {'imag': [999, 1001], 'probability': [1, 2], 'real': [500, 501], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Plane {'imag': [0, 1], 'probability': [0, 1], 'real': [0, 1], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Vol {'imag': [-2001, -2000], 'probability': [4, 5], 'real': [-999, -998], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Empty {'imag': [0, 0], 'probability': [0, 0], 'real': [0, 0], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+TimeZero {'imag': [0, 0], 'probability': [1000000, 1000000], 'real': [1000000, 1000000], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Cross {'imag': [-39969, -39968], 'probability': [1597, 1598], 'real': [-1, 1], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Chain {'imag': [188111, 188112], 'probability': [47551, 47552], 'real': [110297, 110298], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Reverse {'imag': [-201105, -201104], 'probability': [47551, 47552], 'real': [-84311, -84310], 'scale': 1000000} 'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+Rejected wrongR ⊢ False
+Rejected wrongI ⊢ False
+Rejected wrongP ⊢ False
+Rejected wrongTime could not unify the conclusion
+Rejected wrongNum is false
+Rejected wrongConjugate coeff (-z) = star (coeff z)
+is false
+ALL LAB CHECKS PASS
+Thu Dec 31 10:09:27 UTC 2026
+
+real	7m47.425s
+user	6m5.614s
+sys	1m22.954s

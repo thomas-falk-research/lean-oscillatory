@@ -535,3 +535,22 @@ model, one time and one site, followed by exact arithmetic and outward rounding.
 `u(t, y + n) = e^{i t h₀} (i t p)ⁿ Σ_k (−|p|² t²)^k/(k! (k + n)!)`, is the continuous-time quantum walk on the line
 (batch SIM above) with a gauge phase `p/|p|` and an on-site shift `h₀`; it is recalled, not re-read, and is not
 proved in the repository. Nothing is claimed as new.
+
+## Batch SPARSE
+
+The source is the sparse-series experiment of PR 41 and its mathematical description in
+`experiments/ring-lab/`. The tail uses factorial comparison with a geometric series and the
+product error follows by telescoping. The endpoint arithmetic is elementary interval arithmetic.
+The independent test reuses OSCINT's HOP-E. No novelty in these estimates is claimed. Checking a
+particular detector value leaves the cost and correctness of the sparse algorithm separate.
+
+## Batch ORD
+
+Scaled left inverses and checking the residual are elementary linear algebra.
+The signed pair series is the classical integer-order Bessel expansion
+([DLMF 10.2.2](https://dlmf.nist.gov/10.2.E2)) with the directed phase
+kept in a common complex factor. The error estimate uses the alternating
+series test. Agreement of short walks on a periodic lattice follows from
+the absence of other reachable images. The comparisons here concern the
+explicit conventions of the ring-lab experiment. No new special function,
+asymptotic formula or general speed advantage is claimed.

@@ -1,0 +1,11 @@
+Fri Jan  1 18:21:28 UTC 2027
+'OrdConsumer.variable_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrdConsumer.no_fixed_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrdConsumer.two_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrdConsumer.distinct_ticks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrdConsumer.nonzero_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fri Jan  1 18:21:57 UTC 2027
+
+real	0m29.119s
+user	0m20.472s
+sys	0m8.535s

@@ -162,3 +162,11 @@ elab "#assert_type_is " thm:ident stmt:ident : command => do
 #assert_type_is OscInt.API.simEntryTwo OscInt.Statements.SimEntryTwoStatement
 #assert_type_is OscInt.API.simEntryEight OscInt.Statements.SimEntryEightStatement
 #assert_type_is OscInt.API.userSimOne OscInt.Statements.UserSimOneStatement
+#assert_type_is OscInt.API.sparseTail OscInt.Statements.SparseTailStatement
+#assert_type_is OscInt.API.sparseBox OscInt.Statements.SparseBoxStatement
+#assert_type_is OscInt.API.sparseEntry OscInt.Statements.SparseEntryStatement
+#assert_type_is OscInt.API.sparseRead OscInt.Statements.SparseReadStatement
+#assert_type_is OscInt.API.orderIndex OscInt.Statements.OrderIndexStatement
+#assert_type_is OscInt.API.orderSum OscInt.Statements.OrderSumStatement
+#assert_type_is OscInt.API.orderPair OscInt.Statements.OrderPairStatement
+#assert_type_is OscInt.API.orderPeriod OscInt.Statements.OrderPeriodStatement

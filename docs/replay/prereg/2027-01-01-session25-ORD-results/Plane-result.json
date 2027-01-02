@@ -1,0 +1,1 @@
+{"format":"sparse-series-experiment/1","output":{"imag":[0,1],"probability":[0,1],"real":[0,1],"scale":1000000},"plan":{"cutoff":0,"free":null,"orders":[[1,1]],"tail_ticks":0},"request":{"convention":"physical","detector":[-1,1],"diagonal":"1/3","digits":2,"domain":"infinite-Z^d","pairs":[[[1,0],-1,"1/2"],[[0,1],"1/3","1/5"]],"source":[-2,0],"time":"1/1000"}}

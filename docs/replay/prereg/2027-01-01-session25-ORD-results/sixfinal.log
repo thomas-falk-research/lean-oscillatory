@@ -1,0 +1,13 @@
+Fri Jan  1 04:17:55 UTC 2027
+'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SparseDetector.device' depends on axioms: [propext, Classical.choice, Quot.sound]
+/workspace/private/orders25/work/Five.lean:81:6: error: Tactic `decide` proved that the proposition
+  2 * ![2] ((fun i => i) ⟨0, ⋯⟩) + (detector ((fun i => i) ⟨0, ⋯⟩) - source ((fun i => i) ⟨0, ⋯⟩)).natAbs <
+    ![5] ((fun i => i) ⟨0, ⋯⟩)
+is false
+'SparseDetector.device' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+Fri Jan  1 04:18:37 UTC 2027
+
+real	0m42.599s
+user	0m33.961s
+sys	0m8.958s

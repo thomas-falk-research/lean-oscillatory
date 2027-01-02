@@ -1,0 +1,22 @@
+Fri Jan  1 18:22:03 UTC 2027
+all 216 times, 72 blocks match reference forms
+full audit includes all pinned API names
+ok 15 minute window at 08:26:04.999, accepted=False
+ok 15 minute window at 08:26:05, accepted=True
+ok 15 minute window at 08:26:05.001, accepted=True
+ok 15 minute window at 08:41:05, accepted=True
+ok 15 minute window at 08:41:05.000001, accepted=False
+ok 15 minute window at 08:41:05.1234567, accepted=False
+ok strict launch bound at 08:26:58
+ok strict launch bound at 08:26:58.023
+ok strict launch bound at 08:26:58.999999
+ok invalid stamp rejected 08:26:58.
+ok invalid stamp rejected 08:26:58.1234567
+ok invalid stamp rejected 08:26:58.1x
+ok subject timestamp forms and windows, 216 tokens
+replay-preflight: free 9.1 GB; build/ holds 2.3 GB of a 6.0 GB footprint (measured: docs/replay/2026-11-16-session13-PA-KL-partial.txt); needed 8.7 GB including a 5 GB margin: OK
+Fri Jan  1 18:22:11 UTC 2027
+
+real	0m8.927s
+user	0m5.409s
+sys	0m4.453s

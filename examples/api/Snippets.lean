@@ -555,4 +555,36 @@ example : SimEntryEightStatement := OscInt.API.simEntryEight
 
 example : UserSimOneStatement := OscInt.API.userSimOne
 
+/-! ### SPARSE-TAIL: A one-free-order complex series is summable and its sparse product approximation has a two-sided factorial tail plus the accumulated factor error. -/
+
+example : SparseTailStatement := OscInt.API.sparseTail
+
+/-! ### SPARSE-BOX: For any amplitude of modulus at most one, verified tick endpoints around an approximate complex centre enclose both components and the probability with the requested widths. -/
+
+example : SparseBoxStatement := OscInt.API.sparseBox
+
+/-! ### SPARSE-ENTRY: A proposed sparse output passing the independent Gaussian Taylor test encloses the real part, imaginary part and probability of the unique infinite-lattice solution at signed time. -/
+
+example : SparseEntryStatement := OscInt.API.sparseEntry
+
+/-! ### SPARSE-READ: Supersedes SparseBoxStatement. Checked intervals and midpoint error bars for the real part, imaginary part and squared modulus of any compatible amplitude. -/
+
+example : SparseReadStatement := OscInt.API.sparseRead
+
+/-! ### ORD-INDEX: Exact fibers, complete window enumeration and strict key order. -/
+
+example : OrderIndexStatement := OscInt.API.orderIndex
+
+/-! ### ORD-SUM: The sum over all integer tuples is approximated by the certified list. -/
+
+example : OrderSumStatement := OscInt.API.orderSum
+
+/-! ### ORD-PAIR: Signed pair recurrence, absolute summability, alternating remainder and rounding. -/
+
+example : OrderPairStatement := OscInt.API.orderPair
+
+/-! ### ORD-PERIOD: No image through degree N and a full series comparison with the infinite impulse. -/
+
+example : OrderPeriodStatement := OscInt.API.orderPeriod
+
 end OscIntSnippets

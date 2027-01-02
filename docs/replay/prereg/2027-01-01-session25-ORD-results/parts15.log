@@ -1,0 +1,76 @@
+Fri Jan  1 04:06:24 UTC 2027
+✔ [9063/9063] Built OscInt.Front.SparseOrdersFiber (7.0s)
+Build completed successfully (9063 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 382 file(s), 0 violations, 4206 theorem declaration(s)
+'OscInt.SparseOrdersAux.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseOrdersAux.fiberFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker OscInt.Front.SparseOrdersFiber accepted, exit 0
+[codex/oscint-sparse-certification ce8b2b7] Prove ORD O1 Fiber and check the module, guard and axiom dependencies
+ 1 file changed, 44 insertions(+)
+ create mode 100644 OscInt/Front/SparseOrdersFiber.lean
+ce8b2b7cf19f9c7f7959abb196a5b0e8286aefc5
+Fri Jan  1 04:07:06 UTC 2027
+Fri Jan  1 04:07:06 UTC 2027
+✔ [9063/9063] Built OscInt.Front.SparseOrdersScan (7.4s)
+Build completed successfully (9063 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 383 file(s), 0 violations, 4210 theorem declaration(s)
+'OscInt.SparseOrdersAux.scan_eq' depends on axioms: [propext]
+'OscInt.SparseOrdersAux.scan_mem' depends on axioms: [propext, Quot.sound]
+'OscInt.SparseOrdersAux.scan_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseOrdersAux.scanFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker OscInt.Front.SparseOrdersScan accepted, exit 0
+[codex/oscint-sparse-certification 135d96d] Prove ORD O2 Scan and check the module, guard and axiom dependencies
+ 1 file changed, 62 insertions(+)
+ create mode 100644 OscInt/Front/SparseOrdersScan.lean
+135d96d48dc6b9d669c2c1b83b775d265154ed84
+Fri Jan  1 04:07:42 UTC 2027
+Fri Jan  1 04:07:42 UTC 2027
+✔ [9063/9063] Built OscInt.Front.SparseOrdersTransfer (6.7s)
+Build completed successfully (9063 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 384 file(s), 0 violations, 4211 theorem declaration(s)
+'OscInt.SparseOrdersAux.transferFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker OscInt.Front.SparseOrdersTransfer accepted, exit 0
+[codex/oscint-sparse-certification e367bd0] Prove ORD O3 Transfer and check the module, guard and axiom dependencies
+ 1 file changed, 49 insertions(+)
+ create mode 100644 OscInt/Front/SparseOrdersTransfer.lean
+e367bd014fdacaf859f15a3ef197f07736830f75
+Fri Jan  1 04:08:21 UTC 2027
+Fri Jan  1 04:08:21 UTC 2027
+✔ [9063/9063] Built OscInt.Front.SparseOrdersWindow (6.9s)
+Build completed successfully (9063 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 385 file(s), 0 violations, 4213 theorem declaration(s)
+'OscInt.SparseOrdersAux.product_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseOrdersAux.windowFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker OscInt.Front.SparseOrdersWindow accepted, exit 0
+[codex/oscint-sparse-certification 3b79a18] Prove ORD O4 Window and check the module, guard and axiom dependencies
+ 1 file changed, 47 insertions(+)
+ create mode 100644 OscInt/Front/SparseOrdersWindow.lean
+3b79a1890103f8fba6f65598c6518f10b07ee09f
+Fri Jan  1 04:09:00 UTC 2027
+Fri Jan  1 04:09:00 UTC 2027
+✔ [9067/9067] Built OscInt.Front.SparseOrdersSeries (8.1s)
+Build completed successfully (9067 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 386 file(s), 0 violations, 4216 theorem declaration(s)
+'OscInt.SparseOrdersAux.term_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseOrdersAux.term_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseOrdersAux.seriesFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+leanchecker OscInt.Front.SparseOrdersSeries accepted, exit 0
+[codex/oscint-sparse-certification 68679a5] Prove ORD O5 Series and check the module, guard and axiom dependencies
+ 1 file changed, 44 insertions(+)
+ create mode 100644 OscInt/Front/SparseOrdersSeries.lean
+68679a5cabcff726f044d265847ffb36f689fdf9
+Fri Jan  1 04:09:38 UTC 2027
+
+real	3m13.991s
+user	2m7.377s
+sys	1m32.043s

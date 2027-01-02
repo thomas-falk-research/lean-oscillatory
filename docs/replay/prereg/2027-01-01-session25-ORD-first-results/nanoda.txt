@@ -1,0 +1,5 @@
+Checked 79091 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+
+[exit status success: true]

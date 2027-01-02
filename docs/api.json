@@ -3378,6 +3378,193 @@
    ],
    "snippet": "example : UserSimOneStatement := OscInt.API.userSimOne",
    "status": "see docs/STATUS.md (row USER-SIM-1)"
+  },
+  {
+   "label": "SPARSE-TAIL",
+   "name": "OscInt.Statements.SparseTailStatement",
+   "proved_by": "OscInt.API.sparseTail",
+   "summary": "A one-free-order complex series is summable and its sparse product approximation has a two-sided factorial tail plus the accumulated factor error.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "da1fcb9b0c568028607bb72671fa6002946666120fa7ed0d1148aaded83f59cc",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseTailStatement : Prop :=\n  ∀ (m N : ℕ) (g x : ℝ) (S : Finset ℤ) (f : ℤ → ℂ) (A B : ℤ → Fin m → ℂ),\n    SparseWindow m N g S f A B → SparseExterior N x f →\n    Summable f ∧\n      ‖(∑' k, f k) - ∑ k ∈ S, ∏ j, B k j‖ ≤\n        2 * x ^ (N + 1) / (((N + 1).factorial : ℝ) * (1 - x / ((N : ℝ) + 2))) +\n          (S.card : ℝ) * ((1 + 3 / g) ^ m - 1)",
+   "hypotheses": [
+    "Finite retained subset S of [−N,N], exact zero at gaps, products of m factors bounded by one on S, each factor error ≤ 3/g with g > 0.",
+    "On both tails bound the term of order k by x^|k|/|k|! with 0 ≤ x < N+2."
+   ],
+   "conclusion": "Absolute summability in ℂ and an error bound for the finite sum of approximate products. The decomposition and factor estimates are hypotheses.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + card(S) ((1+3/g)^m−1)",
+   "uniform_over": "arbitrary signed index sets in the window and arbitrary finite factor count",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX"
+   ],
+   "snippet": "example : SparseTailStatement := OscInt.API.sparseTail",
+   "status": "see docs/STATUS.md (row SPARSE-TAIL)"
+  },
+  {
+   "label": "SPARSE-BOX",
+   "name": "OscInt.Statements.SparseBoxStatement",
+   "proved_by": "OscInt.API.sparseBox",
+   "summary": "For any amplitude of modulus at most one, verified tick endpoints around an approximate complex centre enclose both components and the probability with the requested widths.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "f21633ae7b4f4f0e5d8f19bd9d96e83ce3cf9696824fa5116cccbe891e937cf1",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseBoxStatement : Prop :=\n  ∀ (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ), SparseFits p R I P C r →\n    ∀ w : ℂ, ‖w‖ ≤ 1 → |w.re - C.re| ≤ r → |w.im - C.im| ≤ r →\n      SparseContains p R w.re ∧ SparseContains p I w.im ∧ SparseContains p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "Precision p from 1 to 18. SparseFits checks integer endpoints at scale 10^(p+4) against a centre and nonnegative radius.",
+    "The amplitude has modulus at most one and each coordinate differs from the centre by at most the radius."
+   ],
+   "conclusion": "Each of the three decoded intervals contains its observable, including the squared modulus.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "every complex amplitude meeting the bounds",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-ENTRY"
+   ],
+   "snippet": "example : SparseBoxStatement := OscInt.API.sparseBox",
+   "status": "see docs/STATUS.md (row SPARSE-BOX)"
+  },
+  {
+   "label": "SPARSE-ENTRY",
+   "name": "OscInt.Statements.SparseEntryStatement",
+   "proved_by": "OscInt.API.sparseEntry",
+   "summary": "A proposed sparse output passing the independent Gaussian Taylor test encloses the real part, imaginary part and probability of the unique infinite-lattice solution at signed time.",
+   "file": "OscInt/Statements/SparseSeries.lean",
+   "commitment": "972bf69d944336afa48ccece5e91bcf1052d62dcca25e8e9860cfecfaea4c71f",
+   "stamp": "stamps/20261231T064217Z-3cc34d185806",
+   "lean_statement": "def SparseEntryStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (c : (Fin d → ℤ) → GaussianInt)\n    (D : ℕ), 0 < D → (∀ z ∈ S, h z = GaussianInt.toComplex (c z) / (D : ℂ)) →\n    IsHermitianHopping d S h → ∀ (a : ℤ) (b : ℕ), 0 < b →\n    ∀ (y x : Fin d → ℤ) (N p : ℕ) (R I P : ℤ × ℤ),\n      SparseFits p R I P\n        (GaussianInt.toComplex (gaussTaylorNum d S c D a b y N x) /\n          (((b * D : ℕ) : ℂ) ^ N * (N.factorial : ℂ)))\n        (hopRadius (gaussMass d S c D) ((a : ℝ) / (b : ℝ)) N) →\n      (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧\n      ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n        let w := u ((a : ℝ) / (b : ℝ)) x\n        SparseContains p R w.re ∧ SparseContains p I w.im ∧ SparseContains p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "Finite Hermitian hopping represented by Gaussian integers over a positive common denominator. Delta source, rational signed time and a detector on the infinite lattice.",
+    "SparseFits holds for the Gaussian Taylor centre and HOP-E radius at the chosen degree."
+   ],
+   "conclusion": "Existence and uniqueness for u′ = iHu and inclusion of detector real part, imaginary part and squared modulus for every solution. Checks individual endpoints independently of the producer.",
+   "rate": "full width ≤ 10^(−p) after rounding",
+   "uniform_over": "all finite dimensions, degrees, source and detector sites",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-BOX",
+    "USER-SIM-1"
+   ],
+   "snippet": "example : SparseEntryStatement := OscInt.API.sparseEntry",
+   "status": "see docs/STATUS.md (row SPARSE-ENTRY)"
+  },
+  {
+   "label": "SPARSE-READ",
+   "name": "OscInt.Statements.SparseReadStatement",
+   "proved_by": "OscInt.API.sparseRead",
+   "summary": "Supersedes SparseBoxStatement. Checked intervals and midpoint error bars for the real part, imaginary part and squared modulus of any compatible amplitude.",
+   "file": "OscInt/Statements/SparseReading.lean",
+   "commitment": "d0046fe971e226366df546d82d7ec419aa56784f71569b7a411920b9df8f0446",
+   "stamp": "stamps/20261231T082605Z-b743353cd9e2",
+   "lean_statement": "def SparseReadStatement : Prop :=\n  ∀ (p : ℕ) (R I P : ℤ × ℤ) (C : ℂ) (r : ℝ), SparseFits p R I P C r →\n    ∀ w : ℂ, SparseNear C r w →\n      SparseReading p R w.re ∧ SparseReading p I w.im ∧ SparseReading p P (‖w‖ ^ 2)",
+   "hypotheses": [
+    "SparseFits checks three tick intervals at precision 1 through 18. SparseNear checks a unit-disk amplitude against both coordinate bounds."
+   ],
+   "conclusion": "Both coordinates and the squared modulus lie within the stated intervals. Midpoint error is at most the exact half width. Supersedes SPARSE-BOX.",
+   "rate": "full width ≤ 10^(−p) and absolute midpoint error ≤ 1/(2·10^p)",
+   "uniform_over": "all compatible amplitudes",
+   "smoothness": "—",
+   "see_also": [
+    "SPARSE-BOX",
+    "SPARSE-ENTRY"
+   ],
+   "snippet": "example : SparseReadStatement := OscInt.API.sparseRead",
+   "status": "see docs/STATUS.md (row SPARSE-READ)"
+  },
+  {
+   "label": "ORD-INDEX",
+   "name": "OscInt.Statements.OrderIndexStatement",
+   "proved_by": "OscInt.API.orderIndex",
+   "summary": "Exact fibers, complete window enumeration and strict key order.",
+   "file": "OscInt/Statements/SparseOrders.lean",
+   "commitment": "af2468d13613c1217cc68e6244392909b6769c09979be5196f5702f891faa99c",
+   "stamp": "stamps/20270101T030558Z-fea92d219d9c",
+   "lean_statement": "def OrderIndexStatement : Prop :=\n  ∀ (d m : ℕ) (Z : Fin m → Fin d → ℤ) (r : Fin d → ℤ) (t : Fin m → ℤ)\n    (L : Fin m → Fin d → ℤ) (b : Fin m → ℤ) (D : ℤ) (N : ℕ),\n    OrderInverse Z t L b D →\n    (∀ k w, orderMatches Z r w ∧ orderKey t w = k ↔\n      orderAccept Z r t L b D k = true ∧ orderCandidate r L b D k = w) ∧\n    (∀ w, w ∈ orderRows Z r t L b D N ↔ orderMatches Z r w ∧ (orderKey t w).natAbs ≤ N) ∧\n    (orderRows Z r t L b D N).Pairwise (fun u v => orderKey t u < orderKey t v)",
+   "hypotheses": [
+    "Integer columns Z and observable row t. Supply L, b and nonzero signed D with LZ+b t=D I."
+   ],
+   "conclusion": "All keys are checked against every equation. The list includes each feasible tuple in the closed window exactly once, ordered by key.",
+   "rate": "2N+1 keys before filtering",
+   "uniform_over": "any dimensions and displacement",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet": "example : OrderIndexStatement := OscInt.API.orderIndex",
+   "status": "see docs/STATUS.md (row ORD-INDEX)"
+  },
+  {
+   "label": "ORD-SUM",
+   "name": "OscInt.Statements.OrderSumStatement",
+   "proved_by": "OscInt.API.orderSum",
+   "summary": "The sum over all integer tuples is approximated by the certified list.",
+   "file": "OscInt/Statements/SparseOrders.lean",
+   "commitment": "76af0034108a7de0c2ed31d20319ad69228ea2ae562d0cc697d0e4e577695656",
+   "stamp": "stamps/20270101T030558Z-fea92d219d9c",
+   "lean_statement": "def OrderSumStatement : Prop :=\n  ∀ (d m : ℕ) (Z : Fin m → Fin d → ℤ) (r : Fin d → ℤ) (t : Fin m → ℤ)\n    (L : Fin m → Fin d → ℤ) (b : Fin m → ℤ) (D : ℤ) (N : ℕ) (x g : ℝ)\n    (A B : (Fin m → ℤ) → Fin (m+1) → ℂ),\n    OrderInverse Z t L b D → OrderBounds Z r t N x g A B →\n    let rows := orderRows Z r t L b D N\n    Summable (orderTerm Z r A) ∧\n      ‖(∑' w, orderTerm Z r A w) - (rows.map (fun w => ∏ j, B w j)).sum‖ ≤\n        2 * x ^ (N+1) / (((N+1).factorial : ℝ) * (1 - x / ((N : ℝ) + 2))) +\n          (rows.length : ℝ) * ((1 + 3 / g) ^ (m+1) - 1)",
+   "hypotheses": [
+    "ORD-INDEX witness. On feasible tuples, m+1 unit-bounded factors. Inside the window require factor errors at most 3/g for g positive.",
+    "Outside require one factor at most x^|k|/|k|! in modulus for 0 ≤ x < N+2 and key k."
+   ],
+   "conclusion": "Absolute summability over all tuples and an error bound for approximate products on the computed list. The factorization is separate.",
+   "rate": "2x^(N+1)/((N+1)! (1−x/(N+2))) + length ((1+3/g)^(m+1)−1)",
+   "uniform_over": "all integer tuples",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-INDEX",
+    "ORD-PAIR",
+    "SPARSE-TAIL"
+   ],
+   "snippet": "example : OrderSumStatement := OscInt.API.orderSum",
+   "status": "see docs/STATUS.md (row ORD-SUM)"
+  },
+  {
+   "label": "ORD-PAIR",
+   "name": "OscInt.Statements.OrderPairStatement",
+   "proved_by": "OscInt.API.orderPair",
+   "summary": "Signed pair recurrence, absolute summability, alternating remainder and rounding.",
+   "file": "OscInt/Statements/SparseOrders.lean",
+   "commitment": "041c5a78de630c858510e766cd9ab4d4d678ef44c2de0043a0f4e98fe81f1ce2",
+   "stamp": "stamps/20270101T030558Z-fea92d219d9c",
+   "lean_statement": "def OrderPairStatement : Prop :=\n  ∀ (z : ℂ) (k : ℤ) (K : ℕ),\n    let f := pairTerm k.natAbs (Complex.normSq z)\n    let exactValue := pairPower z k * ((∑' j, f j : ℝ) : ℂ)\n    (∀ j, pairStep k.natAbs (Complex.normSq z) j = f j) ∧ Summable f ∧\n    (PairDecreasing z k K →\n      ‖exactValue - pairPartial z k K‖ ≤ ‖pairOmitted z k K‖ ∧\n      ∀ (g : ℝ) (B : ℂ), PairTicks z k K g B → ‖exactValue - B‖ ≤ 3 / g)",
+   "hypotheses": [
+    "Complex scaled hop z and integer order k. For the remainder require |z|² ≤ (K+1)(|k|+K+1).",
+    "For the rounded bound require positive g, omitted coordinate mass at most 1/g and each rounding error at most 1/g."
+   ],
+   "conclusion": "Exact real recurrence and absolute convergence. The complex remainder is bounded by the first omitted term under the ratio condition.",
+   "rate": "3/g after rounding",
+   "uniform_over": "both directions, including zero order and K=0",
+   "smoothness": "—",
+   "see_also": [
+    "ORD-SUM"
+   ],
+   "snippet": "example : OrderPairStatement := OscInt.API.orderPair",
+   "status": "see docs/STATUS.md (row ORD-PAIR)"
+  },
+  {
+   "label": "ORD-PERIOD",
+   "name": "OscInt.Statements.OrderPeriodStatement",
+   "proved_by": "OscInt.API.orderPeriod",
+   "summary": "No image through degree N and a full series comparison with the infinite impulse.",
+   "file": "OscInt/Statements/SparseOrders.lean",
+   "commitment": "dadbf606ae714b4c7390150d076987566cbfe1f74ebec4e769adba920725f389",
+   "stamp": "stamps/20270101T030558Z-fea92d219d9c",
+   "lean_statement": "def OrderPeriodStatement : Prop :=\n  ∀ (d : ℕ) (S : Finset (Fin d → ℤ)) (h : (Fin d → ℤ) → ℂ) (P R : Fin d → ℕ)\n    (y x : Fin d → ℤ) (t : ℝ) (N : ℕ),\n    IsHermitianHopping d S h → PeriodWindow S P R y x N → |t| * hopMass d S h < (N : ℝ) + 2 →\n    (∀ j ≤ N, (hopApply d S h)^[j] (periodImpulse P y) x =\n      (hopApply d S h)^[j] (siteDelta d y) x) ∧\n    Summable (periodTerm S h P y x t) ∧\n    (∃! u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u) ∧\n    ∀ u : ℝ → LatticeL2 d, IsFiniteRangeSolution d S h (lp.single 2 y 1) u →\n      let X := |t| * hopMass d S h\n      ‖u t x - ∑' j, periodTerm S h P y x t j‖ ≤\n        hopRadius (hopMass d S h) t N +\n          X ^ (N+1) / (((N+1).factorial : ℝ) * (1 - X / ((N : ℝ) + 2)))",
+   "hypotheses": [
+    "Finite Hermitian stencil, coordinate radii R, displacement r, periods P > NR+|r| in each coordinate and X = |t| times hop mass below N+2."
+   ],
+   "conclusion": "Matching walk powers through degree N, summable lifted series, unique infinite solution and detector comparison.",
+   "rate": "X^(N+1)/(N+1)! times (1 + 1/(1−X/(N+2)))",
+   "uniform_over": "arbitrary dimensions, signed time and rectangular periods",
+   "smoothness": "—",
+   "see_also": [
+    "HOP-E",
+    "SPARSE-ENTRY"
+   ],
+   "snippet": "example : OrderPeriodStatement := OscInt.API.orderPeriod",
+   "status": "see docs/STATUS.md (row ORD-PERIOD)"
   }
  ]
 }

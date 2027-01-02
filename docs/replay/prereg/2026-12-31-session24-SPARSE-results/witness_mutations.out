@@ -1,0 +1,13 @@
+Thu Dec 31 22:03:05 UTC 2026
+positive 0 OK
+sign 1 FAILED (failures=2)
+source 1 FAILED (failures=1)
+detector 1 FAILED (failures=1)
+numerator 1 FAILED (failures=1)
+mass 1 FAILED (failures=1)
+five template changes rejected
+Thu Dec 31 22:03:07 UTC 2026
+
+real	0m2.593s
+user	0m2.119s
+sys	0m0.484s

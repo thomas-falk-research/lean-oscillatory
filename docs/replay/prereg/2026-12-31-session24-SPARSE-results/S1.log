@@ -1,0 +1,12 @@
+Thu Dec 31 09:35:28 UTC 2026
+✔ [9067/9067] Built OscInt.Front.SparseSeriesExterior (10s)
+Build completed successfully (9067 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 372 file(s), 0 violations, 4153 theorem declaration(s)
+auditing 3 declarations
+'OscInt.SparseSeriesAux.oneSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseSeriesAux.removePrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.SparseSeriesAux.exteriorFacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+per-module leanchecker accepted OscInt.Front.SparseSeriesExterior
+Thu Dec 31 09:36:20 UTC 2026

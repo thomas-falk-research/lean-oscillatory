@@ -1,0 +1,9 @@
+{'stages': 9, 'modules': 388, 'type_ok': 145, 'type_ok_from_statements_json': 145, 'commit_lines': 145, 'comparator_pairs': 40, 'comparator_files': 40, 'stamp_dirs': 72, 'axioms_permitted': 3, 'kernels': 6}
+40 145
+all targets match
+push-gate: 46 changed path(s) against origin/codex/oscint-sparse-certification
+Fri Jan  1 06:13:22 UTC 2027
+
+real	0m0.159s
+user	0m0.077s
+sys	0m0.087s

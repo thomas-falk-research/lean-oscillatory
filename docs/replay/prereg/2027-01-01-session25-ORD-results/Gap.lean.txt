@@ -1,0 +1,170 @@
+import OscInt
+
+/-! Literal order and pair witnesses. Check all inputs against the intended model.
+The time-zero convention removes all active hopping pairs. The conditional estimate takes
+factor bounds. Only a reading theorem discharges them on this instance. -/
+
+namespace SparseOrdersWitness
+open OscInt.Statements
+
+def source : Fin 1 → ℤ := ![-2]
+def detector : Fin 1 → ℤ := ![-1]
+def displacement : Fin 1 → ℤ := detector - source
+def columns : Fin 2 → Fin 1 → ℤ := ![![2], ![4]]
+def key : Fin 2 → ℤ := ![0, 1]
+def weights : Fin 2 → Fin 1 → ℤ := ![![1], ![0]]
+def b : Fin 2 → ℤ := ![-4, 2]
+def D : ℤ := 2
+def N : ℕ := 1
+def rows : List (Fin 2 → ℤ) := []
+def physical : Bool := true
+noncomputable def signedTime : ℝ := if physical then -(1/1000) else (1/1000)
+
+theorem geometry : displacement = (![1] : Fin 1 → ℤ) ∧
+    OrderInverse columns key weights b D := by
+  unfold OrderInverse
+  decide
+
+set_option maxHeartbeats 3000000 in
+theorem rowEquality : orderRows columns displacement key weights b D N = rows := by
+  decide
+
+theorem complete :
+    (∀ w, w ∈ rows ↔ orderMatches columns displacement w ∧ (orderKey key w).natAbs ≤ N) ∧
+    rows.Pairwise (fun u v => orderKey key u < orderKey key v) := by
+  rw [← rowEquality]
+  exact (OscInt.API.orderIndex _ _ _ _ _ _ _ _ _ geometry.2).2
+
+theorem budget : 2 * ((1/1000) : ℝ) ^ (N+1) /
+    (((N+1).factorial : ℝ) * (1 - (1/1000) / ((N : ℝ) + 2))) ≤ 10003334445 / 10000000000000000 := by
+  norm_num [N, Nat.factorial]
+
+theorem estimate (A B : (Fin 2 → ℤ) → Fin (2+1) → ℂ)
+    (h : OrderBounds columns displacement key N (1/1000) 10000000000000000 A B) :
+    Summable (orderTerm columns displacement A) ∧
+    ‖(∑' w, orderTerm columns displacement A w) - (rows.map (fun w => ∏ j, B w j)).sum‖ ≤
+      10003334445 / 10000000000000000 + (rows.length : ℝ) * ((1 + 3 / 10000000000000000) ^ (2+1) - 1) := by
+  obtain ⟨hs, err⟩ := OscInt.API.orderSum _ _ _ _ _ _ _ _ _ _ _ _ _ geometry.2 h
+  rw [rowEquality] at err
+  exact ⟨hs, err.trans (add_le_add budget le_rfl)⟩
+
+#print axioms complete
+#print axioms estimate
+
+noncomputable def z0 : ℂ := ⟨-1/1000, 0/1000⟩
+
+theorem scale0 : z0 = (signedTime : ℂ) * (⟨(1/1), (0/1)⟩ : ℂ) := by
+  norm_num [z0, signedTime, physical, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+
+noncomputable def z1 : ℂ := ⟨1/1000, 0/1000⟩
+
+theorem scale1 : z1 = (signedTime : ℂ) * (⟨(-1/1), (0/1)⟩ : ℂ) := by
+  norm_num [z1, signedTime, physical, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+
+noncomputable def value (z : ℂ) (k : ℤ) : ℂ :=
+  pairPower z k * ((∑' j, pairTerm k.natAbs (Complex.normSq z) j : ℝ) : ℂ)
+
+theorem decay (z : ℂ) (x : ℝ) (hz : ‖z‖ ≤ x) (hx : x ≤ 1)
+    (hs : Complex.normSq z ≤ 1) (k : ℤ) :
+    ‖value z k‖ ≤ x^k.natAbs / (k.natAbs.factorial : ℝ) ∧ ‖value z k‖ ≤ 1 := by
+  have hd : PairDecreasing z k 0 := by
+    unfold PairDecreasing
+    exact hs.trans (by simp)
+  have h := ((OscInt.API.orderPair z k 0).2.2 hd).1
+  have hm : ‖if k < 0 then star z else z‖ = ‖z‖ := by split <;> simp
+  have hp : (0 : ℝ) < k.natAbs.factorial := by positivity
+  simp only [pairPartial, Finset.sum_range_zero, Complex.ofReal_zero, mul_zero, sub_zero,
+    pairOmitted, pairStep, norm_mul, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (one_div_pos.mpr hp)] at h
+  have hpow : ‖pairPower z k‖ ≤ x^k.natAbs := by
+    rw [pairPower, norm_pow, norm_mul, Complex.norm_I, one_mul, hm]
+    exact pow_le_pow_left₀ (norm_nonneg _) hz _
+  have h1 : ‖value z k‖ ≤ x^k.natAbs / (k.natAbs.factorial : ℝ) := by
+    rw [value, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    rw [mul_one_div] at h
+    exact h.trans (div_le_div_of_nonneg_right hpow hp.le)
+  refine ⟨h1, h1.trans ((div_le_one hp).mpr ?_)⟩
+  exact (pow_le_one₀ ((norm_nonneg _).trans hz) hx).trans (by exact_mod_cast Nat.factorial_pos _)
+
+theorem small0 (k : ℤ) :
+    ‖value z0 k‖ ≤ ((1/1000) : ℝ)^k.natAbs / (k.natAbs.factorial : ℝ) ∧
+    ‖value z0 k‖ ≤ 1 := by
+  apply decay
+  · exact (Complex.norm_le_abs_re_add_abs_im _).trans (by norm_num [z0])
+  · norm_num
+  · norm_num [z0, Complex.normSq_apply]
+
+theorem small1 (k : ℤ) :
+    ‖value z1 k‖ ≤ ((1/1000) : ℝ)^k.natAbs / (k.natAbs.factorial : ℝ) ∧
+    ‖value z1 k‖ ≤ 1 := by
+  apply decay
+  · exact (Complex.norm_le_abs_re_add_abs_im _).trans (by norm_num [z1])
+  · norm_num
+  · norm_num [z1, Complex.normSq_apply]
+
+noncomputable def theta : ℝ := signedTime * (1/3)
+noncomputable def phase : ℂ := Complex.exp ((theta : ℂ) * Complex.I)
+noncomputable def rot : ℂ := ⟨9999999444444449/10000000000000000, -3333333271605/10000000000000000⟩
+
+set_option maxHeartbeats 5000000 in
+theorem rotation : ‖phase - rot‖ ≤ 3 / 10000000000000000 := by
+  have he := Complex.exp_bound' (x := (theta : ℂ) * Complex.I) (n := 5) (by
+    norm_num [norm_mul, theta, signedTime, physical])
+  refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans
+    ((add_le_add he (Complex.norm_le_abs_re_add_abs_im _)).trans ?_)
+  norm_num [rot, theta, signedTime, physical, norm_mul, Finset.sum_range_succ, Nat.factorial,
+    Complex.mul_re, Complex.mul_im, Complex.div_re, Complex.div_im, Complex.normSq_apply, pow_succ]
+
+noncomputable def A (w : Fin 2 → ℤ) : Fin (2+1) → ℂ :=
+  ![value z0 (w 0), value z1 (w 1), phase]
+noncomputable def B (_w : Fin 2 → ℤ) : Fin (2+1) → ℂ :=
+  ![0, 0, rot]
+
+set_option maxHeartbeats 6000000 in
+theorem verified : OrderBounds columns displacement key N (1/1000) 10000000000000000 A B := by
+  refine ⟨by norm_num, by norm_num, by norm_num [N], ?_⟩
+  intro w hw
+  refine ⟨?_, ?_, ?_⟩
+  · intro j
+    fin_cases j
+    · exact (small0 (w 0)).2
+    · exact (small1 (w 1)).2
+    · exact le_of_eq (Complex.norm_exp_ofReal_mul_I theta)
+  · intro hn j
+    have member := (complete.1 w).mpr ⟨hw, hn⟩
+    simp [rows] at member
+  · intro _
+    refine ⟨1, ?_⟩
+    have hk : orderKey key w = w 1 := by simp [orderKey, key, Fin.sum_univ_succ]
+    rw [hk]
+    exact (small1 _).1
+
+noncomputable def center : ℂ := ⟨0/1000000000000000000000000000000000000000000000000, 0/1000000000000000000000000000000000000000000000000⟩
+noncomputable def radius : ℝ := 1000333444500000000000000000000000000000000/1000000000000000000000000000000000000000000000000
+noncomputable def series : ℂ := ∑' w, orderTerm columns displacement A w
+
+set_option maxHeartbeats 12000000 in
+theorem actualCenter : (rows.map (fun w => ∏ j, B w j)).sum = center := by
+  norm_num [rows, B, rot, center, Fin.prod_univ_succ, Complex.ext_iff, Complex.mul_re, Complex.mul_im]
+
+theorem proximity : SparseNear center radius series := by
+  have h := (estimate A B verified).2
+  rw [actualCenter] at h
+  have hr : ‖series - center‖ ≤ radius := h.trans (by norm_num [radius, rows])
+  refine ⟨?_, (Complex.abs_re_le_norm (series - center)).trans hr,
+    (Complex.abs_im_le_norm (series - center)).trans hr⟩
+  exact (norm_le_norm_sub_add series center).trans ((add_le_add hr
+    (Complex.norm_le_abs_re_add_abs_im center)).trans (by norm_num [radius, center]))
+
+set_option maxHeartbeats 3000000 in
+theorem reading :
+    Summable (orderTerm columns displacement A) ∧
+    SparseReading 2 (-2, 2) series.re ∧ SparseReading 2 (-2, 2) series.im ∧
+    SparseReading 2 (0, 1) (‖series‖ ^ 2) := by
+  refine ⟨(estimate A B verified).1, OscInt.API.sparseRead _ _ _ _ _ _ ?_ series proximity⟩
+  norm_num [SparseFits, SparseCover, SparseSpan, sparseScale, center, radius, min_def, max_def,
+    abs_eq_max_neg]
+
+#print axioms reading
+
+end SparseOrdersWitness

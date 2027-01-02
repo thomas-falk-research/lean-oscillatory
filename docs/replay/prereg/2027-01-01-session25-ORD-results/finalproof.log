@@ -1,0 +1,185 @@
+Fri Jan  1 04:12:07 UTC 2027
+⚠ [9141/9436] Replayed OscInt.Cusp.Implicit4
+warning: OscInt/Cusp/Implicit4.lean:131:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: OscInt/Cusp/Implicit4.lean:131:13: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:227:42: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [9433/9436] Built OscInt.Front.SparseOrdersFinal (6.8s)
+✔ [9434/9436] Built OscInt.API (5.4s)
+✔ [9435/9436] Built OscInt (4.9s)
+Build completed successfully (9436 jobs).
+cd tools && cargo build --release --locked --quiet
+tools/target/release/guard .
+guard: ok: 390 file(s), 0 violations, 4229 theorem declaration(s)
+TYPE-OK OscInt.vanDerCorput_one : OscInt.Statements.VdC1Statement
+TYPE-OK OscInt.vanDerCorput_two : OscInt.Statements.VdC2Statement
+TYPE-OK OscInt.vanDerCorput_three : OscInt.Statements.VdC3Statement
+TYPE-OK OscInt.nonStationary : OscInt.Statements.NonStationaryStatement
+TYPE-OK OscInt.stationaryPhase : OscInt.Statements.StationaryPhaseStatement
+TYPE-OK OscInt.fold : OscInt.Statements.FoldStatement
+TYPE-OK OscInt.d4Bound : OscInt.Statements.D4BoundStatement
+TYPE-OK OscInt.d4BoundNe : OscInt.Statements.D4BoundNeStatement
+TYPE-OK OscInt.d4ConstantPos : OscInt.Statements.D4ConstantPosStatement
+TYPE-OK OscInt.d4Limit : OscInt.Statements.D4LimitStatement
+TYPE-OK OscInt.d4ConstantClosedForm : OscInt.Statements.D4ConstantClosedFormStatement
+TYPE-OK OscInt.API.ampBoundOfContDiff : OscInt.Statements.AmpBoundOfContDiffStatement
+TYPE-OK OscInt.API.d4LimitClosedForm : OscInt.Statements.D4LimitClosedFormStatement
+TYPE-OK OscInt.API.dd_iteratedFDeriv : OscInt.Statements.DdEqIteratedStatement
+TYPE-OK OscInt.API.ddd_iteratedFDeriv : OscInt.Statements.DddEqIteratedStatement
+TYPE-OK OscInt.API.hessDet_eq_det : OscInt.Statements.HessDetEqDetStatement
+TYPE-OK OscInt.API.cubicCoeffs_eq : OscInt.Statements.CubicCoeffsEqStatement
+TYPE-OK OscInt.API.disc_eq_cubic_discr : OscInt.Statements.DiscEqCubicDiscrStatement
+TYPE-OK OscInt.API.disc_ne_zero_iff_isolated : OscInt.Statements.DiscNeZeroIffIsolatedStatement
+TYPE-OK OscInt.API.foldOrNondeg_iff : OscInt.Statements.FoldOrNondegIffStatement
+TYPE-OK OscInt.API.foldOrNondeg_of_hasFDeriv : OscInt.Statements.FoldOrNondegOfHasFDerivStatement
+TYPE-OK OscInt.API.gradLower_iff : OscInt.Statements.GradLowerIffStatement
+TYPE-OK OscInt.API.ampBound_conv : OscInt.Statements.AmpBoundConvStatement
+TYPE-OK OscInt.API.nonStationaryFE : OscInt.Statements.NonStationaryFEStatement
+TYPE-OK OscInt.API.stationaryPhaseFE : OscInt.Statements.StationaryPhaseFEStatement
+TYPE-OK OscInt.API.foldFE : OscInt.Statements.FoldFEStatement
+TYPE-OK OscInt.API.d4BoundFE : OscInt.Statements.D4BoundFEStatement
+TYPE-OK OscInt.API.stationaryPhaseFamily : OscInt.Statements.StationaryPhaseFamilyStatement
+TYPE-OK OscInt.API.foldCrit : OscInt.Statements.FoldCritStatement
+TYPE-OK OscInt.API.familyCk_of_uncurry : OscInt.Statements.FamilyCkOfUncurryStatement
+TYPE-OK OscInt.API.nonStationaryLocal : OscInt.Statements.NonStationaryLocalStatement
+TYPE-OK OscInt.API.stationaryPhaseLocal : OscInt.Statements.StationaryPhaseLocalStatement
+TYPE-OK OscInt.API.foldLocal : OscInt.Statements.FoldLocalStatement
+TYPE-OK OscInt.API.d4BoundLocal : OscInt.Statements.D4BoundLocalStatement
+TYPE-OK OscInt.API.nonStationaryOn : OscInt.Statements.NonStationaryOnStatement
+TYPE-OK OscInt.API.stationaryPhaseOn : OscInt.Statements.StationaryPhaseOnStatement
+TYPE-OK OscInt.API.foldOn : OscInt.Statements.FoldOnStatement
+TYPE-OK OscInt.API.globalDecayCrit : OscInt.Statements.GlobalDecayCritStatement
+TYPE-OK OscInt.API.globalDecay : OscInt.Statements.GlobalDecayStatement
+TYPE-OK OscInt.API.globalFold : OscInt.Statements.GlobalFoldStatement
+TYPE-OK OscInt.API.globalNondeg : OscInt.Statements.GlobalNondegStatement
+TYPE-OK OscInt.API.sharpness : OscInt.Statements.SharpnessStatement
+TYPE-OK OscInt.API.torusUnfold : OscInt.Statements.TorusUnfoldStatement
+TYPE-OK OscInt.API.latticeLaplacianDecay : OscInt.Statements.LatticeLaplacianDecayStatement
+TYPE-OK OscInt.API.latticeLaplacianLimit : OscInt.Statements.LatticeLaplacianLimitStatement
+TYPE-OK OscInt.API.latticeKernel1Explicit : OscInt.Statements.LatticeKernel1ExplicitStatement
+TYPE-OK OscInt.API.latticeKernelFactor : OscInt.Statements.LatticeKernelFactorStatement
+TYPE-OK OscInt.API.latticeLaplacianExplicit : OscInt.Statements.LatticeLaplacianExplicitStatement
+TYPE-OK OscInt.API.globalDecayCritVec : OscInt.Statements.GlobalDecayCritVecStatement
+TYPE-OK OscInt.API.globalDecayVec : OscInt.Statements.GlobalDecayVecStatement
+TYPE-OK OscInt.API.globalFoldVec : OscInt.Statements.GlobalFoldVecStatement
+TYPE-OK OscInt.API.globalNondegVec : OscInt.Statements.GlobalNondegVecStatement
+TYPE-OK OscInt.API.latticeKernel1CubeRoot : OscInt.Statements.LatticeKernel1CubeRootStatement
+TYPE-OK OscInt.API.latticeLaplacianCubeRoot : OscInt.Statements.LatticeLaplacianCubeRootStatement
+TYPE-OK OscInt.API.hypercubicKernelFactor : OscInt.Statements.HypercubicKernelFactorStatement
+TYPE-OK OscInt.API.hypercubicCubeRoot : OscInt.Statements.HypercubicCubeRootStatement
+TYPE-OK OscInt.API.vdCk : OscInt.Statements.VdCkStatement
+TYPE-OK OscInt.API.cuspBoundGen : OscInt.Statements.CuspBoundGenStatement
+TYPE-OK OscInt.API.cuspBound : OscInt.Statements.CuspBoundStatement
+TYPE-OK OscInt.API.latticeSchrodingerExists : OscInt.Statements.LatticeSchrodingerExistsStatement
+TYPE-OK OscInt.API.latticeSchrodingerKernel : OscInt.Statements.LatticeSchrodingerKernelStatement
+TYPE-OK OscInt.API.latticeSchrodingerDispersive : OscInt.Statements.LatticeSchrodingerDispersiveStatement
+TYPE-OK OscInt.API.latticeSchrodingerDecay : OscInt.Statements.LatticeSchrodingerDecayStatement
+TYPE-OK OscInt.API.d4LimitUniform : OscInt.Statements.D4LimitUniformStatement
+TYPE-OK OscInt.API.d4LimitOffset : OscInt.Statements.D4LimitOffsetStatement
+TYPE-OK OscInt.API.fourierCoeffStrip : OscInt.Statements.FourierCoeffStripStatement
+TYPE-OK OscInt.API.trapezoidalRule : OscInt.Statements.TrapezoidalRuleStatement
+TYPE-OK OscInt.API.latticeKernel1LightCone : OscInt.Statements.LatticeKernel1LightConeStatement
+TYPE-OK OscInt.API.kusminLandau : OscInt.Statements.KusminLandauStatement
+TYPE-OK OscInt.API.kusminLandauTwoOverPi : OscInt.Statements.KusminLandauTwoOverPiStatement
+TYPE-OK OscInt.API.kusminLandauDeriv : OscInt.Statements.KusminLandauDerivStatement
+TYPE-OK OscInt.API.ringKernelSolves : OscInt.Statements.RingKernelStatement
+TYPE-OK OscInt.API.ringUnique : OscInt.Statements.RingUniqueStatement
+TYPE-OK OscInt.API.ringCosetSum : OscInt.Statements.RingCosetSumStatement
+TYPE-OK OscInt.API.ringFiniteSize : OscInt.Statements.RingFiniteSizeStatement
+TYPE-OK OscInt.API.chainKernelSolves : OscInt.Statements.ChainKernelStatement
+TYPE-OK OscInt.API.chainUnique : OscInt.Statements.ChainUniqueStatement
+TYPE-OK OscInt.API.chainFiniteSize : OscInt.Statements.ChainFiniteSizeStatement
+TYPE-OK OscInt.API.hadamardKernelFormula : OscInt.Statements.HadamardKernelStatement
+TYPE-OK OscInt.API.hadamardKernelBound : OscInt.Statements.HadamardKernelBoundStatement
+TYPE-OK OscInt.API.hadamardDecay : OscInt.Statements.HadamardDecayStatement
+TYPE-OK OscInt.API.hadamardDispersive : OscInt.Statements.HadamardDispersiveStatement
+TYPE-OK OscInt.API.secondDerivSharp : OscInt.Statements.SecondDerivSharpStatement
+TYPE-OK OscInt.API.secondDerivAttained : OscInt.Statements.SecondDerivAttainedStatement
+TYPE-OK OscInt.API.vdc2ProfileBound : OscInt.Statements.Vdc2ProfileBoundStatement
+TYPE-OK OscInt.API.secondDerivSevenHalves : OscInt.Statements.SecondDerivSevenHalvesStatement
+TYPE-OK OscInt.API.stationaryLeadingIdentity : OscInt.Statements.StationaryLeadingIdentityStatement
+TYPE-OK OscInt.API.stationaryLeading : OscInt.Statements.StationaryLeadingStatement
+TYPE-OK OscInt.API.stationaryLeadingSevenEighths : OscInt.Statements.StationaryLeadingSevenEighthsStatement
+TYPE-OK OscInt.API.stationaryLeadingAttained : OscInt.Statements.StationaryLeadingAttainedStatement
+TYPE-OK OscInt.API.triClassification : OscInt.Statements.TriClassificationStatement
+TYPE-OK OscInt.API.triA5Locus : OscInt.Statements.TriA5LocusStatement
+TYPE-OK OscInt.API.triA5Witness : OscInt.Statements.TriA5WitnessStatement
+TYPE-OK OscInt.API.triQuartic : OscInt.Statements.TriQuarticStatement
+TYPE-OK OscInt.API.monomialAsymptotic : OscInt.Statements.MonomialAsymptoticStatement
+TYPE-OK OscInt.API.monomialLower : OscInt.Statements.MonomialLowerStatement
+TYPE-OK OscInt.API.reducedOrderBound : OscInt.Statements.ReducedOrderBoundStatement
+TYPE-OK OscInt.API.torusLocalization : OscInt.Statements.TorusLocalizationStatement
+TYPE-OK OscInt.API.triDecayUpper : OscInt.Statements.TriDecayUpperStatement
+TYPE-OK OscInt.API.triDecayLower : OscInt.Statements.TriDecayLowerStatement
+TYPE-OK OscInt.API.splKernelCap : OscInt.Statements.SplKernelCapStatement
+TYPE-OK OscInt.API.splKernelLower : OscInt.Statements.SplKernelLowerStatement
+TYPE-OK OscInt.API.stationaryLeadingSharp : OscInt.Statements.StationaryLeadingSharpStatement
+TYPE-OK OscInt.API.stationaryLeadingSharpness : OscInt.Statements.StationaryLeadingSharpnessStatement
+TYPE-OK OscInt.API.splKernelArgmax : OscInt.Statements.SplKernelArgmaxStatement
+TYPE-OK OscInt.API.splKernelMaxValue : OscInt.Statements.SplKernelMaxValueStatement
+TYPE-OK OscInt.API.stationaryLeadingTight : OscInt.Statements.StationaryLeadingTightStatement
+TYPE-OK OscInt.API.stationaryLeadingBestConstant : OscInt.Statements.StationaryLeadingBestConstantStatement
+TYPE-OK OscInt.API.torusLocalizationC2 : OscInt.Statements.TorusLocalizationC2Statement
+TYPE-OK OscInt.API.finiteRangeExistsUnique : OscInt.Statements.FiniteRangeExistsUniqueStatement
+TYPE-OK OscInt.API.finiteRangeNorm : OscInt.Statements.FiniteRangeNormStatement
+TYPE-OK OscInt.API.finiteRangeTaylor : OscInt.Statements.FiniteRangeTaylorStatement
+TYPE-OK OscInt.API.finiteRangeKernel : OscInt.Statements.FiniteRangeKernelStatement
+TYPE-OK OscInt.API.finiteRangeEnclosure : OscInt.Statements.FiniteRangeEnclosureStatement
+TYPE-OK OscInt.API.finiteRangeSupportBound : OscInt.Statements.FiniteRangeSupportStatement
+TYPE-OK OscInt.API.finiteRangePerturbation : OscInt.Statements.FiniteRangePerturbationStatement
+TYPE-OK OscInt.API.finiteRangeRecurrence : OscInt.Statements.FiniteRangeRecurrenceStatement
+TYPE-OK OscInt.API.hopEntry : OscInt.Statements.HopEntryStatement
+TYPE-OK OscInt.API.triCrossoverUpper : OscInt.Statements.TriCrossoverUpperStatement
+TYPE-OK OscInt.API.splitWalk : OscInt.Statements.SplitWalkStatement
+TYPE-OK OscInt.API.splitGaussWalk : OscInt.Statements.SplitGaussWalkStatement
+TYPE-OK OscInt.API.splitMoment : OscInt.Statements.SplitMomentStatement
+TYPE-OK OscInt.API.chebCoeffIdentity : OscInt.Statements.ChebCoeffStatement
+TYPE-OK OscInt.API.chebScalarBound : OscInt.Statements.ChebScalarStatement
+TYPE-OK OscInt.API.chebContraction : OscInt.Statements.ChebContractionStatement
+TYPE-OK OscInt.API.chebPropagation : OscInt.Statements.ChebPropagationStatement
+TYPE-OK OscInt.API.chebHalfDepth : OscInt.Statements.ChebHalfDepthStatement
+TYPE-OK OscInt.API.chebRecurrence : OscInt.Statements.ChebRecurrenceStatement
+TYPE-OK OscInt.API.hopChebModulus : OscInt.Statements.HopChebModulusStatement
+TYPE-OK OscInt.API.coneWeighted : OscInt.Statements.ConeWeightedStatement
+TYPE-OK OscInt.API.coneTail : OscInt.Statements.ConeTailStatement
+TYPE-OK OscInt.API.coneAmplitude : OscInt.Statements.ConeAmplitudeStatement
+TYPE-OK OscInt.API.coneExp : OscInt.Statements.ConeExpStatement
+TYPE-OK OscInt.API.hopTail : OscInt.Statements.HopTailStatement
+TYPE-OK OscInt.API.simEntryTwo : OscInt.Statements.SimEntryTwoStatement
+TYPE-OK OscInt.API.simEntryEight : OscInt.Statements.SimEntryEightStatement
+TYPE-OK OscInt.API.userSimOne : OscInt.Statements.UserSimOneStatement
+TYPE-OK OscInt.API.sparseTail : OscInt.Statements.SparseTailStatement
+TYPE-OK OscInt.API.sparseBox : OscInt.Statements.SparseBoxStatement
+TYPE-OK OscInt.API.sparseEntry : OscInt.Statements.SparseEntryStatement
+TYPE-OK OscInt.API.sparseRead : OscInt.Statements.SparseReadStatement
+TYPE-OK OscInt.API.orderIndex : OscInt.Statements.OrderIndexStatement
+TYPE-OK OscInt.API.orderSum : OscInt.Statements.OrderSumStatement
+TYPE-OK OscInt.API.orderPair : OscInt.Statements.OrderPairStatement
+TYPE-OK OscInt.API.orderPeriod : OscInt.Statements.OrderPeriodStatement
+'OscInt.API.orderIndex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.orderSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.orderPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OscInt.API.orderPeriod' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fri Jan  1 04:13:08 UTC 2027
+
+real	1m0.398s
+user	0m39.576s
+sys	0m25.172s

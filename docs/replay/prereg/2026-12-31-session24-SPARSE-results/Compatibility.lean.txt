@@ -1,0 +1,34 @@
+/-
+Copyright (c) 2026 Thomas Falk III. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Thomas Falk III
+SPDX-License-Identifier: Apache-2.0
+-/
+
+import OscInt
+
+/-!
+Post-proof compatibility checks against the frozen SPARSE predicates.
+The endpoints alone do not imply the existence of the enclosed amplitude.
+-/
+
+open OscInt.Statements
+
+theorem acceptedWithoutCompatibility :
+    SparseFits 1 (100000, 100000) (0, 0) (100000, 100000) 2 0 := by
+  norm_num [SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg]
+
+theorem noCompatibleAmplitude : ¬ ∃ w, SparseNear 2 0 w := by
+  rintro ⟨w, hw, hr, _⟩
+  have h := (abs_le.mp ((Complex.abs_re_le_norm w).trans hw)).2
+  have g := (abs_le.mp hr).1
+  norm_num at g
+  linarith
+
+theorem coverBeyondUnit :
+    SparseFits 1 (100000, 100001) (0, 0) (100000, 100000) 1 0 ∧ SparseNear 1 0 1 := by
+  norm_num [SparseFits, SparseCover, SparseSpan, sparseScale, SparseNear, max_def, min_def, abs_eq_max_neg]
+
+#print axioms acceptedWithoutCompatibility
+#print axioms noCompatibleAmplitude
+#print axioms coverBeyondUnit

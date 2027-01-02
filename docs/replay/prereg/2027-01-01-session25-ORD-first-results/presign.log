@@ -1,0 +1,36 @@
+Fri Jan  1 06:47:58 UTC 2027
+METHOD.md: OK
+PREREGISTRATION.md: OK
+binding.py: OK
+check.py: OK
+config.json: OK
+expect.py: OK
+expected.json: OK
+launch.sh: OK
+plants.py: OK
+reference.log: OK
+run.py: OK
+strict.py: OK
+supplement.py: OK
+targets.py: OK
+time_controls.py: OK
+tsa.sh: OK
+verify_reg.py: OK
+33647f7e5a8125d68179e9e5f3df269948ddf785ef9e0036f5154822ddc20ec8  PREREG-HASHES.txt
+Using configuration from /usr/lib/ssl/openssl.cnf
+Using configuration from /usr/lib/ssl/openssl.cnf
+freetsa: Verification: OK; Time stamp: Jan  1 06:47:59.352 2027 GMT
+Using configuration from /usr/lib/ssl/openssl.cnf
+digicert: Verification: OK; Time stamp: Jan  1 06:47:59 2027 GMT
+Using configuration from /usr/lib/ssl/openssl.cnf
+sectigo: Verification: OK; Time stamp: Jan  1 06:47:59 2027 GMT
+OK   V1 PREREG-HASHES.txt and the registration directory agree exactly  17 files; changed []; listed but missing []; present but unlisted []; not a regular file []; malformed lines []; listed twice []
+OK   V2 the registration holds every file of the method and the reference log  not listed: []
+OK   V3 the running verify_reg.py is the registration's own copy  /workspace/private/orders25/reg/verify_reg.py
+OK   V4 three RFC 3161 tokens verify over PREREG-HASHES.txt against the pinned roots  failed: []
+REGISTRATION ALL OK: 4 of 4
+Fri Jan  1 06:47:59 UTC 2027
+
+real	0m1.276s
+user	0m0.313s
+sys	0m0.407s

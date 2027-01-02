@@ -1,0 +1,96 @@
+set -eu
+lake build OscInt
+lab=experiments/ring-lab
+work=$(mktemp -d)
+cat > "$work/request.json" <<'JSON'
+{"domain":"infinite-Z^d","source":[-2],"detector":[-1],"time":"1/1000",
+ "diagonal":"1/3","pairs":[[[1],-1,"1/2"],[[2],"1/3","1/5"]],
+ "convention":"physical","digits":2}
+JSON
+python3 -IBS "$lab/sparse_series.py" solve "$work/request.json" > "$work/output.json"
+python3 -IBS "$lab/sparse_series.py" check "$work/request.json" "$work/output.json"
+python3 -IBS "$lab/lean_witness.py" "$work/request.json" "$work/output.json" "$work/Detector.lean"
+cat "$work/Detector.lean"
+lake env lean -DautoImplicit=false "$work/Detector.lean"
+lake env lean -DautoImplicit=false "$work/Detector.lean"
+⚠ [9136/9422] Replayed OscInt.Cusp.Implicit4
+warning: OscInt/Cusp/Implicit4.lean:131:13: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: OscInt/Cusp/Implicit4.lean:131:13: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:227:42: This simp argument is unused:
+  mul_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Y2, hY, hxy, hT, zero_mul, add_zero, sub_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: OscInt/Cusp/Implicit4.lean:229:8: Unused tactic linter: `ring` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Build completed successfully (9422 jobs).
+{"output":{"imag":[999,1001],"probability":[1,2],"real":[500,501],"scale":1000000},"status":"REPLAY_MATCH"}
+import OscInt
+
+-- Independent detector check. The model below uses u' = i H u.
+-- For physical input H is minus the physical Hamiltonian. Time retains its sign.
+namespace SparseDetector
+
+open OscInt.Statements
+
+def offsets : Finset (Fin 1 → ℤ) := {![-2], ![-1], ![0], ![1], ![2]}
+def coeff (z : Fin 1 → ℤ) : GaussianInt :=
+  if z = ![-2] then ⟨-10, 6⟩ else
+  if z = ![-1] then ⟨30, 15⟩ else
+  if z = ![0] then ⟨-10, 0⟩ else
+  if z = ![1] then ⟨30, -15⟩ else
+  if z = ![2] then ⟨-10, -6⟩ else
+  0
+def source : Fin 1 → ℤ := ![-2]
+def detector : Fin 1 → ℤ := ![-1]
+noncomputable def hopping (z : Fin 1 → ℤ) : ℂ :=
+  GaussianInt.toComplex (coeff z) / ((30 : ℕ) : ℂ)
+
+theorem hermitian : IsHermitianHopping 1 offsets hopping := by
+  have symm : ∀ z ∈ offsets, -z ∈ offsets ∧ coeff (-z) = star (coeff z) := by decide
+  intro z hz
+  obtain ⟨hz', he⟩ := symm z hz
+  refine ⟨hz', ?_⟩
+  unfold hopping
+  rw [he, map_div₀, map_natCast]
+  exact congrArg (fun t : ℂ => t / ((30 : ℕ) : ℂ)) (GaussianInt.toComplex_star (coeff z))
+
+set_option maxHeartbeats 3000000 in
+theorem detector_bounds :
+    (∃! u : ℝ → LatticeL2 1,
+      IsFiniteRangeSolution 1 offsets hopping (lp.single 2 source 1) u) ∧
+    ∀ u : ℝ → LatticeL2 1, IsFiniteRangeSolution 1 offsets hopping (lp.single 2 source 1) u →
+      let w := u (((1 : ℤ) : ℝ) / ((1000 : ℕ) : ℝ)) detector
+      SparseContains 2 (500, 501) w.re ∧ SparseContains 2 (999, 1001) w.im ∧
+        SparseContains 2 (1, 2) (‖w‖ ^ 2) := by
+  apply OscInt.API.sparseEntry 1 offsets hopping coeff 30 (by decide) (fun _ _ => rfl)
+    hermitian (1) 1000 (by decide) source detector 2 2 (500, 501) (999, 1001) (1, 2)
+  have num : gaussTaylorNum 1 offsets coeff 30 (1) 1000 source 2 detector = ⟨901020, 1800360⟩ := by
+    decide
+  have total : (∑ z ∈ offsets, (|(coeff z).re| + |(coeff z).im| : ℤ)) = 132 := by decide
+  unfold gaussMass
+  rw [num, ← Int.cast_sum, total]
+  norm_num [SparseFits, SparseCover, SparseSpan, sparseScale, max_def, min_def, abs_eq_max_neg,
+    GaussianInt.toComplex_def', Complex.div_re, Complex.div_im, Complex.normSq_apply,
+    hopRadius, Nat.factorial]
+
+#print axioms detector_bounds
+end SparseDetector
+'SparseDetector.detector_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m26.755s
+user	0m18.009s
+sys	0m11.929s

@@ -1,0 +1,55 @@
+{
+  "status": "isolated",
+  "folder": "/workspace/private/formal41/optics_default",
+  "training_sha256": "02e028007b1bd0315dc97ed4127812998538bdd085a69b3baa74d3a036f090b8",
+  "periods": [
+    "[5.7396923455957605654789 +/- 3.04e-23]"
+  ],
+  "weighted_sse": "[0.00062091006288256267955811 +/- 2.50e-27]",
+  "guard": "separated",
+  "strict_weighted_rms_limit": "7111658573397/500000000000000"
+}
+--- evidence/optics/metrics.json	2026-12-30 00:16:39.965151852 -0500
++++ /workspace/private/formal41/optics_default/metrics.json	2026-12-31 04:47:51.435776235 -0500
+@@ -1,19 +1,19 @@
+ {
+   "amplitudes": [
+-    0.21607203102666167
++    0.2160720310266617
+   ],
+   "coefficients": [
+     0.2314096574675536,
+-    0.21603517320444884,
+-    0.003990805747018373
++    0.21603517320444887,
++    0.003990805747018372
+   ],
+   "test": {
+-    "bias": -0.0016695040309834509,
+-    "mae": 0.004678184172119959,
+-    "rmse": 0.005905806550753111,
++    "bias": -0.0016695040309834613,
++    "mae": 0.004678184172119956,
++    "rmse": 0.0059058065507531085,
+     "worst": 0.013289060744764464
+   },
+   "test_rows": 16,
+   "training_rows": 17,
+-  "weighted_sse": 0.0006209100628825613
++  "weighted_sse": 0.0006209100628825621
+ }
+{
+  "status": "isolated",
+  "folder": "/workspace/private/formal41/optics_pinned",
+  "training_sha256": "02e028007b1bd0315dc97ed4127812998538bdd085a69b3baa74d3a036f090b8",
+  "periods": [
+    "[5.7396923455957605654789 +/- 3.04e-23]"
+  ],
+  "weighted_sse": "[0.00062091006288256267955811 +/- 2.50e-27]",
+  "guard": "separated",
+  "strict_weighted_rms_limit": "14223317168647/1000000000000000"
+}
+
+real	0m4.565s
+user	0m4.133s
+sys	0m0.396s
